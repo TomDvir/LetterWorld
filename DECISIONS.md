@@ -31,3 +31,6 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 25 | Land of A quest chain (5 steps) | 1) Meet the chief in the village. 2) Hunt 3 wild boars for food. 3) Find the lost tribe cave and rescue a cave child. 4) Climb the volcano for a spark. 5) Beat the T-Rex boss and bring the fire home. The chief then gives the letter A. |
 | 26 | Enemies in Land of A | Small raptors, wild boars, sabre-tooth cats, giant dragonflies. Boss: T-Rex. No enemy tribes: every A person in the village is friendly. |
 | 27 | Land of A characters | Chief Arok (wise leader), Anka (shopkeeper), Aba (the cave child you rescue), Alo (hunter who teaches fighting). All names start with A; all are letter A in animal skins. |
+| 28 | Economy | Defeated animals drop a few Lettercoin, quests pay bigger rewards, animal parts can be sold to Anka the shopkeeper. Starting prices: club 10, stone spear 25, sling 30, stone axe 40. |
+| 29 | Ability cooldowns | Each equipped letter has its own cooldown timer, shown as an icon on screen. More powerful letters have longer cooldowns. A = 20s, C = 25s, Z = 30s, Space = 45s. |
+| 30 | Ability power by slot | Full power in every slot (belly, head, arms, legs). Equipped means it works; in the inventory only means it does nothing. |
