@@ -1,0 +1,263 @@
+[
+ {
+  "id": "arok",
+  "name": "Chief Arok",
+  "role": "chief",
+  "x": -13,
+  "z": -9,
+  "color": 12728875,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Welcome, young letter! I am Chief Arok, leader of the A tribe.",
+     "Long ago our fire went out. Without fire the nights are cold and the dinosaurs are bold.",
+     "Hunt three wild boars for the tribe. Then bring back a spark from Fire Mountain. Do this, and the letter A will be yours!"
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three wild boars, young letter. The tribe is hungry. Look for them in the Fern Forest to the east."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "Fine hunting! Now, little Aba is lost in the cave to the south. Please bring her home safely."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "Aba is safe, thank you! Now climb Fire Mountain in the north and fetch the Spark from the crater."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "You have the Spark! A great T-Rex stomps in the arena to the west. Beat it, then bring the fire home."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "The fire burns again! You are a hero of the A tribe. The letter A is yours. Wear it with pride!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "anka",
+  "name": "Anka",
+  "role": "shop",
+  "x": 14,
+  "z": -8,
+  "color": 15242812,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Anka trades! I sell clubs, spears, slings and stone axes.",
+     "Bring me tusks, claws, teeth and wings from the animals, and I will pay you in Lettercoin."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "aba",
+  "name": "Aba",
+  "role": "child",
+  "x": -45,
+  "z": 146,
+  "color": 16103451,
+  "scale": 0.65,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     3
+    ],
+    "lines": [
+     "Help! I went into the dark cave and got lost. Please take me home!"
+    ]
+   },
+   {
+    "steps": [
+     4,
+     99
+    ],
+    "lines": [
+     "Thank you for saving me! I will never go in the cave again. Well, maybe."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "alo",
+  "name": "Alo",
+  "role": "hunter",
+  "x": 5,
+  "z": 8,
+  "color": 9064416,
+  "scale": 1.05,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Alo, the best hunter of the tribe! Let me teach you.",
+     "Walk with W A S D. Jump with Space. Click to swing your weapon.",
+     "Keys 1 to 6 use the powers of the letters you wear. Press I to change your letters and weapons.",
+     "Press E to talk to people, like you are doing now. Animals are not in the village, but be careful outside!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ari",
+  "name": "Ari",
+  "role": "villager",
+  "x": -8,
+  "z": 7,
+  "color": 14178874,
+  "scale": 0.95,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "The fire is out, so I eat my berries cold."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ana",
+  "name": "Ana",
+  "role": "villager",
+  "x": 9,
+  "z": 3,
+  "color": 14721072,
+  "scale": 0.9,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Mind the boars in the forest. They love to charge!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "atta",
+  "name": "Atta",
+  "role": "villager",
+  "x": -4,
+  "z": -9,
+  "color": 11553322,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "My club is the best club. Anka says so."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ambo",
+  "name": "Ambo",
+  "role": "villager",
+  "x": 9,
+  "z": -14,
+  "color": 6983482,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I saw a dragonfly as big as my head. It bit my hat!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ayla",
+  "name": "Ayla",
+  "role": "villager",
+  "x": -16,
+  "z": 10,
+  "color": 15232934,
+  "scale": 0.92,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Fire Mountain is grumpy today. Look at the smoke!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ando",
+  "name": "Ando",
+  "role": "villager",
+  "x": 3,
+  "z": -15,
+  "color": 3837872,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Every name here starts with A. It is a rule. Do not ask why."
+    ]
+   }
+  ]
+ }
+]

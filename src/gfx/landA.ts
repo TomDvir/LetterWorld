@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
+import { mergeStatic } from './mergeStatic';
 import { addCollider, clearColliders } from '../world/colliders';
 import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO, heightAt, smooth, volcanoHeight } from '../world/terrain';
 import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
 
-const mat = (c: number, extra: THREE.MeshToonMaterialParameters = {}) => new THREE.MeshToonMaterial({ color: c, ...extra });
+const matCache = new Map<number, THREE.MeshToonMaterial>();
+/** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
+const mat = (c: number) => { let m = matCache.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c }); matCache.set(c, m); } return m; };
 const dist = (x: number, z: number, p: { x: number; z: number }) => Math.hypot(x - p.x, z - p.z);
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 /** Colours for vertex data must be in linear space, like Three.js does for normal materials. */
@@ -77,19 +80,21 @@ function hut(x: number, z: number, scale: number, wall: number, roof: number, do
 
 function campfire(): { group: THREE.Group; update: (t: number) => void } {
   const g = new THREE.Group();
+  const base = new THREE.Group();
   const stone = mat(0x9aa3b5);
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2;
     const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34), stone);
     s.position.set(Math.cos(a) * 1.3, 0.2, Math.sin(a) * 1.3);
-    g.add(s);
+    base.add(s);
   }
   const wood = mat(0x7a4a22);
   for (let i = 0; i < 3; i++) {
     const l = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.7, 8), wood);
     l.rotation.z = Math.PI / 2; l.rotation.y = (i / 3) * Math.PI; l.position.y = 0.2;
-    g.add(l);
+    base.add(l);
   }
+  g.add(mergeStatic(base));
   const flames: THREE.Mesh[] = [];
   [[0xff7a1f, 0.7, 1.6], [0xffc02e, 0.5, 1.2], [0xffe27a, 0.3, 0.8]].forEach(([c, r, h], i) => {
     const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), new THREE.MeshBasicMaterial({ color: c }));
@@ -163,9 +168,8 @@ export function buildLandA(scene: THREE.Scene): LandA {
   village.add(hut(19, -13, 1.2, 0xd9b98a, 0xb0502f, Math.atan2(-19, 13)));   // Anka's shop hut
   huts += 2;
   const fire = campfire();
-  village.add(fire.group);
   [[-6, 14], [8, -16], [-24, 4], [26, 8]].forEach(([x, z], i) => village.add(totem(x, z, i)));
-  group.add(village);
+  group.add(mergeStatic(village), fire.group);
 
   // ----- trees and rocks (instanced: few draw calls) -----
   const trunkG = new THREE.CylinderGeometry(0.28, 0.4, 2.6, 7).translate(0, 1.3, 0);
@@ -245,6 +249,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
   }
   group.add(lava);
   // a spiral of stone posts marks the climbing path
+  const posts = new THREE.Group();
   const postM = mat(0xf5b81b);
   for (let i = 0; i < 26; i++) {
     const t = i / 25, a = Math.PI / 2 + t * Math.PI * 3.2, r = VOLCANO.r - 8 - t * (VOLCANO.r - 8 - VOLCANO.craterR - 3);
@@ -252,10 +257,12 @@ export function buildLandA(scene: THREE.Scene): LandA {
     const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.8, 6), postM);
     p.position.set(x, heightAt(x, z) + 0.9, z);
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), mat(0xe8452c)); cap.position.y = 1.0; p.add(cap);
-    group.add(p);
+    posts.add(p);
   }
+  group.add(mergeStatic(posts));
 
   // ----- T-Rex arena: ring of rock spikes, bones, a skull -----
+  const arenaG = new THREE.Group();
   const spikeM = mat(0x8b8176);
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2;
@@ -263,10 +270,10 @@ export function buildLandA(scene: THREE.Scene): LandA {
     const x = ARENA.x + Math.cos(a) * (ARENA.r + 2), z = ARENA.z + Math.sin(a) * (ARENA.r + 2);
     const s = new THREE.Mesh(new THREE.ConeGeometry(2.2 + (i % 3) * 0.5, 9 + (i % 4) * 2.5, 6), spikeM);
     s.position.set(x, heightAt(x, z) + 4.5, z); s.rotation.y = i;
-    group.add(s);
+    arenaG.add(s);
     addCollider(x, z, 1.9);
   }
-  group.add(bonesRibcage(ARENA.x - 16, ARENA.z + 14, 0.4, 1), bonesRibcage(ARENA.x + 10, ARENA.z - 20, -0.8, 0.8));
+  arenaG.add(bonesRibcage(ARENA.x - 16, ARENA.z + 14, 0.4, 1), bonesRibcage(ARENA.x + 10, ARENA.z - 20, -0.8, 0.8));
   const skull = new THREE.Group();
   const bone = mat(0xf4ecd8);
   const cranium = new THREE.Mesh(new THREE.SphereGeometry(1.6, 12, 8), bone); cranium.scale.set(1, 0.8, 1.5); cranium.position.y = 1.4;
@@ -275,17 +282,20 @@ export function buildLandA(scene: THREE.Scene): LandA {
   skull.add(cranium, jaw);
   skull.position.set(ARENA.x - 4, heightAt(ARENA.x - 4, ARENA.z + 30), ARENA.z + 30); skull.rotation.y = 2.4;
   addCollider(ARENA.x - 4, ARENA.z + 30, 1.8);
-  group.add(skull);
+  arenaG.add(skull);
+  group.add(mergeStatic(arenaG));
 
   // ----- distant mountains and clouds -----
+  const mountains = new THREE.Group();
   const rockMtn = mat(0x8f8a9c), snow = mat(0xffffff);
   for (let i = 0; i < 36; i++) {
     const a = (i / 36) * Math.PI * 2, r = 330 + (i % 3) * 25, h = 60 + (i * 37 % 50);
     const m = new THREE.Mesh(new THREE.ConeGeometry(55, h, 6), rockMtn);
     m.position.set(Math.cos(a) * r, h / 2 - 5, Math.sin(a) * r);
     const cap = new THREE.Mesh(new THREE.ConeGeometry(18, h * 0.3, 6), snow); cap.position.y = h * 0.37; m.add(cap);
-    group.add(m);
+    mountains.add(m);
   }
+  group.add(mergeStatic(mountains));
   const cloudM = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
   const clouds: THREE.Mesh[] = [];
   for (let i = 0; i < 12; i++) {

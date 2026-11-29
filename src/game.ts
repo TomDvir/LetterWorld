@@ -16,6 +16,12 @@ import { Effects } from './gfx/effects';
 import { TargetView } from './gfx/targetView';
 import { EnemyView } from './gfx/enemyViews';
 import { buildWeapon } from './gfx/weaponMesh';
+import { loadNpcs, nearestTalkable, type Npc } from './npc/npc';
+import { NpcView } from './gfx/npcViews';
+import { DialogueBox } from './ui/dialogueBox';
+import { ShopUI } from './ui/shopUi';
+import { Shop } from './shop/shop';
+import { addCollider } from './world/colliders';
 import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
@@ -57,6 +63,14 @@ export class Game {
   parts: Record<string, number> = {};
   defeats = 0;
   land: LandA;
+  npcs: Npc[] = loadNpcs();
+  npcViews: NpcView[] = [];
+  dialogue = new DialogueBox();
+  shop: Shop;
+  shopUi: ShopUI;
+  /** 0 = quest not started, 1 to 5 = current step, 6 = finished. The quest engine (M8) sets this. */
+  questStep = 0;
+  talkingTo: Npc | null = null;
   zoneId = '';
   heroMesh: THREE.Group;
   weaponPivot = new THREE.Group();
@@ -85,6 +99,17 @@ export class Game {
     this.refreshWeaponMesh();
     this.inventory = new InventoryUI(this.equipment, this.weapons, () => this.visual.rebuild(), () => this.refreshWeaponMesh());
     this.effects = new Effects(this.scene);
+    this.shop = new Shop(this.wallet(), (what, id) => {
+      if (what === 'buy') { this.refreshWeaponMesh(); this.inventory.render(); this.events.emit('boughtWeapon', { id }); }
+      else this.events.emit('soldPart', { id });
+    });
+    this.shopUi = new ShopUI(this.shop, this.weapons, () => this.coins, () => this.parts, () => this.closeShop());
+    for (const n of this.npcs) {
+      const v = new NpcView(font, n);
+      this.npcViews.push(v);
+      this.scene.add(v.root);
+      addCollider(n.x, n.z, 0.8 * n.scale);
+    }
     this.abilities = new AbilityManager(this.equipment, {
       hero: this.hero,
       targets: () => this.targets,
@@ -104,7 +129,48 @@ export class Game {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  get paused() { return this.inventory.open; }
+  /** The shop works on these live values of the game. */
+  private wallet() {
+    const g = this;
+    return {
+      get coins() { return g.coins; }, set coins(v: number) { g.coins = v; },
+      get parts() { return g.parts; }, set parts(v: Record<string, number>) { g.parts = v; },
+      get weapons() { return g.weapons; },
+    };
+  }
+
+  get paused() { return this.inventory.open || this.dialogue.open || this.shopUi.open; }
+
+  // ---------- talking and shopping ----------
+  talk(npc: Npc) {
+    const d = npc.dialogueFor(this.questStep);
+    this.talkingTo = npc;
+    const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
+    this.dialogue.start(npc.name, d.lines, choices, (id) => {
+      this.dialogue.close();
+      if (id === 'shop') this.shopUi.setOpen(true);
+      else this.endTalk();
+    });
+    this.events.emit('talked', { id: npc.id });
+  }
+  private endTalk() { const n = this.talkingTo; this.talkingTo = null; if (n) this.events.emit('talkEnded', { id: n.id }); }
+  closeShop() { this.shopUi.setOpen(false); this.endTalk(); }
+
+  /** The E key. */
+  interact() {
+    if (this.shopUi.open) return;
+    if (this.dialogue.open) { if (!this.dialogue.advance()) this.endTalk(); return; }
+    if (this.inventory.open) return;
+    const n = nearestTalkable(this.npcs, this.hero.x, this.hero.z);
+    if (n) this.talk(n);
+  }
+
+  /** Escape: close whatever is open. */
+  cancel() {
+    if (this.shopUi.open) this.closeShop();
+    else if (this.dialogue.open) { this.dialogue.close(); this.endTalk(); }
+    else if (this.inventory.open) this.inventory.setOpen(false);
+  }
 
   // ---------- equipment and weapons ----------
   equip(slot: Slot, letter: string) {
@@ -232,7 +298,9 @@ export class Game {
   // ---------- simulation ----------
   step(dt = STEP) {
     const i = this.input;
-    if (i.wasPressed('KeyI')) this.inventory.toggle();
+    if (i.wasPressed('Escape')) this.cancel();
+    if (i.wasPressed('KeyE')) this.interact();
+    if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open) this.inventory.toggle();
     if (this.paused) { i.endFrame(); return; }
     this.rig.look(i.mouseDX, i.mouseDY);
     if (i.isDown('ArrowLeft')) this.rig.look(-400 * dt, 0);
@@ -298,6 +366,9 @@ export class Game {
     const s = Math.max(0.4, 1 - h.y * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
+    this.npcViews.forEach((v) => v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)));
+    const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
+    this.hud.setPrompt(near ? `E  Talk to ${near.name}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
@@ -339,6 +410,10 @@ export class Game {
       weapon: { held: this.weapons.held, owned: [...this.weapons.owned] },
       defeats: this.defeats,
       zone: this.zoneId,
+      questStep: this.questStep,
+      npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, z: n.z })),
+      dialogue: { open: this.dialogue.open, speaker: this.dialogue.speaker, line: this.dialogue.currentLine },
+      shopOpen: this.shopUi.open,
       ground: heightAt(h.x, h.z),
       pickups: this.pickups.map((pk) => ({ x: pk.p.x, z: pk.p.z, value: pk.p.value })),
       targets: this.targets.map((t) => ({

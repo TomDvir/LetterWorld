@@ -1,0 +1,106 @@
+import * as THREE from 'three';
+import { buildLetter, type Font } from './letterMesh';
+import type { Npc } from '../npc/npc';
+import { mergeStatic } from './mergeStatic';
+
+const matCache = new Map<number, THREE.MeshToonMaterial>();
+const mat = (c: number) => { let m = matCache.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c }); matCache.set(c, m); } return m; };
+const eyeBlack = new THREE.MeshBasicMaterial({ color: 0x1f2433 });
+const labelCache = new Map<string, THREE.CanvasTexture>();
+
+/** Floating name tag. */
+export function nameLabel(text: string): THREE.Sprite {
+  let tex = labelCache.get(text);
+  if (!tex) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const g = c.getContext('2d')!;
+    g.font = '900 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 7; g.strokeStyle = '#1f2433'; g.strokeText(text, 128, 34);
+    g.fillStyle = '#ffffff'; g.fillText(text, 128, 34);
+    tex = new THREE.CanvasTexture(c); labelCache.set(text, tex);
+  }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  s.scale.set(2.8, 0.7, 1); s.renderOrder = 9;
+  return s;
+}
+
+/** A person of the A tribe: the letter A in animal skins, with a few things that show who they are. */
+export class NpcView {
+  root = new THREE.Group();
+  private body: THREE.Group = new THREE.Group();
+  private bobSeed: number;
+
+  constructor(font: Font, public npc: Npc) {
+    this.bobSeed = npc.x * 0.37 + npc.z * 0.11;
+    const letter = buildLetter(font, 'A', { color: npc.color, size: 1.7 });
+    letter.position.y = 1.15;
+    const fur = mat(0x8a5a3b), furDark = mat(0x5e3b25), bone = mat(0xfff3d6);
+    // fur tunic around the middle, with a ragged edge
+    const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 0.55, 10), fur);
+    tunic.position.y = 0.78;
+    this.body.add(letter, tunic);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const t = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 5), fur);
+      t.position.set(Math.cos(a) * 0.68, 0.42, Math.sin(a) * 0.68); t.rotation.x = Math.PI;
+      this.body.add(t);
+    }
+    // eyes
+    [-1, 1].forEach((k) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(0xffffff)); e.position.set(k * 0.16, 1.55, 0.33);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), eyeBlack); p.position.set(k * 0.16, 1.55, 0.42);
+      this.body.add(e, p);
+    });
+    const top = 2.05;
+    if (npc.role === 'chief') {
+      ['0xe8452c', '0xf5b81b', '0x2f6fed', '0x18a374', '0xe8452c'].forEach((c, i) => {
+        const f = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.8, 6), mat(Number(c)));
+        f.position.set((i - 2) * 0.16, top + 0.35, 0); f.rotation.z = (i - 2) * -0.25;
+        this.body.add(f);
+      });
+      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 8), mat(0xffffff)); beard.position.set(0, 1.18, 0.4); beard.rotation.x = Math.PI;
+      const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), furDark); staff.position.set(-0.85, 1.2, 0.3);
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), bone); skull.position.set(-0.85, 2.45, 0.3);
+      this.body.add(beard, staff, skull);
+    } else if (npc.role === 'shop') {
+      const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat(0xb98a55)); pouch.position.set(0.55, 0.85, 0.35);
+      const apron = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.06), mat(0xf5e6b8)); apron.position.set(0, 1.2, 0.5);
+      this.body.add(pouch, apron);
+      for (let i = 0; i < 5; i++) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), bone); n.position.set((i - 2) * 0.13, 1.82 - Math.abs(i - 2) * 0.05, 0.38); this.body.add(n); }
+    } else if (npc.role === 'hunter') {
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.7, 6), furDark); shaft.position.set(0.85, 1.35, 0.3);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.4, 6), mat(0x9aa3b5)); tip.position.set(0.85, 2.85, 0.3);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.5), mat(0xe8452c)); band.position.set(0, 1.9, 0.0);
+      this.body.add(shaft, tip, band);
+    } else {
+      // everyone else: a bone in the hair
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), bone); b.position.set(0.12, top + 0.18, 0); b.rotation.z = -0.6;
+      this.body.add(b);
+    }
+    this.body.scale.setScalar(npc.scale);
+    const merged = mergeStatic(this.body); // far fewer draw calls
+    merged.scale.setScalar(npc.scale);
+    this.body = merged;
+    this.root.add(this.body);
+    const label = nameLabel(npc.name);
+    label.position.y = 2.9 * npc.scale + 0.3;
+    this.root.add(label);
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.8 * npc.scale, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
+    shadow.position.y = 0.04;
+    this.root.add(shadow);
+  }
+
+  /** Gentle bobbing, and turn toward the hero when he is near. */
+  sync(time: number, heroX: number, heroZ: number, groundY: number) {
+    const d = Math.hypot(heroX - this.npc.x, heroZ - this.npc.z);
+    this.root.position.set(this.npc.x, groundY, this.npc.z);
+    if (d < 9) {
+      const target = Math.atan2(heroX - this.npc.x, heroZ - this.npc.z);
+      let diff = target - this.body.rotation.y;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      this.body.rotation.y += diff * 0.12;
+    }
+    this.body.position.y = Math.abs(Math.sin(time * 2.2 + this.bobSeed)) * 0.06;
+    this.root.visible = true;
+  }
+}

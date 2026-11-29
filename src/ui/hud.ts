@@ -11,6 +11,7 @@ export class Hud {
   hpFill = document.createElement('div');
   info = document.createElement('div');
   zoneEl = document.createElement('div');
+  promptEl = document.createElement('div');
   private zoneTimer = 0 as unknown as number;
 
   constructor() {
@@ -40,7 +41,15 @@ export class Hud {
     this.info.style.cssText = 'position:fixed;right:12px;top:12px;font-family:system-ui,sans-serif;text-align:right;pointer-events:none;z-index:5;font-weight:800;color:#1f2433;text-shadow:0 0 4px #fff,0 0 4px #fff';
     this.zoneEl.id = 'zone';
     this.zoneEl.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #1f2433;paint-order:stroke fill;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s;text-align:center;letter-spacing:.02em';
-    document.body.append(this.el, this.hpBar, this.info, this.zoneEl);
+    this.promptEl.id = 'prompt';
+    this.promptEl.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:18px;font-weight:800;color:#1f2433;background:#fffdf6ee;border:3px solid #1f2433;border-radius:999px;padding:4px 18px;pointer-events:none;z-index:6;display:none';
+    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl);
+  }
+
+  /** "E  Talk to Anka" while standing near someone. */
+  setPrompt(text: string | null) {
+    this.promptEl.style.display = text ? 'block' : 'none';
+    if (text) this.promptEl.textContent = text;
   }
 
   /** Show the name of the place the hero just entered. */

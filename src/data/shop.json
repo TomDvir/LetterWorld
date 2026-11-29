@@ -1,0 +1,14 @@
+{
+ "stock": [
+  "club_plus",
+  "spear",
+  "sling",
+  "axe"
+ ],
+ "sell": {
+  "boar_tusk": 3,
+  "raptor_claw": 3,
+  "cat_tooth": 5,
+  "dragonfly_wing": 2
+ }
+}
