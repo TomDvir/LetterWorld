@@ -5,6 +5,8 @@ export class Input {
   mouseDX = 0;
   mouseDY = 0;
   locked = false;
+  /** Called when the mouse is let go (the player pressed Esc). */
+  onLockLost?: () => void;
 
   attach(el: HTMLElement) {
     window.addEventListener('keydown', (e) => {
@@ -15,7 +17,11 @@ export class Input {
     window.addEventListener('keyup', (e) => this.setKey(e.code, false));
     window.addEventListener('blur', () => this.down.clear());
     el.addEventListener('click', () => { if (!this.locked) el.requestPointerLock?.(); });
-    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; });
+    document.addEventListener('pointerlockchange', () => {
+      const was = this.locked;
+      this.locked = document.pointerLockElement === el;
+      if (was && !this.locked) this.onLockLost?.();
+    });
     window.addEventListener('mousedown', (e) => { if (this.locked && e.button === 0) this.setKey('Mouse0', true); });
     window.addEventListener('mouseup', (e) => { if (e.button === 0) this.setKey('Mouse0', false); });
     window.addEventListener('mousemove', (e) => {

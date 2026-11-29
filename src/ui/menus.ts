@@ -1,0 +1,127 @@
+import letters from '../data/letters.json';
+
+const LETTER_INFO: Record<string, { name: string; text: string; cd: number }> = {
+  A: { name: 'Stone Smash', text: 'Slam the ground. Enemies close to you are stunned and hurt.', cd: 20 },
+  C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25 },
+  Z: { name: 'Zap Drone', text: 'A little drone zaps the nearest enemies with lightning for 8 seconds.', cd: 30 },
+};
+const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
+const COLORS = ['#e8452c', '#f5b81b', '#2f6fed', '#18a374', '#8a4fe0', '#e86fa6', '#4aa8ff', '#c9583a'];
+
+const CSS = `
+.screen{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(#8fd0ff,#dff1ff 60%,#bfe9b0);color:#1f2433;overflow:auto}
+.screen h1{font-family:'Lilita One','Trebuchet MS',sans-serif;font-weight:400;font-size:clamp(44px,11vw,110px);margin:0;line-height:1;letter-spacing:.02em}
+.screen h1 span{display:inline-block;-webkit-text-stroke:5px #1f2433;paint-order:stroke fill;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
+.screen .sub{font-size:20px;font-weight:700;margin:0}
+.screen button{font:inherit;font-weight:900;font-size:22px;cursor:pointer;border:4px solid #1f2433;background:#f5b81b;color:#1f2433;border-radius:16px;padding:10px 30px;box-shadow:0 5px 0 #1f2433}
+.screen button:hover:not(:disabled){transform:translateY(-2px)}
+.screen button:disabled{opacity:.45;cursor:not-allowed}
+.screen button:focus-visible{outline:4px solid #2f6fed}
+.screen .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.screen .hint{font-size:14px;color:#3d4660}
+.pick{background:#fffdf6 !important;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(260px,86vw);padding:14px 12px 16px !important;font-size:16px !important}
+.pick .big{font-family:'Lilita One',sans-serif;font-size:120px;line-height:1;-webkit-text-stroke:5px #1f2433;paint-order:stroke fill}
+.pick b{font-size:20px}.pick small{font-weight:600;line-height:1.3;font-size:14px}
+#pause{background:#1f2433aa}
+#pause .box{background:#fffdf6;border:4px solid #1f2433;border-radius:20px;padding:20px 28px;display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:min(340px,90vw);box-shadow:0 10px 40px #0006}
+#pause h2{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;font-size:34px}
+#pause .keys{font-size:14px;text-align:left;color:#3d4660;line-height:1.5}
+#fade{position:fixed;inset:0;background:#000;z-index:40;opacity:0;pointer-events:none;transition:opacity 1.4s}
+#mute{position:fixed;right:12px;bottom:12px;z-index:20;font-size:24px;line-height:1;width:46px;height:46px;border-radius:50%;border:3px solid #1f2433;background:#fffdf6dd;cursor:pointer}
+#mute:focus-visible{outline:4px solid #2f6fed}
+#tutorial{position:fixed;left:12px;top:150px;z-index:5;background:#fffdf6dd;border:3px solid #1f2433;border-radius:14px;padding:6px 12px;font-family:system-ui,sans-serif;font-size:14px;font-weight:700;color:#1f2433;display:none;pointer-events:none}
+#tutorial .t{display:flex;gap:6px;align-items:center;line-height:1.5}#tutorial .t.done{color:#18a374;text-decoration:line-through}
+`;
+
+export interface TitleHandlers { onNew: () => void; onContinue: () => void }
+
+/** Title screen, letter pick, pause menu, fade, mute button and the tutorial panel. */
+export class Menus {
+  title = document.createElement('div');
+  pick = document.createElement('div');
+  pause = document.createElement('div');
+  fade = document.createElement('div');
+  muteBtn = document.createElement('button');
+  tutorial = document.createElement('div');
+
+  constructor() {
+    const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    this.title.id = 'title'; this.title.className = 'screen';
+    this.pick.id = 'letter-pick'; this.pick.className = 'screen';
+    this.pause.id = 'pause'; this.pause.className = 'screen';
+    this.fade.id = 'fade';
+    this.muteBtn.id = 'mute'; this.muteBtn.type = 'button'; this.muteBtn.setAttribute('aria-label', 'Sound on or off');
+    this.tutorial.id = 'tutorial';
+    document.body.append(this.title, this.pick, this.pause, this.fade, this.muteBtn, this.tutorial);
+    this.muteBtn.style.display = 'none';
+  }
+
+  // ----- title -----
+  showTitle(hasSave: boolean, h: TitleHandlers) {
+    const word = 'LETTER WORLD'.split('').map((c, i) => c === ' ' ? '<span style="width:.35em"></span>' : `<span style="color:${COLORS[i % COLORS.length]};animation-delay:${i * 0.12}s">${c}</span>`).join('');
+    this.title.innerHTML = `<h1 aria-label="Letter World">${word}</h1>
+      <p class="sub">A big world where everyone is a letter</p>
+      <div class="row"><button id="new-game" type="button">New game</button><button id="continue" type="button" ${hasSave ? '' : 'disabled'}>Continue</button></div>
+      <p class="hint">Keyboard and mouse · best in Chrome · your game saves by itself</p>`;
+    this.title.style.display = 'flex';
+    this.title.querySelector('#new-game')!.addEventListener('click', () => h.onNew());
+    this.title.querySelector('#continue')!.addEventListener('click', () => { if (hasSave) h.onContinue(); });
+  }
+  hideTitle() { this.title.style.display = 'none'; }
+
+  // ----- letter pick -----
+  showLetterPick(onPick: (letter: string) => void, onBack: () => void) {
+    const cards = ['A', 'C', 'Z'].map((l) => {
+      const i = LETTER_INFO[l];
+      return `<button class="pick" data-pick="${l}" type="button"><span class="big" style="color:${hex((letters as any)[l].color)}">${l}</span><b>${i.name}</b><small>${i.text}</small><small>Ready again after ${i.cd} seconds</small></button>`;
+    }).join('');
+    this.pick.innerHTML = `<h1 style="font-size:clamp(34px,7vw,64px)">Pick your first letter</h1>
+      <p class="sub">It becomes your belly. Win more letters to wear on your head, arms and legs.</p>
+      <div class="row">${cards}</div><div class="row"><button id="pick-back" type="button" style="font-size:16px;padding:6px 18px">Back</button></div>`;
+    this.pick.style.display = 'flex';
+    this.pick.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.pick!)));
+    this.pick.querySelector('#pick-back')!.addEventListener('click', () => onBack());
+  }
+  hidePick() { this.pick.style.display = 'none'; }
+
+  showLoading(text = 'Loading the Land of A…') {
+    this.hideTitle(); this.hidePick();
+    this.title.innerHTML = `<h1 style="font-size:clamp(30px,6vw,56px)">${text}</h1>`;
+    this.title.style.display = 'flex';
+  }
+
+  // ----- pause -----
+  get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void }) {
+    this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
+      <h2>Paused</h2>
+      <button id="resume" type="button">Back to the game</button>
+      <button id="save-now" type="button">Save now</button>
+      <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
+      <button id="quit" type="button">Quit to title</button>
+      <div id="pause-msg" style="min-height:20px;font-weight:700;color:#18a374"></div>
+      <div class="keys"><b>Keys:</b> W A S D walk · Space jump · mouse look and swing · 1 to 6 letter powers · E talk · I your letters · M sound · Esc pause</div></div>`;
+    this.pause.style.display = 'flex';
+    this.pause.querySelector('#resume')!.addEventListener('click', () => h.onResume());
+    this.pause.querySelector('#save-now')!.addEventListener('click', () => { this.pause.querySelector('#pause-msg')!.textContent = h.onSave(); });
+    this.pause.querySelector('#pause-mute')!.addEventListener('click', (e) => { (e.target as HTMLElement).textContent = h.onMute() ? 'Sound: off' : 'Sound: on'; });
+    this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
+  }
+  hidePause() { this.pause.style.display = 'none'; }
+
+  // ----- small things -----
+  fadeFromBlack() {
+    this.fade.style.transition = 'none'; this.fade.style.opacity = '1';
+    void this.fade.offsetWidth;
+    this.fade.style.transition = 'opacity 1.4s'; this.fade.style.opacity = '0';
+  }
+  setMute(muted: boolean) { this.muteBtn.textContent = muted ? '🔇' : '🔊'; this.muteBtn.title = muted ? 'Sound is off (M)' : 'Sound is on (M)'; }
+  showMute() { this.muteBtn.style.display = 'block'; }
+
+  setTutorial(tasks: { label: string; done: boolean }[] | null) {
+    if (!tasks) { this.tutorial.style.display = 'none'; return; }
+    this.tutorial.style.display = 'block';
+    this.tutorial.innerHTML = `<div style="font-size:12px;color:#c23a2b;letter-spacing:.06em;text-transform:uppercase">Alo's lesson</div>` + tasks.map((t) => `<div class="t ${t.done ? 'done' : ''}"><span>${t.done ? '✔' : '○'}</span>${t.label}</div>`).join('');
+  }
+}

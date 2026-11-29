@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { parseSave, type SaveData } from '../../src/core/save';
+import { Tutorial } from '../../src/core/tutorial';
+import { ALL_SFX, SoundBoard } from '../../src/audio/soundboard';
+import { BARS, LOOP_STEPS, SCALE, STEPS_PER_BAR, STEP_SECONDS, TEMPO_BPM, stepEvents } from '../../src/audio/music';
+
+const good: SaveData = {
+  version: 1, savedAt: 123, startLetter: 'Z', owned: ['A', 'C'],
+  slots: { belly: 'Z', head: 'A', leftArm: null, rightArm: 'C', leftLeg: null, rightLeg: null },
+  weapons: { owned: ['club', 'spear'], held: 'spear' }, coins: 42, parts: { boar_tusk: 2 },
+  quest: { step: 3, meat: 3, catsKilled: 1, abaRescued: false, abaHome: false, hasSpark: false, trexDead: false, fireLit: false },
+  questCompleted: false, hero: { x: 10.5, z: -3, hp: 80 }, aba: { x: -45, z: 146 }, defeated: [{ i: 2, respawnIn: 31.5 }],
+  tutorialDone: true, muted: true, playTime: 300, defeats: 1,
+};
+
+describe('save files', () => {
+  it('a save survives writing and reading unchanged', () => {
+    expect(parseSave(JSON.stringify(good))).toEqual(good);
+  });
+  it('rejects empty, broken, old and made-up saves instead of crashing', () => {
+    expect(parseSave(null)).toBeNull();
+    expect(parseSave('')).toBeNull();
+    expect(parseSave('{not json')).toBeNull();
+    expect(parseSave('[]')).toBeNull();
+    expect(parseSave(JSON.stringify({ ...good, version: 2 }))).toBeNull();
+    expect(parseSave(JSON.stringify({ ...good, version: undefined }))).toBeNull();
+  });
+  it('rejects saves with wrong or missing parts', () => {
+    const bad = (patch: any) => parseSave(JSON.stringify({ ...good, ...patch }));
+    expect(bad({ coins: -5 })).toBeNull();
+    expect(bad({ coins: 'lots' })).toBeNull();
+    expect(bad({ hero: { x: NaN, z: 0, hp: 1 } })).toBeNull();
+    expect(bad({ hero: { x: null, z: 0, hp: 1 } })).toBeNull();
+    expect(bad({ weapons: { owned: ['club'], held: 'axe' } })).toBeNull();   // holds a weapon it does not own
+    expect(bad({ slots: { ...good.slots, head: 42 } })).toBeNull();
+    expect(bad({ quest: { ...good.quest, step: 9 } })).toBeNull();
+    expect(bad({ quest: { ...good.quest, trexDead: 'yes' } })).toBeNull();
+    expect(bad({ owned: 'A' })).toBeNull();
+    expect(bad({ startLetter: '' })).toBeNull();
+  });
+  it('is forgiving about extras: unknown parts are dropped, missing optional bits get defaults', () => {
+    const s = parseSave(JSON.stringify({ ...good, parts: { boar_tusk: 2, junk: -1, bad: 'x' }, aba: undefined, defeated: [{ i: 1 }, { i: 2, respawnIn: 5 }], extra: 1 }))!;
+    expect(s.parts).toEqual({ boar_tusk: 2 });
+    expect(s.aba).toEqual({ x: -45, z: 146 });
+    expect(s.defeated).toEqual([{ i: 2, respawnIn: 5 }]);
+  });
+});
+
+describe('tutorial (Alo\'s lesson)', () => {
+  it('needs all five things: walk 5 m, jump, attack, use a power, talk to someone else', () => {
+    const t = new Tutorial(); t.start();
+    for (let i = 0; i < 40; i++) t.onMove(i * 0.1, 0); // 4 m
+    expect(t.done.walk).toBe(false);
+    for (let i = 40; i < 60; i++) t.onMove(i * 0.1, 0);
+    expect(t.done.walk).toBe(true);
+    t.onJump(); t.onAttack(); t.onAbility();
+    expect(t.complete).toBe(false);
+    t.onTalk('alo');
+    expect(t.complete).toBe(false);                              // talking to Alo himself does not count
+    t.onTalk('anka');
+    expect(t.complete).toBe(true);
+  });
+  it('does nothing before it starts, and teleports do not count as walking', () => {
+    const t = new Tutorial();
+    t.onJump(); t.onAttack(); expect(t.done.jump).toBe(false);
+    t.start();
+    t.onMove(0, 0); t.onMove(50, 50); t.onMove(100, 100);
+    expect(t.done.walk).toBe(false);
+    expect(t.tasks.length).toBe(5);
+  });
+});
+
+describe('sound rules', () => {
+  const make = () => { let now = 1000; const played: string[] = []; const sb = new SoundBoard((n) => played.push(n), () => now); return { sb, played, tick: (ms: number) => { now += ms; } }; };
+  it('plays sounds, and a muted board plays nothing but still keeps a log', () => {
+    const { sb, played, tick } = make();
+    expect(sb.play('coin')).toBe(true);
+    tick(200);
+    sb.setMuted(true);
+    expect(sb.play('coin')).toBe(false);
+    expect(played).toEqual(['coin']);
+    expect(sb.count('coin')).toBe(1);
+    expect(sb.count('coin', false)).toBe(2);
+    tick(200);
+    sb.setMuted(false);
+    expect(sb.play('coin')).toBe(true);
+    expect(played).toEqual(['coin', 'coin']);
+  });
+  it('the same sound is not repeated too fast', () => {
+    const { sb, played, tick } = make();
+    sb.play('hit'); tick(30); sb.play('hit'); tick(30); sb.play('hit');
+    expect(played).toEqual(['hit']);
+    tick(100); sb.play('hit');
+    expect(played).toEqual(['hit', 'hit']);
+    sb.play('swing'); // a different sound is not blocked
+    expect(played).toEqual(['hit', 'hit', 'swing']);
+  });
+  it('toggling mute works, and a broken sound never breaks the game', () => {
+    const sb = new SoundBoard(() => { throw new Error('no audio'); }, () => 0);
+    expect(sb.toggleMute()).toBe(true);
+    expect(sb.toggleMute()).toBe(false);
+    expect(() => sb.play('click')).not.toThrow();
+  });
+  it('there is a sound name for every event we need', () => {
+    for (const n of ['swing', 'hit', 'hurt', 'poof', 'coin', 'smash', 'horn', 'zap', 'stomp', 'roar', 'jump', 'blip', 'buy', 'fire', 'fanfare', 'defeat']) expect(ALL_SFX).toContain(n);
+  });
+});
+
+describe('the village tune', () => {
+  it('loops after 8 bars at 100 bpm', () => {
+    expect(LOOP_STEPS).toBe(BARS * STEPS_PER_BAR);
+    expect(stepEvents(5)).toEqual(stepEvents(5 + LOOP_STEPS));
+    expect(TEMPO_BPM).toBe(100);
+    expect(STEP_SECONDS).toBeCloseTo(0.3, 5);
+  });
+  it('only plays notes of the scale, and has a drum on the first beat of every bar', () => {
+    let notes = 0;
+    for (let i = 0; i < LOOP_STEPS; i++) {
+      const e = stepEvents(i);
+      if (e.flute !== null) { expect(SCALE).toContain(e.flute); notes++; }
+      if (i % STEPS_PER_BAR === 0) expect(e.tom).toBe('low');
+    }
+    expect(notes).toBeGreaterThan(30);
+    expect(notes).toBeLessThan(LOOP_STEPS);
+  });
+});

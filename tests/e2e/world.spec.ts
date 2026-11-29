@@ -32,7 +32,7 @@ test('every zone of the Land of A exists, has a name, and looks right (pictures)
 });
 
 test('the world is cheap enough to draw: few draw calls, many trees', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=A');
   await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 30000 });
   const worst = { calls: 0 };
   for (const name of ['village', 'forest', 'cave', 'volcano', 'valley']) {

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: M0 to M8 finished and pushed.
+Last updated: M0 to M9 finished and pushed.
 
 ## Status
 - [x] Interview with the owner (35 decisions in `DECISIONS.md`)
@@ -14,14 +14,14 @@ Last updated: M0 to M8 finished and pushed.
 - [x] M6 The Land of A (valley, village, forest, cave, volcano, arena; pictures in `screenshots/m6-*.png`)
 - [x] M7 People, dialogue, shop (10 people, `E` to talk, Anka's shop, see `screenshots/m7-*.png`)
 - [x] M8 The quest chain and the T-Rex (all 5 steps, three-attack boss, letter A won; pictures `screenshots/m8-*.png`)
-- [ ] M9 Opening, menus, saving, sound
+- [x] M9 Opening, menus, saving, sound (title, letter pick, wake-up and Alo's lesson, pause, autosave and Continue, generated sound and music, mute; pictures `screenshots/m9-*.png`)
 - [ ] M10 Polish and full checklist
 
 ## Known bugs
 None yet.
 
 ## Notes for the next session
-- Start with M9 (opening, menus, saving, sound). Things to save: start letter, owned letters and slots, held and owned weapons, coins, parts, quest state (`Game.quest.state`, use `quest.jumpTo` plus the flags), position, whether the fire is lit (`land.setFireLit`), whether the T-Rex exists/is dead, settings. The horn and other sounds are events: `FxEvent 'horn'` (abilities), `Game.events`: `enemyKilled`, `heroDefeated`, `boughtWeapon`, `soldPart`, `fireLit`, `letterWon`, `talked`.
+- Start with M10 (polish and the full checklist). Run every item of `BUILD_SPEC.md` section 8, fix failures, write the real `README.md` (how to play, how to run, how to turn on GitHub Pages: repo Settings, Pages, branch `main`, folder `/docs`), build to `docs/` and commit it, add the sealed gate sign "More lands soon", and check the frame rate and feel. Things known to look rough: see "Known rough spots" at the end of this file.
 - Commands: `npm test` (unit), `npm run build` (type check + build to `docs/`), `npm run e2e` (browser tests; needs a build first; uses Chromium at `/opt/pw-browsers/chromium`).
 - Letter debug page: `?debug=letters` (add `&still=1` to freeze, `&letters=ACZ` to show only some).
 - Test API `window.__lw` has: `ready`, `state()`, `teleport(x,z)`, `advance(seconds)`, `setKey(code,bool)`, `setCamera(yaw,pitch)`, `fps()`, `giveLetter(l)`, `equip(slot,l)`, `unequip(slot)`. `state()` also returns `equipment`, `active` (letters whose ability is on), `visual` (letter per slot), `inventoryOpen`. Grow it as the spec says.
@@ -94,3 +94,20 @@ None yet.
 - Test API additions: `interact()`, `spawnTrex()`, `hurtTrex(n)`, `setQuestStep(n)` now moves the whole quest state (and spawns the T-Rex for 5). `state()` has `quest {...state, completed, objective}`, `trex`, `aba`, `stunned`, `fireLit`.
 - Browser tests: full quest played through (`tests/e2e/quest.spec.ts`), and a bot that beats the T-Rex for real (about 39 s of game time, bot ends with 92 HP using the shield wall, back-stepping and a jump over the stomp). Note: the live game loop keeps running between test commands, so do checks and changes in one `page.evaluate` when timing matters.
 - Not done yet: sound (M9), saving (M9), title and letter-pick screens (M9).
+
+## Built in M9 (opening, menus, saving, sound)
+- Entry (`src/main.ts`): `/` shows the title screen. New game, then pick A, C or Z, then the world loads, the screen fades in, and Alo wakes the hero with his lesson. Continue loads the autosave. Links with `?start=A|C|Z` or `?empty=1` skip the menus (tests use these; `?empty=1` also removes the animals). `?debug=letters` shows the letter sheet.
+- Menus: `src/ui/menus.ts` (title, letter pick, pause, fade, mute button, lesson panel). Pause: Esc (also when the mouse is released). It pauses the game, can save, mute and quit to title.
+- Lesson: `src/core/tutorial.ts` (pure): walk 5 m, jump, attack, use the power (key 1), talk to someone other than Alo. Panel on the left; toast when done.
+- Saving: `src/core/save.ts` (`parseSave` checks everything and returns null for bad data), `Game.serialize()/applySave()/saveGame()`, key `letterworld.save.v1`. Autosave every 60 s of play and at: quest step change, letter won, shop buy or sell, equip or unequip, weapon change, losing focus or closing the page. Saved: start letter, owned letters, slots, weapons, coins, parts, quest state, position and health, Aba, defeated animals with respawn timers, lesson done, mute, play time. The T-Rex is created again when the quest is at step 5 and it was not beaten. Mute is also stored on its own (`letterworld.muted`).
+- Sound (`src/audio/`): `soundboard.ts` (pure: mute, no repeat spam, log), `synth.ts` (Web Audio: every effect and the music, no files), `music.ts` (pure: 8-bar drum and flute loop in A minor pentatonic at 100 bpm). Key M and the speaker button mute. Sounds exist for: swing, sling, hit, hurt, animal poof, coin, smash, horn, drone, zap, stomp warning, stomp, roar, jump, dialogue blip, buy, fire, fanfare, quest, defeat, click, nope (power not ready), spark.
+- Test API additions: `save()`, `toggleMute()`, `soundCount(name)`, `clearSoundLog()`, `openPause()`. `state()` has `muted`, `paused`, `pauseOpen`, `playTime`, `tutorial`, `introPending`, `sounds {played, suppressed}`.
+- Tests: `tests/e2e/menus.spec.ts` (title, new game flow, lesson, continue, quest progress kept, broken save ignored, defeated animals kept, pause, sound and mute), `tests/unit/save-audio.test.ts`.
+- Not tested for real: how the sounds and music actually sound, the pointer-lock Esc behaviour in a real browser (headless cannot lock the mouse), and real-GPU speed. The owner must check these.
+
+## Known rough spots (for M10 and for the owner's playtest)
+- Empty body slots show as small grey balls around the hero (spec says a small plain stub).
+- The cave is a dome with a dark mouth, no interior. Volcano looks like a long slope from some angles.
+- People are small at a distance; the fur tunic hides much of the letter A.
+- Forest trees can block the camera (no camera collision with trees).
+- Sound, T-Rex difficulty and animal speeds have never been judged by a human.

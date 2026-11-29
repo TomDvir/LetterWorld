@@ -33,6 +33,23 @@ import { buildLandA, type LandA } from './gfx/landA';
 import { CAMPFIRE, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
 import { heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
+import { Menus } from './ui/menus';
+import { Synth } from './audio/synth';
+import { SoundBoard, type SfxName } from './audio/soundboard';
+import { Tutorial } from './core/tutorial';
+import { readMuted, writeMuted, writeSave, type SaveData } from './core/save';
+import { SLOTS } from './hero/equipment';
+import { WEAPON_IDS } from './combat/weapons';
+
+export interface GameOptions {
+  startLetter: string;
+  menus: Menus;
+  /** Alo's lesson and the wake-up scene (a new game from the title screen). */
+  tutorial?: boolean;
+  save?: SaveData | null;
+  /** Animals in the world (turn off for tests). Default: on. */
+  enemies?: boolean;
+}
 
 export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
@@ -95,7 +112,28 @@ export class Game {
   private fpsFrames = 0;
   fpsValue = 60;
 
-  constructor(public renderer: THREE.WebGLRenderer, font: Font, startLetter = 'A') {
+  menus: Menus;
+  synth = new Synth();
+  sounds: SoundBoard;
+  tutorial = new Tutorial();
+  tutorialDone = true;
+  introPending = false;
+  playTime = 0;
+  private autosaveT = 0;
+  private lastStep = 0;
+  private wasGrounded = true;
+  defaultEnemies: Enemy[] = [];
+  lastSaveOk = false;
+
+  constructor(public renderer: THREE.WebGLRenderer, font: Font, opts: GameOptions) {
+    const startLetter = opts.startLetter;
+    this.menus = opts.menus;
+    this.sounds = new SoundBoard((n) => this.synth.sfx(n));
+    const muted = opts.save ? opts.save.muted : readMuted();
+    this.sounds.setMuted(muted); this.synth.setMuted(muted);
+    this.menus.setMute(muted); this.menus.showMute();
+    this.menus.muteBtn.tabIndex = -1;
+    this.menus.muteBtn.onclick = () => { this.toggleMute(); this.menus.muteBtn.blur(); };
     this.scene.background = new THREE.Color(0xbfe3ff);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 2);
@@ -124,20 +162,33 @@ export class Game {
     this.abilities = new AbilityManager(this.equipment, {
       hero: this.hero,
       targets: () => this.targets,
-      fx: (e) => this.effects.handle(e, this.hero),
+      fx: (e) => {
+        this.effects.handle(e, this.hero);
+        const snd: Partial<Record<string, SfxName>> = { smash: 'smash', horn: 'horn', drone_start: 'drone', zap: 'zap' };
+        if (snd[e.type]) this.sfx(snd[e.type]!);
+      },
     });
-    this.hero.onDamage = (n) => this.effects.damageNumber(this.hero.x, this.hero.y + 3.2, this.hero.z, `-${Math.round(n)}`, '#ff6a50');
+    this.hero.onDamage = (n) => { this.effects.damageNumber(this.hero.x, this.hero.y + 3.2, this.hero.z, `-${Math.round(n)}`, '#ff6a50'); this.sfx('hurt'); };
     this.quest = new QuestEngine({
       giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
       giveLetter: (l) => this.giveLetter(l),
       spawnTrex: () => this.spawnTrex(),
       lightFire: () => { this.land.setFireLit(true); this.effects.confetti(CAMPFIRE.x, 2, CAMPFIRE.z); this.chiefTalkIn = 1.2; this.hud.toast('The fire burns again!'); this.events.emit('fireLit', {}); },
       celebrate: (t) => { this.hud.celebrate(t, 'A'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('letterWon', { letter: 'A' }); },
-      message: (t) => this.hud.toast(t),
+      message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
     this.events.on('enemyKilled', (e) => this.quest.onEnemyKilled(e.type));
     this.events.on('talkFinished', (e) => this.quest.onTalkEnded(e.id));
     this.events.on('heroDefeated', () => this.trex?.resetFight());
+    this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
+    this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
+    this.events.on('fireLit', () => this.sfx('fire'));
+    this.events.on('letterWon', () => { this.sfx('fanfare'); this.saveGame(); });
+    this.events.on('talked', (e) => { this.sfx('blip'); this.tutorial.onTalk(e.id); });
+    this.events.on('attacked', () => this.tutorial.onAttack());
+    this.events.on('abilityUsed', () => this.tutorial.onAbility());
+    this.events.on('jumped', () => { this.tutorial.onJump(); this.sfx('jump'); });
+    this.events.on('talkFinished', (e) => { if (e.id === 'alo' && !this.tutorialDone && !this.tutorial.active) this.tutorial.start(); });
     // the Spark: a glowing ball in the crater of Fire Mountain
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd23a }));
     const halo = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff8a2e, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -147,6 +198,18 @@ export class Game {
     this.scene.add(this.sparkMesh, this.marker.group);
     this.scene.add(this.heroMesh, this.shadow);
     this.input.attach(renderer.domElement);
+    this.input.onLockLost = () => { if (!this.paused) this.openPause(); };
+    // browsers allow sound only after a click or key press
+    const wake = () => { this.synth.resume(); };
+    window.addEventListener('pointerdown', wake); window.addEventListener('keydown', wake);
+    this.synth.startMusic();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.saveGame(); });
+    window.addEventListener('beforeunload', () => this.saveGame());
+    if (opts.enemies !== false) this.spawnDefaultEnemies();
+    if (opts.save) this.applySave(opts.save);
+    this.lastStep = this.quest.step;
+    this.tutorialDone = opts.save ? opts.save.tutorialDone : !opts.tutorial;
+    this.introPending = !!opts.tutorial && !opts.save;
     this.resize();
     window.addEventListener('resize', () => this.resize());
     this.syncVisuals();
@@ -168,12 +231,101 @@ export class Game {
     };
   }
 
-  get paused() { return this.inventory.open || this.dialogue.open || this.shopUi.open; }
+  get paused() { return this.inventory.open || this.dialogue.open || this.shopUi.open || this.menus.pauseOpen; }
+
+  sfx(name: SfxName) { this.sounds.play(name); }
+
+  toggleMute() {
+    const m = this.sounds.toggleMute();
+    this.synth.setMuted(m);
+    writeMuted(m);
+    this.menus.setMute(m);
+    return m;
+  }
+
+  // ---------- pause menu ----------
+  openPause() {
+    this.menus.showPause(this.sounds.muted, {
+      onResume: () => this.closePause(true),
+      onSave: () => (this.saveGame() ? 'Game saved!' : 'Could not save (is the browser blocking storage?)'),
+      onMute: () => this.toggleMute(),
+      onQuit: () => { this.saveGame(); location.href = location.pathname; },
+    });
+    document.exitPointerLock?.();
+  }
+  closePause(relock = false) {
+    this.menus.hidePause();
+    if (relock) this.renderer.domElement.requestPointerLock?.();
+  }
+
+  // ---------- wake-up scene and lesson ----------
+  startIntro() {
+    this.menus.fadeFromBlack();
+    window.setTimeout(() => {
+      const alo = this.npcs.find((n) => n.id === 'alo')!;
+      if (this.introPending && !this.paused) this.talk(alo);
+    }, 1600);
+  }
+
+  // ---------- saving ----------
+  serialize(): SaveData {
+    const aba = this.npcs.find((n) => n.id === 'aba')!;
+    const h = this.hero;
+    return {
+      version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!,
+      owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
+      weapons: { owned: [...this.weapons.owned], held: this.weapons.held },
+      coins: this.coins, parts: { ...this.parts },
+      quest: { ...this.quest.state }, questCompleted: this.quest.completed,
+      hero: { x: h.x, z: h.z, hp: h.hp },
+      aba: { x: aba.x, z: aba.z },
+      defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
+      tutorialDone: this.tutorialDone || this.tutorial.complete, muted: this.sounds.muted, playTime: this.playTime, defeats: this.defeats,
+    };
+  }
+
+  saveGame(): boolean {
+    this.lastSaveOk = writeSave(this.serialize());
+    this.autosaveT = 0;
+    return this.lastSaveOk;
+  }
+
+  applySave(s: SaveData) {
+    for (const l of s.owned) this.equipment.give(l);
+    for (const slot of SLOTS) {
+      if (slot === 'belly') continue;
+      const l = s.slots[slot];
+      if (l) { this.equipment.give(l); this.equipment.slots[slot] = l; }
+    }
+    this.visual.rebuild();
+    for (const id of s.weapons.owned) if ((WEAPON_IDS as string[]).includes(id)) this.weapons.give(id as WeaponId);
+    this.weapons.hold(s.weapons.held as WeaponId);
+    this.refreshWeaponMesh();
+    this.inventory.render();
+    this.coins = s.coins; this.parts = { ...s.parts };
+    Object.assign(this.quest.state, s.quest);
+    this.quest.completed = s.questCompleted;
+    if (s.quest.step === 5 && !s.quest.trexDead) { this.spawnTrex(); }
+    this.land.setFireLit(s.quest.fireLit);
+    this.hero.teleport(s.hero.x, s.hero.z);
+    this.hero.hp = s.hero.hp > 0 ? Math.min(s.hero.hp, this.hero.maxHp) : this.hero.maxHp;
+    const aba = this.npcs.find((n) => n.id === 'aba')!;
+    aba.x = s.aba.x; aba.z = s.aba.z;
+    for (const d of s.defeated) {
+      const e = this.defaultEnemies[d.i];
+      if (e) { e.hp = 0; e.dead = true; e.deathHandled = true; e.respawnTimer = d.respawnIn; }
+    }
+    this.playTime = s.playTime; this.defeats = s.defeats;
+  }
 
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
     const d = npc.dialogueFor(this.questStep);
-    const lines = this.quest.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
+    let lines = this.quest.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
+    if (npc.id === 'alo' && this.introPending) {
+      this.introPending = false;
+      lines = ['Wake up, little letter! You fell asleep by the campfire.', ...lines];
+    }
     this.talkingTo = npc;
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
     this.dialogue.start(npc.name, lines, choices, (id) => {
@@ -207,17 +359,19 @@ export class Game {
     if (this.shopUi.open) this.closeShop();
     else if (this.dialogue.open) { this.dialogue.close(); this.endTalk(false); }
     else if (this.inventory.open) this.inventory.setOpen(false);
+    else if (this.menus.pauseOpen) this.closePause(true);
+    else this.openPause();
   }
 
   // ---------- equipment and weapons ----------
   equip(slot: Slot, letter: string) {
     const ok = this.equipment.equip(slot, letter);
-    if (ok) { this.visual.rebuild(); this.inventory.render(); }
+    if (ok) { this.visual.rebuild(); this.inventory.render(); this.saveGame(); }
     return ok;
   }
   unequip(slot: Slot) {
     const ok = this.equipment.unequip(slot);
-    if (ok) { this.visual.rebuild(); this.inventory.render(); }
+    if (ok) { this.visual.rebuild(); this.inventory.render(); this.saveGame(); }
     return ok;
   }
   giveLetter(letter: string) { this.equipment.give(letter); this.inventory.render(); }
@@ -225,7 +379,7 @@ export class Game {
   giveWeapon(id: WeaponId) { this.weapons.give(id); this.inventory.render(); }
   holdWeapon(id: WeaponId) {
     const ok = this.weapons.hold(id);
-    if (ok) { this.refreshWeaponMesh(); this.inventory.render(); }
+    if (ok) { this.refreshWeaponMesh(); this.inventory.render(); this.saveGame(); }
     return ok;
   }
   refreshWeaponMesh() {
@@ -269,9 +423,9 @@ export class Game {
   spawnTrex() {
     if (this.trex) return this.trex;
     const t = this.addEnemy(new Trex(ARENA.x, ARENA.z));
-    t.onStompStart = (x, z, r) => this.effects.telegraphRing(x, z, r, 1.0);
-    t.onStompHit = (x, z, r) => { this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, 'STOMP!', '#ff6a50'); };
-    t.onRoar = () => this.effects.damageNumber(t.x, 10, t.z, 'ROAR!', '#ffe27a');
+    t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, 1.0); this.sfx('stomp_warn'); };
+    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, 'STOMP!', '#ff6a50'); };
+    t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, 'ROAR!', '#ffe27a'); this.sfx('roar'); };
     t.onSummon = (type, x, z) => { const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; this.effects.poof(x, 0, z); };
     this.trex = t;
     this.poofAt(ARENA.x, 0, ARENA.z);
@@ -281,11 +435,11 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    SPAWNS.forEach(([t, x, z]) => this.spawnEnemy(t, x, z));
+    SPAWNS.forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
   }
 
   private registerTarget(t: Target) {
-    t.onDamage = (n) => this.effects.damageNumber(t.x, (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff');
+    t.onDamage = (n) => { this.effects.damageNumber(t.x, (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff'); this.sfx('hit'); };
     this.targets.push(t);
   }
 
@@ -310,7 +464,7 @@ export class Game {
         this.projectiles.push({ p, mesh });
       },
     });
-    if (r.ok) this.hero.combatTimer = 0;
+    if (r.ok) { this.hero.combatTimer = 0; this.sfx(this.weapons.info.kind === 'ranged' ? 'sling' : 'swing'); this.events.emit('attacked', {}); }
     return r.ok;
   }
 
@@ -323,6 +477,7 @@ export class Game {
   private handleKill(e: Enemy) {
     e.deathHandled = true;
     this.effects.poof(e.x, e.flyY, e.z);
+    this.sfx('poof');
     const value = e.dropCoins(this.rng);
     if (value > 0) {
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 14).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: 0xf5b81b, emissive: new THREE.Color(0x553d00) }));
@@ -340,6 +495,7 @@ export class Game {
 
   private defeat() {
     this.defeats++;
+    this.sfx('defeat');
     this.effects.poof(this.hero.x, this.hero.y, this.hero.z);
     this.coins = coinsAfterDefeat(this.coins);
     this.hero.teleport(WAKE_POINT.x, WAKE_POINT.z);
@@ -369,6 +525,7 @@ export class Game {
     }
     if (this.quest.step === 4 && !q.hasSpark && Math.hypot(h.x - PLACES.spark.x, h.z - PLACES.spark.z) <= SPARK_RADIUS) {
       this.effects.confetti(PLACES.spark.x, this.sparkMesh.position.y, PLACES.spark.z);
+      this.sfx('spark');
       this.quest.onSparkPicked();
     }
     if (this.chiefTalkIn > 0) {
@@ -381,8 +538,9 @@ export class Game {
   step(dt = STEP) {
     const i = this.input;
     if (i.wasPressed('Escape')) this.cancel();
+    if (i.wasPressed('KeyM')) this.toggleMute();
     if (i.wasPressed('KeyE')) this.interact();
-    if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open) this.inventory.toggle();
+    if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open && !this.menus.pauseOpen) { this.inventory.toggle(); this.sfx('click'); }
     if (this.paused) { i.endFrame(); return; }
     this.rig.look(i.mouseDX, i.mouseDY);
     if (i.isDown('ArrowLeft')) this.rig.look(-400 * dt, 0);
@@ -390,11 +548,18 @@ export class Game {
     i.mouseDX = 0; i.mouseDY = 0;
     const forward = (i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0);
     const right = (i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0);
+    this.wasGrounded = this.hero.grounded;
     this.hero.update(dt, { forward, right, jump: i.isDown('Space') }, this.rig.yaw);
+    if (this.wasGrounded && !this.hero.grounded && this.hero.vy > 0) this.events.emit('jumped', {});
+    if (this.tutorial.active) this.tutorial.onMove(this.hero.x, this.hero.z);
     this.weapons.update(dt);
     if (!this.hero.stunned) {
       if (i.isDown('Mouse0')) this.attack();
-      for (let n = 1; n <= 6; n++) if (i.wasPressed('Digit' + n)) this.abilities.useKey(n);
+      for (let n = 1; n <= 6; n++) if (i.wasPressed('Digit' + n)) {
+        const r = this.abilities.useKey(n);
+        if (r.ok) this.events.emit('abilityUsed', { letter: r.letter });
+        else if (r.reason === 'cooldown') this.sfx('nope');
+      }
     }
     this.abilities.update(dt);
     for (const t of this.targets) {
@@ -413,6 +578,7 @@ export class Game {
       pk.p.age += dt;
       if (Math.hypot(pk.p.x - this.hero.x, pk.p.z - this.hero.z) <= PICKUP_RADIUS) {
         this.coins += pk.p.value;
+        this.sfx('coin');
         this.effects.damageNumber(pk.p.x, 2, pk.p.z, '+' + pk.p.value, '#f5b81b');
         pk.p.value = 0; pk.p.age = -1;
         this.scene.remove(pk.mesh);
@@ -420,6 +586,16 @@ export class Game {
     }
     this.pickups = this.pickups.filter((pk) => pk.p.age >= 0);
     this.stepQuestWorld(dt);
+    // saving, play time, the lesson
+    this.playTime += dt;
+    this.autosaveT += dt;
+    if (this.autosaveT >= 60 || this.quest.step !== this.lastStep) { this.lastStep = this.quest.step; this.saveGame(); }
+    if (this.tutorial.active && !this.tutorialDone && this.tutorial.complete) {
+      this.tutorialDone = true;
+      this.hud.toast('Lesson done! Chief Arok has a job for you.');
+      this.sfx('quest');
+      this.saveGame();
+    }
     if (this.hero.hp <= 0) this.defeat();
     this.effects.update(dt, this.hero, this.time);
     this.land.update(this.time);
@@ -460,6 +636,7 @@ export class Game {
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     this.marker.setTarget(obj.target);
     this.marker.update(this.time, h.x, h.z);
+    this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null);
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
@@ -511,6 +688,13 @@ export class Game {
       trex: this.trex ? { hp: this.trex.hp, maxHp: this.trex.maxHp, phase: this.trex.phase, x: this.trex.x, z: this.trex.z, dead: this.trex.dead, roared: this.trex.roared } : null,
       aba: (() => { const a = this.npcs.find((n) => n.id === 'aba')!; return { x: a.x, z: a.z }; })(),
       stunned: this.hero.stunned,
+      muted: this.sounds.muted,
+      paused: this.paused,
+      pauseOpen: this.menus.pauseOpen,
+      playTime: this.playTime,
+      tutorial: { active: this.tutorial.active, done: this.tutorialDone, tasks: this.tutorial.tasks },
+      introPending: this.introPending,
+      sounds: { played: this.sounds.log.filter((e) => e.played).map((e) => e.name), suppressed: this.sounds.log.filter((e) => !e.played).map((e) => e.name) },
       fireLit: this.quest.state.fireLit,
       npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, z: n.z })),
       dialogue: { open: this.dialogue.open, speaker: this.dialogue.speaker, line: this.dialogue.currentLine },

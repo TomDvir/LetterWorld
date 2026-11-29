@@ -1,0 +1,74 @@
+import type { QuestState } from '../quests/questEngine';
+
+export const SAVE_KEY = 'letterworld.save.v1';
+export const MUTE_KEY = 'letterworld.muted';
+const SLOT_NAMES = ['belly', 'head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'] as const;
+
+export interface SaveData {
+  version: 1;
+  savedAt: number;
+  startLetter: string;
+  owned: string[];
+  slots: Record<(typeof SLOT_NAMES)[number], string | null>;
+  weapons: { owned: string[]; held: string };
+  coins: number;
+  parts: Record<string, number>;
+  quest: QuestState;
+  questCompleted: boolean;
+  hero: { x: number; z: number; hp: number };
+  aba: { x: number; z: number };
+  defeated: { i: number; respawnIn: number }[];
+  tutorialDone: boolean;
+  muted: boolean;
+  playTime: number;
+  defeats: number;
+}
+
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length < 40;
+const strList = (v: unknown): string[] | null => (Array.isArray(v) && v.every(isStr) ? (v as string[]) : null);
+
+/** Reads and checks save text. Returns null for anything that is not a valid version 1 save (never throws). */
+export function parseSave(text: string | null): SaveData | null {
+  if (!text) return null;
+  let d: any;
+  try { d = JSON.parse(text); } catch { return null; }
+  if (!d || typeof d !== 'object' || d.version !== 1) return null;
+  const owned = strList(d.owned), wOwned = strList(d.weapons?.owned);
+  if (!isStr(d.startLetter) || !owned || !wOwned || !isStr(d.weapons?.held) || !wOwned.includes(d.weapons.held)) return null;
+  if (!isNum(d.coins) || d.coins < 0 || !isNum(d.hero?.x) || !isNum(d.hero?.z) || !isNum(d.hero?.hp)) return null;
+  if (!d.slots || typeof d.slots !== 'object') return null;
+  const slots: any = {};
+  for (const s of SLOT_NAMES) {
+    const v = d.slots[s];
+    if (v !== null && !isStr(v)) return null;
+    slots[s] = v ?? null;
+  }
+  const q = d.quest;
+  if (!q || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.meat) || !isNum(q.catsKilled)) return null;
+  for (const k of ['abaRescued', 'abaHome', 'hasSpark', 'trexDead', 'fireLit']) if (typeof q[k] !== 'boolean') return null;
+  const parts: Record<string, number> = {};
+  if (d.parts && typeof d.parts === 'object') for (const [k, v] of Object.entries(d.parts)) if (isNum(v) && v > 0) parts[k] = Math.floor(v as number);
+  const defeated = Array.isArray(d.defeated) ? d.defeated.filter((e: any) => Number.isInteger(e?.i) && isNum(e?.respawnIn)) : [];
+  return {
+    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, startLetter: d.startLetter, owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
+    coins: Math.floor(d.coins), parts,
+    quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
+    questCompleted: !!d.questCompleted,
+    hero: { x: d.hero.x, z: d.hero.z, hp: d.hero.hp },
+    aba: isNum(d.aba?.x) && isNum(d.aba?.z) ? { x: d.aba.x, z: d.aba.z } : { x: -45, z: 146 },
+    defeated, tutorialDone: !!d.tutorialDone, muted: !!d.muted, playTime: isNum(d.playTime) ? d.playTime : 0, defeats: isNum(d.defeats) ? d.defeats : 0,
+  };
+}
+
+// ----- browser storage (every access is protected: private windows can refuse it) -----
+export function readSave(): SaveData | null {
+  try { return parseSave(localStorage.getItem(SAVE_KEY)); } catch { return null; }
+}
+export function writeSave(d: SaveData): boolean {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); return true; } catch { return false; }
+}
+export function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch { /* nothing to do */ } }
+export const hasSave = () => readSave() !== null;
+export function readMuted(): boolean { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; } }
+export function writeMuted(m: boolean) { try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch { /* nothing to do */ } }

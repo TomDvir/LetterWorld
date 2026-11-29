@@ -1,8 +1,11 @@
+import '@fontsource/lilita-one/latin-400.css';
 import * as THREE from 'three';
 import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff?url';
 import { LETTERS, buildLetter, parseFont } from './gfx/letterMesh';
 import { Game } from './game';
 import { installTestApi } from './debug/testApi';
+import { Menus } from './ui/menus';
+import { clearSave, readSave, type SaveData } from './core/save';
 
 const PALETTE = [0xe8452c, 0x2f6fed, 0x18a374, 0x8a4fe0, 0xf5b81b, 0xe86fa6, 0x4aa8ff, 0xc9583a];
 
@@ -36,17 +39,42 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const debug = params.get('debug');
   if (debug !== 'letters') {
-    const start = (params.get('start') ?? 'A').toUpperCase();
-    const game = new Game(renderer, font, ['A', 'C', 'Z'].includes(start) ? start : 'A');
-    if (params.get('empty') !== '1') game.spawnDefaultEnemies();
-    installTestApi(game);
-    renderer.setAnimationLoop(() => game.frame());
-    const hint = document.createElement('div');
-    hint.id = 'hint';
-    hint.textContent = 'Click to look around. W A S D to walk, Space to jump, I for your letters. Esc frees the mouse.';
-    hint.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
-    document.body.appendChild(hint);
-    document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
+    const menus = new Menus();
+    const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+
+    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean) => {
+      menus.showLoading();
+      await nextFrame(); await nextFrame(); // let the loading text show before the world is built
+      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies });
+      menus.hideTitle();
+      installTestApi(game);
+      renderer.setAnimationLoop(() => game.frame());
+      const hint = document.createElement('div');
+      hint.id = 'hint';
+      hint.textContent = 'Click to look around. W A S D to walk, Space to jump, I for your letters. Esc pauses.';
+      hint.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
+      document.body.appendChild(hint);
+      document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
+      if (tutorial) game.startIntro();
+    };
+
+    // Test and debug links (?start=A, ?empty=1) go straight into the game. Everyone else sees the title screen.
+    if (params.has('start') || params.has('empty')) {
+      const start = (params.get('start') ?? 'A').toUpperCase();
+      await begin(['A', 'C', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1');
+      return;
+    }
+    const showTitle = () => {
+      const saved = readSave();
+      menus.hidePick();
+      menus.showTitle(saved !== null, {
+        onNew: () => menus.showLetterPick((letter) => { clearSave(); void begin(letter, true, null, true); }, () => { menus.hidePick(); showTitle(); }),
+        onContinue: () => { const s = readSave(); if (s) void begin(s.startLetter, false, s, true); },
+      });
+    };
+    menus.hidePick();
+    showTitle();
+    window.__lw = { ready: false, menu: true };
     return;
   }
   const only = (params.get('letters') ?? '').toUpperCase();
