@@ -21,7 +21,7 @@ Last updated: M0 to M10 finished and pushed. Version 1 is complete and waiting f
 None yet.
 
 ## Notes for the next session
-- Version 1 is done. Next: the owner turns on GitHub Pages (see `README.md`), plays it, and reports what is confusing, boring, ugly or broken in plain words. Turn that feedback into tasks. After that, add the next land (see the end of `README.md`).
+- The owner played version 1 (round 1, see `FEEDBACK.md`): speed is fine, the fights are too hard, Aba's funny talk was the best part. NEXT TASK: make the fights easier, then write more funny talk. (Older note: the owner turns on GitHub Pages (see `README.md`), plays it, and reports what is confusing, boring, ugly or broken in plain words. Turn that feedback into tasks. After that, add the next land (see the end of `README.md`).
 - Commands: `npm test` (unit), `npm run build` (type check + build to `docs/`), `npm run e2e` (browser tests; needs a build first; uses Chromium at `/opt/pw-browsers/chromium`).
 - Letter debug page: `?debug=letters` (add `&still=1` to freeze, `&letters=ACZ` to show only some).
 - Test API `window.__lw` has: `ready`, `state()`, `teleport(x,z)`, `advance(seconds)`, `setKey(code,bool)`, `setCamera(yaw,pitch)`, `fps()`, `giveLetter(l)`, `equip(slot,l)`, `unequip(slot)`. `state()` also returns `equipment`, `active` (letters whose ability is on), `visual` (letter per slot), `inventoryOpen`. Grow it as the spec says.

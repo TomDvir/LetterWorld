@@ -39,3 +39,4 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 33 | Sound | Simple generated sound: short sound effects and a looping drum-and-flute tune made with code. Mute button everywhere. |
 | 34 | Body look | Each equipped part keeps its own letter shape and colour (head, arms, legs) joined to the belly letter. |
 | 35 | Definition of done (first version) | Both: agents run an automatic browser checklist (walk, equip A, each ability, all 5 quests, beat T-Rex, save and reload) and everything must pass; then the owner plays it and gives feedback before it counts as done. |
+| 36 | After the first playtest | Fights are too hard (animals too fast or too many). Make them easier first, then write more funny talk for the people. See `FEEDBACK.md`. |
