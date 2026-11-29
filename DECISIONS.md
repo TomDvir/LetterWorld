@@ -13,3 +13,6 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 7 | Violence | Cartoon, no blood. Enemies get knocked back, spin and vanish with a poof. Target age 9+. |
 | 8 | World timeline | Time advances through the alphabet. A = most ancient, Z = most modern. Special lands (!, ?, Pirates, Space) sit in between. This replaces the earlier draft where A was a Viking land and B was modern. |
 | 9 | Land of A | Caveman world, 10,000 BC: caves, dinosaurs, clubs and stone-tipped spears. People are letter A in animal skins. |
+| 10 | Land of A storyline | "Hunt and fire": the tribe's fire went out. Hunt for food, fetch a spark from a volcano, fight a dinosaur boss, the chief gives the letter A. |
+| 11 | Starting letter | The player picks any available letter at the start. It becomes the belly and gives its ability right away. |
+| 12 | Start-letter rule | The start letter does NOT count as winning that letter. To own it as a spare part (head, arms, legs) the player still finishes that land's storyline. |
