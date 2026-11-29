@@ -3,6 +3,7 @@ import { heightAt } from '../world/terrain';
 export const WALK_SPEED = 6;
 export const GRAVITY = 20;
 export const JUMP_HEIGHT = 1.5;
+export const SHIELD_REDUCTION = 0.9;
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 
 export interface MoveInput {
@@ -18,9 +19,19 @@ export class HeroBody {
   yaw = 0; // direction the hero faces (radians, 0 = looking toward -z)
   grounded = true;
   moving = false;
+  maxHp = 100;
+  hp = 100;
+  shieldTime = 0;
 
   constructor(x = 0, z = 0) {
     this.x = x; this.z = z; this.y = heightAt(x, z);
+  }
+
+  /** Damage is cut by 90% while the Roman shield wall is up. Returns the damage actually taken. */
+  takeDamage(n: number): number {
+    const dealt = this.shieldTime > 0 ? n * (1 - SHIELD_REDUCTION) : n;
+    this.hp = Math.max(0, this.hp - dealt);
+    return dealt;
   }
 
   teleport(x: number, z: number) {
@@ -29,6 +40,7 @@ export class HeroBody {
 
   /** camYaw: camera yaw so that W moves away from the camera. */
   update(dt: number, inp: MoveInput, camYaw: number) {
+    this.shieldTime = Math.max(0, this.shieldTime - dt);
     let fx = inp.forward, rx = inp.right;
     const len = Math.hypot(fx, rx);
     this.moving = len > 0;

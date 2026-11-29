@@ -1,0 +1,21 @@
+{
+ "stone_smash": {
+  "radius": 6,
+  "stun": 3,
+  "damage": 10
+ },
+ "shield_wall": {
+  "duration": 5,
+  "reduction": 0.9
+ },
+ "zap_drone": {
+  "duration": 8,
+  "range": 15,
+  "damage": 8,
+  "interval": 1
+ },
+ "space": {
+  "radius": 10,
+  "implemented": false
+ }
+}

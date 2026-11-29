@@ -43,7 +43,7 @@ async function start() {
     const hint = document.createElement('div');
     hint.id = 'hint';
     hint.textContent = 'Click to look around. W A S D to walk, Space to jump, I for your letters. Esc frees the mouse.';
-    hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
+    hint.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
     document.body.appendChild(hint);
     document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
     return;

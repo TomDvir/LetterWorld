@@ -3,7 +3,8 @@
   "color": 15222060,
   "ability": {
    "name": "Stone Smash",
-   "cooldown": 20
+   "cooldown": 20,
+   "id": "stone_smash"
   },
   "startable": true
  },
@@ -15,7 +16,8 @@
   "color": 1614708,
   "ability": {
    "name": "Roman Shield Wall",
-   "cooldown": 25
+   "cooldown": 25,
+   "id": "shield_wall"
   },
   "startable": true
  },
@@ -83,7 +85,8 @@
   "color": 4892927,
   "ability": {
    "name": "Give me space!",
-   "cooldown": 45
+   "cooldown": 45,
+   "id": "space"
   }
  },
  "T": {
@@ -114,7 +117,8 @@
   "color": 16103451,
   "ability": {
    "name": "Zap Drone",
-   "cooldown": 30
+   "cooldown": 30,
+   "id": "zap_drone"
   },
   "startable": true
  },
