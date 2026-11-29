@@ -34,3 +34,5 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 28 | Economy | Defeated animals drop a few Lettercoin, quests pay bigger rewards, animal parts can be sold to Anka the shopkeeper. Starting prices: club 10, stone spear 25, sling 30, stone axe 40. |
 | 29 | Ability cooldowns | Each equipped letter has its own cooldown timer, shown as an icon on screen. More powerful letters have longer cooldowns. A = 20s, C = 25s, Z = 30s, Space = 45s. |
 | 30 | Ability power by slot | Full power in every slot (belly, head, arms, legs). Equipped means it works; in the inventory only means it does nothing. |
+| 31 | Other letters in first version | C, Z (and S) appear only as starting-letter choices (C and Z). The player can win only the letter A in the first version. Their lands come in later versions. |
+| 32 | Opening | Title screen, then a letter-pick screen (A, C or Z). The hero wakes up by the tribe's campfire and Alo the hunter teaches the controls in a short tutorial. |
