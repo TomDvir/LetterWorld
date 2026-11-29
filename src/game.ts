@@ -22,11 +22,15 @@ import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
 import { Shop } from './shop/shop';
 import { addCollider } from './world/colliders';
+import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
+import { Trex } from './combat/boss';
+import { QuestMarker } from './gfx/questMarker';
+import { ARENA } from './world/terrain';
 import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
+import { CAMPFIRE, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
 import { heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 
@@ -68,9 +72,16 @@ export class Game {
   dialogue = new DialogueBox();
   shop: Shop;
   shopUi: ShopUI;
-  /** 0 = quest not started, 1 to 5 = current step, 6 = finished. The quest engine (M8) sets this. */
-  questStep = 0;
+  quest!: QuestEngine;
+  marker = new QuestMarker();
+  trex: Trex | null = null;
+  sparkMesh = new THREE.Group();
+  /** Seconds until the chief speaks after the fire is lit (0 = nothing waiting). */
+  private chiefTalkIn = 0;
   talkingTo: Npc | null = null;
+  /** 0 = quest not started, 1 to 5 = current step, 6 = finished. */
+  get questStep() { return this.quest.step; }
+  set questStep(n: number) { this.quest.jumpTo(n); if (n === 5) this.spawnTrex(); this.land.setFireLit(n >= 6); }
   zoneId = '';
   heroMesh: THREE.Group;
   weaponPivot = new THREE.Group();
@@ -108,7 +119,7 @@ export class Game {
       const v = new NpcView(font, n);
       this.npcViews.push(v);
       this.scene.add(v.root);
-      addCollider(n.x, n.z, 0.8 * n.scale);
+      if (n.id !== 'aba') addCollider(n.x, n.z, 0.8 * n.scale); // Aba walks around, so she has no fixed obstacle
     }
     this.abilities = new AbilityManager(this.equipment, {
       hero: this.hero,
@@ -116,6 +127,24 @@ export class Game {
       fx: (e) => this.effects.handle(e, this.hero),
     });
     this.hero.onDamage = (n) => this.effects.damageNumber(this.hero.x, this.hero.y + 3.2, this.hero.z, `-${Math.round(n)}`, '#ff6a50');
+    this.quest = new QuestEngine({
+      giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
+      giveLetter: (l) => this.giveLetter(l),
+      spawnTrex: () => this.spawnTrex(),
+      lightFire: () => { this.land.setFireLit(true); this.effects.confetti(CAMPFIRE.x, 2, CAMPFIRE.z); this.chiefTalkIn = 1.2; this.hud.toast('The fire burns again!'); this.events.emit('fireLit', {}); },
+      celebrate: (t) => { this.hud.celebrate(t, 'A'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('letterWon', { letter: 'A' }); },
+      message: (t) => this.hud.toast(t),
+    });
+    this.events.on('enemyKilled', (e) => this.quest.onEnemyKilled(e.type));
+    this.events.on('talkFinished', (e) => this.quest.onTalkEnded(e.id));
+    this.events.on('heroDefeated', () => this.trex?.resetFight());
+    // the Spark: a glowing ball in the crater of Fire Mountain
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd23a }));
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff8a2e, transparent: true, opacity: 0.35, depthWrite: false }));
+    this.sparkMesh.add(core, halo);
+    this.sparkMesh.position.set(PLACES.spark.x, heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6, PLACES.spark.z);
+    this.sparkMesh.visible = false;
+    this.scene.add(this.sparkMesh, this.marker.group);
     this.scene.add(this.heroMesh, this.shadow);
     this.input.attach(renderer.domElement);
     this.resize();
@@ -144,23 +173,31 @@ export class Game {
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
     const d = npc.dialogueFor(this.questStep);
+    const lines = this.quest.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
     this.talkingTo = npc;
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
-    this.dialogue.start(npc.name, d.lines, choices, (id) => {
+    this.dialogue.start(npc.name, lines, choices, (id) => {
       this.dialogue.close();
       if (id === 'shop') this.shopUi.setOpen(true);
-      else this.endTalk();
+      else this.endTalk(true);
     });
     this.events.emit('talked', { id: npc.id });
   }
-  private endTalk() { const n = this.talkingTo; this.talkingTo = null; if (n) this.events.emit('talkEnded', { id: n.id }); }
-  closeShop() { this.shopUi.setOpen(false); this.endTalk(); }
+  /** `finished` = the person said everything (not just closed with Esc). Promises of the quest are kept only then. */
+  private endTalk(finished: boolean) {
+    const n = this.talkingTo; this.talkingTo = null;
+    if (!n) return;
+    this.events.emit('talkEnded', { id: n.id });
+    if (finished) this.events.emit('talkFinished', { id: n.id });
+  }
+  closeShop() { this.shopUi.setOpen(false); this.endTalk(true); }
 
   /** The E key. */
   interact() {
     if (this.shopUi.open) return;
-    if (this.dialogue.open) { if (!this.dialogue.advance()) this.endTalk(); return; }
+    if (this.dialogue.open) { if (!this.dialogue.advance()) this.endTalk(true); return; }
     if (this.inventory.open) return;
+    if (this.quest.canLightFire() && Math.hypot(this.hero.x - CAMPFIRE.x, this.hero.z - CAMPFIRE.z) <= FIRE_RADIUS) { this.quest.lightFire(); return; }
     const n = nearestTalkable(this.npcs, this.hero.x, this.hero.z);
     if (n) this.talk(n);
   }
@@ -168,7 +205,7 @@ export class Game {
   /** Escape: close whatever is open. */
   cancel() {
     if (this.shopUi.open) this.closeShop();
-    else if (this.dialogue.open) { this.dialogue.close(); this.endTalk(); }
+    else if (this.dialogue.open) { this.dialogue.close(); this.endTalk(false); }
     else if (this.inventory.open) this.inventory.setOpen(false);
   }
 
@@ -218,14 +255,30 @@ export class Game {
     return t.id;
   }
 
-  spawnEnemy(type: EnemyType, x: number, z: number) {
-    const e = new Enemy(type, x, z);
+  spawnEnemy(type: EnemyType, x: number, z: number) { return this.addEnemy(new Enemy(type, x, z)).id; }
+
+  private addEnemy<T extends Enemy>(e: T): T {
     const v = new EnemyView(e);
     v.addTo(this.scene);
     this.enemyViews.push(v);
     this.registerTarget(e);
-    return e.id;
+    return e;
   }
+
+  /** The boss appears in the arena when the quest reaches step 5. */
+  spawnTrex() {
+    if (this.trex) return this.trex;
+    const t = this.addEnemy(new Trex(ARENA.x, ARENA.z));
+    t.onStompStart = (x, z, r) => this.effects.telegraphRing(x, z, r, 1.0);
+    t.onStompHit = (x, z, r) => { this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, 'STOMP!', '#ff6a50'); };
+    t.onRoar = () => this.effects.damageNumber(t.x, 10, t.z, 'ROAR!', '#ffe27a');
+    t.onSummon = (type, x, z) => { const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; this.effects.poof(x, 0, z); };
+    this.trex = t;
+    this.poofAt(ARENA.x, 0, ARENA.z);
+    this.hud.toast('A T-Rex stomps into the arena!');
+    return t;
+  }
+  private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
     SPAWNS.forEach(([t, x, z]) => this.spawnEnemy(t, x, z));
@@ -271,11 +324,13 @@ export class Game {
     e.deathHandled = true;
     this.effects.poof(e.x, e.flyY, e.z);
     const value = e.dropCoins(this.rng);
+    if (value > 0) {
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 14).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: 0xf5b81b, emissive: new THREE.Color(0x553d00) }));
     mesh.position.set(e.x, 0.7, e.z);
     this.scene.add(mesh);
     this.pickups.push({ p: new Pickup(e.x, e.z, value), mesh });
-    if (this.rng.next() < PART_CHANCE) {
+    }
+    if (e.cfg.part && this.rng.next() < PART_CHANCE) {
       const part = e.cfg.part;
       this.parts[part] = (this.parts[part] ?? 0) + 1;
       this.effects.damageNumber(e.x, 3.2, e.z, '+' + part.replace('_', ' '), '#ffe27a');
@@ -295,6 +350,33 @@ export class Game {
     this.events.emit('heroDefeated', {});
   }
 
+  // ---------- quest in the world ----------
+  /** Aba following the hero, the Spark, the chief's words after the fire is lit. */
+  private stepQuestWorld(dt: number) {
+    const q = this.quest.state;
+    const h = this.hero;
+    const aba = this.npcs.find((n) => n.id === 'aba')!;
+    const walkTo = (tx: number, tz: number, stop: number) => {
+      const dx = tx - aba.x, dz = tz - aba.z, d = Math.hypot(dx, dz);
+      if (d > stop) { aba.x += (dx / d) * 7 * dt; aba.z += (dz / d) * 7 * dt; }
+      return d;
+    };
+    if (q.abaRescued && !q.abaHome) {
+      walkTo(h.x, h.z, 2.6); // follows the hero
+      if (Math.hypot(aba.x - CAMPFIRE.x, aba.z - CAMPFIRE.z) <= SAFE_RADIUS - 10) this.quest.onAbaHome();
+    } else if (q.abaHome && this.quest.step >= 3) {
+      walkTo(ABA_HOME.x, ABA_HOME.z, 0.3); // goes to wait next to the chief
+    }
+    if (this.quest.step === 4 && !q.hasSpark && Math.hypot(h.x - PLACES.spark.x, h.z - PLACES.spark.z) <= SPARK_RADIUS) {
+      this.effects.confetti(PLACES.spark.x, this.sparkMesh.position.y, PLACES.spark.z);
+      this.quest.onSparkPicked();
+    }
+    if (this.chiefTalkIn > 0) {
+      this.chiefTalkIn -= dt;
+      if (this.chiefTalkIn <= 0 && !this.paused) this.talk(this.npcs.find((n) => n.id === 'arok')!);
+    }
+  }
+
   // ---------- simulation ----------
   step(dt = STEP) {
     const i = this.input;
@@ -310,8 +392,10 @@ export class Game {
     const right = (i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0);
     this.hero.update(dt, { forward, right, jump: i.isDown('Space') }, this.rig.yaw);
     this.weapons.update(dt);
-    if (i.isDown('Mouse0')) this.attack();
-    for (let n = 1; n <= 6; n++) if (i.wasPressed('Digit' + n)) this.abilities.useKey(n);
+    if (!this.hero.stunned) {
+      if (i.isDown('Mouse0')) this.attack();
+      for (let n = 1; n <= 6; n++) if (i.wasPressed('Digit' + n)) this.abilities.useKey(n);
+    }
     this.abilities.update(dt);
     for (const t of this.targets) {
       if (t instanceof Enemy) t.update(dt, this.hero, this.rng); else t.update(dt);
@@ -335,6 +419,7 @@ export class Game {
       }
     }
     this.pickups = this.pickups.filter((pk) => pk.p.age >= 0);
+    this.stepQuestWorld(dt);
     if (this.hero.hp <= 0) this.defeat();
     this.effects.update(dt, this.hero, this.time);
     this.land.update(this.time);
@@ -368,7 +453,18 @@ export class Game {
     this.views.forEach((v) => v.sync(this.time));
     this.npcViews.forEach((v) => v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)));
     const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
-    this.hud.setPrompt(near ? `E  Talk to ${near.name}` : null);
+    const atFire = !this.paused && this.quest.canLightFire() && Math.hypot(h.x - CAMPFIRE.x, h.z - CAMPFIRE.z) <= FIRE_RADIUS;
+    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : null);
+    // quest log, marker, Spark, boss bar
+    const obj = this.quest.objective();
+    this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
+    this.marker.setTarget(obj.target);
+    this.marker.update(this.time, h.x, h.z);
+    this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
+    this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
+    this.sparkMesh.rotation.y = this.time * 2;
+    const tx = this.trex;
+    this.hud.setBoss(tx && !tx.dead && Math.hypot(tx.x - h.x, tx.z - h.z) < 50 ? 'T-Rex' : null, tx ? tx.hp / tx.maxHp : 1);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
@@ -411,6 +507,11 @@ export class Game {
       defeats: this.defeats,
       zone: this.zoneId,
       questStep: this.questStep,
+      quest: { ...this.quest.state, completed: this.quest.completed, objective: this.quest.objective().text },
+      trex: this.trex ? { hp: this.trex.hp, maxHp: this.trex.maxHp, phase: this.trex.phase, x: this.trex.x, z: this.trex.z, dead: this.trex.dead, roared: this.trex.roared } : null,
+      aba: (() => { const a = this.npcs.find((n) => n.id === 'aba')!; return { x: a.x, z: a.z }; })(),
+      stunned: this.hero.stunned,
+      fireLit: this.quest.state.fireLit,
       npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, z: n.z })),
       dialogue: { open: this.dialogue.open, speaker: this.dialogue.speaker, line: this.dialogue.currentLine },
       shopOpen: this.shopUi.open,

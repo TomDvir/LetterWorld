@@ -12,6 +12,12 @@ export class Hud {
   info = document.createElement('div');
   zoneEl = document.createElement('div');
   promptEl = document.createElement('div');
+  questEl = document.createElement('div');
+  toastEl = document.createElement('div');
+  bossEl = document.createElement('div');
+  celebrateEl = document.createElement('div');
+  private toastTimer = 0 as unknown as number;
+  private celebrateTimer = 0 as unknown as number;
   private zoneTimer = 0 as unknown as number;
 
   constructor() {
@@ -43,7 +49,43 @@ export class Hud {
     this.zoneEl.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #1f2433;paint-order:stroke fill;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s;text-align:center;letter-spacing:.02em';
     this.promptEl.id = 'prompt';
     this.promptEl.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:18px;font-weight:800;color:#1f2433;background:#fffdf6ee;border:3px solid #1f2433;border-radius:999px;padding:4px 18px;pointer-events:none;z-index:6;display:none';
-    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl);
+    this.questEl.id = 'quest';
+    this.questEl.style.cssText = 'position:fixed;left:12px;top:44px;max-width:300px;font-family:system-ui,sans-serif;pointer-events:none;z-index:5;background:#fffdf6dd;border:3px solid #1f2433;border-radius:14px;padding:6px 12px;color:#1f2433';
+    this.toastEl.id = 'toast';
+    this.toastEl.style.cssText = 'position:fixed;left:50%;top:120px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:20px;font-weight:800;color:#1f2433;background:#ffe27a;border:3px solid #1f2433;border-radius:999px;padding:6px 20px;pointer-events:none;z-index:7;opacity:0;transition:opacity .3s;text-align:center';
+    this.bossEl.id = 'boss';
+    this.bossEl.style.cssText = 'position:fixed;left:50%;top:170px;transform:translateX(-50%);width:min(420px,70vw);font-family:system-ui,sans-serif;pointer-events:none;z-index:5;display:none;text-align:center;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #1f2433;paint-order:stroke fill;font-size:20px';
+    this.bossEl.innerHTML = '<div id="boss-name">T-Rex</div><div style="height:16px;border:3px solid #1f2433;border-radius:9px;background:#fffdf6dd;overflow:hidden;margin-top:2px"><div id="boss-fill" style="height:100%;width:100%;background:#e8452c"></div></div>';
+    this.celebrateEl.id = 'celebrate';
+    this.celebrateEl.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;pointer-events:none;z-index:9;text-align:center;font-family:system-ui,sans-serif';
+    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl, this.questEl, this.toastEl, this.bossEl, this.celebrateEl);
+  }
+
+  /** Quest log: what to do next and how far away it is. */
+  setQuest(title: string, text: string, label: string | null, dist: number | null) {
+    this.questEl.innerHTML = `<div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#c23a2b">${title}</div><div id="quest-text" style="font-size:15px;font-weight:700;line-height:1.3">${text}</div>${label && dist !== null ? `<div style="font-size:12px;color:#5b6275;margin-top:2px">${label} · ${Math.round(dist)} m</div>` : ''}`;
+  }
+
+  toast(text: string) {
+    this.toastEl.textContent = text;
+    this.toastEl.style.opacity = '1';
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => { this.toastEl.style.opacity = '0'; }, 3500);
+  }
+
+  setBoss(name: string | null, frac = 1) {
+    this.bossEl.style.display = name ? 'block' : 'none';
+    if (!name) return;
+    this.bossEl.querySelector('#boss-name')!.textContent = name;
+    (this.bossEl.querySelector('#boss-fill') as HTMLElement).style.width = `${Math.max(0, frac * 100)}%`;
+  }
+
+  /** Big celebration: a giant letter and a message. */
+  celebrate(text: string, letter = 'A') {
+    this.celebrateEl.innerHTML = `<div style="animation:pop .6s ease-out"><div style="font-size:min(46vh,340px);font-weight:900;line-height:1;color:#e8452c;-webkit-text-stroke:8px #1f2433;paint-order:stroke fill;font-family:'Lilita One',system-ui,sans-serif">${letter}</div><div style="font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:3px #1f2433;paint-order:stroke fill">${text}</div></div><style>@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}</style>`;
+    this.celebrateEl.style.display = 'grid';
+    clearTimeout(this.celebrateTimer);
+    this.celebrateTimer = window.setTimeout(() => { this.celebrateEl.style.display = 'none'; }, 4200);
   }
 
   /** "E  Talk to Anka" while standing near someone. */

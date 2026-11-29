@@ -67,6 +67,33 @@ export class Effects {
     this.add(sp, 0.9, (f, k) => { f.obj.position.y = y + k * 1.4; (((f.obj as THREE.Sprite).material) as THREE.Material).opacity = 1 - k * k; });
   }
 
+  /** A red warning ring on the ground that fills up before a big attack lands. */
+  telegraphRing(x: number, z: number, radius: number, seconds: number) {
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(radius, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a2e, transparent: true, opacity: 0.18, depthWrite: false }));
+    ring.position.set(x, 0.12, z);
+    const edge = new THREE.Mesh(new THREE.RingGeometry(radius - 0.35, radius, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a2e, transparent: true, opacity: 0.9, depthWrite: false }));
+    edge.position.set(x, 0.14, z);
+    const g = new THREE.Group(); g.add(ring, edge);
+    const fill = new THREE.Mesh(new THREE.CircleGeometry(radius, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff4a2e, transparent: true, opacity: 0.35, depthWrite: false }));
+    fill.position.set(x, 0.13, z); g.add(fill);
+    this.add(g, seconds, (f, k) => { fill.scale.setScalar(Math.max(0.02, k)); });
+  }
+
+  /** Colourful bits flying up when something wonderful happens. */
+  confetti(x: number, y: number, z: number) {
+    const cols = [0xe8452c, 0xf5b81b, 0x2f6fed, 0x18a374, 0xe86fa6, 0xffffff];
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2 * 3.1, sp = 2 + (i % 5) * 0.9;
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.14), new THREE.MeshBasicMaterial({ color: cols[i % cols.length], transparent: true }));
+      c.position.set(x, y, z);
+      this.add(c, 1.8, (f, k) => {
+        f.obj.position.set(x + Math.cos(a) * sp * k, y + Math.sin(k * Math.PI * 0.9) * 5 - k * k * 2, z + Math.sin(a) * sp * k);
+        f.obj.rotation.set(k * 14 + i, k * 9, k * 5);
+        ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * k;
+      });
+    }
+  }
+
   /** Cartoon poof when something is defeated. */
   poof(x: number, y: number, z: number) {
     for (let i = 0; i < 9; i++) {

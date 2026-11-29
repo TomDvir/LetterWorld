@@ -9,7 +9,7 @@ export interface HeroLike { x: number; z: number; hp: number; takeDamage(n: numb
 export const RESPAWN_SECONDS = 90;
 const LEASH = 35;
 
-type Phase = 'idle' | 'chase' | 'windup' | 'circle' | 'dash' | 'leap';
+export type Phase = 'idle' | 'chase' | 'windup' | 'circle' | 'dash' | 'leap' | 'stomp' | 'roar';
 
 /** An animal. Pure logic: moves, chases, attacks, drops, respawns. */
 export class Enemy extends Target {

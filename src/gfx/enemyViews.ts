@@ -58,6 +58,22 @@ function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs
     [-0.4, 0.1, 0.55].forEach((z) => { const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.08, 0.12), st); stripe.position.set(0, 1.55, z); root.add(stripe); });
     root.add(cone(0.1, 1.0, o, 0, 1.3, -1.2, -Math.PI / 2 + 0.6, 0));
     [[-0.4, 0.6], [0.4, 0.6], [-0.4, -0.6], [0.4, -0.6]].forEach(([x, z]) => { const l = leg(x, z, 0.55, st, 0.15); legs.push(l); root.add(l); });
+  } else if (type === 'trex') {
+    const g = mat(0x5aa84a), dk = mat(0x3d7a35), belly = mat(0xd9e8a0), tooth = mat(0xffffff), orange = mat(0xe8963c);
+    root.add(sphere(1.0, g, 0, 2.0, 0, 1, 1.05, 1.6), sphere(0.8, belly, 0, 1.7, 0.45, 0.8, 0.8, 1.3), sphere(0.6, g, 0, 2.9, 1.5, 1, 1.1, 1.2));
+    root.add(sphere(0.9, g, 0, 3.3, 2.3, 1, 0.9, 1.35));
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.28, 1.6), dk); jaw.position.set(0, 2.75, 2.45); root.add(jaw);
+    for (let i = 0; i < 6; i++) { [-1, 1].forEach((k) => root.add(cone(0.08, 0.3, tooth, k * 0.42, 2.95, 1.9 + i * 0.22, Math.PI, 0))); }
+    [-1, 1].forEach((k) => {
+      root.add(sphere(0.2, white(), k * 0.45, 3.75, 2.55), sphere(0.1, dark(), k * 0.45, 3.75, 2.72));
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.15), dk); brow.position.set(k * 0.45, 4.0, 2.6); brow.rotation.z = k * -0.4; root.add(brow);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.7, 6), g); arm.position.set(k * 0.75, 2.0, 1.7); arm.rotation.x = 0.8; root.add(arm);
+      const l = leg(k * 0.65, 0.2, 1.9, g, 0.38); legs.push(l); root.add(l);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 1.0), dk); foot.position.set(k * 0.65, 0.1, 0.5); root.add(foot);
+    });
+    root.add(cone(0.7, 4.0, g, 0, 1.9, -3.0, -Math.PI / 2 - 0.12, 0));
+    for (let i = 0; i < 6; i++) root.add(cone(0.18, 0.6 - i * 0.05, orange, 0, 3.0 - i * 0.18, 1.0 - i * 0.7));
+    root.scale.setScalar(2.1);
   } else {
     const teal = mat(0x2fb5a3), eye = mat(0xff7a59), wing = new THREE.MeshToonMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide });
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.1, 1.6, 10).rotateX(Math.PI / 2), teal);
@@ -91,9 +107,11 @@ export class EnemyView {
     this.root.add(this.model.root);
     this.model.root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshToonMaterial) this.mats.push(m); });
     this.stars = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
-    this.stars.position.y = 2.4; this.stars.visible = false;
+    this.stars.position.y = enemy.type === 'trex' ? 9 : 2.4; this.stars.visible = false;
+    if (enemy.type === 'trex') this.stars.scale.setScalar(3);
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     this.shadow.position.y = 0.03;
+    if (enemy.type === 'trex') this.shadow.scale.setScalar(3.2);
     this.root.add(this.stars);
   }
 
@@ -123,7 +141,8 @@ export class EnemyView {
     this.model.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(time * 14 + i * Math.PI * 0.5) * 0.5 : 0; });
     this.model.wings.forEach((w) => { w.rotation.z = (w.userData.k as number) * Math.sin(time * 50 + e.id) * 0.5; });
     // wind-up: lean back a little so the hit is readable
-    this.model.root.rotation.x = e.phase === 'windup' ? -0.25 : 0;
+    this.model.root.rotation.x = e.phase === 'windup' ? -0.25 : e.phase === 'stomp' ? 0.22 : e.phase === 'roar' ? -0.3 : 0;
+    if (e.type === 'trex') { const k = e.phase === 'roar' ? 1 + Math.sin(time * 30) * 0.03 : 1; this.model.root.scale.setScalar((e.dead ? this.model.root.scale.x : 2.1) * k); }
     this.stars.visible = e.stunned && !e.dead;
     this.stars.rotation.y = time * 8;
     const flash = e.hitFlash > 0 ? 0.6 : 0;

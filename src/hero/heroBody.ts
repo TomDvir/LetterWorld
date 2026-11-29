@@ -26,6 +26,7 @@ export class HeroBody {
   maxHp = 100;
   hp = 100;
   shieldTime = 0;
+  stunTimer = 0;   // cannot move, jump or fight while stunned
   hurtTimer = 0;   // short invulnerability after a hit
   combatTimer = 99; // seconds since the last fight
   onDamage?: (n: number) => void;
@@ -50,7 +51,15 @@ export class HeroBody {
   }
 
   /** camYaw: camera yaw so that W moves away from the camera. */
+  /** Height above the ground right now (about 0 when walking, more when jumping). */
+  get airHeight() { return this.y - heightAt(this.x, this.z); }
+
+  stun(seconds: number) { this.stunTimer = Math.max(this.stunTimer, seconds); }
+  get stunned() { return this.stunTimer > 0; }
+
   update(dt: number, inp: MoveInput, camYaw: number) {
+    this.stunTimer = Math.max(0, this.stunTimer - dt);
+    if (this.stunTimer > 0) inp = { forward: 0, right: 0, jump: false };
     this.shieldTime = Math.max(0, this.shieldTime - dt);
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     this.combatTimer += dt;

@@ -78,7 +78,7 @@ function hut(x: number, z: number, scale: number, wall: number, roof: number, do
   return g;
 }
 
-function campfire(): { group: THREE.Group; update: (t: number) => void } {
+function campfire(): { group: THREE.Group; update: (t: number) => void; setLit: (v: boolean) => void } {
   const g = new THREE.Group();
   const base = new THREE.Group();
   const stone = mat(0x9aa3b5);
@@ -103,7 +103,12 @@ function campfire(): { group: THREE.Group; update: (t: number) => void } {
   });
   g.position.set(CAMPFIRE.x, heightAt(CAMPFIRE.x, CAMPFIRE.z), CAMPFIRE.z);
   addCollider(CAMPFIRE.x, CAMPFIRE.z, 1.5);
-  return { group: g, update: (t) => flames.forEach((f) => { const k = 1 + Math.sin(t * 9 + f.userData.i * 2) * 0.12; f.scale.set(1, k, 1); f.position.y = (f.userData.base * k) / 2 + 0.2; }) };
+  // the fire starts out cold: ashes only, until the story lights it
+  const ash = new THREE.Mesh(new THREE.CircleGeometry(1.0, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a3330 }));
+  ash.position.y = 0.06; g.add(ash);
+  const setLit = (v: boolean) => { flames.forEach((f) => { f.visible = v; }); ash.visible = !v; };
+  setLit(false);
+  return { group: g, setLit, update: (t) => flames.forEach((f) => { const k = 1 + Math.sin(t * 9 + f.userData.i * 2) * 0.12; f.scale.set(1, k, 1); f.position.y = (f.userData.base * k) / 2 + 0.2; }) };
 }
 
 function totem(x: number, z: number, h: number): THREE.Group {
@@ -141,7 +146,7 @@ function bonesRibcage(x: number, z: number, rot: number, s = 1): THREE.Group {
   return g;
 }
 
-export interface LandA { group: THREE.Group; update: (time: number) => void; counts: { trees: number; rocks: number; huts: number } }
+export interface LandA { group: THREE.Group; update: (time: number) => void; setFireLit: (v: boolean) => void; counts: { trees: number; rocks: number; huts: number } }
 
 /** Builds the whole Land of A and registers the obstacles. */
 export function buildLandA(scene: THREE.Scene): LandA {
@@ -308,6 +313,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
   scene.add(group);
   return {
     group,
+    setFireLit: fire.setLit,
     counts: { trees: spots.length, rocks: rocks.length, huts },
     update: (t: number) => {
       fire.update(t);
