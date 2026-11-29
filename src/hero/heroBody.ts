@@ -1,0 +1,55 @@
+import { heightAt } from '../world/terrain';
+
+export const WALK_SPEED = 6;
+export const GRAVITY = 20;
+export const JUMP_HEIGHT = 1.5;
+export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
+
+export interface MoveInput {
+  forward: number; // -1..1 (W = +1)
+  right: number;   // -1..1 (D = +1)
+  jump: boolean;
+}
+
+/** Pure hero physics: no graphics, easy to test. */
+export class HeroBody {
+  x = 0; y = 0; z = 0;
+  vy = 0;
+  yaw = 0; // direction the hero faces (radians, 0 = looking toward -z)
+  grounded = true;
+  moving = false;
+
+  constructor(x = 0, z = 0) {
+    this.x = x; this.z = z; this.y = heightAt(x, z);
+  }
+
+  teleport(x: number, z: number) {
+    this.x = x; this.z = z; this.y = heightAt(x, z); this.vy = 0; this.grounded = true;
+  }
+
+  /** camYaw: camera yaw so that W moves away from the camera. */
+  update(dt: number, inp: MoveInput, camYaw: number) {
+    let fx = inp.forward, rx = inp.right;
+    const len = Math.hypot(fx, rx);
+    this.moving = len > 0;
+    if (len > 1) { fx /= len; rx /= len; }
+    // camera looks toward (-sin yaw, -cos yaw)
+    const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+    const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
+    const dx = fwdX * fx + rightX * rx;
+    const dz = fwdZ * fx + rightZ * rx;
+    if (this.moving) {
+      this.x += dx * WALK_SPEED * dt;
+      this.z += dz * WALK_SPEED * dt;
+      const target = Math.atan2(-dx, -dz);
+      let d = target - this.yaw;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      this.yaw += d * Math.min(1, dt * 14);
+    }
+    if (inp.jump && this.grounded) { this.vy = JUMP_SPEED; this.grounded = false; }
+    this.vy -= GRAVITY * dt;
+    this.y += this.vy * dt;
+    const ground = heightAt(this.x, this.z);
+    if (this.y <= ground) { this.y = ground; this.vy = 0; this.grounded = true; }
+  }
+}

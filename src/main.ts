@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff?url';
 import { LETTERS, buildLetter, parseFont } from './gfx/letterMesh';
+import { Game } from './game';
+import { installTestApi } from './debug/testApi';
 
 const PALETTE = [0xe8452c, 0x2f6fed, 0x18a374, 0x8a4fe0, 0xf5b81b, 0xe86fa6, 0x4aa8ff, 0xc9583a];
 
@@ -33,6 +35,18 @@ async function start() {
 
   const params = new URLSearchParams(location.search);
   const debug = params.get('debug');
+  if (debug !== 'letters') {
+    const game = new Game(renderer, font, 'A');
+    installTestApi(game);
+    renderer.setAnimationLoop(() => game.frame());
+    const hint = document.createElement('div');
+    hint.id = 'hint';
+    hint.textContent = 'Click to look around. W A S D to walk, Space to jump. Esc frees the mouse.';
+    hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
+    document.body.appendChild(hint);
+    document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
+    return;
+  }
   const only = (params.get('letters') ?? '').toUpperCase();
   const list = only ? only.split('').filter((c) => LETTERS.includes(c)) : LETTERS;
 

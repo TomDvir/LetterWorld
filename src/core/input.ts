@@ -1,0 +1,34 @@
+/** Keyboard and mouse state. Tests can also set keys directly. */
+export class Input {
+  private down = new Set<string>();
+  private pressed = new Set<string>();
+  mouseDX = 0;
+  mouseDY = 0;
+  locked = false;
+
+  attach(el: HTMLElement) {
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      this.setKey(e.code, true);
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    });
+    window.addEventListener('keyup', (e) => this.setKey(e.code, false));
+    window.addEventListener('blur', () => this.down.clear());
+    el.addEventListener('click', () => { if (!this.locked) el.requestPointerLock?.(); });
+    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; });
+    window.addEventListener('mousemove', (e) => {
+      if (!this.locked) return;
+      this.mouseDX += e.movementX;
+      this.mouseDY += e.movementY;
+    });
+  }
+
+  setKey(code: string, isDown: boolean) {
+    if (isDown && !this.down.has(code)) this.pressed.add(code);
+    if (isDown) this.down.add(code); else this.down.delete(code);
+  }
+  isDown(code: string) { return this.down.has(code); }
+  /** True once per key press. */
+  wasPressed(code: string) { return this.pressed.has(code); }
+  endFrame() { this.pressed.clear(); this.mouseDX = 0; this.mouseDY = 0; }
+}

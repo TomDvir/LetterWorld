@@ -1,0 +1,15 @@
+import type { Game } from '../game';
+
+/** window.__lw: lets automatic tests look at and steer the game. */
+export function installTestApi(game: Game, extra: Record<string, unknown> = {}) {
+  (window as any).__lw = {
+    ready: true,
+    state: () => game.state(),
+    teleport: (x: number, z: number) => { game.hero.teleport(x, z); game.syncVisuals(); },
+    advance: (s: number) => game.advance(s),
+    setCamera: (yaw: number, pitch: number) => { game.rig.yaw = yaw; game.rig.pitch = pitch; game.syncVisuals(); },
+    setKey: (code: string, down: boolean) => game.input.setKey(code, down),
+    fps: () => game.fpsValue,
+    ...extra,
+  };
+}
