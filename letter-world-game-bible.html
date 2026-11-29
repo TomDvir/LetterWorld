@@ -1,0 +1,436 @@
+<title>Letter World Game Bible</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter nav on top, then one long scroll of chapters; each chapter = text column + picture. */
+:root{
+  --bg:#fbf7ee; --panel:#ffffff; --fg:#1f2433; --muted:#5b6275; --line:#e3dcc9;
+  --a1:#e8452c; --a2:#2f6fed; --a3:#f5b81b; --a4:#18a374; --a5:#8a4fe0;
+  --chip:#f1ead6; --code:#f3efe3;
+  --f-disp:'Lilita One','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14172a; --panel:#1d2140; --fg:#f2efe6; --muted:#a9aec7; --line:#33385e;
+  --a1:#ff6a50; --a2:#6fa0ff; --a3:#ffcf4a; --a4:#3fd6a0; --a5:#b58cff;
+  --chip:#262b52; --code:#10122a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14172a; --panel:#1d2140; --fg:#f2efe6; --muted:#a9aec7; --line:#33385e;
+  --a1:#ff6a50; --a2:#6fa0ff; --a3:#ffcf4a; --a4:#3fd6a0; --a5:#b58cff;
+  --chip:#262b52; --code:#10122a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--fg);font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;background:var(--chip)}
+nav a:hover,nav a:focus-visible{outline:2px solid var(--a2)}
+header.hero{padding-block:36px 24px}
+header.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}
+h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(40px,8vw,76px);line-height:1;margin:0 0 12px;text-wrap:balance;letter-spacing:.01em}
+h1 .l1{color:var(--a1)}h1 .l2{color:var(--a2)}h1 .l3{color:var(--a3)}h1 .l4{color:var(--a4)}
+.tag{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.lede{font-size:19px;max-width:60ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{background:var(--chip);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+section{padding-block:36px;border-top:2px solid var(--line)}
+h2{font-family:var(--f-disp);font-weight:400;font-size:clamp(28px,5vw,40px);margin:0 0 6px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:400;font-size:21px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.two>*{min-width:0}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px}
+.art{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:10px}
+.art svg{display:block;width:100%;height:auto}
+.cap{font-size:13px;color:var(--muted);margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.card .cv{background:var(--chip);border-radius:12px;margin-bottom:8px}
+.card svg{display:block;width:100%;height:auto}
+.card b{font-family:var(--f-disp);font-weight:400;font-size:18px}
+.card small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.06em}
+.ok{background:var(--a4);color:#06231a}.idea{background:var(--a3);color:#2b2000}
+ul{margin:0 0 12px;padding-left:1.2em}li{margin-bottom:4px}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+pre{background:var(--code);border:2px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;font-family:var(--f-mono);font-size:12.5px;line-height:1.55;margin:0}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+button{font:inherit;font-weight:800;font-size:13px;background:var(--a2);color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--a3)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;display:flex;gap:12px;margin-bottom:10px}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--a1);color:#fff;font-family:var(--f-disp);display:grid;place-items:center}
+.warn{border-left:6px solid var(--a3);background:var(--chip);padding:10px 14px;border-radius:10px}
+footer{padding-block:30px;color:var(--muted);font-size:14px}
+@media (max-width:760px){header.hero .wrap,.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}}
+</style>
+
+<nav><div class="wrap">
+  <a href="#idea">The idea</a><a href="#player">Your hero</a><a href="#abilities">Abilities</a><a href="#world">World map</a><a href="#lands">Lands</a><a href="#story">Storylines</a><a href="#combat">Weapons &amp; shops</a><a href="#build">How to build it</a><a href="#todo">Still to decide</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="tag">Game bible · working title</div>
+    <h1><span class="l1">L</span><span class="l2">E</span><span class="l3">T</span><span class="l4">T</span><span class="l1">E</span><span class="l2">R</span> World</h1>
+    <p class="lede">A 3D open-world adventure where everyone is a letter. Each land belongs to one letter. Finish its storyline, win the letter, and bolt it onto your own body to gain its power.</p>
+    <p>This page holds everything about the game: the rules, the world, the pictures and a build plan. A new team can read it and make the game.</p>
+    <div class="badges"><span class="badge">3D</span><span class="badge">Open world</span><span class="badge">Ages 9+ / 12+</span><span class="badge">Single player</span><span class="badge">Action-adventure</span></div>
+  </div>
+  <div class="art float"><svg id="heroArt" viewBox="0 0 400 300" role="img" aria-label="Concept art of letter characters"></svg></div>
+</div></header>
+
+<main class="wrap">
+
+<section id="idea">
+  <h2>The idea in one minute</h2>
+  <div class="two">
+    <div>
+      <p>You wake up in a huge world made of letters. Every person you meet is a letter wearing clothes, and you can still see the letter's shape under them. You are a letter too.</p>
+      <ul>
+        <li>The world has one <b>land for each letter</b>: A, B, C, T, F, E and so on.</li>
+        <li>Everyone in a land looks like that land's letter, and <b>every name starts with it</b>. In the Land of A you meet Arlo, Anya and Admiral Ash.</li>
+        <li>Every land has a <b>storyline</b>. Finish it and you win that letter.</li>
+        <li>Letters you win are <b>parts for your body</b>: head, left arm, right arm, left leg, right leg.</li>
+        <li>Each letter has its <b>own ability</b>, but only while it is equipped.</li>
+        <li>Special lands such as <b>! and ?</b>, the <b>Pirate Isles</b> (which give you P) and <b>Space Land</b> in the sky give more letters.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Pillars</h3>
+      <ul>
+        <li><b>Collect to grow.</b> You get stronger by finishing stories, not by grinding.</li>
+        <li><b>Every land feels new.</b> Different houses, weather, music and people.</li>
+        <li><b>Do what you want.</b> Open world: go anywhere, fight, shop, sail, fly.</li>
+        <li><b>Letters are the art style.</b> Every character, sign and house is built from letter shapes.</li>
+      </ul>
+      <h3>Audience</h3>
+      <p>Kids and teens. Aim for a 9+ rating; keep violence cartoon-style (no blood), so the game stays easy to rate at 12+ at most.</p>
+    </div>
+  </div>
+</section>
+
+<section id="player">
+  <h2>You: a hero made of letters</h2>
+  <div class="two">
+    <div>
+      <p><b>At the start</b> you choose one letter. It is your <b>belly</b> (the body). It decides how you look and which ability you start with.</p>
+      <p><b>Later</b>, every letter you win goes into your inventory. You can put it on one of five slots:</p>
+      <table><tbody>
+        <tr><th>Slot</th><th>What it does</th></tr>
+        <tr><td>Belly</td><td>Your first letter. The main body.</td></tr>
+        <tr><td>Head</td><td>Any letter you own can be your head.</td></tr>
+        <tr><td>Left arm</td><td>Any letter you own.</td></tr>
+        <tr><td>Right arm</td><td>Any letter you own.</td></tr>
+        <tr><td>Left leg / Right leg</td><td>Any letter you own.</td></tr>
+      </tbody></table>
+      <div class="warn" style="margin-top:12px"><b>Key rule:</b> a letter gives its ability <b>only when it is equipped</b>. A letter that sits in your inventory does nothing. This makes you choose which powers to wear.</div>
+      <p style="margin-top:12px">Your name on screen is made of the letters you have collected, so it grows as you play.</p>
+    </div>
+    <div>
+      <div class="art"><svg id="playerArt" viewBox="0 0 400 420" role="img" aria-label="A hero built from different letters on each body slot"></svg>
+      <p class="cap">Example hero: belly <b>T</b>, head <b>S</b>, arms <b>L</b> and <b>J</b>, legs <b>I</b>. Each part is a different letter with its own power.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="abilities">
+  <h2>Letter abilities</h2>
+  <p>Each letter has one ability. <span class="pill ok">Confirmed</span> means it came from the game idea. <span class="pill idea">Idea</span> means it is a suggestion to change or replace.</p>
+  <div class="grid" id="abilityGrid"></div>
+  <p class="cap" style="margin-top:10px">Open question: do all abilities share one cooldown? Suggested: each ability has its own 20 second cooldown, and an arm or leg slot gives the same ability at half strength.</p>
+</section>
+
+<section id="world">
+  <h2>The world map</h2>
+  <p>One big open world. Lands sit side by side on the main continent. The Pirate Isles are an island group at sea. Space Land floats in the sky. Players can walk, sail (after the pirate story) and fly or climb to reach every place.</p>
+  <div class="art"><svg id="mapArt" viewBox="0 0 800 520" role="img" aria-label="World map with letter lands, pirate isles and Space Land"></svg>
+  <p class="cap">Concept map. Positions are a starting point; the final map can be rearranged. Every letter A to Z gets its own land over time; the first release can ship with fewer.</p></div>
+</section>
+
+<section id="lands">
+  <h2>The lands</h2>
+  <p>Every land has its own look. Houses, plants, weather, music and clothes all change. Everyone living there is shaped like the land's letter and their name starts with it.</p>
+  <div class="grid" id="landGrid"></div>
+  <h3 style="margin-top:22px">Rules for every land</h3>
+  <ul>
+    <li>All townspeople are the land's letter, wearing clothes that fit the land's style.</li>
+    <li>All names start with the letter: Land of B has Bruno, Bella and Captain Bolt.</li>
+    <li>Each land has houses, shops, a hub town, a danger area and a storyline giver.</li>
+    <li>Each land has a signature building shaped like its letter.</li>
+  </ul>
+</section>
+
+<section id="story">
+  <h2>Storylines and rewards</h2>
+  <div class="two">
+    <div>
+      <p>There are many storylines. Every land has at least one. Finishing a land's storyline gives you <b>that land's letter</b>.</p>
+      <ol class="steps">
+        <li><div><b>Arrive.</b> Talk to the land's elder (a big letter in fancy clothes).</div></li>
+        <li><div><b>Do a chain of quests.</b> Fetch, fight, solve, race. Each land mixes these differently.</div></li>
+        <li><div><b>Face the land's boss.</b> A giant version of the letter, or a rival.</div></li>
+        <li><div><b>Win the letter.</b> It appears in your inventory with a short animation.</div></li>
+        <li><div><b>Equip it.</b> Put it on any body slot to use its ability.</div></li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Special storylines</h3>
+      <p><b>Pirate storyline (no land P):</b> there is no Land of P. Instead you sail between pirate islands. Finish the whole storyline to win <b>P</b> and also your own <b>ship</b>.</p>
+      <p><b>Space Land:</b> a land in the sky. Win the <b>Space</b> letter. Its ability is <b>"Give me space!"</b>: every enemy near you flies away and falls to the ground.</p>
+      <p><b>Land of ! and ?:</b> a strange land of punctuation. Its storylines give the ! and ? letters.</p>
+      <p><b>Your ship:</b> you only get one by finishing the pirate storyline. It lets you sail the whole sea and reach new islands.</p>
+    </div>
+  </div>
+</section>
+
+<section id="combat">
+  <h2>Weapons, shops and fighting</h2>
+  <div class="two">
+    <div>
+      <p>It is an open world, so you can fight and shop whenever you want. Every land has shops. You can buy every kind of weapon:</p>
+      <div class="badges" style="margin:0 0 12px">
+        <span class="badge">Spears</span><span class="badge">Swords</span><span class="badge">Crossbows</span><span class="badge">Bows</span><span class="badge">Miniguns</span><span class="badge">Every other weapon</span>
+      </div>
+      <p>Suggested: land style decides the shop. Viking land sells axes and spears, modern land sells miniguns, pirate islands sell cutlasses and cannons. Money comes from quests, enemies and selling things.</p>
+      <p>Suggested: keep it cartoon-style. Enemies bonk, tumble and fade out with a poof instead of showing blood.</p>
+    </div>
+    <div class="art"><svg id="weaponArt" viewBox="0 0 400 220" role="img" aria-label="Icons of a spear, sword, bow, crossbow and minigun"></svg>
+    <p class="cap">Weapon icon sheet. Each weapon needs a 3D model and an icon.</p></div>
+  </div>
+</section>
+
+<section id="build">
+  <h2>How to build it</h2>
+  <p>A suggested plan for a small team. The engine is a recommendation: Godot is free and good for open worlds; Unity and Unreal also work.</p>
+  <div class="two">
+    <div>
+      <h3>What you need to make</h3>
+      <div class="tblw"><table>
+        <tr><th>Asset</th><th>Details</th></tr>
+        <tr><td>Letter models</td><td>3D A to Z plus ! ? and P and Space. Chunky, rounded, bright. Rigged with arm, leg and head sockets.</td></tr>
+        <tr><td>Outfits</td><td>Per land: Viking, modern, night, pirate, sky. Hats, capes, shoes that fit letter shapes.</td></tr>
+        <tr><td>Terrain</td><td>One terrain per land, plus ocean and sky islands.</td></tr>
+        <tr><td>Houses</td><td>3 to 5 house styles per land.</td></tr>
+        <tr><td>Weapons</td><td>All weapon types, with icons and sounds.</td></tr>
+        <tr><td>Ship</td><td>Pirate ship you can sail and customise.</td></tr>
+        <tr><td>UI</td><td>Letter inventory, body slots, map, quest log, shop.</td></tr>
+        <tr><td>Audio</td><td>Music per land, ability sounds, shop and combat effects.</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <h3>Build order</h3>
+      <ol class="steps">
+        <li><div><b>Walk around.</b> One letter character in one empty land with a camera and jumping.</div></li>
+        <li><div><b>Body slots.</b> Inventory plus equip letters to head, arms, legs. Show them on the model.</div></li>
+        <li><div><b>One ability.</b> Make "Give me space!" work, with the equipped-only rule.</div></li>
+        <li><div><b>One full land.</b> Town, people with A names, shop, quests, boss, letter reward.</div></li>
+        <li><div><b>Weapons and combat.</b> Sword, bow and minigun first.</div></li>
+        <li><div><b>More lands.</b> Copy the Land of A recipe for B, C, T, F, E.</div></li>
+        <li><div><b>Pirates and ship.</b> Sea, islands, P reward, your ship.</div></li>
+        <li><div><b>Space Land, ! and ?.</b> Sky travel and the special letters.</div></li>
+        <li><div><b>Polish and test</b> with the target age group.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="codehead" style="margin-top:18px"><h3>Game data (starter file)</h3><button id="copyBtn" type="button">Copy</button></div>
+  <pre id="dataBlock"></pre>
+  <p class="cap">Put this in a data file so lands, letters and quests can be added without changing code. Names and values are examples.</p>
+</section>
+
+<section id="todo">
+  <h2>Still to decide</h2>
+  <p>These were not in the original description. Fill them in and the bible is complete.</p>
+  <div class="panel">
+    <ul>
+      <li>The real game title (Letter World is a placeholder).</li>
+      <li>Abilities for every letter except Space.</li>
+      <li>The main story: who is the villain, why does the hero collect letters?</li>
+      <li>Which letters each storyline gives in the first release.</li>
+      <li>Camera: third person behind the hero, or first person?</li>
+      <li>Platforms: PC, console, phone?</li>
+      <li>Single player only, or online with friends?</li>
+      <li>Music and voice style.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap">Letter World game bible · all pictures on this page are concept sketches drawn for this document.</div></footer>
+
+<script>
+/* ---------- helpers ---------- */
+var NS='http://www.w3.org/2000/svg';
+var FONT="font-family=\"Lilita One,Trebuchet MS,sans-serif\"";
+function L(ch,x,y,size,fill,extra){
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" '+FONT+' text-anchor="middle" fill="'+fill+'" stroke="#1f2433" stroke-width="'+(size/18)+'" paint-order="stroke" stroke-linejoin="round" '+(extra||'')+'>'+ch+'</text>';
+}
+var C={A:'#e8452c',B:'#2f6fed',C:'#18a374',T:'#8a4fe0',F:'#f5b81b',E:'#e86fa6',P:'#c9583a',S:'#4aa8ff',X:'#8c93a8'};
+
+/* outfits drawn around a letter centered at (cx,cy) of size s */
+function outfit(kind,cx,cy,s){
+  var top=cy-s*0.62, o='';
+  if(kind==='viking'){
+    o+='<path d="M'+(cx-s*.28)+' '+(top+s*.1)+' a'+s*.28+' '+s*.22+' 0 0 1 '+s*.56+' 0z" fill="#9aa3b5" stroke="#1f2433" stroke-width="2"/>';
+    o+='<path d="M'+(cx-s*.28)+' '+(top+s*.06)+' q-'+s*.18+' -'+s*.05+' -'+s*.14+' -'+s*.28+'" fill="none" stroke="#f1e6c8" stroke-width="'+s*.07+'" stroke-linecap="round"/>';
+    o+='<path d="M'+(cx+s*.28)+' '+(top+s*.06)+' q'+s*.18+' -'+s*.05+' '+s*.14+' -'+s*.28+'" fill="none" stroke="#f1e6c8" stroke-width="'+s*.07+'" stroke-linecap="round"/>';
+  }
+  if(kind==='pirate'){
+    o+='<path d="M'+(cx-s*.34)+' '+(top+s*.14)+' q'+s*.34+' -'+s*.4+' '+s*.68+' 0 q-'+s*.34+' '+s*.08+' -'+s*.68+' 0z" fill="#1f2433" stroke="#000" stroke-width="2"/>';
+    o+='<circle cx="'+cx+'" cy="'+(top+s*.06)+'" r="'+s*.05+'" fill="#fff"/>';
+    o+='<rect x="'+(cx-s*.2)+'" y="'+(cy-s*.12)+'" width="'+s*.14+'" height="'+s*.09+'" rx="3" fill="#000"/>';
+  }
+  if(kind==='modern'){
+    o+='<path d="M'+(cx-s*.26)+' '+(top+s*.16)+' q'+s*.26+' -'+s*.34+' '+s*.52+' 0z" fill="#2f6fed" stroke="#1f2433" stroke-width="2"/>';
+    o+='<rect x="'+(cx-s*.26)+'" y="'+(top+s*.15)+'" width="'+s*.6+'" height="'+s*.05+'" rx="2" fill="#2f6fed" stroke="#1f2433" stroke-width="2"/>';
+  }
+  if(kind==='night'){
+    o+='<path d="M'+(cx-s*.26)+' '+(top+s*.18)+' q'+s*.12+' -'+s*.5+' '+s*.5+' -'+s*.3+' q-'+s*.1+' '+s*.2+' '+s*.04+' '+s*.3z" fill="#3a3f8f" stroke="#1f2433" stroke-width="2"/>';
+    o+='<circle cx="'+(cx+s*.26)+'" cy="'+(top-s*.1)+'" r="'+s*.06+'" fill="#ffe27a"/>';
+  }
+  if(kind==='space'){
+    o+='<circle cx="'+cx+'" cy="'+(cy-s*.18)+'" r="'+s*.5+'" fill="#bfe7ff" fill-opacity=".35" stroke="#e9f6ff" stroke-width="3"/>';
+  }
+  return o;
+}
+function eyes(cx,cy,s){
+  return '<circle cx="'+(cx-s*.1)+'" cy="'+cy+'" r="'+s*.055+'" fill="#fff" stroke="#1f2433" stroke-width="1.5"/><circle cx="'+(cx+s*.1)+'" cy="'+cy+'" r="'+s*.055+'" fill="#fff" stroke="#1f2433" stroke-width="1.5"/>'+
+  '<circle cx="'+(cx-s*.09)+'" cy="'+cy+'" r="'+s*.026+'" fill="#1f2433"/><circle cx="'+(cx+s*.11)+'" cy="'+cy+'" r="'+s*.026+'" fill="#1f2433"/>';
+}
+function person(ch,cx,cy,s,col,kind){
+  return L(ch,cx,cy+s*.34,s,col)+eyes(cx,cy+s*.02,s)+outfit(kind,cx,cy,s);
+}
+
+/* ---------- hero art ---------- */
+(function(){
+  var g='<rect width="400" height="300" rx="16" fill="#bfe3ff"/><circle cx="330" cy="60" r="28" fill="#ffe27a"/><path d="M0 230 Q100 190 200 225 T400 215 V300 H0z" fill="#6fcf8a"/><path d="M0 255 Q120 235 240 258 T400 250 V300 H0z" fill="#4ab36d"/>';
+  g+=person('A',90,150,110,C.A,'viking');
+  g+=person('B',200,160,100,C.B,'modern');
+  g+=person('P',300,155,105,C.P,'pirate');
+  g+=person('S',150,236,60,C.S,'space');
+  g+=person('T',250,240,60,C.T,'night');
+  document.getElementById('heroArt').innerHTML=g;
+})();
+
+/* ---------- player assembly art ---------- */
+(function(){
+  var g='<rect width="400" height="420" rx="16" fill="#e9f3ff"/>';
+  /* slot guides */
+  var guides=[[200,70,'HEAD'],[200,210,'BELLY'],[84,215,'LEFT ARM'],[316,215,'RIGHT ARM'],[160,350,'LEFT LEG'],[240,350,'RIGHT LEG']];
+  guides.forEach(function(q){g+='<text x="'+q[0]+'" y="'+(q[1]+(q[2]==='HEAD'?-52:(q[2].indexOf('LEG')>0?62:72)))+'" font-size="11" font-family="monospace" text-anchor="middle" fill="#5b6275" letter-spacing="1.5">'+q[2]+'</text>';});
+  g+=L('T',200,270,150,C.T);
+  g+=eyes(200,200,150);
+  g+=L('S',200,100,86,C.S);
+  g+=outfit('space',200,70,70);
+  g+=L('L',92,262,92,C.C,'transform="rotate(-20 92 232)"');
+  g+=L('J',308,262,92,C.F,'transform="rotate(20 308 232)"');
+  g+=L('I',160,392,86,C.E);
+  g+=L('I',240,392,86,C.A);
+  document.getElementById('playerArt').innerHTML=g;
+})();
+
+/* ---------- abilities ---------- */
+var ABIL=[
+ ['S','Space','Give me space!','Every enemy near you flies away and falls to the ground.',true,C.S],
+ ['A','A','Archer\'s Aim','Arrows you fire fly straight and never miss for 8 seconds.',false,C.A],
+ ['B','B','Bounce','You and anything you hit bounce high in the air.',false,C.B],
+ ['C','C','Climb','Stick to walls and climb anything.',false,C.C],
+ ['T','T','Turbo','Run twice as fast for 6 seconds.',false,C.T],
+ ['F','F','Float','Glide slowly through the air instead of falling.',false,C.F],
+ ['E','E','Echo','Leave a copy of yourself that distracts enemies.',false,C.E],
+ ['P','P','Plunder','Enemies you defeat drop twice the coins.',false,C.P]
+];
+document.getElementById('abilityGrid').innerHTML=ABIL.map(function(a){
+  return '<div class="card"><div class="cv"><svg viewBox="0 0 120 100">'+L(a[0],60,82,86,a[5])+'</svg></div><b>'+a[1]+' — '+a[2]+'</b><span class="pill '+(a[4]?'ok':'idea')+'">'+(a[4]?'Confirmed':'Idea')+'</span><small>'+a[3]+'</small></div>';
+}).join('');
+
+/* ---------- map ---------- */
+(function(){
+  var g='<rect width="800" height="520" rx="16" fill="#3a8fd9"/>';
+  g+='<rect width="800" height="150" rx="16" fill="#bfe3ff"/>';
+  /* clouds / space land */
+  g+='<ellipse cx="400" cy="70" rx="150" ry="42" fill="#fff" stroke="#1f2433" stroke-width="3"/><ellipse cx="330" cy="82" rx="70" ry="28" fill="#fff"/><ellipse cx="480" cy="84" rx="80" ry="26" fill="#fff"/>';
+  g+=L('S',400,92,64,C.S);
+  g+='<text x="400" y="30" font-size="13" font-family="monospace" text-anchor="middle" fill="#1f2433" letter-spacing="2">SPACE LAND (SKY)</text>';
+  /* continent */
+  g+='<path d="M60 250 Q70 180 180 180 L520 175 Q640 180 650 270 Q660 400 540 450 L200 455 Q70 440 60 330z" fill="#78c78a" stroke="#1f2433" stroke-width="4"/>';
+  var lands=[
+   ['A',150,250,'#e8452c','Viking'],['B',260,235,'#2f6fed','Modern'],['C',370,250,'#18a374','Jungle'],
+   ['T',480,235,'#8a4fe0','Night'],['F',590,260,'#f5b81b','Desert'],['E',200,370,'#e86fa6','Meadow'],
+   ['!',320,380,'#ff9a3c','Odd'],['?',430,385,'#44c0c0','Odd']];
+  lands.forEach(function(l){
+    g+='<circle cx="'+l[1]+'" cy="'+l[2]+'" r="46" fill="'+l[3]+'" fill-opacity=".28" stroke="'+l[3]+'" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>';
+    g+=L(l[0],l[1],l[2]+20,64,l[3]);
+    g+='<text x="'+l[1]+'" y="'+(l[2]+58)+'" font-size="11" font-family="monospace" text-anchor="middle" fill="#1f2433" letter-spacing="1">'+l[4].toUpperCase()+'</text>';
+  });
+  g+='<text x="560" y="410" font-size="12" font-family="monospace" text-anchor="middle" fill="#1f2433">…and G to Z</text>';
+  /* pirate isles */
+  [[700,420,38],[740,350,28],[670,490,24]].forEach(function(i){g+='<ellipse cx="'+i[0]+'" cy="'+i[1]+'" rx="'+i[2]+'" ry="'+i[2]*.6+'" fill="#e7cf8e" stroke="#1f2433" stroke-width="3"/>';});
+  g+=L('P',712,430,52,C.P);
+  g+='<text x="700" y="478" font-size="11" font-family="monospace" text-anchor="middle" fill="#fff" letter-spacing="1">PIRATE ISLES</text>';
+  /* ship */
+  g+='<g transform="translate(610 470)"><path d="M0 0 h56 l-10 16 h-36z" fill="#8a5a2b" stroke="#1f2433" stroke-width="2"/><path d="M28 0 V-34 L52 -6z" fill="#fff" stroke="#1f2433" stroke-width="2"/></g>';
+  document.getElementById('mapArt').innerHTML=g;
+})();
+
+/* ---------- lands ---------- */
+var LANDS=[
+ ['A','Land of A','Viking land',C.A,'viking','Snowy fjords, longhouses, bonfires. Names: Arlo, Anya, Admiral Ash.'],
+ ['B','Land of B','Modern land',C.B,'modern','Big city, glass towers, trams, neon shops. Names: Bella, Bruno, Boss Bolt.'],
+ ['C','Land of C','Jungle land',C.C,'viking','Treehouses, rope bridges, giant plants. Names: Coco, Cass, Chief Clay.'],
+ ['T','Land of T','Night land',C.T,'night','Always night. Glow lanterns, stars, spooky mist. Names: Tilly, Theo, Tamsin.'],
+ ['F','Land of F','Desert land',C.F,'modern','Sand dunes, tent markets, oases. Names: Fatima, Finn, Fiona.'],
+ ['E','Land of E','Meadow land',C.E,'modern','Rolling hills, farms, windmills. Names: Ella, Eli, Edda.'],
+ ['!','Land of !','Punctuation land','#ff9a3c','modern','A loud, surprising place. Everything shouts. Gives the ! letter.'],
+ ['?','Land of ?','Mystery land','#44c0c0','night','Puzzles, riddles, hidden doors. Gives the ? letter.'],
+ ['P','Pirate Isles','No land P: islands','#c9583a','pirate','Sandy islands and ships. Finish the story for P and your ship.'],
+ ['S','Space Land','In the sky','#4aa8ff','space','Cloud platforms and floating rocks. Gives the Space letter.']
+];
+document.getElementById('landGrid').innerHTML=LANDS.map(function(l){
+  var bg=l[4]==='night'?'#262b52':(l[4]==='space'?'#1b2a52':'#cfe9ff');
+  return '<div class="card"><div class="cv" style="background:'+bg+'"><svg viewBox="0 0 160 120">'+person(l[0],80,56,84,l[3],l[4])+'</svg></div><b>'+l[1]+'</b><small><b>'+l[2]+'</b><br>'+l[5]+'</small></div>';
+}).join('');
+
+/* ---------- weapons ---------- */
+(function(){
+  var s='stroke="#1f2433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  var g='<rect width="400" height="220" rx="16" fill="#eef1f7"/>';
+  function lab(x,t){return '<text x="'+x+'" y="205" font-size="11" font-family="monospace" text-anchor="middle" fill="#5b6275">'+t+'</text>';}
+  g+='<g><path d="M40 170 L70 30" '+s+' fill="none"/><path d="M70 30 l-9 22 l18 0z" fill="#9aa3b5" '+s+'/></g>'+lab(60,'SPEAR');
+  g+='<g><path d="M120 165 L150 50" '+s+' fill="none" stroke-width="8"/><path d="M150 50 l-6 -30 l12 0z" fill="#cfd5e2" '+s+'/><path d="M130 130 l36 -8" '+s+'/></g>'+lab(145,'SWORD');
+  g+='<g><path d="M215 40 Q250 110 215 180" fill="none" '+s+' stroke-width="6"/><path d="M215 40 L215 180" '+s+' stroke-width="2"/><path d="M215 110 L260 110" '+s+'/></g>'+lab(232,'BOW');
+  g+='<g><path d="M285 120 h70" '+s+' stroke-width="8"/><path d="M300 90 Q320 120 300 150" fill="none" '+s+' stroke-width="5"/><path d="M355 120 l12 0" '+s+'/></g>'+lab(325,'CROSSBOW');
+  g+='<g><rect x="292" y="152" width="70" height="16" rx="5" fill="#59607a" '+s+'/><circle cx="302" cy="160" r="9" fill="#9aa3b5" '+s+'/><rect x="355" y="154" width="22" height="12" rx="3" fill="#8c93a8" '+s+'/></g>'+lab(335,'MINIGUN');
+  document.getElementById('weaponArt').innerHTML=g;
+})();
+
+/* ---------- data block ---------- */
+var DATA={
+  game:'Letter World',
+  playerSlots:['belly','head','leftArm','rightArm','leftLeg','rightLeg'],
+  rules:{abilityOnlyWhenEquipped:true,namesStartWithLandLetter:true},
+  letters:[
+    {id:'S',name:'Space',ability:{name:'Give me space!',effect:'knockback_all_enemies_in_radius_then_fall'}},
+    {id:'A',name:'A',ability:{name:"Archer's Aim",effect:'projectiles_never_miss_8s'}}
+  ],
+  lands:[
+    {id:'A',style:'viking',npcNamePrefix:'A',storyline:'storyA',rewardLetter:'A'},
+    {id:'pirates',style:'pirate',npcNamePrefix:null,storyline:'storyPirate',rewardLetter:'P',rewardItem:'ship'},
+    {id:'space',style:'sky',storyline:'storySpace',rewardLetter:'S'}
+  ],
+  shops:{weapons:['spear','sword','crossbow','bow','minigun']}
+};
+document.getElementById('dataBlock').textContent=JSON.stringify(DATA,null,2);
+document.getElementById('copyBtn').addEventListener('click',function(){
+  var t=document.getElementById('dataBlock'),b=this;
+  function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}
+  function sel(){var r=document.createRange();r.selectNodeContents(t);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+  try{navigator.clipboard.writeText(t.textContent).then(ok,sel)}catch(e){sel()}
+});
+</script>
