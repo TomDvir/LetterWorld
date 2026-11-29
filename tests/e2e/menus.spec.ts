@@ -135,7 +135,7 @@ test('defeated animals stay defeated after Continue (until their timer ends)', a
   await page.goto('/?start=A');
   await ready(page);
   const n0 = (await st(page)).targets.length;
-  expect(n0).toBeGreaterThanOrEqual(18);
+  expect(n0).toBeGreaterThanOrEqual(12);
   await page.evaluate(() => { const l = (window as any).__lw; l.teleport(95, -8); l.advance(0.1); l.killNearestEnemy(); l.advance(0.2); l.save(); });
   const dead1 = (await st(page)).targets.filter((t: any) => t.dead).length;
   expect(dead1).toBe(1);

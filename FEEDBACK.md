@@ -23,3 +23,9 @@
 3. Then ask the owner to play again.
 
 Not reported as problems: speed, controls, camera, looks, knowing what to do.
+
+## Done after round 1
+
+- Fights made easier (animals slower, fewer, spread out, longer warnings; hero safe 0.8 s after a hit, heals faster, 12 HP/s in the village). Details in `BUILD_SPEC.md` section 5.5. A test now plays "walk up and swing, never dodge" and checks the cost per animal (one animal: 10 to 30 HP at most; two together: 50 HP at most; the T-Rex bot still wins).
+- More funny talk written for Aba and the six villagers (`src/data/npcs.json`). Quest lines unchanged.
+- Next: the owner plays again (round 2).

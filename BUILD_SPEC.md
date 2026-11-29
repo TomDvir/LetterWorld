@@ -114,16 +114,16 @@ Each equipped letter has its own cooldown, shown as an icon with a sweep timer i
 
 Only one weapon is held at a time; switch from the inventory. Attack has a 0.5 s swing (axe 0.8 s).
 
-### 5.5 Enemies (all roam the valley; none are in the village)
-| Enemy | HP | Damage | Drops | Behaviour |
-|---|---|---|---|---|
-| Wild boar | 40 | 10 | 2 to 4 coins | Charges when the hero is within 12 m |
-| Small raptor | 30 | 8 | 2 to 4 coins | Fast, circles then bites |
-| Sabre-tooth cat | 60 | 14 | 4 to 6 coins | Leaps, near the cave area |
-| Giant dragonfly | 20 | 5 | 1 to 3 coins | Flies low, dives at the hero |
-| T-Rex (boss) | 400 | 25 | 100 coins (via quest) | Stomp (area stun), bite, roar (summons 2 raptors at half health) |
+### 5.5 Enemies (tuned after playtest 1: the owner found the fights too hard, so the animals are slower, fewer and warn longer; damage and health are unchanged)
+| Enemy | HP | Damage | Speed (m/s) | Notices you within | Wind-up | Drops | Behaviour |
+|---|---|---|---|---|---|---|---|
+| Wild boar | 40 | 10 | 6.5 | 9 m | 0.6 s | 2 to 4 coins | Charges when it notices you |
+| Small raptor | 30 | 8 | 6 | 10 m | 0.45 s | 2 to 4 coins | Circles at about 3.5 m, then dashes |
+| Sabre-tooth cat | 60 | 14 | 5.5 | 10 m | 0.6 s | 4 to 6 coins | Leaps from 3 to 7 m (every 6 s) |
+| Giant dragonfly | 20 | 5 | 4 | 10 m | 0.5 s | 1 to 3 coins | Flies low, dives at you |
+| T-Rex (boss) | 400 | 25 | 6 | 45 m | 0.8 s | 100 coins (via quest) | Stomp (area stun), bite, roar (summons 2 raptors at half health) |
 
-Enemies respawn 90 s after defeat, except the boss. Defeat effect: spin and poof, no blood.
+The hero is safe for 0.8 s after a hit, heals 5 HP per second after 3 s out of a fight, and 12 HP per second when resting in the village. There are 13 animals in the valley, spread out at least 25 m apart (4 boars, 3 raptors, 3 cats, 3 dragonflies; see `SPAWNS` in `src/world/zones.ts`). Enemies respawn 90 s after defeat, except the boss. Defeat effect: spin and poof, no blood.
 
 ### 5.6 The Land of A (medium valley, a few minutes to cross)
 Zones, roughly: **Tribe village** (centre, campfire, huts, shop), **Forest** (boars, raptors), **Cave area** (sabre-tooth cats, the lost cave), **Volcano** (climb path, spark), **Dinosaur valley** (T-Rex arena, dragonflies). Invisible-wall edge, with a sealed stone gate sign saying "More lands soon" is allowed.

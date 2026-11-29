@@ -84,7 +84,7 @@ describe('Roman Shield Wall (C)', () => {
     expect(hero.takeDamage(100)).toBeCloseTo(10);
     tick(4.9);
     expect(hero.takeDamage(100)).toBeCloseTo(10);
-    tick(0.6); // shield over (5 s) and the short safe time after a hit is over too
+    tick(0.9); // shield over (5 s) and the short safe time after a hit is over too
     expect(hero.takeDamage(100)).toBeCloseTo(100);
   });
 });

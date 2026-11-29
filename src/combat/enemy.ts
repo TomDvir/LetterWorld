@@ -98,7 +98,7 @@ export class Enemy extends Target {
 
     if (this.phase === 'leap') {
       this.phaseT -= dt;
-      move(this.dirX, this.dirZ, 13);
+      move(this.dirX, this.dirZ, 10);
       if (!this.hit && d <= this.cfg.reach + 0.4) { hero.takeDamage(this.cfg.damage); this.hit = true; }
       if (this.phaseT <= 0) { this.phase = 'chase'; this.cd = this.cfg.cooldown; }
       return;
@@ -106,7 +106,7 @@ export class Enemy extends Target {
 
     if (this.phase === 'dash') {
       this.phaseT -= dt;
-      move(this.dirX, this.dirZ, 14);
+      move(this.dirX, this.dirZ, 11);
       if (!this.hit && d <= this.cfg.reach + 0.2) { hero.takeDamage(this.cfg.damage); this.hit = true; }
       if (this.phaseT <= 0) { this.phase = 'chase'; this.cd = this.cfg.cooldown; this.circleCd = 3; }
       return;
@@ -117,7 +117,7 @@ export class Enemy extends Target {
       // walk around the hero at about 3.5 m
       const tx = -uz, tz = ux;
       const radial = (d - 3.5) * 0.8;
-      move(tx + ux * radial, tz + uz * radial, 6);
+      move(tx + ux * radial, tz + uz * radial, 5);
       if (this.phaseT <= 0) {
         this.phase = 'dash'; this.phaseT = 0.5; this.hit = false;
         this.dirX = ux; this.dirZ = uz;
@@ -142,7 +142,7 @@ export class Enemy extends Target {
 
     this.phase = 'chase';
     if ((this.cfg as any).leap && this.leapCd <= 0 && d > 3 && d < 7) {
-      this.phase = 'leap'; this.phaseT = 0.45; this.leapCd = 4; this.hit = false;
+      this.phase = 'leap'; this.phaseT = 0.45; this.leapCd = 6; this.hit = false;
       this.dirX = ux; this.dirZ = uz;
       return;
     }

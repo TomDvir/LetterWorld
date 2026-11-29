@@ -15,26 +15,26 @@ function run(e: Enemy, hero: HeroBody, sec: number, rng = new Rng(1)) {
 }
 
 describe('enemies chase and attack', () => {
-  it('a boar notices the hero within 12 m, not beyond', () => {
+  it('a boar notices the hero within 9 m, not beyond', () => {
     const hero = new HeroBody(100, 0);
-    const far = new Enemy('boar', 100, -13);
+    const far = new Enemy('boar', 100, -10);
     run(far, hero, 1);
     expect(far.phase).toBe('idle');
-    const near = new Enemy('boar', 100, -11);
+    const near = new Enemy('boar', 100, -8.5);
     run(near, hero, 0.2);
     expect(near.phase).not.toBe('idle');
-    expect(near.z).toBeGreaterThan(-11);
+    expect(near.z).toBeGreaterThan(-8.5);
   });
 
-  it('a boar hits for 10 after a short wind-up, then must wait (hero is safe for 0.5 s after a hit)', () => {
+  it('a boar hits for 10 after a wind-up, then must wait (hero is safe for 0.8 s after a hit)', () => {
     const hero = new HeroBody(100, 0);
     const b = new Enemy('boar', 100, -1.5);
-    run(b, hero, 0.2);
-    expect(hero.hp).toBe(100); // still winding up
+    run(b, hero, 0.4);
+    expect(hero.hp).toBe(100); // still winding up (0.6 s)
     run(b, hero, 0.4);
     expect(hero.hp).toBe(90);
     expect(hero.takeDamage(10)).toBe(0); // invulnerable right after a hit
-    expect(HURT_TIME).toBe(0.5);
+    expect(HURT_TIME).toBe(0.8);
   });
 
   it('a stunned enemy does not move or attack', () => {
@@ -52,7 +52,7 @@ describe('enemies chase and attack', () => {
     (['boar', 'raptor', 'cat', 'dragonfly'] as EnemyType[]).forEach((type) => {
       const hero = new HeroBody(100, 0);
       const e = new Enemy(type, 100, -9);
-      run(e, hero, 6);
+      run(e, hero, 8);
       expect(hero.hp, type).toBeLessThan(100);
     });
   });
@@ -79,7 +79,7 @@ describe('enemies chase and attack', () => {
 
   it('a dragonfly hovers at 1.4 m and dives when close', () => {
     const hero = new HeroBody(100, 0);
-    const d = new Enemy('dragonfly', 100, -12);
+    const d = new Enemy('dragonfly', 100, -9);
     run(d, hero, 0.1);
     expect(d.flyY).toBeGreaterThan(1.2);
     run(d, hero, 3);
@@ -122,14 +122,30 @@ describe('defeat, drops and respawn', () => {
     expect(coinsAfterDefeat(9)).toBe(9);
     expect(coinsAfterDefeat(0)).toBe(0);
   });
-  it('the hero heals 2 HP per second after 5 s out of combat', () => {
+  it('the hero heals 5 HP per second after 3 s out of combat', () => {
     const hero = new HeroBody(100, 0);
     hero.takeDamage(40);
-    for (let i = 0; i < 60 * 5; i++) hero.update(1 / 60, { forward: 0, right: 0, jump: false }, 0);
+    for (let i = 0; i < 60 * 3; i++) hero.update(1 / 60, { forward: 0, right: 0, jump: false }, 0);
     expect(hero.hp).toBeCloseTo(60, 0);
-    for (let i = 0; i < 60 * 5; i++) hero.update(1 / 60, { forward: 0, right: 0, jump: false }, 0);
-    expect(hero.hp).toBeGreaterThan(65);
-    expect(hero.hp).toBeLessThan(75);
+    for (let i = 0; i < 60 * 2; i++) hero.update(1 / 60, { forward: 0, right: 0, jump: false }, 0);
+    expect(hero.hp).toBeGreaterThan(67);
+    expect(hero.hp).toBeLessThan(73);
+  });
+  it('resting in the village heals quickly (12 HP per second), even right after a fight', () => {
+    const hero = new HeroBody(2, 6);
+    hero.takeDamage(60);
+    for (let i = 0; i < 60 * 2; i++) hero.update(1 / 60, { forward: 0, right: 0, jump: false }, 0);
+    expect(hero.hp).toBeGreaterThan(60);   // 40 + 24
+    expect(hero.hp).toBeLessThan(70);
+    for (let i = 0; i < 60 * 3; i++) hero.update(1 / 60, { forward: 0, right: 0, jump: false }, 0);
+    expect(hero.hp).toBe(100);
+  });
+  it('the animals are gentler than at first: slow enough to outrun the fastest (hero walks 6 m/s)', () => {
+    const slow = (t: EnemyType) => new Enemy(t, 0, 0).cfg.speed;
+    expect(slow('boar')).toBeLessThanOrEqual(6.5);
+    expect(slow('raptor')).toBeLessThanOrEqual(6);
+    expect(slow('cat')).toBeLessThan(6);
+    expect(slow('dragonfly')).toBeLessThan(6);
   });
 });
 
@@ -189,5 +205,52 @@ describe('weapons', () => {
     expect(hit.hp).toBe(92);
     expect(miss.hp).toBe(100);
     expect(shots[0].done).toBe(true);
+  });
+});
+
+/** A player who never dodges: walks up to the nearest animal and swings the starting club. */
+function standAndSwing(types: EnemyType[], startDistance = 8) {
+  const hero = new HeroBody(100, 0);
+  const weapons = new Weapons();
+  const enemies = types.map((t, i) => new Enemy(t, 100 + (i % 2 ? 4 : -4), -startDistance - i * 2));
+  const targets: Target[] = enemies;
+  const rng = new Rng(5);
+  let t = 0;
+  while (t < 40 && enemies.some((e) => !e.dead)) {
+    let near: Enemy | null = null, nd = Infinity;
+    for (const e of enemies) { if (e.dead) continue; const d = Math.hypot(e.x - hero.x, e.z - hero.z); if (d < nd) { near = e; nd = d; } }
+    const yaw = near ? Math.atan2(hero.x - near.x, hero.z - near.z) : 0; // camera looks at it
+    hero.update(1 / 60, { forward: near && nd > 2.2 ? 1 : 0, right: 0, jump: false }, yaw);
+    weapons.update(1 / 60);
+    if (near && nd < 2.6) {
+      const dx = near.x - hero.x, dz = near.z - hero.z, l = Math.hypot(dx, dz) || 1;
+      weapons.attack({ x: hero.x, z: hero.z, aimX: dx / l, aimZ: dz / l, targets, spawnProjectile: () => {} });
+    }
+    for (const e of enemies) e.update(1 / 60, hero, rng);
+    if (hero.hp <= 0) break;
+    t += 1 / 60;
+  }
+  return { lost: 100 - hero.hp, dead: hero.hp <= 0, won: enemies.every((e) => e.dead), seconds: t };
+}
+
+describe('how hard the fights are (first playtest said too hard)', () => {
+  it('one animal at a time costs a player who never dodges only a little health', () => {
+    const limits: Record<string, number> = { boar: 20, raptor: 20, cat: 30, dragonfly: 10 };
+    for (const [type, limit] of Object.entries(limits)) {
+      const r = standAndSwing([type as EnemyType]);
+      expect(r.won, type).toBe(true);
+      expect(r.lost, `${type}: ${JSON.stringify(r)}`).toBeLessThanOrEqual(limit);
+    }
+  });
+  it('two animals together are still beaten without losing the fight', () => {
+    for (const pair of [['boar', 'raptor'], ['cat', 'raptor'], ['boar', 'boar'], ['dragonfly', 'raptor']] as EnemyType[][]) {
+      const r = standAndSwing(pair);
+      expect(r.won, pair.join('+') + ' ' + JSON.stringify(r)).toBe(true);
+      expect(r.lost, `${pair.join('+')}: ${JSON.stringify(r)}`).toBeLessThanOrEqual(50);
+    }
+  });
+  it('three animals at once is a real danger but not hopeless', () => {
+    const r = standAndSwing(['boar', 'raptor', 'cat']);
+    expect(r.dead, JSON.stringify(r)).toBe(false);
   });
 });

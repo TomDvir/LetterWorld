@@ -42,7 +42,7 @@ for (const type of ['boar', 'raptor', 'cat', 'dragonfly']) {
   test(`${type}: hurts the hero and can be defeated`, async ({ page }) => {
     const errors = await boot(page);
     await page.evaluate((t) => (window as any).__lw.spawnEnemyNear(t, 0, -8), type);
-    await page.evaluate(() => (window as any).__lw.advance(2.5));
+    await page.evaluate(() => (window as any).__lw.advance(4));
     expect((await st(page)).hero.hp).toBeLessThan(100);
     await fightUntilDead(page);
     const s = await st(page);

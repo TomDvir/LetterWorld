@@ -52,10 +52,9 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
 
 /** Where the animals live (none in the village). */
 export const SPAWNS: [EnemyType, number, number][] = [
-  ['boar', 95, -10], ['boar', 120, 40], ['boar', 150, 0], ['boar', 135, -30],
-  ['raptor', 110, 25], ['raptor', 160, 30], ['raptor', 85, 5],
-  ['cat', -60, 140], ['cat', -30, 150], ['cat', -75, 120],
-  ['dragonfly', -120, -10], ['dragonfly', -150, -80], ['dragonfly', -130, -60], ['dragonfly', -190, -10],
-  ['raptor', -110, 20], ['raptor', -135, 5],
-  ['raptor', 60, -140], ['dragonfly', 10, -150],
+  ['boar', 95, -10], ['boar', 130, 45], ['boar', 160, -5], ['boar', 120, -45],
+  ['raptor', 165, 35], ['raptor', -115, 15],
+  ['cat', -85, 135], ['cat', -10, 150], ['cat', -45, 185],
+  ['dragonfly', -125, -15], ['dragonfly', -150, -85], ['dragonfly', -195, -10],
+  ['raptor', 60, -140],
 ];

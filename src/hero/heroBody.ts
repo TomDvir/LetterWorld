@@ -1,13 +1,15 @@
 import { heightAt, clampToWorld } from '../world/terrain';
 import { pushOut } from '../world/colliders';
+import { inSafeZone } from '../world/zones';
 
 export const WALK_SPEED = 6;
 export const GRAVITY = 20;
 export const JUMP_HEIGHT = 1.5;
 export const SHIELD_REDUCTION = 0.9;
-export const HURT_TIME = 0.5;
-export const REGEN_DELAY = 5;
-export const REGEN_PER_SEC = 2;
+export const HURT_TIME = 0.8;
+export const REGEN_DELAY = 3;
+export const REGEN_PER_SEC = 5;
+export const VILLAGE_HEAL_PER_SEC = 12; // resting in the village
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 
 export interface MoveInput {
@@ -64,6 +66,7 @@ export class HeroBody {
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     this.combatTimer += dt;
     if (this.combatTimer > REGEN_DELAY && this.hp > 0) this.hp = Math.min(this.maxHp, this.hp + REGEN_PER_SEC * dt);
+    if (this.hp > 0 && inSafeZone(this.x, this.z)) this.hp = Math.min(this.maxHp, this.hp + VILLAGE_HEAL_PER_SEC * dt);
     let fx = inp.forward, rx = inp.right;
     const len = Math.hypot(fx, rx);
     this.moving = len > 0;

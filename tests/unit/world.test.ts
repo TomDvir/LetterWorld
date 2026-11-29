@@ -49,7 +49,11 @@ describe('zones and places', () => {
     expect(Math.hypot(WAKE_POINT.x - CAMPFIRE.x, WAKE_POINT.z - CAMPFIRE.z)).toBeLessThan(8);
   });
   it('no animal lives in the village, all live inside the valley', () => {
-    expect(SPAWNS.length).toBeGreaterThanOrEqual(15);
+    expect(SPAWNS.length).toBeGreaterThanOrEqual(12);
+    expect(SPAWNS.length).toBeLessThanOrEqual(14);   // fewer animals than at first (playtest 1: too many)
+    const boars = SPAWNS.filter(([t]) => t === 'boar').length, cats = SPAWNS.filter(([t]) => t === 'cat').length;
+    expect(boars).toBeGreaterThanOrEqual(3); expect(cats).toBeGreaterThanOrEqual(3);   // the quest needs 3 of each
+    for (const [i, a] of SPAWNS.entries()) for (const b of SPAWNS.slice(i + 1)) expect(Math.hypot(a[1] - b[1], a[2] - b[2]), `${a} / ${b}`).toBeGreaterThan(25);   // spread out: never a pile
     for (const [, x, z] of SPAWNS) {
       expect(inSafeZone(x, z)).toBe(false);
       expect(Math.hypot(x, z)).toBeLessThan(WORLD_RADIUS - 20);

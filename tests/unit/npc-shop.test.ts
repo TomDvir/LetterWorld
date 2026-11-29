@@ -90,3 +90,28 @@ describe('the shop', () => {
   });
   it('part names are readable', () => { expect(partName('dragonfly_wing')).toBe('Dragonfly wing'); });
 });
+
+describe('funny talk (the owner liked what Aba said)', () => {
+  it('every villager and Aba have several lines, and the story lines are still first', () => {
+    for (const n of npcs.filter((x) => x.role === 'villager')) expect(n.dialogueFor(0).lines.length, n.name).toBeGreaterThanOrEqual(3);
+    const aba = byId('aba');
+    expect(aba.dialogueFor(0).lines.length).toBeGreaterThanOrEqual(3);
+    expect(aba.dialogueFor(5).lines.length).toBeGreaterThanOrEqual(3);
+    expect(aba.dialogueFor(0).lines[0]).toContain('lost');
+    expect(aba.dialogueFor(5).lines[0]).toContain('Thank you');
+    expect(aba.dialogueFor(5).lines.join(' ')).toContain('Well, maybe');
+  });
+  it('the quest lines the tests and the story rely on did not change in length', () => {
+    expect(byId('arok').dialogueFor(0).lines.length).toBe(3);
+    expect(byId('alo').dialogueFor(0).lines.length).toBe(4);
+    expect(byId('anka').dialogueFor(0).lines.length).toBe(2);
+  });
+  it('all lines are short enough to read at a glance and nobody repeats a line', () => {
+    const seen = new Set<string>();
+    for (const n of npcs) for (const d of n.dialogues) for (const l of d.lines) {
+      expect(l.length, l).toBeLessThan(230);
+      expect(seen.has(l), `repeated: ${l}`).toBe(false);
+      seen.add(l);
+    }
+  });
+});
