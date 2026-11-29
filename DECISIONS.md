@@ -16,3 +16,8 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 10 | Land of A storyline | "Hunt and fire": the tribe's fire went out. Hunt for food, fetch a spark from a volcano, fight a dinosaur boss, the chief gives the letter A. |
 | 11 | Starting letter | The player picks any available letter at the start. It becomes the belly and gives its ability right away. |
 | 12 | Start-letter rule | The start letter does NOT count as winning that letter. To own it as a spare part (head, arms, legs) the player still finishes that land's storyline. |
+| 13 | First-version starter letters | A, C and Z (ancient, middle, modern). |
+| 14 | Ability of A | Stone Smash: slam the ground, nearby enemies are stunned for 3 seconds. |
+| 15 | Ability of C | Roman Shield Wall (testudo): a horn sounds, and for 5 seconds the hero is surrounded by Roman-style shields (defence). |
+| 16 | Ability of Z | Zap Drone: a small drone appears and shoots lightning at the nearest enemies for 8 seconds. |
+| 17 | Ability of S (Space) | Give me space!: all nearby enemies fly away and fall to the ground. (From the original idea.) |
