@@ -1,6 +1,6 @@
 import { heightAt } from '../world/terrain';
 
-export const CAM_DISTANCE = 6;
+export const CAM_DISTANCE = 7.5;
 export const CAM_MIN_PITCH = -0.2;
 export const CAM_MAX_PITCH = 1.2;
 
@@ -15,7 +15,7 @@ export class CameraRig {
 
   /** Position of the camera and the point it looks at, for a hero at (hx, hy, hz). */
   compute(hx: number, hy: number, hz: number) {
-    const tx = hx, ty = hy + 1.3, tz = hz;
+    const tx = hx, ty = hy + 1.6, tz = hz;
     const cp = Math.cos(this.pitch);
     let cx = tx + Math.sin(this.yaw) * cp * CAM_DISTANCE;
     let cy = ty + Math.sin(this.pitch) * CAM_DISTANCE;

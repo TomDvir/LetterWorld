@@ -36,12 +36,13 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const debug = params.get('debug');
   if (debug !== 'letters') {
-    const game = new Game(renderer, font, 'A');
+    const start = (params.get('start') ?? 'A').toUpperCase();
+    const game = new Game(renderer, font, ['A', 'C', 'Z'].includes(start) ? start : 'A');
     installTestApi(game);
     renderer.setAnimationLoop(() => game.frame());
     const hint = document.createElement('div');
     hint.id = 'hint';
-    hint.textContent = 'Click to look around. W A S D to walk, Space to jump. Esc frees the mouse.';
+    hint.textContent = 'Click to look around. W A S D to walk, Space to jump, I for your letters. Esc frees the mouse.';
     hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
     document.body.appendChild(hint);
     document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });

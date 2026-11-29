@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { Input } from './core/input';
 import { HeroBody } from './hero/heroBody';
+import { Equipment, type Slot } from './hero/equipment';
+import { HeroVisual } from './hero/heroVisual';
+import { InventoryUI } from './ui/inventory';
 import { CameraRig } from './hero/cameraRig';
-import { buildLetter, type Font } from './gfx/letterMesh';
+import { type Font } from './gfx/letterMesh';
 import { blobShadow, buildTestWorld } from './gfx/world';
 
 export const STEP = 1 / 60;
@@ -13,6 +16,9 @@ export class Game {
   input = new Input();
   hero = new HeroBody(0, 0);
   rig = new CameraRig();
+  equipment: Equipment;
+  visual: HeroVisual;
+  inventory: InventoryUI;
   heroMesh: THREE.Group;
   shadow = blobShadow();
   private acc = 0;
@@ -30,7 +36,10 @@ export class Game {
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
     buildTestWorld(this.scene);
-    this.heroMesh = buildLetter(font, startLetter, { color: 0xe8452c, size: 1.8 });
+    this.equipment = new Equipment(startLetter);
+    this.visual = new HeroVisual(font, this.equipment);
+    this.heroMesh = this.visual.root;
+    this.inventory = new InventoryUI(this.equipment, () => this.visual.rebuild());
     this.scene.add(this.heroMesh, this.shadow);
     this.input.attach(renderer.domElement);
     this.resize();
@@ -45,8 +54,24 @@ export class Game {
   }
 
   /** One fixed simulation step. */
+  get paused() { return this.inventory.open; }
+
+  equip(slot: Slot, letter: string) {
+    const ok = this.equipment.equip(slot, letter);
+    if (ok) { this.visual.rebuild(); this.inventory.render(); }
+    return ok;
+  }
+  unequip(slot: Slot) {
+    const ok = this.equipment.unequip(slot);
+    if (ok) { this.visual.rebuild(); this.inventory.render(); }
+    return ok;
+  }
+  giveLetter(letter: string) { this.equipment.give(letter); this.inventory.render(); }
+
   step(dt = STEP) {
     const i = this.input;
+    if (i.wasPressed('KeyI')) this.inventory.toggle();
+    if (this.paused) { i.endFrame(); return; }
     this.rig.look(i.mouseDX, i.mouseDY);
     if (i.isDown('ArrowLeft')) this.rig.look(-400 * dt, 0);
     if (i.isDown('ArrowRight')) this.rig.look(400 * dt, 0);
@@ -67,10 +92,10 @@ export class Game {
 
   syncVisuals() {
     const h = this.hero;
-    this.heroMesh.position.set(h.x, h.y + 0.9, h.z);
+    this.heroMesh.position.set(h.x, h.y, h.z);
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
     // little bounce while walking
-    if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.12;
+    if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.1;
     this.shadow.position.set(h.x, 0.03, h.z);
     const s = Math.max(0.4, 1 - h.y * 0.25);
     this.shadow.scale.set(s, 1, s);
@@ -100,6 +125,10 @@ export class Game {
       hero: { x: h.x, y: h.y, z: h.z, yaw: h.yaw, grounded: h.grounded, moving: h.moving },
       camera: { yaw: this.rig.yaw, pitch: this.rig.pitch },
       time: this.time,
+      equipment: this.equipment.snapshot(),
+      active: this.equipment.activeLetters(),
+      visual: this.visual.lettersBySlot(),
+      inventoryOpen: this.inventory.open,
     };
   }
 }

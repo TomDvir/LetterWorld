@@ -1,0 +1,129 @@
+{
+ "A": {
+  "color": 15222060,
+  "ability": {
+   "name": "Stone Smash",
+   "cooldown": 20
+  },
+  "startable": true
+ },
+ "B": {
+  "color": 3108845,
+  "ability": null
+ },
+ "C": {
+  "color": 1614708,
+  "ability": {
+   "name": "Roman Shield Wall",
+   "cooldown": 25
+  },
+  "startable": true
+ },
+ "D": {
+  "color": 9064416,
+  "ability": null
+ },
+ "E": {
+  "color": 15232934,
+  "ability": null
+ },
+ "F": {
+  "color": 15232934,
+  "ability": null
+ },
+ "G": {
+  "color": 4892927,
+  "ability": null
+ },
+ "H": {
+  "color": 13195322,
+  "ability": null
+ },
+ "I": {
+  "color": 15222060,
+  "ability": null
+ },
+ "J": {
+  "color": 3108845,
+  "ability": null
+ },
+ "K": {
+  "color": 1614708,
+  "ability": null
+ },
+ "L": {
+  "color": 9064416,
+  "ability": null
+ },
+ "M": {
+  "color": 16103451,
+  "ability": null
+ },
+ "N": {
+  "color": 15232934,
+  "ability": null
+ },
+ "O": {
+  "color": 4892927,
+  "ability": null
+ },
+ "P": {
+  "color": 13195322,
+  "ability": null
+ },
+ "Q": {
+  "color": 15222060,
+  "ability": null
+ },
+ "R": {
+  "color": 3108845,
+  "ability": null
+ },
+ "S": {
+  "color": 4892927,
+  "ability": {
+   "name": "Give me space!",
+   "cooldown": 45
+  }
+ },
+ "T": {
+  "color": 9064416,
+  "ability": null
+ },
+ "U": {
+  "color": 16103451,
+  "ability": null
+ },
+ "V": {
+  "color": 15232934,
+  "ability": null
+ },
+ "W": {
+  "color": 4892927,
+  "ability": null
+ },
+ "X": {
+  "color": 13195322,
+  "ability": null
+ },
+ "Y": {
+  "color": 15222060,
+  "ability": null
+ },
+ "Z": {
+  "color": 16103451,
+  "ability": {
+   "name": "Zap Drone",
+   "cooldown": 30
+  },
+  "startable": true
+ },
+ "!": {
+  "color": 16751164,
+  "ability": null
+ },
+ "?": {
+  "color": 4505792,
+  "ability": null
+ }
+}
