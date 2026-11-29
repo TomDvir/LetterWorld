@@ -235,7 +235,7 @@ Automatic (Playwright against the built game):
 10. T-Rex fight can be won, and cannot be skipped by the test API in the "real fight" test.
 11. Autosave: reload and Continue restores position, coins, letters, quests.
 12. Mute works and persists.
-13. Headless frame rate average at least 25 fps; no single frame freeze longer than 1 s.
+13. Headless frame rate average at least 25 fps; no single frame freeze longer than 1 s. *(Changed during the build: a headless browser draws with the CPU and even a bare page of letters runs at about 8 to 10 fps there, so the test compares the village with a bare page, checks draw calls and triangles, and checks for freezes. The real frame rate must be checked by the owner on a real computer. See `CHECKLIST.md`.)*
 
 Manual (the owner): plays it on their Mac and reports what is confusing, boring, ugly or broken, in plain words. Agents turn that feedback into tasks.
 

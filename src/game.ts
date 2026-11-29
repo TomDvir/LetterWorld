@@ -30,7 +30,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
 import { heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
@@ -157,7 +157,7 @@ export class Game {
       const v = new NpcView(font, n);
       this.npcViews.push(v);
       this.scene.add(v.root);
-      if (n.id !== 'aba') addCollider(n.x, n.z, 0.8 * n.scale); // Aba walks around, so she has no fixed obstacle
+      if (n.id !== 'aba') addCollider(n.x, n.z, 0.8 * n.scale * 1.2); // Aba walks around, so she has no fixed obstacle
     }
     this.abilities = new AbilityManager(this.equipment, {
       hero: this.hero,
@@ -351,8 +351,11 @@ export class Game {
     if (this.inventory.open) return;
     if (this.quest.canLightFire() && Math.hypot(this.hero.x - CAMPFIRE.x, this.hero.z - CAMPFIRE.z) <= FIRE_RADIUS) { this.quest.lightFire(); return; }
     const n = nearestTalkable(this.npcs, this.hero.x, this.hero.z);
-    if (n) this.talk(n);
+    if (n) { this.talk(n); return; }
+    if (this.nearGate()) { this.hud.toast('A sealed stone gate. The sign says: "More lands soon!"'); this.sfx('click'); }
   }
+
+  private nearGate() { return Math.hypot(this.hero.x - GATE.x, this.hero.z - GATE.z) <= GATE_READ_RADIUS; }
 
   /** Escape: close whatever is open. */
   cancel() {
@@ -630,7 +633,8 @@ export class Game {
     this.npcViews.forEach((v) => v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)));
     const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
     const atFire = !this.paused && this.quest.canLightFire() && Math.hypot(h.x - CAMPFIRE.x, h.z - CAMPFIRE.z) <= FIRE_RADIUS;
-    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : null);
+    const atGate = !this.paused && !near && this.nearGate();
+    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const obj = this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
@@ -652,19 +656,63 @@ export class Game {
 
   renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts }; }
 
+  /** Picture sharpness (1 = full). The game lowers it by itself when the computer is slow and raises it again when there is room. */
+  quality = 1;
+  private basePixelRatio = 1;
+  private worstFrameMs = 0;
+  private windowWorst = 0;
+  private lastFrameAt = 0;
+  private qualityCheckAt = 0;
+  private recentFps: number[] = [];
+  msStep = 0; msSync = 0; msRender = 0;
+
+  /** How the game is running (also for tests): average fps over the last few seconds, longest frame, sharpness. */
+  perf() {
+    const f = this.recentFps;
+    const avg = f.length ? f.reduce((a, b) => a + b, 0) / f.length : this.fpsValue;
+    return { fps: this.fpsValue, avgFps: avg, worstFrameMs: this.worstFrameMs, quality: this.quality, pixelRatio: this.renderer.getPixelRatio(), msStep: this.msStep, msSync: this.msSync, msRender: this.msRender };
+  }
+  resetPerf() { this.recentFps = []; this.worstFrameMs = 0; this.windowWorst = 0; }
+
+  private adaptQuality(now: number) {
+    if (now - this.qualityCheckAt < 1500 || this.fpsValue <= 0) return;
+    this.qualityCheckAt = now;
+    this.recentFps.push(this.fpsValue);
+    if (this.recentFps.length > 6) this.recentFps.shift();
+    const q = this.quality;
+    if (this.fpsValue < 30 && q > 0.35) this.quality = Math.max(0.35, q - 0.15);
+    else if (this.fpsValue > 58 && q < 1) this.quality = Math.min(1, q + 0.1);
+    if (this.quality !== q) {
+      this.renderer.setPixelRatio(this.basePixelRatio * this.quality);
+      this.resize();
+    }
+  }
+
   frame() {
     const now = performance.now();
+    if (this.basePixelRatio === 1) this.basePixelRatio = this.renderer.getPixelRatio();
+    if (this.lastFrameAt) {
+      const ms = now - this.lastFrameAt;
+      if (ms > this.worstFrameMs) this.worstFrameMs = ms;
+    }
+    this.lastFrameAt = now;
     this.acc += Math.min(0.25, (now - this.last) / 1000);
     this.last = now;
+    const t0 = performance.now();
     while (this.acc >= STEP) { this.step(STEP); this.acc -= STEP; }
+    const t1 = performance.now();
     this.syncVisuals();
+    const t2 = performance.now();
     this.renderer.render(this.scene, this.camera);
+    const t3 = performance.now();
+    this.msStep = this.msStep * 0.9 + (t1 - t0) * 0.1; this.msSync = this.msSync * 0.9 + (t2 - t1) * 0.1; this.msRender = this.msRender * 0.9 + (t3 - t2) * 0.1;
     this.frames++;
     this.fpsFrames++;
     if (now - this.fpsStart >= 1000) {
       this.fpsValue = (this.fpsFrames * 1000) / (now - this.fpsStart);
       this.fpsFrames = 0; this.fpsStart = now;
     }
+    this.adaptQuality(now);
   }
 
   state() {

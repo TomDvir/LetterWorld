@@ -37,6 +37,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     setCamera: (yaw: number, pitch: number) => { game.rig.yaw = yaw; game.rig.pitch = pitch; game.syncVisuals(); },
     setKey: (code: string, down: boolean) => game.input.setKey(code, down),
     fps: () => game.fpsValue,
+    perf: () => game.perf(),
+    resetPerf: () => game.resetPerf(),
     ...extra,
   };
 }

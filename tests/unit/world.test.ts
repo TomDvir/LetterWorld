@@ -100,3 +100,16 @@ describe('walking on slopes', () => {
     expect(airborne).toBe(0);
   });
 });
+
+describe('camera and obstacles', () => {
+  it('the camera is pushed out of a tree trunk behind the hero', async () => {
+    const { CameraRig } = await import('../../src/hero/cameraRig');
+    clearColliders();
+    const r = new CameraRig();
+    const free = r.compute(0, 0, 0).pos;
+    addCollider(free[0], free[2], 1);            // a trunk exactly where the camera would be
+    const moved = r.compute(0, 0, 0).pos;
+    expect(Math.hypot(moved[0] - free[0], moved[2] - free[2])).toBeGreaterThan(1.5);
+    clearColliders();
+  });
+});

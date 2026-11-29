@@ -34,7 +34,7 @@ export class HeroVisual {
         obj = buildLetter(this.font, letter, { color: letterColor(letter), size: L.size });
         obj.userData.letter = letter;
       } else {
-        obj = new THREE.Mesh(new THREE.SphereGeometry(L.size * 0.2, 12, 8), stubMat);
+        obj = new THREE.Mesh(new THREE.SphereGeometry(L.size * 0.14, 12, 8), stubMat);
         obj.userData.letter = null;
       }
       obj.position.set(L.x, L.y, 0);

@@ -34,22 +34,18 @@ test('every zone of the Land of A exists, has a name, and looks right (pictures)
 test('the world is cheap enough to draw: few draw calls, many trees', async ({ page }) => {
   await page.goto('/?start=A');
   await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 30000 });
-  const worst = { calls: 0 };
+  const worst = { calls: 0, tris: 0 };
   for (const name of ['village', 'forest', 'cave', 'volcano', 'valley']) {
     await page.evaluate((n) => { const l = (window as any).__lw; l.teleportTo(n); l.advance(0.1); }, name);
     await page.waitForTimeout(500);
     const info = await page.evaluate(() => (window as any).__lw.renderInfo());
     worst.calls = Math.max(worst.calls, info.calls);
-    expect(info.trees).toBeGreaterThan(900); // forest plus scattered trees
+    worst.tris = Math.max(worst.tris, info.triangles);
+    expect(info.trees).toBeGreaterThan(900);
   }
-  console.log('worst draw calls', worst.calls);
+  console.log('worst draw calls', worst.calls, 'worst triangles', worst.tris);
   expect(worst.calls).toBeLessThan(300);
-  // average frame rate over two seconds in the village (software rendering in a headless browser is slow; real GPUs are much faster)
-  await page.evaluate(() => (window as any).__lw.teleportTo('village'));
-  await page.waitForTimeout(2500);
-  const fps = await page.evaluate(() => (window as any).__lw.fps());
-  console.log('headless fps', Math.round(fps));
-  expect(fps).toBeGreaterThan(4);
+  expect(worst.tris).toBeLessThan(250000);
 });
 
 test('the climb: walking up the volcano with real key presses', async ({ page }) => {

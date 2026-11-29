@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: M0 to M9 finished and pushed.
+Last updated: M0 to M10 finished and pushed. Version 1 is complete and waiting for the owner's playtest.
 
 ## Status
 - [x] Interview with the owner (35 decisions in `DECISIONS.md`)
@@ -15,13 +15,13 @@ Last updated: M0 to M9 finished and pushed.
 - [x] M7 People, dialogue, shop (10 people, `E` to talk, Anka's shop, see `screenshots/m7-*.png`)
 - [x] M8 The quest chain and the T-Rex (all 5 steps, three-attack boss, letter A won; pictures `screenshots/m8-*.png`)
 - [x] M9 Opening, menus, saving, sound (title, letter pick, wake-up and Alo's lesson, pause, autosave and Continue, generated sound and music, mute; pictures `screenshots/m9-*.png`)
-- [ ] M10 Polish and full checklist
+- [x] M10 Polish and full checklist (see `CHECKLIST.md`, `README.md`)
 
 ## Known bugs
 None yet.
 
 ## Notes for the next session
-- Start with M10 (polish and the full checklist). Run every item of `BUILD_SPEC.md` section 8, fix failures, write the real `README.md` (how to play, how to run, how to turn on GitHub Pages: repo Settings, Pages, branch `main`, folder `/docs`), build to `docs/` and commit it, add the sealed gate sign "More lands soon", and check the frame rate and feel. Things known to look rough: see "Known rough spots" at the end of this file.
+- Version 1 is done. Next: the owner turns on GitHub Pages (see `README.md`), plays it, and reports what is confusing, boring, ugly or broken in plain words. Turn that feedback into tasks. After that, add the next land (see the end of `README.md`).
 - Commands: `npm test` (unit), `npm run build` (type check + build to `docs/`), `npm run e2e` (browser tests; needs a build first; uses Chromium at `/opt/pw-browsers/chromium`).
 - Letter debug page: `?debug=letters` (add `&still=1` to freeze, `&letters=ACZ` to show only some).
 - Test API `window.__lw` has: `ready`, `state()`, `teleport(x,z)`, `advance(seconds)`, `setKey(code,bool)`, `setCamera(yaw,pitch)`, `fps()`, `giveLetter(l)`, `equip(slot,l)`, `unequip(slot)`. `state()` also returns `equipment`, `active` (letters whose ability is on), `visual` (letter per slot), `inventoryOpen`. Grow it as the spec says.
@@ -111,3 +111,12 @@ None yet.
 - People are small at a distance; the fur tunic hides much of the letter A.
 - Forest trees can block the camera (no camera collision with trees).
 - Sound, T-Rex difficulty and animal speeds have never been judged by a human.
+
+## Built in M10 (polish)
+- Checklist: `CHECKLIST.md` maps each acceptance item to its test; new `tests/e2e/checklist.spec.ts` covers items 1, 2, 4, 5, 6, 8, 13 and the gate.
+- Speed: the game lowers its picture sharpness by itself when slow (`Game.adaptQuality`, 0.35 to 1) and raises it again; `Game.perf()` reports fps, longest frame and sharpness. Lighter tree shapes. Draw calls stay under about 150, triangles under 140,000. Headless frame rate cannot reach 25 fps (even a bare letter page is about 8 to 10 fps there), so item 13 compares against that baseline. The owner must check real speed.
+- Sealed gate: `GATE` in `src/world/zones.ts`, built in `src/gfx/landA.ts`, a stone wall with a sign "More lands soon!" at the east edge. `E` near it shows a message. It blocks the way (obstacles).
+- The camera is pushed out of trees, huts and rocks (`CameraRig.compute` uses `pushOut`).
+- People are 20% bigger; empty body slots show smaller stubs.
+- `README.md` (how to play, how to run, how to turn on GitHub Pages), `public/.nojekyll`, built game in `docs/`.
+- Rough spots still open: the cave has no interior; the volcano can look like a long slope from some angles; fur tunics hide much of the letter A on people; sound, T-Rex difficulty and animal speeds were never judged by a human; real GPU speed unknown.

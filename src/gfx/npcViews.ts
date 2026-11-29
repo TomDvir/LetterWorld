@@ -77,15 +77,16 @@ export class NpcView {
       const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), bone); b.position.set(0.12, top + 0.18, 0); b.rotation.z = -0.6;
       this.body.add(b);
     }
-    this.body.scale.setScalar(npc.scale);
+    const S = npc.scale * 1.2; // a little bigger so they read well from far away
+    this.body.scale.setScalar(S);
     const merged = mergeStatic(this.body); // far fewer draw calls
-    merged.scale.setScalar(npc.scale);
+    merged.scale.setScalar(S);
     this.body = merged;
     this.root.add(this.body);
     const label = nameLabel(npc.name);
-    label.position.y = 2.9 * npc.scale + 0.3;
+    label.position.y = 2.9 * S + 0.3;
     this.root.add(label);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.8 * npc.scale, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.8 * S, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     shadow.position.y = 0.04;
     this.root.add(shadow);
   }

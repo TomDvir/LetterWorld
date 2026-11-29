@@ -1,4 +1,5 @@
 import { heightAt } from '../world/terrain';
+import { pushOut } from '../world/colliders';
 
 export const CAM_DISTANCE = 7.5;
 export const CAM_MIN_PITCH = -0.2;
@@ -20,6 +21,7 @@ export class CameraRig {
     let cx = tx + Math.sin(this.yaw) * cp * CAM_DISTANCE;
     let cy = ty + Math.sin(this.pitch) * CAM_DISTANCE;
     let cz = tz + Math.cos(this.yaw) * cp * CAM_DISTANCE;
+    [cx, cz] = pushOut(cx, cz, 1.0); // never inside a tree trunk, hut or rock
     const minY = heightAt(cx, cz) + 0.4; // stay above the ground
     if (cy < minY) cy = minY;
     return { pos: [cx, cy, cz] as const, target: [tx, ty, tz] as const };

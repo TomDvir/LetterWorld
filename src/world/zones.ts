@@ -4,6 +4,9 @@ import type { EnemyType } from '../combat/enemy';
 export const CAMPFIRE = { x: 0, z: 0 };
 /** Where the hero starts and wakes up after a defeat. */
 export const WAKE_POINT = { x: 0, z: 4.5 };
+/** A sealed stone gate at the east edge of the valley. The sign says "More lands soon!". */
+export const GATE = { x: 238, z: 30 };
+export const GATE_READ_RADIUS = 8;
 export const SAFE_RADIUS = 34; // animals never chase the hero inside the village
 
 export interface Zone { id: string; name: string; x: number; z: number; r: number }
@@ -44,6 +47,7 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   valley: { x: -105, z: -40 },
   arena: { x: -165, z: -40 },
   meadow: { x: MEADOW.x, z: MEADOW.z },
+  gate: { x: 231, z: 29.5 },
 };
 
 /** Where the animals live (none in the village). */

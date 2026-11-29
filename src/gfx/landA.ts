@@ -4,6 +4,7 @@ import { mergeStatic } from './mergeStatic';
 import { addCollider, clearColliders } from '../world/colliders';
 import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO, heightAt, smooth, volcanoHeight } from '../world/terrain';
 import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
+import { GATE } from '../world/zones';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -177,9 +178,9 @@ export function buildLandA(scene: THREE.Scene): LandA {
   group.add(mergeStatic(village), fire.group);
 
   // ----- trees and rocks (instanced: few draw calls) -----
-  const trunkG = new THREE.CylinderGeometry(0.28, 0.4, 2.6, 7).translate(0, 1.3, 0);
-  const coneG = new THREE.ConeGeometry(1.7, 4.2, 8).translate(0, 4.2, 0);
-  const ballG = new THREE.SphereGeometry(1.9, 10, 8).translate(0, 3.8, 0);
+  const trunkG = new THREE.CylinderGeometry(0.28, 0.4, 2.6, 6).translate(0, 1.3, 0);
+  const coneG = new THREE.ConeGeometry(1.7, 4.2, 7).translate(0, 4.2, 0);
+  const ballG = new THREE.SphereGeometry(1.9, 8, 6).translate(0, 3.8, 0);
   const rockG = new THREE.DodecahedronGeometry(1, 0);
   const tmp = new THREE.Object3D();
   const spots: { x: number; z: number; s: number; kind: number }[] = [];
@@ -289,6 +290,33 @@ export function buildLandA(scene: THREE.Scene): LandA {
   addCollider(ARENA.x - 4, ARENA.z + 30, 1.8);
   arenaG.add(skull);
   group.add(mergeStatic(arenaG));
+
+  // ----- the sealed stone gate at the east edge: "More lands soon!" -----
+  const gate = new THREE.Group();
+  const stone = mat(0x8b8176), stoneDk = mat(0x6f6a60), wood = mat(0x8a5a2b);
+  [-4.2, 4.2].forEach((x) => { const pil = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9, 2.4), stone); pil.position.set(x, 4.5, 0); gate.add(pil); const cap = new THREE.Mesh(new THREE.BoxGeometry(3, 0.8, 3), stoneDk); cap.position.set(x, 9.3, 0); gate.add(cap); });
+  const gateTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.6, 2.2), stone); gateTop.position.set(0, 8.6, 0); gate.add(gateTop);
+  for (let i = 0; i < 5; i++) { const slab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 7.6 - (i % 2) * 0.4, 1.2), i % 2 ? stoneDk : stone); slab.position.set(-3.4 + i * 1.7, 3.8, 0); gate.add(slab); }
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 2.6, 6), wood); post.position.set(0, 1.3, 4.5); gate.add(post);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const g2 = cv.getContext('2d')!;
+  g2.fillStyle = '#c9985a'; g2.fillRect(0, 0, 512, 256);
+  g2.strokeStyle = '#5e3b25'; g2.lineWidth = 14; g2.strokeRect(7, 7, 498, 242);
+  g2.fillStyle = '#2b1d14'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.font = '900 74px "Lilita One", system-ui, sans-serif'; g2.fillText('More lands', 256, 92); g2.fillText('soon!', 256, 170);
+  g2.font = '900 34px "Lilita One", system-ui, sans-serif'; g2.fillStyle = '#c23a2b'; g2.fillText('B  C  D  E  F ...', 256, 222);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.1, 0.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+  board.position.set(0, 3.3, 4.6); gate.add(board);
+  gate.position.set(GATE.x, heightAt(GATE.x, GATE.z), GATE.z);
+  gate.rotation.y = Math.atan2(-GATE.x, -GATE.z); // the front faces the valley
+  const gateMerged = mergeStatic(gate); // merged in the gate's own space, so it keeps the gate's place and turn
+  gateMerged.add(board.clone());
+  gateMerged.position.copy(gate.position); gateMerged.rotation.copy(gate.rotation);
+  group.add(gateMerged);
+  // obstacles: a wall across the gap, and the sign post
+  const fx = Math.cos(gate.rotation.y), fz = -Math.sin(gate.rotation.y);
+  [-5, -3, -1, 1, 3, 5].forEach((o) => addCollider(GATE.x + fx * o, GATE.z + fz * o, 1.4));
+  addCollider(GATE.x + Math.sin(gate.rotation.y) * 4.5, GATE.z + Math.cos(gate.rotation.y) * 4.5, 0.5);
 
   // ----- distant mountains and clouds -----
   const mountains = new THREE.Group();
