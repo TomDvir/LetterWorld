@@ -12,7 +12,7 @@ const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 
 test('A: Stone Smash with a real key press stuns dummies, then cools down 20 s', async ({ page }) => {
   const errors = await boot(page, 'A');
-  await page.evaluate(() => { const l = (window as any).__lw; l.spawnDummy(3, 0); l.spawnDummy(12, 0); });
+  await page.evaluate(() => { const l = (window as any).__lw; const h = l.state().hero; l.spawnDummy(h.x + 3, h.z); l.spawnDummy(h.x + 12, h.z); });
   await page.keyboard.press('Digit1');
   await page.waitForTimeout(100);
   let s = await st(page);
@@ -37,7 +37,7 @@ test('A: Stone Smash with a real key press stuns dummies, then cools down 20 s',
 
 test('A in the bag does nothing; worn on a slot it works', async ({ page }) => {
   const errors = await boot(page, 'Z');
-  await page.evaluate(() => { const l = (window as any).__lw; l.giveLetter('A'); l.spawnDummy(3, 0); });
+  await page.evaluate(() => { const l = (window as any).__lw; l.giveLetter('A'); const h = l.state().hero; l.spawnDummy(h.x + 3, h.z); });
   await page.keyboard.press('Digit2'); // head slot is empty
   await page.waitForTimeout(100);
   expect((await st(page)).targets[0].hp).toBe(100);
@@ -62,7 +62,7 @@ test('C: shield wall cuts damage by 90% for 5 s', async ({ page }) => {
 
 test('Z: drone zaps the nearest dummy for 8 seconds; screenshot of all three effects', async ({ page }) => {
   const errors = await boot(page, 'Z');
-  await page.evaluate(() => { const l = (window as any).__lw; l.giveLetter('A'); l.giveLetter('C'); l.equip('head', 'A'); l.equip('leftArm', 'C'); l.spawnDummy(4, -2); l.spawnDummy(-5, -4); l.spawnDummy(14, 0); l.setCamera(0.2, 0.45); });
+  await page.evaluate(() => { const l = (window as any).__lw; l.giveLetter('A'); l.giveLetter('C'); l.equip('head', 'A'); l.equip('leftArm', 'C'); const h = l.state().hero; l.spawnDummy(h.x + 4, h.z - 2); l.spawnDummy(h.x - 5, h.z - 4); l.spawnDummy(h.x + 14, h.z); l.setCamera(0.2, 0.45); });
   await page.keyboard.press('Digit1'); // drone (belly Z)
   await page.keyboard.press('Digit3'); // shield (left arm C)
   await page.keyboard.press('Digit2'); // smash (head A)

@@ -18,8 +18,10 @@ import { EnemyView } from './gfx/enemyViews';
 import { buildWeapon } from './gfx/weaponMesh';
 import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
-import { blobShadow, buildTestWorld } from './gfx/world';
-import { CAMPFIRE } from './world/zones';
+import { blobShadow } from './gfx/world';
+import { buildLandA, type LandA } from './gfx/landA';
+import { CAMPFIRE, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
+import { heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 
 export const STEP = 1 / 60;
@@ -33,11 +35,11 @@ class Pickup {
 
 export class Game {
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
+  camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
   input = new Input();
   rng = new Rng(2024);
   events = new Events();
-  hero = new HeroBody(CAMPFIRE.x, CAMPFIRE.z);
+  hero = new HeroBody(WAKE_POINT.x, WAKE_POINT.z);
   rig = new CameraRig();
   equipment: Equipment;
   weapons = new Weapons();
@@ -54,6 +56,8 @@ export class Game {
   coins = 0;
   parts: Record<string, number> = {};
   defeats = 0;
+  land: LandA;
+  zoneId = '';
   heroMesh: THREE.Group;
   weaponPivot = new THREE.Group();
   weaponMesh: THREE.Group | null = null;
@@ -72,7 +76,7 @@ export class Game {
     const sun = new THREE.DirectionalLight(0xffffff, 2);
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
-    buildTestWorld(this.scene);
+    this.land = buildLandA(this.scene);
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
     this.heroMesh = this.visual.root;
@@ -129,6 +133,15 @@ export class Game {
 
   giveCoins(n: number) { this.coins += n; }
 
+  teleportTo(name: string) {
+    const p = TELEPORTS[name];
+    if (!p) return false;
+    this.hero.teleport(p.x, p.z);
+    this.rig.yaw = 0;
+    this.syncVisuals();
+    return true;
+  }
+
   // ---------- spawning ----------
   spawnDummy(x: number, z: number) {
     const t = new Target('dummy', x, z, 100);
@@ -149,10 +162,7 @@ export class Game {
   }
 
   spawnDefaultEnemies() {
-    const list: [EnemyType, number, number][] = [
-      ['boar', 25, -20], ['boar', -30, -25], ['raptor', 35, 15], ['raptor', -28, 30], ['cat', 45, -40], ['dragonfly', -40, -5],
-    ];
-    list.forEach(([t, x, z]) => this.spawnEnemy(t, x, z));
+    SPAWNS.forEach(([t, x, z]) => this.spawnEnemy(t, x, z));
   }
 
   private registerTarget(t: Target) {
@@ -211,7 +221,7 @@ export class Game {
     this.defeats++;
     this.effects.poof(this.hero.x, this.hero.y, this.hero.z);
     this.coins = coinsAfterDefeat(this.coins);
-    this.hero.teleport(CAMPFIRE.x, CAMPFIRE.z);
+    this.hero.teleport(WAKE_POINT.x, WAKE_POINT.z);
     this.hero.hp = this.hero.maxHp;
     this.hero.shieldTime = 0;
     this.hero.hurtTimer = 1.5; // a moment of safety after waking up
@@ -259,6 +269,9 @@ export class Game {
     this.pickups = this.pickups.filter((pk) => pk.p.age >= 0);
     if (this.hero.hp <= 0) this.defeat();
     this.effects.update(dt, this.hero, this.time);
+    this.land.update(this.time);
+    const z = zoneAt(this.hero.x, this.hero.z)?.id ?? '';
+    if (z !== this.zoneId) { this.zoneId = z; this.hud.showZone(zoneAt(this.hero.x, this.hero.z)?.name ?? ''); }
     this.time += dt;
     i.endFrame();
   }
@@ -285,13 +298,15 @@ export class Game {
     const s = Math.max(0.4, 1 - h.y * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
-    this.enemyViews.forEach((v) => v.sync(this.time, STEP));
+    this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
     const c = this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
   }
+
+  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts }; }
 
   frame() {
     const now = performance.now();
@@ -323,6 +338,8 @@ export class Game {
       parts: { ...this.parts },
       weapon: { held: this.weapons.held, owned: [...this.weapons.owned] },
       defeats: this.defeats,
+      zone: this.zoneId,
+      ground: heightAt(h.x, h.z),
       pickups: this.pickups.map((pk) => ({ x: pk.p.x, z: pk.p.z, value: pk.p.value })),
       targets: this.targets.map((t) => ({
         id: t.id, kind: t.kind, x: t.x, z: t.z, hp: t.hp, stunned: t.stunned, stun: t.stunTimer, dead: t.dead,

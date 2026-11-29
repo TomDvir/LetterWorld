@@ -100,6 +100,9 @@ export class EnemyView {
   /** The shadow is a separate object so it stays on the ground when the animal flies. */
   addTo(scene: THREE.Scene) { scene.add(this.root, this.shadow); }
 
+  /** Hide animals that are far from the hero (saves drawing time). */
+  cull(near: boolean) { this.root.visible = near; this.shadow.visible = near; }
+
   sync(time: number, dt: number) {
     const e = this.enemy;
     if (e.dead) {

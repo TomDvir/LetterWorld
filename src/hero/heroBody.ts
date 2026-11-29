@@ -1,4 +1,5 @@
-import { heightAt } from '../world/terrain';
+import { heightAt, clampToWorld } from '../world/terrain';
+import { pushOut } from '../world/colliders';
 
 export const WALK_SPEED = 6;
 export const GRAVITY = 20;
@@ -66,6 +67,8 @@ export class HeroBody {
     if (this.moving) {
       this.x += dx * WALK_SPEED * dt;
       this.z += dz * WALK_SPEED * dt;
+      [this.x, this.z] = pushOut(this.x, this.z);
+      [this.x, this.z] = clampToWorld(this.x, this.z);
       const target = Math.atan2(-dx, -dz);
       let d = target - this.yaw;
       d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -76,5 +79,7 @@ export class HeroBody {
     this.y += this.vy * dt;
     const ground = heightAt(this.x, this.z);
     if (this.y <= ground) { this.y = ground; this.vy = 0; this.grounded = true; }
+    // walking downhill: stay on the ground instead of floating off the slope
+    else if (this.grounded && this.vy <= 0 && this.y - ground < 0.7) { this.y = ground; this.vy = 0; }
   }
 }

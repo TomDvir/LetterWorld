@@ -10,6 +10,8 @@ export class Hud {
   hpBar = document.createElement('div');
   hpFill = document.createElement('div');
   info = document.createElement('div');
+  zoneEl = document.createElement('div');
+  private zoneTimer = 0 as unknown as number;
 
   constructor() {
     this.el.id = 'hud';
@@ -36,7 +38,18 @@ export class Hud {
     this.hpBar.appendChild(this.hpFill);
     this.info.id = 'info';
     this.info.style.cssText = 'position:fixed;right:12px;top:12px;font-family:system-ui,sans-serif;text-align:right;pointer-events:none;z-index:5;font-weight:800;color:#1f2433;text-shadow:0 0 4px #fff,0 0 4px #fff';
-    document.body.append(this.el, this.hpBar, this.info);
+    this.zoneEl.id = 'zone';
+    this.zoneEl.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #1f2433;paint-order:stroke fill;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s;text-align:center;letter-spacing:.02em';
+    document.body.append(this.el, this.hpBar, this.info, this.zoneEl);
+  }
+
+  /** Show the name of the place the hero just entered. */
+  showZone(name: string) {
+    if (!name) return;
+    this.zoneEl.textContent = name;
+    this.zoneEl.style.opacity = '1';
+    clearTimeout(this.zoneTimer);
+    this.zoneTimer = window.setTimeout(() => { this.zoneEl.style.opacity = '0'; }, 3000);
   }
 
   update(eq: Equipment, abilities: AbilityManager, hp: number, maxHp: number, extra?: { coins: number; weapon: string }) {

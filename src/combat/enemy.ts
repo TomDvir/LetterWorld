@@ -1,6 +1,7 @@
 import enemyData from '../data/enemies.json';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
+import { inSafeZone } from '../world/zones';
 
 export type EnemyType = keyof typeof enemyData;
 export interface HeroLike { x: number; z: number; hp: number; takeDamage(n: number): number; }
@@ -71,7 +72,7 @@ export class Enemy extends Target {
     const ux = dxh / d, uz = dzh / d;
     const alive = hero.hp > 0;
     const homeD = Math.hypot(this.homeX - this.x, this.homeZ - this.z);
-    const chasing = alive && d <= this.cfg.aggro && homeD < LEASH;
+    const chasing = alive && d <= this.cfg.aggro && homeD < LEASH && !inSafeZone(hero.x, hero.z);
 
     // dragonflies dive when close
     if ((this.cfg as any).flying) {

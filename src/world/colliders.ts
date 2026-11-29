@@ -1,0 +1,45 @@
+/** Round obstacles (huts, tree trunks, big rocks). The hero cannot walk through them. */
+interface Circle { x: number; z: number; r: number }
+
+const CELL = 12;
+const grid = new Map<string, Circle[]>();
+const key = (cx: number, cz: number) => cx + ',' + cz;
+
+export function clearColliders() { grid.clear(); }
+
+export function addCollider(x: number, z: number, r: number) {
+  const c = { x, z, r };
+  const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL);
+  const z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL);
+  for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
+    const k = key(i, j);
+    (grid.get(k) ?? grid.set(k, []).get(k)!).push(c);
+  }
+}
+
+/** Push a body of radius `body` out of any obstacle it overlaps. */
+export function pushOut(x: number, z: number, body = 0.5): [number, number] {
+  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
+      const list = grid.get(key(i, j));
+      if (!list) continue;
+      for (const c of list) {
+        const dx = x - c.x, dz = z - c.z;
+        const d = Math.hypot(dx, dz);
+        const min = c.r + body;
+        if (d < min) {
+          if (d < 1e-4) { x += min; continue; }
+          x = c.x + (dx / d) * min; z = c.z + (dz / d) * min;
+        }
+      }
+    }
+  }
+  return [x, z];
+}
+
+export function colliderCount(): number {
+  const set = new Set<Circle>();
+  grid.forEach((l) => l.forEach((c) => set.add(c)));
+  return set.size;
+}

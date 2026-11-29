@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: M0 to M5 finished and pushed.
+Last updated: M0 to M6 finished and pushed.
 
 ## Status
 - [x] Interview with the owner (35 decisions in `DECISIONS.md`)
@@ -11,7 +11,7 @@ Last updated: M0 to M5 finished and pushed.
 - [x] M3 Body slots and the equipment screen (six slots drawn as letters, `I` inventory, see `screenshots/m3-body.png`)
 - [x] M4 Abilities and cooldowns (Stone Smash, Roman Shield Wall, Zap Drone, HUD icons, see `screenshots/m4-abilities.png`)
 - [x] M5 Combat (four animals, five weapons, hero health, coins, defeat, see `screenshots/m5-animals.png`)
-- [ ] M6 The Land of A
+- [x] M6 The Land of A (valley, village, forest, cave, volcano, arena; pictures in `screenshots/m6-*.png`)
 - [ ] M7 People, dialogue, shop
 - [ ] M8 The quest chain and the T-Rex
 - [ ] M9 Opening, menus, saving, sound
@@ -21,7 +21,7 @@ Last updated: M0 to M5 finished and pushed.
 None yet.
 
 ## Notes for the next session
-- Start with M6 (the Land of A): valley terrain, five zones, village, campfire, cave, volcano, T-Rex arena. Replace `src/world/terrain.ts` (`heightAt`) and `src/gfx/world.ts` (test field). Put animals at zone spawn points instead of `Game.spawnDefaultEnemies()`. Keep the campfire in `src/world/zones.ts`.
+- Start with M7 (people, dialogue, shop): NPCs at `PLACES` in `src/world/zones.ts` (chief, anka, alo, aba). Shop uses `Game.giveWeapon(id)`, `Game.coins`, `Game.parts`.
 - Commands: `npm test` (unit), `npm run build` (type check + build to `docs/`), `npm run e2e` (browser tests; needs a build first; uses Chromium at `/opt/pw-browsers/chromium`).
 - Letter debug page: `?debug=letters` (add `&still=1` to freeze, `&letters=ACZ` to show only some).
 - Test API `window.__lw` has: `ready`, `state()`, `teleport(x,z)`, `advance(seconds)`, `setKey(code,bool)`, `setCamera(yaw,pitch)`, `fps()`, `giveLetter(l)`, `equip(slot,l)`, `unequip(slot)`. `state()` also returns `equipment`, `active` (letters whose ability is on), `visual` (letter per slot), `inventoryOpen`. Grow it as the spec says.
@@ -61,3 +61,14 @@ None yet.
 - Browser tests use `/?empty=1` to turn off the default animals; the normal game has six default animals in the test field until M6.
 - Seeded random numbers: `src/core/rng.ts`.
 - Not done yet in M5: no safe zone around the village (M6), the T-Rex boss (M8).
+
+## Built in M6 (the Land of A)
+- Terrain is a pure function: `src/world/terrain.ts` (`heightAt`, flat village / arena / meadow, cave mound, volcano 48 m, mountain wall, `clampToWorld` at radius 285). Hero stays on the ground on slopes.
+- Zones and places: `src/world/zones.ts` (`zoneAt`, `ZONES`, `PLACES` for chief/anka/alo/aba/spark/arena, `TELEPORTS`, `SPAWNS` for 18 animals, `WAKE_POINT`, `CAMPFIRE`, safe village radius 34: animals never chase inside it).
+- Scenery: `src/gfx/landA.ts` (terrain with vertex colours, sky, 10 huts incl. chief hut at (-19,-14) and shop hut at (19,-13), animated campfire, totems, 600 instanced trees + scattered trees, rocks, cave dome, volcano lava and smoke, 26 path posts spiralling up the volcano, T-Rex arena with rock spikes and bones, mountains, clouds).
+- Obstacles: `src/world/colliders.ts` (huts, tree trunks, big rocks, campfire). The hero cannot walk through them; animals ignore them.
+- HUD shows the zone name for 3 s when entering a new zone.
+- Test API additions: `teleportTo(name)` (village, forest, cave, volcano, valley, arena, meadow), `spawnEnemyNear(type,dx,dz)`, `renderInfo()`. `state()` has `zone` and `ground`.
+- Browser tests should teleport to the meadow (an empty flat clearing at (80,80)) for fights and walking, because the village is a safe zone and has obstacles.
+- Performance: worst case 240 draw calls (limit 300). Headless software rendering reached about 11 fps; this is not representative of a real GPU, but the owner should check the speed on their Mac. If it is slow: cut tree count in `buildLandA`, lower `setPixelRatio`, or draw fewer enemies (`cull` distance in `Game.syncVisuals`).
+- Not done: NPCs (M7), the Spark pickup and quest markers (M8), T-Rex (M8), the sealed gate sign "More lands soon" (M10 polish). The cave is a dome with a dark mouth (no interior): Aba should stand in front of it at `PLACES.aba`.
