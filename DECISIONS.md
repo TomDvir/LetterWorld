@@ -36,3 +36,6 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 30 | Ability power by slot | Full power in every slot (belly, head, arms, legs). Equipped means it works; in the inventory only means it does nothing. |
 | 31 | Other letters in first version | C, Z (and S) appear only as starting-letter choices (C and Z). The player can win only the letter A in the first version. Their lands come in later versions. |
 | 32 | Opening | Title screen, then a letter-pick screen (A, C or Z). The hero wakes up by the tribe's campfire and Alo the hunter teaches the controls in a short tutorial. |
+| 33 | Sound | Simple generated sound: short sound effects and a looping drum-and-flute tune made with code. Mute button everywhere. |
+| 34 | Body look | Each equipped part keeps its own letter shape and colour (head, arms, legs) joined to the belly letter. |
+| 35 | Definition of done (first version) | Both: agents run an automatic browser checklist (walk, equip A, each ability, all 5 quests, beat T-Rex, save and reload) and everything must pass; then the owner plays it and gives feedback before it counts as done. |
