@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: planning stage (no code yet).
+Last updated: M0 and M1 finished and pushed.
 
 ## Status
 - [x] Interview with the owner (35 decisions in `DECISIONS.md`)
 - [x] Build spec written (`BUILD_SPEC.md`)
-- [ ] M0 Project setup
-- [ ] M1 A letter on the screen
+- [x] M0 Project setup (Vite, TypeScript, Three.js, Vitest, Playwright; build goes to `docs/`)
+- [x] M1 A letter on the screen (all A-Z, ! and ?; see `screenshots/m1-letters.png`)
 - [ ] M2 Walk around
 - [ ] M3 Body slots and the equipment screen
 - [ ] M4 Abilities and cooldowns
@@ -21,7 +21,10 @@ Last updated: planning stage (no code yet).
 None yet.
 
 ## Notes for the next session
-- Start with M0.
+- Start with M2 (walk around).
+- Commands: `npm test` (unit), `npm run build` (type check + build to `docs/`), `npm run e2e` (browser tests; needs a build first; uses Chromium at `/opt/pw-browsers/chromium`).
+- Letter debug page: `?debug=letters` (add `&still=1` to freeze, `&letters=ACZ` to show only some).
+- Test API `window.__lw` exists with `ready`, `letters`, `state()` only; grow it as the spec says.
 - The design page (`letter-world-game-bible.html`) is the older picture-book version of the design; `BUILD_SPEC.md` and `DECISIONS.md` win where they differ.
 
 ## Questions for the owner

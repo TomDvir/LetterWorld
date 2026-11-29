@@ -1,0 +1,68 @@
+import * as THREE from 'three';
+import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff?url';
+import { LETTERS, buildLetter, parseFont } from './gfx/letterMesh';
+
+const PALETTE = [0xe8452c, 0x2f6fed, 0x18a374, 0x8a4fe0, 0xf5b81b, 0xe86fa6, 0x4aa8ff, 0xc9583a];
+
+declare global {
+  interface Window { __lw?: Record<string, unknown>; }
+}
+
+async function start() {
+  const msg = document.getElementById('msg')!;
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch {
+    msg.style.display = 'grid';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xbfe3ff);
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(3, 6, 5);
+  scene.add(sun);
+
+  const font = parseFont(await (await fetch(fontUrl)).arrayBuffer());
+
+  const params = new URLSearchParams(location.search);
+  const debug = params.get('debug');
+  const only = (params.get('letters') ?? '').toUpperCase();
+  const list = only ? only.split('').filter((c) => LETTERS.includes(c)) : LETTERS;
+
+  const spinners: THREE.Object3D[] = [];
+  const cols = Math.min(list.length, 10);
+  list.forEach((ch, i) => {
+    const m = buildLetter(font, ch, { color: PALETTE[i % PALETTE.length], size: 1 });
+    m.position.set((i % cols - (cols - 1) / 2) * 1.3, -Math.floor(i / cols) * 1.4, 0);
+    scene.add(m);
+    spinners.push(m);
+  });
+  const rows = Math.ceil(list.length / cols);
+  camera.position.set(0, -(rows - 1) * 0.7, Math.max(6, cols * 1.1));
+  camera.lookAt(0, -(rows - 1) * 0.7, 0);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t = 0;
+  const frozen = debug === 'letters' && params.get('still') === '1';
+  renderer.setAnimationLoop(() => {
+    t += 0.016;
+    spinners.forEach((s, i) => { s.rotation.y = frozen ? 0.5 : Math.sin(t + i * 0.3) * 0.6; });
+    renderer.render(scene, camera);
+  });
+
+  window.__lw = { ready: true, letters: list, state: () => ({ letters: list.length }) };
+}
+
+start();

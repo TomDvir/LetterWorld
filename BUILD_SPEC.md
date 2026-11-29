@@ -35,7 +35,7 @@ Letter World is a 3D open-world action-adventure for ages 9+. Every character is
 ## 3. Tech stack (fixed, do not swap)
 
 - **Vite + TypeScript + Three.js.** No game editor, no GUI tools.
-- **Letters:** `THREE.TextGeometry` with a bold typeface JSON bundled from `three/examples/fonts/` (for example `helvetiker_bold.typeface.json`), with bevel on. Coloured with `MeshToonMaterial` or `MeshStandardMaterial` with flat colours. Add a thin black outline (inverted-hull mesh) for the cartoon look.
+- **Letters:** glyph outlines from the bundled open-source font **Lilita One** (`@fontsource/lilita-one`, parsed with `opentype.js`), turned into `THREE.Shape`s and extruded with a bevel (`src/gfx/letterMesh.ts`). Current Three.js no longer ships typeface fonts, so do not use `TextGeometry`. Coloured with `MeshToonMaterial`. A dark inverted-hull mesh gives the cartoon outline.
 - **Everything else is primitives:** boxes, cylinders, cones, spheres, low-poly noise terrain. No downloaded models, no images, no texture files. Colours are constants.
 - **Audio:** Web Audio oscillators and noise. No sound files.
 - **Tests:** Vitest for logic. Playwright (Chromium) for browser tests. Chromium is installed in the cloud container at `/opt/pw-browsers/chromium`: do not run `playwright install`. Run Playwright with `--trace off`.

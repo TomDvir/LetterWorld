@@ -1,0 +1,38 @@
+{
+  "name": "letterworld",
+  "version": "1.0.0",
+  "description": "A 3D open-world game where everyone is a letter. Built by AI agents.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "e2e": "playwright test --trace off",
+    "preview": "vite preview --outDir docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TomDvir/letterworld.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/TomDvir/letterworld/issues"
+  },
+  "homepage": "https://github.com/TomDvir/letterworld#readme",
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.0",
+    "opentype.js": "^2.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/opentype.js": "^1.3.10",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
