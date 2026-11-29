@@ -24,3 +24,6 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 18 | Starting land | First version: the hero always starts in the Land of A, whatever letter was picked. Later versions: the hero starts in the land of the chosen letter. |
 | 19 | Money | One currency in every land: Lettercoin (working name). |
 | 20 | Weapon shops | Each land's shop sells weapons from its own era. Land of A sells stone-age weapons only: clubs, stone spears, slings, stone axes. Miniguns etc. appear only in modern lands (e.g. Z). |
+| 21 | Size of Land of A (first version) | Medium valley, a few minutes to cross on foot: tribe village, forest, cave area, volcano, dinosaur valley. |
+| 22 | Defeat | The hero poofs and wakes up at the tribe's campfire, losing a little Lettercoin. No game-over screen. |
+| 23 | Saving | Automatic, in the browser (about every minute and at key moments). No account needed. |
