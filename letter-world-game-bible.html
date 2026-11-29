@@ -72,7 +72,7 @@ footer{padding-block:30px;color:var(--muted);font-size:14px}
 </style>
 
 <nav><div class="wrap">
-  <a href="#idea">The idea</a><a href="#player">Your hero</a><a href="#abilities">Abilities</a><a href="#world">World map</a><a href="#lands">Lands</a><a href="#story">Storylines</a><a href="#combat">Weapons &amp; shops</a><a href="#build">How to build it</a><a href="#todo">Still to decide</a>
+  <a href="#idea">The idea</a><a href="#player">Your hero</a><a href="#abilities">Abilities</a><a href="#world">World map</a><a href="#lands">Lands</a><a href="#story">Storylines</a><a href="#combat">Weapons &amp; shops</a><a href="#build">How it is built</a><a href="#todo">Version 1</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -97,6 +97,7 @@ footer{padding-block:30px;color:var(--muted);font-size:14px}
         <li>The world has one <b>land for each letter</b>: A, B, C, T, F, E and so on.</li>
         <li>Everyone in a land looks like that land's letter, and <b>every name starts with it</b>. In the Land of A you meet Arlo, Anya and Admiral Ash.</li>
         <li>Every land has a <b>storyline</b>. Finish it and you win that letter.</li>
+        <li><b>Time moves through the alphabet.</b> A is the caveman age (10,000 BC), Z is modern. The special lands sit in between.</li>
         <li>Letters you win are <b>parts for your body</b>: head, left arm, right arm, left leg, right leg.</li>
         <li>Each letter has its <b>own ability</b>, but only while it is equipped.</li>
         <li>Special lands such as <b>! and ?</b>, the <b>Pirate Isles</b> (which give you P) and <b>Space Land</b> in the sky give more letters.</li>
@@ -108,10 +109,11 @@ footer{padding-block:30px;color:var(--muted);font-size:14px}
         <li><b>Collect to grow.</b> You get stronger by finishing stories, not by grinding.</li>
         <li><b>Every land feels new.</b> Different houses, weather, music and people.</li>
         <li><b>Do what you want.</b> Open world: go anywhere, fight, shop, sail, fly.</li>
+        <li><b>First version:</b> only the Land of A, fully working.</li>
         <li><b>Letters are the art style.</b> Every character, sign and house is built from letter shapes.</li>
       </ul>
       <h3>Audience</h3>
-      <p>Kids and teens. Aim for a 9+ rating; keep violence cartoon-style (no blood), so the game stays easy to rate at 12+ at most.</p>
+      <p>Kids and teens. Ages 9+. Fighting is cartoon-style with no blood: defeated enemies spin and vanish with a poof.</p>
     </div>
   </div>
 </section>
@@ -120,12 +122,12 @@ footer{padding-block:30px;color:var(--muted);font-size:14px}
   <h2>You: a hero made of letters</h2>
   <div class="two">
     <div>
-      <p><b>At the start</b> you choose one letter. It is your <b>belly</b> (the body). It decides how you look and which ability you start with.</p>
+      <p><b>At the start</b> you choose one letter. It does not count as winning that letter: you still finish its land to own a spare copy. It is your <b>belly</b> (the body). It decides how you look and which ability you start with.</p>
       <p><b>Later</b>, every letter you win goes into your inventory. You can put it on one of five slots:</p>
       <table><tbody>
         <tr><th>Slot</th><th>What it does</th></tr>
-        <tr><td>Belly</td><td>Your first letter. The main body.</td></tr>
-        <tr><td>Head</td><td>Any letter you own can be your head.</td></tr>
+        <tr><td>Belly</td><td>Your start letter (A, C or Z in version 1). Gives its ability from the start.</td></tr>
+        <tr><td>Head</td><td>Any letter you own. Worn letters keep their own shape and colour.</td></tr>
         <tr><td>Left arm</td><td>Any letter you own.</td></tr>
         <tr><td>Right arm</td><td>Any letter you own.</td></tr>
         <tr><td>Left leg / Right leg</td><td>Any letter you own.</td></tr>
@@ -198,8 +200,8 @@ footer{padding-block:30px;color:var(--muted);font-size:14px}
       <div class="badges" style="margin:0 0 12px">
         <span class="badge">Spears</span><span class="badge">Swords</span><span class="badge">Crossbows</span><span class="badge">Bows</span><span class="badge">Miniguns</span><span class="badge">Every other weapon</span>
       </div>
-      <p>Suggested: land style decides the shop. Viking land sells axes and spears, modern land sells miniguns, pirate islands sell cutlasses and cannons. Money comes from quests, enemies and selling things.</p>
-      <p>Suggested: keep it cartoon-style. Enemies bonk, tumble and fade out with a poof instead of showing blood.</p>
+      <p>Each land sells weapons from its own era. The Land of A sells clubs, stone spears, slings and stone axes. Miniguns only appear in modern lands. Money is <b>Lettercoin</b> everywhere. It drops from enemies and pays for quests.</p>
+      <p>If your health runs out you wake up at the village campfire and lose a little Lettercoin.</p>
     </div>
     <div class="art"><svg id="weaponArt" viewBox="0 0 400 220" role="img" aria-label="Icons of a spear, sword, bow, crossbow and minigun"></svg>
     <p class="cap">Weapon icon sheet. Each weapon needs a 3D model and an icon.</p></div>
@@ -207,57 +209,55 @@ footer{padding-block:30px;color:var(--muted);font-size:14px}
 </section>
 
 <section id="build">
-  <h2>How to build it</h2>
-  <p>A suggested plan for a small team. The engine is a recommendation: Godot is free and good for open worlds; Unity and Unreal also work.</p>
+  <h2>How it will be built</h2>
+  <p>AI agents build the whole game with no human engineer. The full plan is in the game's GitHub repository: <b>TomDvir/LetterWorld</b>. Three files matter:</p>
+  <ul>
+    <li><b>DECISIONS.md</b>: every choice you made in the interview. These always win.</li>
+    <li><b>BUILD_SPEC.md</b>: the rules, numbers, tech plan and a task list with a test for every step.</li>
+    <li><b>PROGRESS.md</b>: what is finished and what is next, so a new session can continue.</li>
+  </ul>
   <div class="two">
-    <div>
-      <h3>What you need to make</h3>
-      <div class="tblw"><table>
-        <tr><th>Asset</th><th>Details</th></tr>
-        <tr><td>Letter models</td><td>3D A to Z plus ! ? and P and Space. Chunky, rounded, bright. Rigged with arm, leg and head sockets.</td></tr>
-        <tr><td>Outfits</td><td>Per land: Viking, modern, night, pirate, sky. Hats, capes, shoes that fit letter shapes.</td></tr>
-        <tr><td>Terrain</td><td>One terrain per land, plus ocean and sky islands.</td></tr>
-        <tr><td>Houses</td><td>3 to 5 house styles per land.</td></tr>
-        <tr><td>Weapons</td><td>All weapon types, with icons and sounds.</td></tr>
-        <tr><td>Ship</td><td>Pirate ship you can sail and customise.</td></tr>
-        <tr><td>UI</td><td>Letter inventory, body slots, map, quest log, shop.</td></tr>
-        <tr><td>Audio</td><td>Music per land, ability sounds, shop and combat effects.</td></tr>
-      </table></div>
+    <div class="panel">
+      <h3>Tech</h3>
+      <ul>
+        <li>Browser game: Vite, TypeScript and Three.js.</li>
+        <li>All art is made by code: letters from bold text shapes, everything else from simple shapes.</li>
+        <li>Sound is generated by code.</li>
+        <li>Played in Chrome. Nothing to install.</li>
+        <li>Progress saves automatically in the browser.</li>
+      </ul>
     </div>
-    <div>
-      <h3>Build order</h3>
+    <div class="panel">
+      <h3>Version 1 build order</h3>
       <ol class="steps">
-        <li><div><b>Walk around.</b> One letter character in one empty land with a camera and jumping.</div></li>
-        <li><div><b>Body slots.</b> Inventory plus equip letters to head, arms, legs. Show them on the model.</div></li>
-        <li><div><b>One ability.</b> Make "Give me space!" work, with the equipped-only rule.</div></li>
-        <li><div><b>One full land.</b> Town, people with A names, shop, quests, boss, letter reward.</div></li>
-        <li><div><b>Weapons and combat.</b> Sword, bow and minigun first.</div></li>
-        <li><div><b>More lands.</b> Copy the Land of A recipe for B, C, T, F, E.</div></li>
-        <li><div><b>Pirates and ship.</b> Sea, islands, P reward, your ship.</div></li>
-        <li><div><b>Space Land, ! and ?.</b> Sky travel and the special letters.</div></li>
-        <li><div><b>Polish and test</b> with the target age group.</div></li>
+        <li><div>Project setup</div></li>
+        <li><div>A letter on screen</div></li>
+        <li><div>Walk around</div></li>
+        <li><div>Body slots and equipping</div></li>
+        <li><div>Abilities and cooldowns</div></li>
+        <li><div>Combat</div></li>
+        <li><div>The Land of A</div></li>
+        <li><div>People, talking, shop</div></li>
+        <li><div>The 5 quests and the T-Rex</div></li>
+        <li><div>Opening, menus, saving, sound</div></li>
+        <li><div>Polish and the full test list</div></li>
       </ol>
     </div>
   </div>
-  <div class="codehead" style="margin-top:18px"><h3>Game data (starter file)</h3><button id="copyBtn" type="button">Copy</button></div>
-  <pre id="dataBlock"></pre>
-  <p class="cap">Put this in a data file so lands, letters and quests can be added without changing code. Names and values are examples.</p>
 </section>
 
 <section id="todo">
-  <h2>Still to decide</h2>
-  <p>These were not in the original description. Fill them in and the bible is complete.</p>
+  <h2>Version 1: the Land of A</h2>
   <div class="panel">
-    <ul>
-      <li>The real game title (Letter World is a placeholder).</li>
-      <li>Abilities for every letter except Space.</li>
-      <li>The main story: who is the villain, why does the hero collect letters?</li>
-      <li>Which letters each storyline gives in the first release.</li>
-      <li>Camera: third person behind the hero, or first person?</li>
-      <li>Platforms: PC, console, phone?</li>
-      <li>Single player only, or online with friends?</li>
-      <li>Music and voice style.</li>
-    </ul>
+    <h3>The quest "Hunt and fire"</h3>
+    <ol class="steps">
+      <li><div>Meet Chief Arok. The tribe's fire went out.</div></li>
+      <li><div>Hunt 3 wild boars for food.</div></li>
+      <li><div>Find the lost cave and rescue Aba.</div></li>
+      <li><div>Climb the volcano and fetch the Spark.</div></li>
+      <li><div>Beat the T-Rex, bring the fire home, and win the letter A.</div></li>
+    </ol>
+    <p><b>People:</b> Chief Arok, Anka (shop), Aba (cave child), Alo (hunter and teacher). <b>Animals:</b> boars, raptors, sabre-tooth cats, giant dragonflies. <b>Start letters:</b> A, C or Z. <b>Done means:</b> automatic tests pass, then you play and give feedback.</p>
   </div>
 </section>
 
@@ -337,14 +337,12 @@ function person(ch,cx,cy,s,col,kind){
 
 /* ---------- abilities ---------- */
 var ABIL=[
- ['S','Space','Give me space!','Every enemy near you flies away and falls to the ground.',true,C.S],
- ['A','A','Archer\'s Aim','Arrows you fire fly straight and never miss for 8 seconds.',false,C.A],
- ['B','B','Bounce','You and anything you hit bounce high in the air.',false,C.B],
- ['C','C','Climb','Stick to walls and climb anything.',false,C.C],
- ['T','T','Turbo','Run twice as fast for 6 seconds.',false,C.T],
- ['F','F','Float','Glide slowly through the air instead of falling.',false,C.F],
- ['E','E','Echo','Leave a copy of yourself that distracts enemies.',false,C.E],
- ['P','P','Plunder','Enemies you defeat drop twice the coins.',false,C.P]
+ ['A','A','Stone Smash','Slam the ground. Enemies within 6 m are stunned for 3 s. Cooldown 20 s.',true,C.A],
+ ['C','C','Roman Shield Wall','A horn sounds and shields surround you for 5 s (testudo). Cooldown 25 s.',true,C.C],
+ ['Z','Z','Zap Drone','A drone zaps the nearest enemies for 8 s. Cooldown 30 s.',true,C.F],
+ ['S','Space','Give me space!','Every enemy near you flies away and falls to the ground. Cooldown 45 s.',true,C.S],
+ ['B','B','Bounce','Idea for later: you and anything you hit bounce high.',false,C.B],
+ ['T','T','Turbo','Idea for later: run twice as fast for a few seconds.',false,C.T]
 ];
 document.getElementById('abilityGrid').innerHTML=ABIL.map(function(a){
   return '<div class="card"><div class="cv"><svg viewBox="0 0 120 100">'+L(a[0],60,82,86,a[5])+'</svg></div><b>'+a[1]+' — '+a[2]+'</b><span class="pill '+(a[4]?'ok':'idea')+'">'+(a[4]?'Confirmed':'Idea')+'</span><small>'+a[3]+'</small></div>';
@@ -361,15 +359,15 @@ document.getElementById('abilityGrid').innerHTML=ABIL.map(function(a){
   /* continent */
   g+='<path d="M60 250 Q70 180 180 180 L520 175 Q640 180 650 270 Q660 400 540 450 L200 455 Q70 440 60 330z" fill="#78c78a" stroke="#1f2433" stroke-width="4"/>';
   var lands=[
-   ['A',150,250,'#e8452c','Viking'],['B',260,235,'#2f6fed','Modern'],['C',370,250,'#18a374','Jungle'],
-   ['T',480,235,'#8a4fe0','Night'],['F',590,260,'#f5b81b','Desert'],['E',200,370,'#e86fa6','Meadow'],
+   ['A',150,250,'#e8452c','10,000 BC'],['C',260,235,'#18a374','Roman'],['B',370,250,'#2f6fed','Later'],
+   ['T',480,235,'#8a4fe0','Later'],['Z',590,260,'#f5b81b','Modern'],['E',200,370,'#e86fa6','Later'],
    ['!',320,380,'#ff9a3c','Odd'],['?',430,385,'#44c0c0','Odd']];
   lands.forEach(function(l){
     g+='<circle cx="'+l[1]+'" cy="'+l[2]+'" r="46" fill="'+l[3]+'" fill-opacity=".28" stroke="'+l[3]+'" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>';
     g+=L(l[0],l[1],l[2]+20,64,l[3]);
     g+='<text x="'+l[1]+'" y="'+(l[2]+58)+'" font-size="11" font-family="monospace" text-anchor="middle" fill="#1f2433" letter-spacing="1">'+l[4].toUpperCase()+'</text>';
   });
-  g+='<text x="560" y="410" font-size="12" font-family="monospace" text-anchor="middle" fill="#1f2433">…and G to Z</text>';
+  g+='<text x="560" y="410" font-size="12" font-family="monospace" text-anchor="middle" fill="#1f2433">Time runs west to east: A oldest, Z newest</text>';
   /* pirate isles */
   [[700,420,38],[740,350,28],[670,490,24]].forEach(function(i){g+='<ellipse cx="'+i[0]+'" cy="'+i[1]+'" rx="'+i[2]+'" ry="'+i[2]*.6+'" fill="#e7cf8e" stroke="#1f2433" stroke-width="3"/>';});
   g+=L('P',712,430,52,C.P);
@@ -381,16 +379,14 @@ document.getElementById('abilityGrid').innerHTML=ABIL.map(function(a){
 
 /* ---------- lands ---------- */
 var LANDS=[
- ['A','Land of A','Viking land',C.A,'viking','Snowy fjords, longhouses, bonfires. Names: Arlo, Anya, Admiral Ash.'],
- ['B','Land of B','Modern land',C.B,'modern','Big city, glass towers, trams, neon shops. Names: Bella, Bruno, Boss Bolt.'],
- ['C','Land of C','Jungle land',C.C,'viking','Treehouses, rope bridges, giant plants. Names: Coco, Cass, Chief Clay.'],
- ['T','Land of T','Night land',C.T,'night','Always night. Glow lanterns, stars, spooky mist. Names: Tilly, Theo, Tamsin.'],
- ['F','Land of F','Desert land',C.F,'modern','Sand dunes, tent markets, oases. Names: Fatima, Finn, Fiona.'],
- ['E','Land of E','Meadow land',C.E,'modern','Rolling hills, farms, windmills. Names: Ella, Eli, Edda.'],
- ['!','Land of !','Punctuation land','#ff9a3c','modern','A loud, surprising place. Everything shouts. Gives the ! letter.'],
- ['?','Land of ?','Mystery land','#44c0c0','night','Puzzles, riddles, hidden doors. Gives the ? letter.'],
- ['P','Pirate Isles','No land P: islands','#c9583a','pirate','Sandy islands and ships. Finish the story for P and your ship.'],
- ['S','Space Land','In the sky','#4aa8ff','space','Cloud platforms and floating rocks. Gives the Space letter.']
+ ['A','Land of A','Caveman land, 10,000 BC',C.A,'viking','Caves, dinosaurs, clubs and stone spears. People are A in animal skins. Names: Arok, Anka, Aba, Alo. Built first.'],
+ ['C','Land of C','Roman era',C.C,'modern','Marble towns, legions, roads. Ability: Roman Shield Wall. Comes after version 1.'],
+ ['P','Pirate Isles','Age of sail (no land P)','#c9583a','pirate','Sandy islands and ships. Finish the story for P and your own ship.'],
+ ['S','Space Land','In the sky','#4aa8ff','space','Cloud platforms and floating rocks. Gives the Space letter.'],
+ ['!','Land of !','Special land, in between','#ff9a3c','modern','A loud, surprising place. Gives the ! letter.'],
+ ['?','Land of ?','Special land, in between','#44c0c0','night','Puzzles, riddles, hidden doors. Gives the ? letter.'],
+ ['T','Land of T','Night land (era to decide)',C.T,'night','Always night. Lanterns, stars, mist. Later version.'],
+ ['Z','Land of Z','Modern day',C.F,'modern','Cities, drones, cars, miniguns. Ability: Zap Drone. Comes after version 1.']
 ];
 document.getElementById('landGrid').innerHTML=LANDS.map(function(l){
   var bg=l[4]==='night'?'#262b52':(l[4]==='space'?'#1b2a52':'#cfe9ff');
