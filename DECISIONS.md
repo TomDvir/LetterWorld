@@ -21,3 +21,6 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 15 | Ability of C | Roman Shield Wall (testudo): a horn sounds, and for 5 seconds the hero is surrounded by Roman-style shields (defence). |
 | 16 | Ability of Z | Zap Drone: a small drone appears and shoots lightning at the nearest enemies for 8 seconds. |
 | 17 | Ability of S (Space) | Give me space!: all nearby enemies fly away and fall to the ground. (From the original idea.) |
+| 18 | Starting land | First version: the hero always starts in the Land of A, whatever letter was picked. Later versions: the hero starts in the land of the chosen letter. |
+| 19 | Money | One currency in every land: Lettercoin (working name). |
+| 20 | Weapon shops | Each land's shop sells weapons from its own era. Land of A sells stone-age weapons only: clubs, stone spears, slings, stone axes. Miniguns etc. appear only in modern lands (e.g. Z). |
