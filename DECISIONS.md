@@ -7,3 +7,9 @@
 | 3 | First playable version | One land fully working: Land of A (walk, talk, shop, quest chain, boss, win letter A, equip it). |
 
 Rule: the game is built 100% by AI agents with no human engineering help. Pick simple, testable choices.
+| 4 | Platform | Web game, played in Chrome on a Mac. No phone/tablet, no packaged app. |
+| 5 | Controls | Keyboard and mouse first (WASD, space, mouse, number keys for abilities). Game controller may be added later. |
+| 6 | Art style | Chunky cartoon: bright colours, rounded thick letters, simple shapes built from code. |
+| 7 | Violence | Cartoon, no blood. Enemies get knocked back, spin and vanish with a poof. Target age 9+. |
+| 8 | World timeline | Time advances through the alphabet. A = most ancient, Z = most modern. Special lands (!, ?, Pirates, Space) sit in between. This replaces the earlier draft where A was a Viking land and B was modern. |
+| 9 | Land of A | Caveman world, 10,000 BC: caves, dinosaurs, clubs and stone-tipped spears. People are letter A in animal skins. |
