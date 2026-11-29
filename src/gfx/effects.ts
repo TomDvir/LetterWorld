@@ -49,6 +49,38 @@ export class Effects {
     this.list.push({ obj, life, max: life, update });
   }
 
+  private numTex = new Map<string, THREE.CanvasTexture>();
+  /** Floating damage number that rises and fades. */
+  damageNumber(x: number, y: number, z: number, text: string, color = '#ffffff') {
+    const key = text + color;
+    let tex = this.numTex.get(key);
+    if (!tex) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+      const g = c.getContext('2d')!;
+      g.font = '900 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 8; g.strokeStyle = '#1f2433'; g.strokeText(text, 64, 34);
+      g.fillStyle = color; g.fillText(text, 64, 34);
+      tex = new THREE.CanvasTexture(c); this.numTex.set(key, tex);
+    }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(1.6, 0.8, 1); sp.position.set(x, y, z); sp.renderOrder = 10;
+    this.add(sp, 0.9, (f, k) => { f.obj.position.y = y + k * 1.4; (((f.obj as THREE.Sprite).material) as THREE.Material).opacity = 1 - k * k; });
+  }
+
+  /** Cartoon poof when something is defeated. */
+  poof(x: number, y: number, z: number) {
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+      puff.position.set(x, y + 0.8, z);
+      this.add(puff, 0.55, (f, k) => {
+        f.obj.position.set(x + Math.cos(a) * k * 1.6, y + 0.8 + k * 0.8, z + Math.sin(a) * k * 1.6);
+        f.obj.scale.setScalar(0.6 + k * 1.3);
+        (((f.obj as THREE.Mesh).material) as THREE.Material).opacity = 1 - k;
+      });
+    }
+  }
+
   handle(e: FxEvent, hero: HeroBody) {
     if (e.type === 'smash') {
       const ring = new THREE.Mesh(

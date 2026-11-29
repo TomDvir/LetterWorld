@@ -1,4 +1,5 @@
 import { SLOTS, letterColor, type Equipment, type Slot } from '../hero/equipment';
+import { WEAPON_IDS, weaponInfo, type Weapons, type WeaponId } from '../combat/weapons';
 
 const SLOT_NAMES: Record<Slot, string> = {
   belly: 'Belly', head: 'Head', leftArm: 'Left arm', rightArm: 'Right arm', leftLeg: 'Left leg', rightLeg: 'Right leg',
@@ -10,7 +11,7 @@ export class InventoryUI {
   el = document.createElement('div');
   private selected: Slot | null = null;
 
-  constructor(private eq: Equipment, private onChange: () => void) {
+  constructor(private eq: Equipment, private weapons: Weapons, private onChange: () => void, private onWeapon: () => void) {
     this.el.id = 'inventory';
     this.el.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;background:#1f243366;z-index:10;font-family:system-ui,sans-serif';
     document.body.appendChild(this.el);
@@ -59,6 +60,8 @@ export class InventoryUI {
           <div class="col"><b style="font-size:14px">Letters you own</b>
             <div class="letters" style="margin-top:6px">${owned.length ? owned.map((l) => `<button class="lt" data-letter="${l}" style="color:${hex(letterColor(l))}">${l}</button>`).join('') : '<span style="color:#5b6275;font-size:14px">None yet. Finish a land\'s storyline to win its letter.</span>'}</div></div>
         </div>
+        <div style="margin-top:14px"><b style="font-size:14px">Weapons</b>
+          <div class="letters" style="margin-top:6px">${WEAPON_IDS.filter((w) => this.weapons.owned.has(w)).map((w) => `<button class="wp${this.weapons.held === w ? ' sel' : ''}" data-weapon="${w}" style="font-size:13px;font-weight:700;padding:6px 10px">${weaponInfo(w).name}<br><span style="font-weight:400;color:#5b6275">${weaponInfo(w).damage} dmg</span></button>`).join('')}</div></div>
         <div class="hint">Press I to close. Your belly letter is fixed.</div>
       </div>`;
     this.el.querySelectorAll<HTMLButtonElement>('[data-slot]').forEach((b) =>
@@ -67,6 +70,8 @@ export class InventoryUI {
       b.addEventListener('click', () => {
         if (this.selected && eq.equip(this.selected, b.dataset.letter!)) { this.onChange(); this.render(); }
       }));
+    this.el.querySelectorAll<HTMLButtonElement>('[data-weapon]').forEach((b) =>
+      b.addEventListener('click', () => { if (this.weapons.hold(b.dataset.weapon as WeaponId)) { this.onWeapon(); this.render(); } }));
     this.el.querySelector<HTMLButtonElement>('#inv-remove')!.addEventListener('click', () => {
       if (this.selected && eq.unequip(this.selected)) { this.onChange(); this.render(); }
     });

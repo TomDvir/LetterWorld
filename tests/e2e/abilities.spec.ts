@@ -4,7 +4,7 @@ async function boot(page: any, start: string) {
   const errors: string[] = [];
   page.on('console', (m: any) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e: any) => errors.push(String(e)));
-  await page.goto('/?start=' + start);
+  await page.goto('/?empty=1&start=' + start);
   await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 30000 });
   return errors;
 }

@@ -4,6 +4,9 @@ export const WALK_SPEED = 6;
 export const GRAVITY = 20;
 export const JUMP_HEIGHT = 1.5;
 export const SHIELD_REDUCTION = 0.9;
+export const HURT_TIME = 0.5;
+export const REGEN_DELAY = 5;
+export const REGEN_PER_SEC = 2;
 export const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT);
 
 export interface MoveInput {
@@ -22,6 +25,9 @@ export class HeroBody {
   maxHp = 100;
   hp = 100;
   shieldTime = 0;
+  hurtTimer = 0;   // short invulnerability after a hit
+  combatTimer = 99; // seconds since the last fight
+  onDamage?: (n: number) => void;
 
   constructor(x = 0, z = 0) {
     this.x = x; this.z = z; this.y = heightAt(x, z);
@@ -29,8 +35,12 @@ export class HeroBody {
 
   /** Damage is cut by 90% while the Roman shield wall is up. Returns the damage actually taken. */
   takeDamage(n: number): number {
+    if (this.hurtTimer > 0 || this.hp <= 0) return 0;
     const dealt = this.shieldTime > 0 ? n * (1 - SHIELD_REDUCTION) : n;
     this.hp = Math.max(0, this.hp - dealt);
+    this.hurtTimer = HURT_TIME;
+    this.combatTimer = 0;
+    this.onDamage?.(dealt);
     return dealt;
   }
 
@@ -41,6 +51,9 @@ export class HeroBody {
   /** camYaw: camera yaw so that W moves away from the camera. */
   update(dt: number, inp: MoveInput, camYaw: number) {
     this.shieldTime = Math.max(0, this.shieldTime - dt);
+    this.hurtTimer = Math.max(0, this.hurtTimer - dt);
+    this.combatTimer += dt;
+    if (this.combatTimer > REGEN_DELAY && this.hp > 0) this.hp = Math.min(this.maxHp, this.hp + REGEN_PER_SEC * dt);
     let fx = inp.forward, rx = inp.right;
     const len = Math.hypot(fx, rx);
     this.moving = len > 0;

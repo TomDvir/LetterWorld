@@ -1,0 +1,6 @@
+{
+  "boar":      { "name": "Wild boar",        "hp": 40, "damage": 10, "speed": 9, "aggro": 12, "reach": 1.9, "windup": 0.35, "cooldown": 1.4, "coins": [2, 4], "part": "boar_tusk" },
+  "raptor":    { "name": "Small raptor",     "hp": 30, "damage": 8,  "speed": 8, "aggro": 14, "reach": 1.7, "windup": 0.25, "cooldown": 1.0, "coins": [2, 4], "part": "raptor_claw", "circle": true },
+  "cat":       { "name": "Sabre-tooth cat",  "hp": 60, "damage": 14, "speed": 7, "aggro": 14, "reach": 2.0, "windup": 0.4,  "cooldown": 1.6, "coins": [4, 6], "part": "cat_tooth", "leap": true },
+  "dragonfly": { "name": "Giant dragonfly",  "hp": 20, "damage": 5,  "speed": 5, "aggro": 16, "reach": 1.6, "windup": 0.3,  "cooldown": 1.2, "coins": [1, 3], "part": "dragonfly_wing", "flying": true }
+}

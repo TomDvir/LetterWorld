@@ -6,10 +6,10 @@ import { letterColor, type Equipment, type Slot } from './equipment';
 const LAYOUT: Record<Slot, { x: number; y: number; rz: number; size: number }> = {
   belly:    { x: 0,     y: 1.35, rz: 0,     size: 1.3 },
   head:     { x: 0,     y: 2.45, rz: 0,     size: 0.85 },
-  leftArm:  { x: -0.95, y: 1.4,  rz: 0.45,  size: 0.8 },
-  rightArm: { x: 0.95,  y: 1.4,  rz: -0.45, size: 0.8 },
-  leftLeg:  { x: -0.3,  y: 0.36, rz: 0,     size: 0.72 },
-  rightLeg: { x: 0.3,   y: 0.36, rz: 0,     size: 0.72 },
+  leftArm:  { x: 0.95,  y: 1.4,  rz: -0.45, size: 0.8 },
+  rightArm: { x: -0.95, y: 1.4,  rz: 0.45,  size: 0.8 },
+  leftLeg:  { x: 0.3,   y: 0.36, rz: 0,     size: 0.72 },
+  rightLeg: { x: -0.3,  y: 0.36, rz: 0,     size: 0.72 },
 };
 
 const stubMat = new THREE.MeshToonMaterial({ color: 0xb7bdce });

@@ -16,6 +16,8 @@ export class Input {
     window.addEventListener('blur', () => this.down.clear());
     el.addEventListener('click', () => { if (!this.locked) el.requestPointerLock?.(); });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; });
+    window.addEventListener('mousedown', (e) => { if (this.locked && e.button === 0) this.setKey('Mouse0', true); });
+    window.addEventListener('mouseup', (e) => { if (e.button === 0) this.setKey('Mouse0', false); });
     window.addEventListener('mousemove', (e) => {
       if (!this.locked) return;
       this.mouseDX += e.movementX;

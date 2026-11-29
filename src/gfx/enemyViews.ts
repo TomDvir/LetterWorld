@@ -1,0 +1,129 @@
+import * as THREE from 'three';
+import type { Enemy } from '../combat/enemy';
+
+const mat = (c: number) => new THREE.MeshToonMaterial({ color: c });
+const white = () => new THREE.MeshToonMaterial({ color: 0xffffff });
+const dark = () => new THREE.MeshBasicMaterial({ color: 0x1f2433 });
+
+function sphere(r: number, m: THREE.Material, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
+  const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m);
+  o.position.set(x, y, z); o.scale.set(sx, sy, sz);
+  return o;
+}
+function cone(r: number, h: number, m: THREE.Material, x: number, y: number, z: number, rx = 0, rz = 0) {
+  const o = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), m);
+  o.position.set(x, y, z); o.rotation.set(rx, 0, rz);
+  return o;
+}
+function leg(x: number, z: number, h: number, m: THREE.Material, r = 0.12) {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, h, 8), m);
+  o.position.set(x, h / 2, z);
+  return o;
+}
+function eyes(g: THREE.Group, x: number, y: number, z: number, s = 1) {
+  [-1, 1].forEach((k) => {
+    g.add(sphere(0.1 * s, white(), k * x, y, z), sphere(0.05 * s, dark(), k * x, y, z + 0.08 * s));
+  });
+}
+
+/** Chunky cartoon animals built from simple shapes. Front is +z. */
+function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs: THREE.Object3D[] } {
+  const root = new THREE.Group();
+  const wings: THREE.Object3D[] = [];
+  const legs: THREE.Object3D[] = [];
+  if (type === 'boar') {
+    const brown = mat(0x8a5a3b), dk = mat(0x5e3b25), tusk = mat(0xfff3d6);
+    root.add(sphere(0.7, brown, 0, 0.85, 0, 1, 0.9, 1.3), sphere(0.42, dk, 0, 0.85, 1.0));
+    eyes(root, 0.2, 1.0, 1.32, 0.9);
+    root.add(sphere(0.16, mat(0xe8a0a0), 0, 0.8, 1.42));
+    [-1, 1].forEach((k) => { root.add(cone(0.07, 0.35, tusk, k * 0.25, 0.7, 1.35, -0.9, k * 0.3)); root.add(cone(0.14, 0.28, dk, k * 0.25, 1.3, 0.85)); });
+    [[-0.4, 0.55], [0.4, 0.55], [-0.4, -0.55], [0.4, -0.55]].forEach(([x, z]) => { const l = leg(x, z, 0.5, dk, 0.13); legs.push(l); root.add(l); });
+  } else if (type === 'raptor') {
+    const g = mat(0x3fa34d), lg = mat(0x2e7d3a), belly = mat(0xcfe8a0);
+    root.add(sphere(0.55, g, 0, 1.0, 0, 0.9, 1, 1.3), sphere(0.34, g, 0, 1.55, 0.7, 1, 1, 1.1));
+    eyes(root, 0.17, 1.65, 0.95, 0.9);
+    root.add(sphere(0.3, belly, 0, 0.85, 0.15, 0.8, 0.8, 1.1));
+    root.add(cone(0.22, 1.1, g, 0, 1.0, -0.95, -Math.PI / 2 - 0.2, 0));
+    [-1, 1].forEach((k) => { const l = leg(k * 0.28, 0.1, 0.8, lg, 0.1); legs.push(l); root.add(l); root.add(cone(0.05, 0.16, mat(0xfff3d6), k * 0.28, 0.1, 0.25, Math.PI / 2, 0)); });
+    [-1, 1].forEach((k) => root.add(cone(0.07, 0.2, mat(0xfff3d6), k * 0.12, 1.42, 1.08, Math.PI, 0)));
+  } else if (type === 'cat') {
+    const o = mat(0xe8963c), st = mat(0x8a4a1c), fang = mat(0xffffff);
+    root.add(sphere(0.65, o, 0, 0.95, 0, 0.95, 0.95, 1.4), sphere(0.5, o, 0, 1.1, 0.95));
+    eyes(root, 0.22, 1.25, 1.38, 1);
+    root.add(sphere(0.12, dark(), 0, 1.08, 1.47));
+    [-1, 1].forEach((k) => {
+      root.add(cone(0.08, 0.55, fang, k * 0.22, 0.75, 1.38, Math.PI, 0)); // long sabre fangs
+      root.add(cone(0.15, 0.3, o, k * 0.3, 1.6, 0.9));
+    });
+    [-0.4, 0.1, 0.55].forEach((z) => { const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.08, 0.12), st); stripe.position.set(0, 1.55, z); root.add(stripe); });
+    root.add(cone(0.1, 1.0, o, 0, 1.3, -1.2, -Math.PI / 2 + 0.6, 0));
+    [[-0.4, 0.6], [0.4, 0.6], [-0.4, -0.6], [0.4, -0.6]].forEach(([x, z]) => { const l = leg(x, z, 0.55, st, 0.15); legs.push(l); root.add(l); });
+  } else {
+    const teal = mat(0x2fb5a3), eye = mat(0xff7a59), wing = new THREE.MeshToonMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.1, 1.6, 10).rotateX(Math.PI / 2), teal);
+    body.position.set(0, 0.9, -0.2);
+    root.add(body, sphere(0.3, teal, 0, 0.95, 0.75));
+    [-1, 1].forEach((k) => root.add(sphere(0.2, eye, k * 0.22, 1.05, 0.9)));
+    eyes(root, 0.12, 1.05, 1.08, 0.5);
+    [[0.2, 0.2], [0.2, -0.3]].forEach(([_, z], i) => [-1, 1].forEach((k) => {
+      const w = new THREE.Group();
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.03, 0.4), wing);
+      pane.position.x = k * 0.55;
+      w.add(pane);
+      w.position.set(0, 1.0, z + (i ? 0 : 0.2));
+      w.userData.k = k;
+      wings.push(w); root.add(w);
+    }));
+  }
+  return { root, wings, legs };
+}
+
+export class EnemyView {
+  root = new THREE.Group();
+  private model: ReturnType<typeof build>;
+  private mats: THREE.MeshToonMaterial[] = [];
+  private deathT = 0;
+  private stars: THREE.Mesh;
+  private shadow: THREE.Mesh;
+
+  constructor(public enemy: Enemy) {
+    this.model = build(enemy.type);
+    this.root.add(this.model.root);
+    this.model.root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshToonMaterial) this.mats.push(m); });
+    this.stars = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+    this.stars.position.y = 2.4; this.stars.visible = false;
+    this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
+    this.shadow.position.y = 0.03;
+    this.root.add(this.stars);
+  }
+
+  /** The shadow is a separate object so it stays on the ground when the animal flies. */
+  addTo(scene: THREE.Scene) { scene.add(this.root, this.shadow); }
+
+  sync(time: number, dt: number) {
+    const e = this.enemy;
+    if (e.dead) {
+      this.deathT += dt;
+      const k = Math.min(1, this.deathT / 0.5);
+      this.model.root.rotation.y += dt * 18;
+      this.model.root.scale.setScalar(Math.max(0.001, 1 - k));
+      this.root.visible = k < 1; this.shadow.visible = k < 1;
+    } else {
+      if (this.deathT > 0) { this.deathT = 0; this.model.root.scale.setScalar(1); this.model.root.rotation.set(0, 0, 0); this.root.visible = true; this.shadow.visible = true; }
+      this.model.root.rotation.y = e.yaw;
+    }
+    this.root.position.set(e.x, e.flyY, e.z);
+    this.shadow.position.set(e.x, 0.03, e.z);
+    const moving = e.phase === 'chase' || e.phase === 'dash' || e.phase === 'leap' || e.phase === 'circle';
+    const bob = moving ? Math.abs(Math.sin(time * 14 + e.id)) * 0.12 : Math.sin(time * 2 + e.id) * 0.03;
+    this.model.root.position.y = bob;
+    this.model.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(time * 14 + i * Math.PI * 0.5) * 0.5 : 0; });
+    this.model.wings.forEach((w) => { w.rotation.z = (w.userData.k as number) * Math.sin(time * 50 + e.id) * 0.5; });
+    // wind-up: lean back a little so the hit is readable
+    this.model.root.rotation.x = e.phase === 'windup' ? -0.25 : 0;
+    this.stars.visible = e.stunned && !e.dead;
+    this.stars.rotation.y = time * 8;
+    const flash = e.hitFlash > 0 ? 0.6 : 0;
+    this.mats.forEach((m) => m.emissive.setScalar(flash));
+  }
+}

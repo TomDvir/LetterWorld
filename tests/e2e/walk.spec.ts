@@ -4,7 +4,7 @@ test('hero walks with WASD, turns with the camera, and jumps', async ({ page }) 
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/');
+  await page.goto('/?empty=1');
   await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 30000 });
   const st = () => page.evaluate(() => (window as any).__lw.state());
 

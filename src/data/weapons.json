@@ -1,0 +1,7 @@
+{
+  "club":      { "name": "Wooden club",  "price": 0,  "damage": 10, "reach": 2,   "swing": 0.5, "kind": "melee" },
+  "club_plus": { "name": "Better club",  "price": 10, "damage": 12, "reach": 2,   "swing": 0.5, "kind": "melee" },
+  "spear":     { "name": "Stone spear",  "price": 25, "damage": 14, "reach": 3.5, "swing": 0.5, "kind": "melee" },
+  "sling":     { "name": "Sling",        "price": 30, "damage": 8,  "range": 25,  "swing": 0.5, "kind": "ranged", "speed": 30 },
+  "axe":       { "name": "Stone axe",    "price": 40, "damage": 18, "reach": 2,   "swing": 0.8, "kind": "melee" }
+}

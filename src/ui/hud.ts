@@ -9,6 +9,7 @@ export class Hud {
   private cells = new Map<Slot, { root: HTMLElement; letter: HTMLElement; name: HTMLElement; sweep: HTMLElement; cd: HTMLElement }>();
   hpBar = document.createElement('div');
   hpFill = document.createElement('div');
+  info = document.createElement('div');
 
   constructor() {
     this.el.id = 'hud';
@@ -33,10 +34,12 @@ export class Hud {
     this.hpBar.style.cssText = 'position:fixed;left:12px;top:12px;width:220px;height:18px;border-radius:9px;background:#fffdf6dd;border:3px solid #1f2433;overflow:hidden;pointer-events:none;z-index:5';
     this.hpFill.style.cssText = 'height:100%;background:#18a374;width:100%';
     this.hpBar.appendChild(this.hpFill);
-    document.body.append(this.el, this.hpBar);
+    this.info.id = 'info';
+    this.info.style.cssText = 'position:fixed;right:12px;top:12px;font-family:system-ui,sans-serif;text-align:right;pointer-events:none;z-index:5;font-weight:800;color:#1f2433;text-shadow:0 0 4px #fff,0 0 4px #fff';
+    document.body.append(this.el, this.hpBar, this.info);
   }
 
-  update(eq: Equipment, abilities: AbilityManager, hp: number, maxHp: number) {
+  update(eq: Equipment, abilities: AbilityManager, hp: number, maxHp: number, extra?: { coins: number; weapon: string }) {
     for (const slot of SLOTS) {
       const c = this.cells.get(slot)!;
       const l = eq.slots[slot];
@@ -50,6 +53,7 @@ export class Hud {
       c.sweep.style.height = rem > 0 ? `${Math.round((rem / total) * 100)}%` : '0';
       c.cd.textContent = rem > 0 ? String(Math.ceil(rem)) : '';
     }
+    if (extra) this.info.innerHTML = `<div id="coins" style="font-size:22px">🪙 ${extra.coins}</div><div style="font-size:14px">${extra.weapon}</div>`;
     this.hpFill.style.width = `${Math.max(0, (hp / maxHp) * 100)}%`;
   }
 }

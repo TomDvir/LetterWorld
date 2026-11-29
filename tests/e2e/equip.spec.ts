@@ -4,7 +4,7 @@ test('inventory screen: equip letters on body slots and see them on the hero', a
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/?start=Z');
+  await page.goto('/?empty=1&start=Z');
   await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 30000 });
   const st = () => page.evaluate(() => (window as any).__lw.state());
 

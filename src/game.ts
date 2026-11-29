@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { Input } from './core/input';
+import { Rng } from './core/rng';
+import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
@@ -7,21 +9,38 @@ import { InventoryUI } from './ui/inventory';
 import { Hud } from './ui/hud';
 import { AbilityManager } from './abilities/abilities';
 import { Target } from './combat/target';
+import { Enemy, type EnemyType } from './combat/enemy';
+import { Projectile, Weapons, weaponInfo, type WeaponId } from './combat/weapons';
+import { coinsAfterDefeat } from './combat/rules';
 import { Effects } from './gfx/effects';
 import { TargetView } from './gfx/targetView';
+import { EnemyView } from './gfx/enemyViews';
+import { buildWeapon } from './gfx/weaponMesh';
 import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow, buildTestWorld } from './gfx/world';
+import { CAMPFIRE } from './world/zones';
+import enemyData from './data/enemies.json';
 
 export const STEP = 1 / 60;
+const PICKUP_RADIUS = 2.5;
+const PART_CHANCE = 0.6;
+
+class Pickup {
+  age = 0;
+  constructor(public x: number, public z: number, public value: number) {}
+}
 
 export class Game {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
   input = new Input();
-  hero = new HeroBody(0, 0);
+  rng = new Rng(2024);
+  events = new Events();
+  hero = new HeroBody(CAMPFIRE.x, CAMPFIRE.z);
   rig = new CameraRig();
   equipment: Equipment;
+  weapons = new Weapons();
   visual: HeroVisual;
   inventory: InventoryUI;
   hud = new Hud();
@@ -29,7 +48,15 @@ export class Game {
   effects: Effects;
   targets: Target[] = [];
   views: TargetView[] = [];
+  enemyViews: EnemyView[] = [];
+  projectiles: { p: Projectile; mesh: THREE.Mesh }[] = [];
+  pickups: { p: Pickup; mesh: THREE.Mesh }[] = [];
+  coins = 0;
+  parts: Record<string, number> = {};
+  defeats = 0;
   heroMesh: THREE.Group;
+  weaponPivot = new THREE.Group();
+  weaponMesh: THREE.Group | null = null;
   shadow = blobShadow();
   private acc = 0;
   private last = performance.now();
@@ -49,13 +76,17 @@ export class Game {
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
     this.heroMesh = this.visual.root;
-    this.inventory = new InventoryUI(this.equipment, () => this.visual.rebuild());
+    this.weaponPivot.position.set(-0.95, 1.2, 0.4);
+    this.heroMesh.add(this.weaponPivot);
+    this.refreshWeaponMesh();
+    this.inventory = new InventoryUI(this.equipment, this.weapons, () => this.visual.rebuild(), () => this.refreshWeaponMesh());
     this.effects = new Effects(this.scene);
     this.abilities = new AbilityManager(this.equipment, {
       hero: this.hero,
       targets: () => this.targets,
       fx: (e) => this.effects.handle(e, this.hero),
     });
+    this.hero.onDamage = (n) => this.effects.damageNumber(this.hero.x, this.hero.y + 3.2, this.hero.z, `-${Math.round(n)}`, '#ff6a50');
     this.scene.add(this.heroMesh, this.shadow);
     this.input.attach(renderer.domElement);
     this.resize();
@@ -69,9 +100,9 @@ export class Game {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  /** One fixed simulation step. */
   get paused() { return this.inventory.open; }
 
+  // ---------- equipment and weapons ----------
   equip(slot: Slot, letter: string) {
     const ok = this.equipment.equip(slot, letter);
     if (ok) { this.visual.rebuild(); this.inventory.render(); }
@@ -82,17 +113,113 @@ export class Game {
     if (ok) { this.visual.rebuild(); this.inventory.render(); }
     return ok;
   }
+  giveLetter(letter: string) { this.equipment.give(letter); this.inventory.render(); }
+
+  giveWeapon(id: WeaponId) { this.weapons.give(id); this.inventory.render(); }
+  holdWeapon(id: WeaponId) {
+    const ok = this.weapons.hold(id);
+    if (ok) { this.refreshWeaponMesh(); this.inventory.render(); }
+    return ok;
+  }
+  refreshWeaponMesh() {
+    if (this.weaponMesh) this.weaponPivot.remove(this.weaponMesh);
+    this.weaponMesh = buildWeapon(this.weapons.held);
+    this.weaponPivot.add(this.weaponMesh);
+  }
+
+  giveCoins(n: number) { this.coins += n; }
+
+  // ---------- spawning ----------
   spawnDummy(x: number, z: number) {
     const t = new Target('dummy', x, z, 100);
     const v = new TargetView(t);
-    this.targets.push(t);
+    this.registerTarget(t);
     this.views.push(v);
     this.scene.add(v.root);
     return t.id;
   }
 
-  giveLetter(letter: string) { this.equipment.give(letter); this.inventory.render(); }
+  spawnEnemy(type: EnemyType, x: number, z: number) {
+    const e = new Enemy(type, x, z);
+    const v = new EnemyView(e);
+    v.addTo(this.scene);
+    this.enemyViews.push(v);
+    this.registerTarget(e);
+    return e.id;
+  }
 
+  spawnDefaultEnemies() {
+    const list: [EnemyType, number, number][] = [
+      ['boar', 25, -20], ['boar', -30, -25], ['raptor', 35, 15], ['raptor', -28, 30], ['cat', 45, -40], ['dragonfly', -40, -5],
+    ];
+    list.forEach(([t, x, z]) => this.spawnEnemy(t, x, z));
+  }
+
+  private registerTarget(t: Target) {
+    t.onDamage = (n) => this.effects.damageNumber(t.x, (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff');
+    this.targets.push(t);
+  }
+
+  get enemies() { return this.targets.filter((t): t is Enemy => t instanceof Enemy); }
+
+  // ---------- fighting ----------
+  /** Swing or shoot toward where the camera looks. */
+  attack(aimAtNearest = false) {
+    if (aimAtNearest) {
+      let best: Target | null = null, bd = Infinity;
+      for (const t of this.targets) { if (t.dead) continue; const d = t.distanceTo(this.hero.x, this.hero.z); if (d < bd) { best = t; bd = d; } }
+      if (best) this.rig.yaw = Math.atan2(this.hero.x - best.x, this.hero.z - best.z);
+    }
+    const aimX = -Math.sin(this.rig.yaw), aimZ = -Math.cos(this.rig.yaw);
+    this.hero.yaw = this.rig.yaw;
+    const r = this.weapons.attack({
+      x: this.hero.x, z: this.hero.z, aimX, aimZ, targets: this.targets,
+      spawnProjectile: (p) => {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshToonMaterial({ color: 0x9aa3b5 }));
+        mesh.position.set(p.x, 1.6, p.z);
+        this.scene.add(mesh);
+        this.projectiles.push({ p, mesh });
+      },
+    });
+    if (r.ok) this.hero.combatTimer = 0;
+    return r.ok;
+  }
+
+  killNearestEnemy() {
+    let best: Enemy | null = null, bd = Infinity;
+    for (const e of this.enemies) { if (e.dead) continue; const d = e.distanceTo(this.hero.x, this.hero.z); if (d < bd) { best = e; bd = d; } }
+    if (best) best.takeDamage(99999);
+  }
+
+  private handleKill(e: Enemy) {
+    e.deathHandled = true;
+    this.effects.poof(e.x, e.flyY, e.z);
+    const value = e.dropCoins(this.rng);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 14).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: 0xf5b81b, emissive: new THREE.Color(0x553d00) }));
+    mesh.position.set(e.x, 0.7, e.z);
+    this.scene.add(mesh);
+    this.pickups.push({ p: new Pickup(e.x, e.z, value), mesh });
+    if (this.rng.next() < PART_CHANCE) {
+      const part = e.cfg.part;
+      this.parts[part] = (this.parts[part] ?? 0) + 1;
+      this.effects.damageNumber(e.x, 3.2, e.z, '+' + part.replace('_', ' '), '#ffe27a');
+    }
+    this.events.emit('enemyKilled', { type: e.type, id: e.id });
+  }
+
+  private defeat() {
+    this.defeats++;
+    this.effects.poof(this.hero.x, this.hero.y, this.hero.z);
+    this.coins = coinsAfterDefeat(this.coins);
+    this.hero.teleport(CAMPFIRE.x, CAMPFIRE.z);
+    this.hero.hp = this.hero.maxHp;
+    this.hero.shieldTime = 0;
+    this.hero.hurtTimer = 1.5; // a moment of safety after waking up
+    this.hero.combatTimer = 99;
+    this.events.emit('heroDefeated', {});
+  }
+
+  // ---------- simulation ----------
   step(dt = STEP) {
     const i = this.input;
     if (i.wasPressed('KeyI')) this.inventory.toggle();
@@ -104,9 +231,33 @@ export class Game {
     const forward = (i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0);
     const right = (i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0);
     this.hero.update(dt, { forward, right, jump: i.isDown('Space') }, this.rig.yaw);
+    this.weapons.update(dt);
+    if (i.isDown('Mouse0')) this.attack();
     for (let n = 1; n <= 6; n++) if (i.wasPressed('Digit' + n)) this.abilities.useKey(n);
     this.abilities.update(dt);
-    this.targets.forEach((t) => t.update(dt));
+    for (const t of this.targets) {
+      if (t instanceof Enemy) t.update(dt, this.hero, this.rng); else t.update(dt);
+    }
+    // stones from the sling
+    for (const pr of this.projectiles) {
+      pr.p.update(dt, this.targets);
+      pr.mesh.position.set(pr.p.x, 1.6, pr.p.z);
+    }
+    this.projectiles = this.projectiles.filter((pr) => { if (pr.p.done) { this.scene.remove(pr.mesh); return false; } return true; });
+    // defeated animals
+    for (const e of this.enemies) if (e.dead && !e.deathHandled) this.handleKill(e);
+    // coins on the ground
+    for (const pk of this.pickups) {
+      pk.p.age += dt;
+      if (Math.hypot(pk.p.x - this.hero.x, pk.p.z - this.hero.z) <= PICKUP_RADIUS) {
+        this.coins += pk.p.value;
+        this.effects.damageNumber(pk.p.x, 2, pk.p.z, '+' + pk.p.value, '#f5b81b');
+        pk.p.value = 0; pk.p.age = -1;
+        this.scene.remove(pk.mesh);
+      }
+    }
+    this.pickups = this.pickups.filter((pk) => pk.p.age >= 0);
+    if (this.hero.hp <= 0) this.defeat();
     this.effects.update(dt, this.hero, this.time);
     this.time += dt;
     i.endFrame();
@@ -123,13 +274,20 @@ export class Game {
     const h = this.hero;
     this.heroMesh.position.set(h.x, h.y, h.z);
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
-    // little bounce while walking
     if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.1;
+    // weapon swing
+    const w = this.weapons;
+    if (w.swingT > 0) { const p = 1 - w.swingT / w.info.swing; this.weaponPivot.rotation.x = -1.0 + p * 2.6; }
+    else this.weaponPivot.rotation.x = 0.35;
+    // blink while safe after a hit
+    this.heroMesh.visible = !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
     this.shadow.position.set(h.x, 0.03, h.z);
     const s = Math.max(0.4, 1 - h.y * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
-    this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp);
+    this.enemyViews.forEach((v) => v.sync(this.time, STEP));
+    for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
+    this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
     const c = this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
@@ -161,7 +319,17 @@ export class Game {
       visual: this.visual.lettersBySlot(),
       inventoryOpen: this.inventory.open,
       abilities: this.abilities.snapshot(),
-      targets: this.targets.map((t) => ({ id: t.id, x: t.x, z: t.z, hp: t.hp, stunned: t.stunned, stun: t.stunTimer, dead: t.dead })),
+      coins: this.coins,
+      parts: { ...this.parts },
+      weapon: { held: this.weapons.held, owned: [...this.weapons.owned] },
+      defeats: this.defeats,
+      pickups: this.pickups.map((pk) => ({ x: pk.p.x, z: pk.p.z, value: pk.p.value })),
+      targets: this.targets.map((t) => ({
+        id: t.id, kind: t.kind, x: t.x, z: t.z, hp: t.hp, stunned: t.stunned, stun: t.stunTimer, dead: t.dead,
+        phase: t instanceof Enemy ? t.phase : undefined,
+      })),
     };
   }
 }
+
+export { enemyData };

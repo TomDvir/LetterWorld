@@ -38,6 +38,7 @@ async function start() {
   if (debug !== 'letters') {
     const start = (params.get('start') ?? 'A').toUpperCase();
     const game = new Game(renderer, font, ['A', 'C', 'Z'].includes(start) ? start : 'A');
+    if (params.get('empty') !== '1') game.spawnDefaultEnemies();
     installTestApi(game);
     renderer.setAnimationLoop(() => game.frame());
     const hint = document.createElement('div');
