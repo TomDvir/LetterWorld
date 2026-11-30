@@ -50,6 +50,17 @@ export const PLACES = {
   arena: { x: ARENA.x, z: ARENA.z },
 };
 
+/** Places the Gladiator games quest refers to (the Land of C). */
+export const PLACES_C = {
+  caesar: { x: 1512, z: -14 },
+  cornelius: { x: 1490, z: -76 },
+  hills: { x: WOLF_HILLS.x, z: WOLF_HILLS.z },
+  camp: { x: BANDIT_CAMP.x, z: BANDIT_CAMP.z },
+  /** The stolen gladiator helmet lies on a stand in the bandit camp. */
+  helmet: { x: BANDIT_CAMP.x + 2, z: BANDIT_CAMP.z - 3 },
+  arena: { x: COLOSSEUM.x, z: COLOSSEUM.z + 60 },
+};
+
 /** Test-friendly names for teleporting. */
 export const TELEPORTS: Record<string, { x: number; z: number }> = {
   village: { x: 0, z: 9 },

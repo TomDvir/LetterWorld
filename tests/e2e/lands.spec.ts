@@ -27,8 +27,8 @@ test('the Land of C exists: its places have names, ground is flat where it shoul
     await expect(page.locator('#zone')).not.toHaveText('');
     await page.screenshot({ path: `test-results/c1-${spot}.png` });
   }
-  // the quest log says something sensible in the Land of C
-  await expect(page.locator('#quest-text')).toContainText('Roman town');
+  // the quest log shows the Land of C quest, not the Land of A one
+  await expect(page.locator('#quest')).toContainText('Gladiator games');
   // back in the Land of A everything is as before
   await page.evaluate(() => (window as any).__lw.teleportTo('village'));
   await page.evaluate(() => (window as any).__lw.advance(0.3));

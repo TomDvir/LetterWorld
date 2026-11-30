@@ -47,7 +47,7 @@ async function start() {
     const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'C' = 'A') => {
       menus.showLoading();
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
-      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial: tutorial && startLand === 'A', save, enemies, startLand, landC });
+      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC });
       menus.hideTitle();
       installTestApi(game);
       renderer.setAnimationLoop(() => game.frame());

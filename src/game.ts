@@ -25,6 +25,7 @@ import { addCollider } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { Champion, Trex } from './combat/boss';
 import { ArenaRounds } from './quests/arenaRounds';
+import { GladiatorQuest, HELMET_RADIUS } from './quests/gladiatorQuest';
 import { setEnemyFont } from './gfx/enemyViews';
 import { QuestMarker } from './gfx/questMarker';
 import { ARENA, COLOSSEUM } from './world/terrain';
@@ -32,7 +33,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, SAFE_RADIUS, SPAWNS, SPAWNS_C, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, SAFE_RADIUS, SPAWNS, SPAWNS_C, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { ARRIVAL, GATE_A, GATE_C, GATE_TRIGGER_RADIUS, LAND_LOOK, LAND_WAKE, landAt, type LandId } from './world/lands';
 import { heightAt } from './world/terrain';
@@ -96,7 +97,13 @@ export class Game {
   /** Gear worn all the time (the big Roman shield). */
   gear = new Set<string>();
   /** Step of the Land of C quest (0 not started .. 6 finished). The quest engine (C5) will take this over. */
-  questStepC = 0;
+  questC!: GladiatorQuest;
+  helmetMesh = new THREE.Group();
+  private helmetHintAt = -99;
+  /** Who gives the first lesson: Alo in the Land of A, Cornelius in the Land of C. */
+  introGiver = 'alo';
+  get questStepC() { return this.questC.step; }
+  set questStepC(n: number) { this.questC.jumpTo(n); }
   npcViews: NpcView[] = [];
   dialogue = new DialogueBox();
   shop: Shop;
@@ -201,6 +208,15 @@ export class Game {
       celebrate: (t) => { this.hud.celebrate(t, 'A'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('letterWon', { letter: 'A' }); },
       message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
+    this.questC = new GladiatorQuest({
+      giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
+      giveLetter: (l) => this.giveLetter(l),
+      spawnChampion: () => { this.spawnChampion(); },
+      enableArena: (on) => { this.arena.enabled = on; },
+      celebrate: (t) => { this.hud.celebrate(t, 'C', '#18a374'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('letterWon', { letter: 'C' }); },
+      cheer: () => { this.sfx('fanfare'); this.effects.confetti(COLOSSEUM.x, 8, COLOSSEUM.z); this.hud.toast('The crowd cheers!'); },
+      message: (t) => { this.hud.toast(t); this.sfx('quest'); },
+    });
     setEnemyFont(font);
     this.arena = new ArenaRounds({
       spawn: (types, mult) => this.spawnGladiators(types, mult),
@@ -211,8 +227,9 @@ export class Game {
       horn: () => this.sfx('horn'),
       won: () => { this.sfx('fanfare'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('arenaWon', {}); },
     });
-    this.events.on('enemyKilled', (e) => this.quest.onEnemyKilled(e.type));
-    this.events.on('talkFinished', (e) => this.quest.onTalkEnded(e.id));
+    this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); });
+    this.events.on('arenaWon', () => this.questC.onGamesWon());
+    this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); });
     this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
@@ -222,13 +239,25 @@ export class Game {
     this.events.on('attacked', () => this.tutorial.onAttack());
     this.events.on('abilityUsed', () => this.tutorial.onAbility());
     this.events.on('jumped', () => { this.tutorial.onJump(); this.sfx('jump'); });
-    this.events.on('talkFinished', (e) => { if (e.id === 'alo' && !this.tutorialDone && !this.tutorial.active) this.tutorial.start(); });
+    this.events.on('talkFinished', (e) => { if (e.id === this.introGiver && !this.tutorialDone && !this.tutorial.active) this.tutorial.start(this.introGiver); });
     // the Spark: a glowing ball in the crater of Fire Mountain
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd23a }));
     const halo = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff8a2e, transparent: true, opacity: 0.35, depthWrite: false }));
     this.sparkMesh.add(core, halo);
     this.sparkMesh.position.set(PLACES.spark.x, heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6, PLACES.spark.z);
     this.sparkMesh.visible = false;
+    {
+      const gold = new THREE.MeshToonMaterial({ color: 0xe2b23a }), steel = new THREE.MeshToonMaterial({ color: 0xaab2c2 }), red = new THREE.MeshToonMaterial({ color: 0xb02a2a });
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 1.3, 6), new THREE.MeshToonMaterial({ color: 0x7a5a3a })); stand.position.y = 0.65;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), steel); dome.position.y = 1.3;
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 6, 14).rotateX(Math.PI / 2), gold); band.position.y = 1.3;
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.6, 0.9), red); crest.position.y = 1.95;
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.05, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.6 })); halo.position.y = 0.15;
+      this.helmetMesh.add(stand, dome, band, crest, halo);
+      this.helmetMesh.position.set(PLACES_C.helmet.x, heightAt(PLACES_C.helmet.x, PLACES_C.helmet.z), PLACES_C.helmet.z);
+      this.helmetMesh.visible = false;
+      this.scene.add(this.helmetMesh);
+    }
     this.scene.add(this.sparkMesh, this.marker.group);
     this.scene.add(this.heroMesh, this.shadow);
     this.input.attach(renderer.domElement);
@@ -248,6 +277,8 @@ export class Game {
     this.lastStep = this.quest.step;
     this.tutorialDone = opts.save ? opts.save.tutorialDone : !opts.tutorial;
     this.introPending = !!opts.tutorial && !opts.save;
+    this.introGiver = this.landId === 'C' ? 'cornelius' : 'alo';
+    if (opts.save) this.questC.sync();
     this.resize();
     window.addEventListener('resize', () => this.resize());
     this.syncVisuals();
@@ -345,8 +376,8 @@ export class Game {
   startIntro() {
     this.menus.fadeFromBlack();
     window.setTimeout(() => {
-      const alo = this.npcs.find((n) => n.id === 'alo')!;
-      if (this.introPending && !this.paused) this.talk(alo);
+      const teacher = this.npcs.find((n) => n.id === this.introGiver)!;
+      if (this.introPending && !this.paused) this.talk(teacher);
     }, 1600);
   }
 
@@ -360,6 +391,7 @@ export class Game {
       weapons: { owned: [...this.weapons.owned], held: this.weapons.held },
       coins: this.coins, parts: { ...this.parts }, gear: [...this.gear],
       quest: { ...this.quest.state }, questCompleted: this.quest.completed,
+      questC: { ...this.questC.state }, questCCompleted: this.questC.completed,
       hero: { x: h.x, z: h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
@@ -390,6 +422,8 @@ export class Game {
     this.refreshArmor();
     Object.assign(this.quest.state, s.quest);
     this.quest.completed = s.questCompleted;
+    Object.assign(this.questC.state, s.questC);
+    this.questC.completed = s.questCCompleted;
     if (s.quest.step === 5 && !s.quest.trexDead) { this.spawnTrex(); }
     this.land.setFireLit(s.quest.fireLit);
     this.hero.teleport(s.hero.x, s.hero.z);
@@ -406,10 +440,10 @@ export class Game {
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
     const d = npc.dialogueFor(npc.land === 'C' ? this.questStepC : this.questStep);
-    let lines = this.quest.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
-    if (npc.id === 'alo' && this.introPending) {
+    let lines = this.quest.dialogue(npc.id) ?? this.questC.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
+    if (npc.id === this.introGiver && this.introPending) {
       this.introPending = false;
-      lines = ['Wake up, little letter! You fell asleep by the campfire.', ...lines];
+      lines = [npc.id === 'cornelius' ? 'Wake up, little letter! You fell asleep in the forum.' : 'Wake up, little letter! You fell asleep by the campfire.', ...lines];
     }
     this.talkingTo = npc;
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
@@ -661,6 +695,10 @@ export class Game {
   private stepQuestWorld(dt: number) {
     const q = this.quest.state;
     const h = this.hero;
+    if (this.landId === 'C' && this.questC.step === 3 && !this.questC.state.hasHelmet && Math.hypot(h.x - PLACES_C.helmet.x, h.z - PLACES_C.helmet.z) <= HELMET_RADIUS) {
+      if (this.questC.canTakeHelmet()) { this.effects.confetti(PLACES_C.helmet.x, 2, PLACES_C.helmet.z); this.sfx('spark'); this.questC.onHelmetTaken(); }
+      else if (this.time - this.helmetHintAt > 6) { this.helmetHintAt = this.time; this.hud.toast('The bandits are guarding it. Beat them first!'); }
+    }
     const aba = this.npcs.find((n) => n.id === 'aba')!;
     const walkTo = (tx: number, tz: number, stop: number) => {
       const dx = tx - aba.x, dz = tz - aba.z, d = Math.hypot(dx, dz);
@@ -796,11 +834,13 @@ export class Game {
     this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const inC = landAt(h.x, h.z) === 'C';
-    const obj = inC ? { title: 'Land of C', text: 'Look around the Roman town. The adventure is coming soon!', target: null } : this.quest.objective();
+    const obj = inC ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     this.marker.setTarget(obj.target);
     this.marker.update(this.time, h.x, h.z);
-    this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null);
+    this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null, this.introGiver === 'cornelius' ? "Cornelius' lesson" : "Alo's lesson");
+    this.helmetMesh.visible = this.questC.step === 3 && !this.questC.state.hasHelmet;
+    this.helmetMesh.rotation.y = this.time * 1.5;
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
@@ -919,6 +959,9 @@ export class Game {
       gear: [...this.gear],
       armor: this.hero.armor,
       questStepC: this.questStepC,
+      helmetVisible: this.helmetMesh.visible,
+      introGiver: this.introGiver,
+      questC: { ...this.questC.state, completed: this.questC.completed, objective: this.questC.objective().text },
       dialogue: { open: this.dialogue.open, speaker: this.dialogue.speaker, line: this.dialogue.currentLine },
       shopOpen: this.shopUi.open,
       ground: heightAt(h.x, h.z),

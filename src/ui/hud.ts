@@ -90,8 +90,8 @@ export class Hud {
   }
 
   /** Big celebration: a giant letter and a message. */
-  celebrate(text: string, letter = 'A') {
-    this.celebrateEl.innerHTML = `<div style="animation:pop .6s ease-out"><div style="font-size:min(46vh,340px);font-weight:900;line-height:1;color:#e8452c;-webkit-text-stroke:8px #1f2433;paint-order:stroke fill;font-family:'Lilita One',system-ui,sans-serif">${letter}</div><div style="font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:3px #1f2433;paint-order:stroke fill">${text}</div></div><style>@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}</style>`;
+  celebrate(text: string, letter = 'A', color = '#e8452c') {
+    this.celebrateEl.innerHTML = `<div style="animation:pop .6s ease-out"><div style="font-size:min(46vh,340px);font-weight:900;line-height:1;color:${color};-webkit-text-stroke:8px #1f2433;paint-order:stroke fill;font-family:'Lilita One',system-ui,sans-serif">${letter}</div><div style="font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:3px #1f2433;paint-order:stroke fill">${text}</div></div><style>@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}</style>`;
     this.celebrateEl.style.display = 'grid';
     clearTimeout(this.celebrateTimer);
     this.celebrateTimer = window.setTimeout(() => { this.celebrateEl.style.display = 'none'; }, 4200);

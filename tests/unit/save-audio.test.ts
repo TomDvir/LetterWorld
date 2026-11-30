@@ -9,7 +9,7 @@ const good: SaveData = {
   slots: { belly: 'Z', head: 'A', leftArm: null, rightArm: 'C', leftLeg: null, rightLeg: null },
   weapons: { owned: ['club', 'spear'], held: 'spear' }, coins: 42, parts: { boar_tusk: 2 },
   quest: { step: 3, meat: 3, catsKilled: 1, abaRescued: false, abaHome: false, hasSpark: false, trexDead: false, fireLit: false },
-  questCompleted: false, hero: { x: 10.5, z: -3, hp: 80 }, aba: { x: -45, z: 146 }, defeated: [{ i: 2, respawnIn: 31.5 }],
+  questCompleted: false, questC: { step: 0, wolves: 0, bandits: 0, hasHelmet: false, gamesWon: false, championDead: false }, questCCompleted: false, hero: { x: 10.5, z: -3, hp: 80 }, aba: { x: -45, z: 146 }, defeated: [{ i: 2, respawnIn: 31.5 }],
   tutorialDone: true, muted: true, playTime: 300, defeats: 1,
 };
 
@@ -137,5 +137,18 @@ describe('saves and lands', () => {
     const old: any = { ...good }; delete old.land;
     expect(parseSave(JSON.stringify(old))!.land).toBe('A');
     expect(parseSave(JSON.stringify({ ...good, land: 'Q' }))!.land).toBe('A');
+  });
+});
+
+
+describe('saves and the quest of the Land of C', () => {
+  it('the Gladiator games progress is saved; an old save or a broken one means "not started"', () => {
+    const c = { step: 4, wolves: 3, bandits: 3, hasHelmet: true, gamesWon: false, championDead: false };
+    expect(parseSave(JSON.stringify({ ...good, questC: c, questCCompleted: false }))!.questC).toEqual(c);
+    const old: any = { ...good }; delete old.questC; delete old.questCCompleted;
+    expect(parseSave(JSON.stringify(old))!.questC.step).toBe(0);
+    expect(parseSave(JSON.stringify({ ...good, questC: { ...c, step: 9 } }))!.questC.step).toBe(0);
+    expect(parseSave(JSON.stringify({ ...good, questC: { ...c, hasHelmet: 'yes' } }))!.questC.step).toBe(0);
+    expect(parseSave(JSON.stringify({ ...good, questC: { ...c, wolves: 99 } }))!.questC.wolves).toBe(3);
   });
 });

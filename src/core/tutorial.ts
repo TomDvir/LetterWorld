@@ -14,11 +14,13 @@ const WALK_DISTANCE = 5;
 export class Tutorial {
   done: Record<TutorialTask, boolean> = { walk: false, jump: false, attack: false, ability: false, talk: false };
   active = false;
+  /** The person who gives the lesson (Alo in the Land of A, Cornelius in the Land of C). */
+  giver = 'alo';
   private walked = 0;
   private lastX = NaN;
   private lastZ = NaN;
 
-  start() { this.active = true; }
+  start(giver = 'alo') { this.active = true; this.giver = giver; }
   get complete() { return ORDER.every((t) => this.done[t]); }
   get tasks() { return ORDER.map((t) => ({ id: t, label: TUTORIAL_LABELS[t], done: this.done[t] })); }
 
@@ -35,6 +37,6 @@ export class Tutorial {
   onJump() { this.mark('jump'); }
   onAttack() { this.mark('attack'); }
   onAbility() { this.mark('ability'); }
-  /** Talking to Alo himself does not count: the lesson asks you to talk to someone else. */
-  onTalk(id: string) { if (id !== 'alo') this.mark('talk'); }
+  /** Talking to the teacher himself does not count: the lesson asks you to talk to someone else. */
+  onTalk(id: string) { if (id !== this.giver) this.mark('talk'); }
 }

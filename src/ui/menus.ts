@@ -123,9 +123,9 @@ export class Menus {
   setMute(muted: boolean) { this.muteBtn.textContent = muted ? '🔇' : '🔊'; this.muteBtn.title = muted ? 'Sound is off (M)' : 'Sound is on (M)'; }
   showMute() { this.muteBtn.style.display = 'block'; }
 
-  setTutorial(tasks: { label: string; done: boolean }[] | null) {
+  setTutorial(tasks: { label: string; done: boolean }[] | null, title = "Alo's lesson") {
     if (!tasks) { this.tutorial.style.display = 'none'; return; }
     this.tutorial.style.display = 'block';
-    this.tutorial.innerHTML = `<div style="font-size:12px;color:#c23a2b;letter-spacing:.06em;text-transform:uppercase">Alo's lesson</div>` + tasks.map((t) => `<div class="t ${t.done ? 'done' : ''}"><span>${t.done ? '✔' : '○'}</span>${t.label}</div>`).join('');
+    this.tutorial.innerHTML = `<div style="font-size:12px;color:#c23a2b;letter-spacing:.06em;text-transform:uppercase">${title}</div>` + tasks.map((t) => `<div class="t ${t.done ? 'done' : ''}"><span>${t.done ? '✔' : '○'}</span>${t.label}</div>`).join('');
   }
 }
