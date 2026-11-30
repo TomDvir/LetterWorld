@@ -151,7 +151,7 @@ export class Game {
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
     this.land = buildLandA(this.scene);
-    this.landC = buildLandC(this.scene);
+    this.landC = buildLandC(this.scene, font);
     this.landCEnabled = !!opts.landC;
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
@@ -728,7 +728,7 @@ export class Game {
     this.land.sky.position.set(c.pos[0], 0, c.pos[2]);   // the sky always surrounds the camera, in every land
   }
 
-  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts }; }
+  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts }; }
 
   /** Picture sharpness (1 = full). The game lowers it by itself when the computer is slow and raises it again when there is room. */
   quality = 1;

@@ -105,3 +105,14 @@ describe('obstacles that can be removed (a gate that opens)', () => {
     clearColliders();
   });
 });
+
+import { roadDistance } from '../../src/gfx/landC';
+describe('roads of the Land of C', () => {
+  it('there are roads from the forum to the gate, the Colosseum, the bandit camp and the wolf hills', () => {
+    expect(roadDistance(FORUM.x - 100, FORUM.z)).toBeLessThan(0.5);                 // west road to the gate
+    expect(roadDistance(FORUM.x, FORUM.z - 70)).toBeLessThan(0.5);                  // north road to the Colosseum
+    expect(roadDistance(FORUM.x + 100, FORUM.z + 60)).toBeLessThan(0.5);            // east road to the camp
+    expect(roadDistance(FORUM.x - 110, FORUM.z + 70)).toBeLessThan(0.5);            // trail to the hills
+    expect(roadDistance(FORUM.x + 100, FORUM.z - 100)).toBeGreaterThan(30);         // far from any road
+  });
+});

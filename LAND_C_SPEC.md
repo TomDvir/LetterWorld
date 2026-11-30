@@ -58,7 +58,7 @@ Gladius (short sword, damage 14, reach 2.4, swing 0.4 s): 40. Pilum (thrown jave
 
 ## Status
 - [x] C1 Two lands (done): see "Built in C1" in `PROGRESS.md`.
-- [ ] C2 Scenery
+- [x] C2 Scenery (done)
 - [ ] C3 People, dialogue, shop
 - [ ] C4 Enemies, weapons, arena
 - [ ] C5 Quest

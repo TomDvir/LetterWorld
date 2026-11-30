@@ -127,7 +127,7 @@ None yet.
 - Owner asked for T-Rex damage 10 and 5: bite 10, stomp 5 (see `FEEDBACK.md`).
 
 ## Land of C (planned, nothing built yet)
-- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1 is done (below). NEXT: C2 (the scenery of the Land of C).
+- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1 and C2 are done (below). NEXT: C3 (people, dialogue and Cassia's shop).
 
 ## Built in C1 (two lands in one game)
 - `src/world/lands.ts`: `landAt(x,z)` (everything east of x = 750 is the Land of C), land centres and walls (C centre (1500, 0), wall radius 258), per-land fog and sky colour (`LAND_LOOK`), wake points (`LAND_WAKE`), the two gates (`GATE_A` at (238, 30), `GATE_C` at (1270, 0)), arrival spots (`ARRIVAL`) and the switch `LAND_C_LIVE` (false for now: the normal game shows only the Land of A; `?lands=1` in the link switches the Land of C on for testing; C6 turns it on for everyone).
@@ -139,3 +139,12 @@ None yet.
 - The Land of C ground is `src/gfx/landC.ts` (terrain colours, the return gate). The town, Colosseum and aqueduct come in C2.
 - Quest log in the Land of C is a placeholder until C5.
 - Tests: `tests/unit/lands.test.ts`, `tests/e2e/lands.spec.ts` (test links need `?lands=1`).
+
+## Built in C2 (scenery of the Land of C)
+- Everything is in `src/gfx/landC.ts` (`buildLandC(scene, font)`, the font is for the marble C statue). Fixed pieces are merged by material (`mergeStatic`), trees and the crowd are instanced: only about 45 draw calls and 110,000 triangles in the Land of C.
+- Layout (world coordinates, forum centre (1500, 0)): the **forum** (paved, 55 m) with a giant marble **C** on a pedestal facing south (toward where the hero wakes up, (1500, 9)) and a ring of marble columns; **26 houses** with red tile roofs, doors toward the forum (some with porches); the **town hall** of Caesar Cato south of the forum at (1500, 50) (columns, gold frieze, pediment); the **Colosseum** at (1500, -130): three tiers of arches (84 bays), stepped seats with a coloured **crowd** (about 330 spectators), the entrance in the south at (1500, -88) with two columns, an arch, a gold sign and two red flags, sand floor 29 m wide; an **aqueduct** along z = -85 from x = 1295 to 1430 (arches, water channel); the **bandit camp** at (1650, 120): palisade (opening toward the road in the north-west), 5 tents, barrels, crates, fire pit with flames, a watchtower and a dark flag; **roads**: paved from the forum west to the gate and north to the Colosseum, dirt east to the camp and south-west to the wolf hills; 260 olive trees (silver-green crowns), about 110 cypresses (many along the roads), rocks (most in the hills), distant hills and clouds.
+- Obstacles: all buildings, columns, seats, palisade, tents, trees and big rocks. The hero can walk the roads, enter the Colosseum through the south entrance and fight on the sand; the seats stop him.
+- Anchors for later stages: `landC.anchors` (`colosseumEntrance`, `campCenter`, `statue`). Free spots for people: the forum around (1500, ±15), the arena entrance area (1500, -80), the camp centre (1650, 120) (fire pit in the middle, obstacle radius 1.8).
+- `renderInfo()` now has `landC` counts (`buildings`, `trees`, `bays`, `crowd`).
+- Tests: `tests/e2e/landc-scenery.spec.ts` (counts, a picture of each view with draw-call and triangle limits, walking: roads free, statue and town hall solid, arena can be entered, seats solid, palisade solid), `roadDistance` in `tests/unit/lands.test.ts`.
+- Not done: the people, the shop (C3), enemies and the arena rounds (C4), the quest (C5).
