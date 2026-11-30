@@ -31,6 +31,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     clearSoundLog: () => { game.sounds.log.length = 0; },
     soundCount: (n: string) => game.sounds.count(n as any),
     openPause: () => game.openPause(),
+    setQuestStepC: (n: number) => { game.questStepC = n; },
     interact: () => game.interact(),
     spawnTrex: () => { game.spawnTrex(); },
     hurtTrex: (n: number) => { game.trex?.takeDamage(n); },

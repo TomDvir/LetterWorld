@@ -20,6 +20,18 @@ export function buildWeapon(id: WeaponId): THREE.Group {
   } else if (id === 'axe') {
     g.add(stick(1.2, 0.06));
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.12), stone()); head.position.set(0.25, 1.1, 0); g.add(head);
+  } else if (id === 'gladius') {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.1, 0.05), new THREE.MeshToonMaterial({ color: 0xcfd5e2 })); blade.position.y = 0.95; g.add(blade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.25, 4), new THREE.MeshToonMaterial({ color: 0xcfd5e2 })); tip.position.y = 1.62; g.add(tip);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.12), new THREE.MeshToonMaterial({ color: 0xe2b23a })); guard.position.y = 0.38; g.add(guard);
+    g.add(stick(0.4, 0.06));
+  } else if (id === 'pilum') {
+    g.add(stick(2.2, 0.045));
+    const iron = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), new THREE.MeshToonMaterial({ color: 0x8a909c })); iron.position.y = 2.5; g.add(iron);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.35, 4), new THREE.MeshToonMaterial({ color: 0x8a909c })); tip.position.y = 3.1; g.add(tip);
+  } else if (id === 'bow') {
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 6, 16, Math.PI).rotateZ(-Math.PI / 2), wood()); arc.position.y = 0.8; g.add(arc);
+    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.6, 4), new THREE.MeshToonMaterial({ color: 0xeeeeee })); str.position.y = 0.8; g.add(str);
   } else if (id === 'sling') {
     const cord = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 6, 16), new THREE.MeshToonMaterial({ color: 0xd9b27a }));
     cord.position.y = 0.5; g.add(cord);

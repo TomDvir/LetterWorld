@@ -1,0 +1,318 @@
+[
+ {
+  "id": "caesar",
+  "name": "Caesar Cato",
+  "role": "ruler",
+  "letter": "C",
+  "x": 1512,
+  "z": -14,
+  "color": 9064416,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Salve, young letter! I am Caesar Cato, ruler of this fine town.",
+     "Today are the Great Games! But the road is full of wolves, the bandits stole our gladiator helmet, and nobody dares to fight.",
+     "Help us, and the letter C will be yours! First, beat three wolves in the hills."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three wolves, young letter. They hide in the Wolf Hills in the south-west. Take the dirt trail from the forum."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The wolves are gone, hooray! Now the bandits: they took our gladiator helmet to their camp in the east. Bring it to Cornelius."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The helmet is back! Now go to the Colosseum and win three rounds in a row. The whole town will be cheering."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Only Champion Crassus is left. Be brave, young letter! Remember: he is big, but he is slow."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of the Great Games! The letter C is yours. Wear it with pride, and do not forget to wave to the crowd."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cassia",
+  "name": "Cassia",
+  "role": "shop",
+  "letter": "C",
+  "x": 1526.6,
+  "z": 12,
+  "color": 15242812,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Cassia's market! Swords, javelins, bows and the best shield in all of Rome.",
+     "I also buy wolf pelts. Wolves do not need them. They say they have plenty at home."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "cornelius",
+  "name": "Cornelius",
+  "role": "trainer",
+  "letter": "C",
+  "x": 1490,
+  "z": -76,
+  "color": 3108845,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     2
+    ],
+    "lines": [
+     "Ave! I am Cornelius, the gladiator trainer. I trained the champion. Do not tell him I said he is slow.",
+     "Walk with W A S D, jump with Space, swing with a click. Keys 1 to 6 use the powers of the letters you wear.",
+     "Gladiators hit harder than wolves, so use your letter power at the right moment. And always bring a shield. A big one."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "Those bandits stole our gladiator helmet! Without it my gladiators look silly. Please bring it back from their camp in the east."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "You got the helmet! My gladiators are happy again. Go through the gate and win three rounds. I will watch from the first row."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "The champion is next. Keep moving, wait for his swing, then hit back. That is how I trained him. Oops."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You did it! Can you teach my gladiators that? They only know how to wave."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clio",
+  "name": "Clio",
+  "role": "child",
+  "letter": "C",
+  "x": 1483,
+  "z": 13,
+  "color": 16103451,
+  "scale": 0.65,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     3
+    ],
+    "lines": [
+     "Hello! Do you want to see my pet snail? He is very fast. Do not look away.",
+     "His name is Speedy. He has been crossing this road since Tuesday.",
+     "Once he won a race. Against a rock. The rock did not know it was a race."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     99
+    ],
+    "lines": [
+     "I saw you in the Colosseum! You were amazing! Or that was somebody else. Everybody looks like a letter here.",
+     "Speedy cheered too. He cheered so hard he fell asleep.",
+     "When I grow up I will be a gladiator. Or a snail trainer. It is a hard choice."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cleo",
+  "name": "Cleo",
+  "role": "villager",
+  "letter": "C",
+  "x": 1478,
+  "z": 22,
+  "color": 15232934,
+  "scale": 0.95,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "The Colosseum is the biggest building in town. It has so many seats that I always get lost.",
+     "Last week I sat in row twelve. Or it was row fourteen. I am still looking for my shoe."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cassius",
+  "name": "Cassius",
+  "role": "villager",
+  "letter": "C",
+  "x": 1522,
+  "z": -30,
+  "color": 1614708,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Cassius. People ask me if I am the Cassius from the stories. I say yes. It is easier.",
+     "Nobody has ever checked. That is the beauty of it."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cora",
+  "name": "Cora",
+  "role": "villager",
+  "letter": "C",
+  "x": 1470,
+  "z": -12,
+  "color": 13195322,
+  "scale": 0.92,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I sell olives. Green ones, black ones, and ones that nobody knows the color of.",
+     "The last kind is cheaper. Do not ask about the last kind."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cyrus",
+  "name": "Cyrus",
+  "role": "villager",
+  "letter": "C",
+  "x": 1534,
+  "z": -4,
+  "color": 6983482,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Be careful on the east road. Bandits like to hide behind trees.",
+     "They are not good at it. A tree is thin and a bandit is not."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "celia",
+  "name": "Celia",
+  "role": "villager",
+  "letter": "C",
+  "x": 1467,
+  "z": 3,
+  "color": 3837872,
+  "scale": 0.9,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am teaching my goose to say Ave. So far he says Honk.",
+     "Cornelius says that is also very Roman."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cato_baker",
+  "name": "Cato the Baker",
+  "role": "villager",
+  "letter": "C",
+  "x": 1503,
+  "z": 31,
+  "color": 14178874,
+  "scale": 1.05,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Fresh bread! Still warm. Well, it was warm. This morning.",
+     "Caesar Cato and I have the same name. He gets the town. I get the bread. We are both happy."
+    ]
+   }
+  ]
+ }
+]

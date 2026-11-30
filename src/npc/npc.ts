@@ -1,7 +1,9 @@
 import npcData from '../data/npcs.json';
+import npcDataC from '../data/npcs-c.json';
+import { landAt, type LandId } from '../world/lands';
 
 export interface Dialogue { steps: number[]; lines: string[]; shop?: boolean }
-export interface NpcData { id: string; name: string; role: string; x: number; z: number; color: number; scale: number; dialogues: Dialogue[] }
+export interface NpcData { id: string; name: string; role: string; x: number; z: number; color: number; scale: number; dialogues: Dialogue[]; letter?: string }
 
 export const TALK_RADIUS = 3.8;
 
@@ -9,10 +11,15 @@ export const TALK_RADIUS = 3.8;
 export class Npc {
   id: string; name: string; role: string; x: number; z: number; color: number; scale: number;
   dialogues: Dialogue[];
+  /** The letter this person is (everyone in a land is that land's letter). */
+  letter: string;
+  land: LandId;
 
   constructor(d: NpcData) {
     this.id = d.id; this.name = d.name; this.role = d.role; this.x = d.x; this.z = d.z;
     this.color = d.color; this.scale = d.scale; this.dialogues = d.dialogues;
+    this.letter = d.letter ?? 'A';
+    this.land = landAt(d.x, d.z);
   }
 
   /** What this person says for the current quest step (0 = quest not started, 6 = finished). */
@@ -23,7 +30,11 @@ export class Npc {
   canTalk(x: number, z: number) { return Math.hypot(x - this.x, z - this.z) <= TALK_RADIUS; }
 }
 
+/** The people of the Land of A. */
 export function loadNpcs(): Npc[] { return (npcData as NpcData[]).map((d) => new Npc(d)); }
+/** The people of the Land of C (every name starts with C). */
+export function loadNpcsC(): Npc[] { return (npcDataC as NpcData[]).map((d) => new Npc(d)); }
+export function loadAllNpcs(): Npc[] { return [...loadNpcs(), ...loadNpcsC()]; }
 
 /** The nearest person within talking distance, if any. */
 export function nearestTalkable(npcs: Npc[], x: number, z: number): Npc | null {

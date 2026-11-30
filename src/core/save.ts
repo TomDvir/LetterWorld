@@ -10,6 +10,8 @@ export interface SaveData {
   startLetter: string;
   /** Which land the hero is in. Old saves have none: that means the Land of A. */
   land: 'A' | 'C';
+  /** Armour worn all the time (the big Roman shield). Old saves have none. */
+  gear: string[];
   owned: string[];
   slots: Record<(typeof SLOT_NAMES)[number], string | null>;
   weapons: { owned: string[]; held: string };
@@ -53,7 +55,7 @@ export function parseSave(text: string | null): SaveData | null {
   if (d.parts && typeof d.parts === 'object') for (const [k, v] of Object.entries(d.parts)) if (isNum(v) && v > 0) parts[k] = Math.floor(v as number);
   const defeated = Array.isArray(d.defeated) ? d.defeated.filter((e: any) => Number.isInteger(e?.i) && isNum(e?.respawnIn)) : [];
   return {
-    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, startLetter: d.startLetter, land: d.land === 'C' ? 'C' : 'A', owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
+    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, startLetter: d.startLetter, land: d.land === 'C' ? 'C' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,

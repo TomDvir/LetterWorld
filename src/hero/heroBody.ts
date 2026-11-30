@@ -29,6 +29,8 @@ export class HeroBody {
   hp = 100;
   shieldTime = 0;
   stunTimer = 0;   // cannot move, jump or fight while stunned
+  /** Share of every hit that gets through. 1 = no armour; the big Roman shield makes it 0.75. */
+  armor = 1;
   hurtTimer = 0;   // short invulnerability after a hit
   combatTimer = 99; // seconds since the last fight
   onDamage?: (n: number) => void;
@@ -40,7 +42,7 @@ export class HeroBody {
   /** Damage is cut by 90% while the Roman shield wall is up. Returns the damage actually taken. */
   takeDamage(n: number): number {
     if (this.hurtTimer > 0 || this.hp <= 0) return 0;
-    const dealt = this.shieldTime > 0 ? n * (1 - SHIELD_REDUCTION) : n;
+    const dealt = (this.shieldTime > 0 ? n * (1 - SHIELD_REDUCTION) : n) * this.armor;
     this.hp = Math.max(0, this.hp - dealt);
     this.hurtTimer = HURT_TIME;
     this.combatTimer = 0;

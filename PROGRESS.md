@@ -127,7 +127,7 @@ None yet.
 - Owner asked for T-Rex damage 10 and 5: bite 10, stomp 5 (see `FEEDBACK.md`).
 
 ## Land of C (planned, nothing built yet)
-- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1 and C2 are done (below). NEXT: C3 (people, dialogue and Cassia's shop).
+- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1, C2 and C3 are done (below). NEXT: C4 (enemies, weapons in combat, the arena rounds).
 
 ## Built in C1 (two lands in one game)
 - `src/world/lands.ts`: `landAt(x,z)` (everything east of x = 750 is the Land of C), land centres and walls (C centre (1500, 0), wall radius 258), per-land fog and sky colour (`LAND_LOOK`), wake points (`LAND_WAKE`), the two gates (`GATE_A` at (238, 30), `GATE_C` at (1270, 0)), arrival spots (`ARRIVAL`) and the switch `LAND_C_LIVE` (false for now: the normal game shows only the Land of A; `?lands=1` in the link switches the Land of C on for testing; C6 turns it on for everyone).
@@ -148,3 +148,15 @@ None yet.
 - `renderInfo()` now has `landC` counts (`buildings`, `trees`, `bays`, `crowd`).
 - Tests: `tests/e2e/landc-scenery.spec.ts` (counts, a picture of each view with draw-call and triangle limits, walking: roads free, statue and town hall solid, arena can be entered, seats solid, palisade solid), `roadDistance` in `tests/unit/lands.test.ts`.
 - Not done: the people, the shop (C3), enemies and the arena rounds (C4), the quest (C5).
+
+## Built in C3 (people, talk and Cassia's market in the Land of C)
+- People: `src/data/npcs-c.json` (loaded by `loadNpcsC()` in `src/npc/npc.ts`; `loadNpcs()` is still only the Land of A). Every person now has `letter` (A or C) and `land`. Cast: Caesar Cato (forum, (1512,-14)), Cassia (behind her stall, (1526.6, 12)), Cornelius (trainer, by the Colosseum entrance, (1490,-76)), Clio (little girl, funny talk, (1483, 13)), villagers Cleo, Cassius, Cora, Cyrus, Celia, Cato the Baker. All names start with C and all are the letter C. Dialogue text exists for every step 0 to 6 of the Gladiator games (Caesar: intro of 3 lines, wolves, helmet, games, champion, done; Cornelius: lesson, helmet, games, champion, done). `Game.questStepC` holds the step for now (the C5 quest engine will take it over); `__lw.setQuestStepC(n)` sets it.
+- Roman clothes in `src/gfx/npcViews.ts`: cream tunic with red hem, gold belt and sash; laurel wreath, purple cape and staff for Caesar; helmet with red crest, gladius and round shield for Cornelius; apron and pouch for Cassia; gold hair pin for villagers.
+- Cassia's market stall (`src/gfx/landC.ts`): counter, striped awning, shields and swords on show, in the forum east of the statue.
+- Shops: `src/data/shop.json` now has `shops.A` (Anka: club_plus, spear, sling, axe) and `shops.C` (Cassia: gladius, pilum, bow, plus the shield), `gear.shield`, and one `sell` table for animal parts (added `wolf_pelt` 4). `Shop` takes a shop id (`'A'` or `'C'`); the shop screen (`src/ui/shopUi.ts`) shows the right list and title. Each shop refuses the other's goods.
+- New weapons (`src/data/weapons.json`): gladius (14 damage, reach 2.4, swing 0.4 s, 40 coins), pilum (16 damage, range 18, swing 0.9 s, thrown, 55), bow (10 damage, range 30, swing 0.7 s, 70). Models in `src/gfx/weaponMesh.ts`; arrows and javelins fly as long thin shapes.
+- Armour: the big Roman shield (90 coins) is gear worn all the time: `HeroBody.armor` = 0.75, every hit hurts a quarter less (also with the shield wall power: 100 damage becomes 7.5). `Game.gear`, `Game.refreshArmor()`. Saved in the save file (`gear`, old saves have none).
+- Fix: when the picture sharpness changes the game draws again at once (it used to show one blank frame).
+- Test API additions: `setQuestStepC(n)`; `state()` has `gear`, `armor`, `questStepC`, and every person has `land` and `letter`.
+- Tests: `tests/unit/npc-shop.test.ts` (people of C, shops, gear), `tests/e2e/landc-people.spec.ts` (the cast, talking, Cassia's shop, weapons hit, saving the shield).
+- Not done: wolves, bandits, gladiators and the champion (C4), the arena rounds (C4), the Gladiator games quest (C5), Cornelius' lesson for a start in the Land of C (C5), wolf pelt drops (C4).

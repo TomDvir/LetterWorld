@@ -32,23 +32,37 @@ export class NpcView {
 
   constructor(font: Font, public npc: Npc) {
     this.bobSeed = npc.x * 0.37 + npc.z * 0.11;
-    const letter = buildLetter(font, 'A', { color: npc.color, size: 1.7 });
+    const letter = buildLetter(font, npc.letter, { color: npc.color, size: 1.7 });
     letter.position.y = 1.15;
     const fur = mat(0x8a5a3b), furDark = mat(0x5e3b25), bone = mat(0xfff3d6);
-    // fur tunic around the middle, with a ragged edge
-    const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 0.55, 10), fur);
-    tunic.position.y = 0.78;
-    this.body.add(letter, tunic);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const t = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 5), fur);
-      t.position.set(Math.cos(a) * 0.68, 0.42, Math.sin(a) * 0.68); t.rotation.x = Math.PI;
-      this.body.add(t);
+    const roman = npc.land === 'C';
+    if (!roman) {
+      // fur tunic around the middle, with a ragged edge
+      const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 0.55, 10), fur);
+      tunic.position.y = 0.78;
+      this.body.add(letter, tunic);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const t = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 5), fur);
+        t.position.set(Math.cos(a) * 0.68, 0.42, Math.sin(a) * 0.68); t.rotation.x = Math.PI;
+        this.body.add(t);
+      }
+    } else {
+      // Roman tunic: cream cloth with a red hem, a gold belt and a sash
+      const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.74, 0.75, 12), mat(0xf6f0e0));
+      tunic.position.y = 0.8;
+      const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.745, 0.76, 0.12, 12), mat(0xb02a2a));
+      hem.position.y = 0.46;
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.53, 0.1, 12), mat(0xe2b23a));
+      belt.position.y = 1.08;
+      const sash = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.06), mat(npc.role === 'ruler' ? 0x8a4fe0 : 0xb02a2a));
+      sash.position.set(0.05, 1.2, 0.34); sash.rotation.z = 0.5;
+      this.body.add(letter, tunic, hem, belt, sash);
     }
     // eyes
     [-1, 1].forEach((k) => {
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(0xffffff)); e.position.set(k * 0.16, 1.55, 0.33);
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), eyeBlack); p.position.set(k * 0.16, 1.55, 0.42);
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(0xffffff)); e.position.set(k * 0.16 + (roman ? -0.08 : 0), 1.55, 0.33);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), eyeBlack); p.position.set(k * 0.16 + (roman ? -0.08 : 0), 1.55, 0.42);
       this.body.add(e, p);
     });
     const top = 2.05;
@@ -62,6 +76,20 @@ export class NpcView {
       const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), furDark); staff.position.set(-0.85, 1.2, 0.3);
       const skull = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), bone); skull.position.set(-0.85, 2.45, 0.3);
       this.body.add(beard, staff, skull);
+    } else if (npc.role === 'ruler') {
+      const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 14).rotateX(Math.PI / 2), mat(0xe2b23a)); wreath.position.set(-0.05, top + 0.08, 0);
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.7, 0.08), mat(0x8a4fe0)); cape.position.set(0, 1.25, -0.45);
+      const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), furDark); staff.position.set(-0.85, 1.2, 0.3);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat(0xe2b23a)); orb.position.set(-0.85, 2.45, 0.3);
+      this.body.add(wreath, cape, staff, orb);
+    } else if (npc.role === 'trainer') {
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xaab2c2)); helm.position.set(-0.05, top - 0.12, 0);
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.8), mat(0xb02a2a)); crest.position.set(-0.05, top + 0.45, 0);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.03), mat(0xcfd5e2)); blade.position.set(0.9, 1.3, 0.3);
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.1), mat(0xe2b23a)); grip.position.set(0.9, 0.78, 0.3);
+      const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 14).rotateX(Math.PI / 2), mat(0xb02a2a)); shield.position.set(-0.9, 1.2, 0.35);
+      const boss = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xe2b23a)); boss.position.set(-0.9, 1.2, 0.43);
+      this.body.add(helm, crest, blade, grip, shield, boss);
     } else if (npc.role === 'shop') {
       const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat(0xb98a55)); pouch.position.set(0.55, 0.85, 0.35);
       const apron = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.06), mat(0xf5e6b8)); apron.position.set(0, 1.2, 0.5);
@@ -74,8 +102,13 @@ export class NpcView {
       this.body.add(shaft, tip, band);
     } else {
       // everyone else: a bone in the hair
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), bone); b.position.set(0.12, top + 0.18, 0); b.rotation.z = -0.6;
-      this.body.add(b);
+      if (roman) {
+        const pin = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), mat(0xe2b23a)); pin.position.set(-0.1, top + 0.1, 0.05);
+        this.body.add(pin);
+      } else {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), bone); b.position.set(0.12, top + 0.18, 0); b.rotation.z = -0.6;
+        this.body.add(b);
+      }
     }
     const S = npc.scale * 1.2; // a little bigger so they read well from far away
     this.body.scale.setScalar(S);

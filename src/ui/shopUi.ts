@@ -1,4 +1,4 @@
-import { STOCK, SELL_PRICES, partName, type Shop } from '../shop/shop';
+import { GEAR, SELL_PRICES, partName, type Shop } from '../shop/shop';
 import { weaponInfo, type Weapons } from '../combat/weapons';
 
 /** Anka's shop screen: buy weapons, sell animal parts. */
@@ -7,11 +7,14 @@ export class ShopUI {
   tab: 'buy' | 'sell' = 'buy';
   message = '';
 
-  constructor(private shop: Shop, private weapons: Weapons, private getCoins: () => number, private getParts: () => Record<string, number>, private onClose: () => void) {
+  constructor(private shop: Shop, private weapons: Weapons, private getCoins: () => number, private getParts: () => Record<string, number>, private getGear: () => Set<string>, private onClose: () => void) {
     this.el.id = 'shop';
     this.el.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;background:#1f243366;z-index:13;font-family:system-ui,sans-serif';
     document.body.appendChild(this.el);
   }
+
+  /** Which shop is open (Anka's or Cassia's). */
+  use(shop: Shop) { this.shop = shop; }
 
   get open() { return this.el.style.display !== 'none'; }
   setOpen(v: boolean) { this.el.style.display = v ? 'grid' : 'none'; if (v) { document.exitPointerLock?.(); this.message = ''; this.render(); } }
@@ -22,11 +25,15 @@ export class ShopUI {
     const coins = this.getCoins();
     const parts = this.getParts();
     const rows = this.tab === 'buy'
-      ? STOCK.map((id) => {
+      ? this.shop.weapons.map((id) => {
           const w = weaponInfo(id), owned = this.weapons.owned.has(id), poor = coins < w.price;
           const stat = w.kind === 'ranged' ? `${w.damage} dmg, range ${w.range} m` : `${w.damage} dmg, reach ${w.reach} m, swing ${w.swing}s`;
           return `<div class="row"><div><b>${w.name}</b><br><span class="sub">${stat}</span></div>
             <button data-buy="${id}" ${owned || poor ? 'class="off"' : ''}>${owned ? 'Owned' : `🪙 ${w.price}`}</button></div>`;
+        }).join('') + this.shop.gear.map((id) => {
+          const g = GEAR[id], owned = this.getGear().has(id), poor = coins < g.price;
+          return `<div class="row"><div><b>${g.name}</b><br><span class="sub">${g.text}</span></div>
+            <button data-buy="${id}" ${owned || poor ? 'class="off"' : ''}>${owned ? 'Owned' : `🪙 ${g.price}`}</button></div>`;
         }).join('')
       : Object.keys(SELL_PRICES).map((id) => {
           const n = parts[id] ?? 0;
@@ -47,8 +54,8 @@ export class ShopUI {
         #shop .sub{color:#5b6275;font-size:13px}
         #shop #shop-msg{min-height:22px;margin-top:10px;font-weight:700;color:#c23a2b}
       </style>
-      <div class="box" role="dialog" aria-label="Anka's shop">
-        <div class="top"><h2>Anka's shop</h2><div id="shop-coins" style="font-size:20px;font-weight:900">🪙 ${coins}</div></div>
+      <div class="box" role="dialog" aria-label="${this.shop.title}">
+        <div class="top"><h2>${this.shop.title}</h2><div id="shop-coins" style="font-size:20px;font-weight:900">🪙 ${coins}</div></div>
         <div class="tabs"><button class="tab ${this.tab === 'buy' ? 'on' : ''}" data-tab="buy">Buy</button><button class="tab ${this.tab === 'sell' ? 'on' : ''}" data-tab="sell">Sell</button></div>
         ${rows}
         <div id="shop-msg">${this.message}</div>
@@ -58,7 +65,8 @@ export class ShopUI {
     this.el.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.buy!;
       const r = this.shop.buy(id);
-      this.say(r === 'ok' ? `You bought the ${weaponInfo(id as any).name}!` : r === 'owned' ? 'You already have that.' : r === 'poor' ? 'Not enough Lettercoin.' : 'Anka does not sell that.');
+      const nm = GEAR[id]?.name ?? weaponInfo(id as any).name;
+      this.say(r === 'ok' ? `You bought the ${nm}!` : r === 'owned' ? 'You already have that.' : r === 'poor' ? 'Not enough Lettercoin.' : 'This shop does not sell that.');
     }));
     this.el.querySelectorAll<HTMLButtonElement>('[data-sell]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.sell!; const r = this.shop.sell(id, 1);

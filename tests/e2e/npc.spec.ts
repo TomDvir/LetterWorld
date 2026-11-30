@@ -14,9 +14,10 @@ const stand = (page: any, id: string) => page.evaluate((i: string) => { const l 
 test('the A tribe: story characters and villagers are all there, and every name starts with A', async ({ page }) => {
   const errors = await boot(page);
   const s = await st(page);
-  const names = s.npcs.map((n: any) => n.name);
+  const mine = s.npcs.filter((n: any) => n.land === 'A');
+  const names = mine.map((n: any) => n.name);
   for (const n of ['Chief Arok', 'Anka', 'Aba', 'Alo']) expect(names).toContain(n);
-  expect(s.npcs.length).toBeGreaterThanOrEqual(8);
+  expect(mine.length).toBeGreaterThanOrEqual(8);
   for (const n of names) expect(n.replace(/^Chief /, '')[0]).toBe('A');
   expect(errors).toEqual([]);
 });

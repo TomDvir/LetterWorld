@@ -5,7 +5,7 @@ import { ALL_SFX, SoundBoard } from '../../src/audio/soundboard';
 import { BARS, LOOP_STEPS, SCALE, STEPS_PER_BAR, STEP_SECONDS, TEMPO_BPM, stepEvents } from '../../src/audio/music';
 
 const good: SaveData = {
-  version: 1, savedAt: 123, startLetter: 'Z', land: 'A', owned: ['A', 'C'],
+  version: 1, savedAt: 123, startLetter: 'Z', land: 'A', gear: [], owned: ['A', 'C'],
   slots: { belly: 'Z', head: 'A', leftArm: null, rightArm: 'C', leftLeg: null, rightLeg: null },
   weapons: { owned: ['club', 'spear'], held: 'spear' }, coins: 42, parts: { boar_tusk: 2 },
   quest: { step: 3, meat: 3, catsKilled: 1, abaRescued: false, abaHome: false, hasSpark: false, trexDead: false, fireLit: false },
@@ -126,6 +126,12 @@ describe('the village tune', () => {
 });
 
 describe('saves and lands', () => {
+  it('gear (the shield) is saved; an old save without gear means none', () => {
+    expect(parseSave(JSON.stringify({ ...good, gear: ['shield'] }))!.gear).toEqual(['shield']);
+    const old: any = { ...good }; delete old.gear;
+    expect(parseSave(JSON.stringify(old))!.gear).toEqual([]);
+    expect(parseSave(JSON.stringify({ ...good, gear: ['shield', 5, ''] }))!.gear).toEqual(['shield']);
+  });
   it('a save remembers the land, and an old save without one means the Land of A', () => {
     expect(parseSave(JSON.stringify({ ...good, land: 'C' }))!.land).toBe('C');
     const old: any = { ...good }; delete old.land;

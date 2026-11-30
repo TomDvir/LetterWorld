@@ -16,11 +16,11 @@ import { Effects } from './gfx/effects';
 import { TargetView } from './gfx/targetView';
 import { EnemyView } from './gfx/enemyViews';
 import { buildWeapon } from './gfx/weaponMesh';
-import { loadNpcs, nearestTalkable, type Npc } from './npc/npc';
+import { loadAllNpcs, nearestTalkable, type Npc } from './npc/npc';
 import { NpcView } from './gfx/npcViews';
 import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
-import { Shop } from './shop/shop';
+import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { Trex } from './combat/boss';
@@ -90,10 +90,15 @@ export class Game {
   parts: Record<string, number> = {};
   defeats = 0;
   land: LandA;
-  npcs: Npc[] = loadNpcs();
+  npcs: Npc[] = loadAllNpcs();
+  /** Gear worn all the time (the big Roman shield). */
+  gear = new Set<string>();
+  /** Step of the Land of C quest (0 not started .. 6 finished). The quest engine (C5) will take this over. */
+  questStepC = 0;
   npcViews: NpcView[] = [];
   dialogue = new DialogueBox();
   shop: Shop;
+  shopC!: Shop;
   shopUi: ShopUI;
   quest!: QuestEngine;
   marker = new QuestMarker();
@@ -161,11 +166,13 @@ export class Game {
     this.refreshWeaponMesh();
     this.inventory = new InventoryUI(this.equipment, this.weapons, () => this.visual.rebuild(), () => this.refreshWeaponMesh());
     this.effects = new Effects(this.scene);
-    this.shop = new Shop(this.wallet(), (what, id) => {
-      if (what === 'buy') { this.refreshWeaponMesh(); this.inventory.render(); this.events.emit('boughtWeapon', { id }); }
+    const onShop = (what: 'buy' | 'sell', id: string) => {
+      if (what === 'buy') { this.refreshWeaponMesh(); this.refreshArmor(); this.inventory.render(); this.events.emit('boughtWeapon', { id }); }
       else this.events.emit('soldPart', { id });
-    });
-    this.shopUi = new ShopUI(this.shop, this.weapons, () => this.coins, () => this.parts, () => this.closeShop());
+    };
+    this.shop = new Shop(this.wallet(), onShop, 'A');
+    this.shopC = new Shop(this.wallet(), onShop, 'C');
+    this.shopUi = new ShopUI(this.shop, this.weapons, () => this.coins, () => this.parts, () => this.gear, () => this.closeShop());
     for (const n of this.npcs) {
       const v = new NpcView(font, n);
       this.npcViews.push(v);
@@ -245,6 +252,7 @@ export class Game {
       get coins() { return g.coins; }, set coins(v: number) { g.coins = v; },
       get parts() { return g.parts; }, set parts(v: Record<string, number>) { g.parts = v; },
       get weapons() { return g.weapons; },
+      get gear() { return g.gear; },
     };
   }
 
@@ -336,7 +344,7 @@ export class Game {
       version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!, land: landAt(this.hero.x, this.hero.z),
       owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
       weapons: { owned: [...this.weapons.owned], held: this.weapons.held },
-      coins: this.coins, parts: { ...this.parts },
+      coins: this.coins, parts: { ...this.parts }, gear: [...this.gear],
       quest: { ...this.quest.state }, questCompleted: this.quest.completed,
       hero: { x: h.x, z: h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
@@ -364,6 +372,8 @@ export class Game {
     this.refreshWeaponMesh();
     this.inventory.render();
     this.coins = s.coins; this.parts = { ...s.parts };
+    this.gear = new Set(s.gear.filter((g) => g in GEAR));
+    this.refreshArmor();
     Object.assign(this.quest.state, s.quest);
     this.quest.completed = s.questCompleted;
     if (s.quest.step === 5 && !s.quest.trexDead) { this.spawnTrex(); }
@@ -381,7 +391,7 @@ export class Game {
 
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
-    const d = npc.dialogueFor(this.questStep);
+    const d = npc.dialogueFor(npc.land === 'C' ? this.questStepC : this.questStep);
     let lines = this.quest.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
     if (npc.id === 'alo' && this.introPending) {
       this.introPending = false;
@@ -391,7 +401,7 @@ export class Game {
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
     this.dialogue.start(npc.name, lines, choices, (id) => {
       this.dialogue.close();
-      if (id === 'shop') this.shopUi.setOpen(true);
+      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : this.shop); this.shopUi.setOpen(true); }
       else this.endTalk(true);
     });
     this.events.emit('talked', { id: npc.id });
@@ -453,6 +463,9 @@ export class Game {
   }
 
   giveCoins(n: number) { this.coins += n; }
+
+  /** The big Roman shield takes a quarter off every hit. */
+  refreshArmor() { this.hero.armor = damageTakenFactor(this.gear); }
 
   teleportTo(name: string) {
     const p = TELEPORTS[name];
@@ -522,7 +535,12 @@ export class Game {
     const r = this.weapons.attack({
       x: this.hero.x, z: this.hero.z, aimX, aimZ, targets: this.targets,
       spawnProjectile: (p) => {
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshToonMaterial({ color: 0x9aa3b5 }));
+        const held = this.weapons.held;
+        const arrow = held === 'bow' || held === 'pilum';
+        const mesh = arrow
+          ? new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, held === 'pilum' ? 1.6 : 1.1, 5).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: held === 'pilum' ? 0x7a5a3a : 0xc9b48a }))
+          : new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshToonMaterial({ color: 0x9aa3b5 }));
+        if (arrow) mesh.rotation.y = Math.atan2(p.dx, p.dz);
         mesh.position.set(p.x, 1.6, p.z);
         this.scene.add(mesh);
         this.projectiles.push({ p, mesh });
@@ -759,6 +777,7 @@ export class Game {
     if (this.quality !== q) {
       this.renderer.setPixelRatio(this.basePixelRatio * this.quality);
       this.resize();
+      this.renderer.render(this.scene, this.camera);   // changing the size clears the canvas: draw again at once so nothing flickers
     }
   }
 
@@ -823,7 +842,10 @@ export class Game {
       introPending: this.introPending,
       sounds: { played: this.sounds.log.filter((e) => e.played).map((e) => e.name), suppressed: this.sounds.log.filter((e) => !e.played).map((e) => e.name) },
       fireLit: this.quest.state.fireLit,
-      npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, z: n.z })),
+      npcs: this.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, z: n.z, land: n.land, letter: n.letter })),
+      gear: [...this.gear],
+      armor: this.hero.armor,
+      questStepC: this.questStepC,
       dialogue: { open: this.dialogue.open, speaker: this.dialogue.speaker, line: this.dialogue.currentLine },
       shopOpen: this.shopUi.open,
       ground: heightAt(h.x, h.z),

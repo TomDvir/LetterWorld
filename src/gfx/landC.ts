@@ -263,6 +263,30 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   crowdSpots.forEach((p, i) => { tmp.position.set(p.x, p.y, p.z); tmp.scale.set(1, 1.3, 1); tmp.updateMatrix(); crowd.setMatrixAt(i, tmp.matrix); crowd.setColorAt(i, col.setHex(p.c)); });
   group.add(crowd);
 
+  // ----- Cassia's market stall in the forum: a counter facing the square, a striped awning, shields and swords on show -----
+  const sx = FORUM.x + 25, sz = FORUM.z + 12;
+  const stall = new THREE.Group();
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 5.6), mat(0xa07a45)); counter.position.set(sx, heightAt(sx, sz) + 0.55, sz); stall.add(counter);
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 6), mat(0xc9985a)); counterTop.position.set(sx, heightAt(sx, sz) + 1.15, sz); stall.add(counterTop);
+  [[-1.5, -3.2], [-1.5, 3.2], [2.6, -3.2], [2.6, 3.2]].forEach(([dx, dz]) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 3.6, 6), mat(0x7a5a3a)); pole.position.set(sx + dx, heightAt(sx, sz) + 1.8, sz + dz); stall.add(pole);
+    addCollider(sx + dx, sz + dz, 0.3);
+  });
+  for (let i = 0; i < 6; i++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.14, 1.14), mat(i % 2 ? 0xf4ecd8 : 0xb02a2a));
+    stripe.position.set(sx + 0.55, heightAt(sx, sz) + 3.6 - 0.1, sz - 2.85 + i * 1.14); stripe.rotation.z = 0.1; stall.add(stripe);
+  }
+  [-1.8, 0.2, 2.0].forEach((dz, i) => {
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 14).rotateZ(Math.PI / 2), mat(i % 2 ? 0xb02a2a : 0x2f6fed));
+    sh.position.set(sx - 0.1, heightAt(sx, sz) + 1.75, sz + dz); stall.add(sh);
+    const bossS = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), gold()); bossS.position.set(sx - 0.18, heightAt(sx, sz) + 1.75, sz + dz); stall.add(bossS);
+  });
+  [-0.8, 1.1, 2.6].forEach((dz) => {
+    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.14), mat(0xcfd5e2)); bl.position.set(sx + 0.5, heightAt(sx, sz) + 1.8, sz + dz); bl.rotation.x = 0.1; bl.rotation.z = -0.15; stall.add(bl);
+  });
+  [sz - 1.8, sz, sz + 1.8].forEach((z) => addCollider(sx, z, 0.9));
+  fixed.add(stall); buildings++;
+
   // ----- aqueduct: arches on a long row, north-west of the forum -----
   const aq = new THREE.Group();
   const z0 = FORUM.z - 85;
