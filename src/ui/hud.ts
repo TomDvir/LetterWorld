@@ -15,6 +15,7 @@ export class Hud {
   questEl = document.createElement('div');
   toastEl = document.createElement('div');
   bossEl = document.createElement('div');
+  roundEl = document.createElement('div');
   celebrateEl = document.createElement('div');
   private toastTimer = 0 as unknown as number;
   private celebrateTimer = 0 as unknown as number;
@@ -56,9 +57,11 @@ export class Hud {
     this.bossEl.id = 'boss';
     this.bossEl.style.cssText = 'position:fixed;left:50%;top:170px;transform:translateX(-50%);width:min(420px,70vw);font-family:system-ui,sans-serif;pointer-events:none;z-index:5;display:none;text-align:center;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #1f2433;paint-order:stroke fill;font-size:20px';
     this.bossEl.innerHTML = '<div id="boss-name">T-Rex</div><div style="height:16px;border:3px solid #1f2433;border-radius:9px;background:#fffdf6dd;overflow:hidden;margin-top:2px"><div id="boss-fill" style="height:100%;width:100%;background:#e8452c"></div></div>';
+    this.roundEl.id = 'round';
+    this.roundEl.style.cssText = 'position:fixed;left:50%;top:222px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:20px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #1f2433;paint-order:stroke fill;pointer-events:none;z-index:5;display:none;text-align:center';
     this.celebrateEl.id = 'celebrate';
     this.celebrateEl.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;pointer-events:none;z-index:9;text-align:center;font-family:system-ui,sans-serif';
-    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl, this.questEl, this.toastEl, this.bossEl, this.celebrateEl);
+    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl, this.questEl, this.toastEl, this.bossEl, this.roundEl, this.celebrateEl);
   }
 
   /** Quest log: what to do next and how far away it is. */
@@ -71,6 +74,12 @@ export class Hud {
     this.toastEl.style.opacity = '1';
     clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => { this.toastEl.style.opacity = '0'; }, 3500);
+  }
+
+  /** The arena games: "Round 2 of 3, gladiators left: 2". */
+  setRound(text: string | null) {
+    this.roundEl.style.display = text ? 'block' : 'none';
+    if (text) this.roundEl.textContent = text;
   }
 
   setBoss(name: string | null, frac = 1) {

@@ -127,7 +127,7 @@ None yet.
 - Owner asked for T-Rex damage 10 and 5: bite 10, stomp 5 (see `FEEDBACK.md`).
 
 ## Land of C (planned, nothing built yet)
-- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1, C2 and C3 are done (below). NEXT: C4 (enemies, weapons in combat, the arena rounds).
+- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1 to C4 are done (below). NEXT: C5 (the Gladiator games quest).
 
 ## Built in C1 (two lands in one game)
 - `src/world/lands.ts`: `landAt(x,z)` (everything east of x = 750 is the Land of C), land centres and walls (C centre (1500, 0), wall radius 258), per-land fog and sky colour (`LAND_LOOK`), wake points (`LAND_WAKE`), the two gates (`GATE_A` at (238, 30), `GATE_C` at (1270, 0)), arrival spots (`ARRIVAL`) and the switch `LAND_C_LIVE` (false for now: the normal game shows only the Land of A; `?lands=1` in the link switches the Land of C on for testing; C6 turns it on for everyone).
@@ -160,3 +160,14 @@ None yet.
 - Test API additions: `setQuestStepC(n)`; `state()` has `gear`, `armor`, `questStepC`, and every person has `land` and `letter`.
 - Tests: `tests/unit/npc-shop.test.ts` (people of C, shops, gear), `tests/e2e/landc-people.spec.ts` (the cast, talking, Cassia's shop, weapons hit, saving the shield).
 - Not done: wolves, bandits, gladiators and the champion (C4), the arena rounds (C4), the Gladiator games quest (C5), Cornelius' lesson for a start in the Land of C (C5), wolf pelt drops (C4).
+
+## Built in C4 (enemies, arena rounds, the champion)
+- New fighters (`src/data/enemies.json`, models in `src/gfx/enemyViews.ts`): **wolf** (35 HP, 8 damage, speed 6, notices you at 10 m, circles then lunges, drops a wolf pelt about 60% of the time and 2 to 4 coins), **bandit** (a letter C in rough clothes with a red bandana, mask and club: 45 HP, 8 damage, speed 4.5, 3 to 5 coins), **gladiator** (letter C with helmet, shield and sword: 60 HP, 10 damage, speed 4.5, no drops), **Champion Crassus** (boss, 300 HP, bigger, gold helmet with a tall red crest, red cape, big shield and sword). All numbers start gentle.
+- Where they live (`SPAWNS_C` in `src/world/zones.ts`): 5 wolves in the Wolf Hills, 6 bandits (4 in the camp, 2 on the east road), none in the forum. `Game.spawnDefaultEnemies()` spawns both lands' animals (the Land of A list first, so old saves' defeated-animal numbers still match).
+- Arena games: `src/quests/arenaRounds.ts` (pure, tested). Three rounds on the sand (hero within 28 m of the Colosseum centre): round 1 one gladiator, round 2 two, round 3 two with 30% more health (78 HP). 3 s countdown, horn, a 3 s breather with +30 health between rounds, no coins (the quest pays). Defeat or leaving the sand for more than 2 s ends the games and the gladiators go away; the hero can try again from round 1 after 3 s. It does nothing until switched on: `Game.arena.enabled` (C5 will switch it on at quest step 4; tests use `__lw.setArenaEnabled(true)`).
+- Boss code is now shared: `src/combat/boss.ts` has `BossMoves`; the T-Rex uses `TREX_MOVES`, `Champion` uses `CHAMPION_MOVES` (sword swing 10 damage after 1.1 s; a sweep along the ground within 6 m after a 1.2 s warning ring: 5 damage and 1 s stun, jump over it; at half health he calls one gladiator; stays on the sand; never respawns; heals if the hero is defeated). A first-timer with only the club wins with 25 to 90 health left (tested).
+- Arena fighters and summoned helpers are `temporary` (removed from the world after their goodbye) and never give up the chase (`Enemy.leash`).
+- `Game.spawnChampion()` puts Crassus on the sand (C5 calls it when step 5 starts). HUD: boss bar shows the Champion, round panel "Round 2 of 3 . gladiators left: 2".
+- Test API additions: `setArenaEnabled(b)`, `resetArena()`, `spawnChampion()`, `hurtChampion(n)`. `state()` has `arena {enabled, phase, round, alive}` and `champion`.
+- Tests: `tests/unit/arena.test.ts` (rounds, champion, how hard the fights are, leash), `tests/e2e/landc-combat.spec.ts` (each fighter, pelts and coins, the Land of C is lived in, three arena rounds start to finish, defeat and leaving, a bot that beats Crassus for real in about 17 s of game time with 90 HP left, pictures, draw calls).
+- Not done: the Gladiator games quest itself (C5), the stolen helmet to pick up in the bandit camp (C5), Cornelius' lesson for a start in the Land of C (C5), setting `LAND_C_LIVE = true` (C6).

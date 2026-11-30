@@ -28,6 +28,11 @@ export class Enemy extends Target {
   private hit = false;
   respawnTimer = 0;
   respawns = true;
+  /** Made for one fight (arena gladiators): taken out of the world after it is defeated. */
+  temporary = false;
+  removeAt = 0;
+  /** How far from home it still chases. Fighters made for one fight (arena gladiators) never give up. */
+  leash = LEASH;
   deathHandled = false;
   /** Height above the ground (dragonflies fly). */
   flyY = 0;
@@ -72,7 +77,7 @@ export class Enemy extends Target {
     const ux = dxh / d, uz = dzh / d;
     const alive = hero.hp > 0;
     const homeD = Math.hypot(this.homeX - this.x, this.homeZ - this.z);
-    const chasing = alive && d <= this.cfg.aggro && homeD < LEASH && !inSafeZone(hero.x, hero.z);
+    const chasing = alive && d <= this.cfg.aggro && homeD < this.leash && !inSafeZone(hero.x, hero.z);
 
     // dragonflies dive when close
     if ((this.cfg as any).flying) {

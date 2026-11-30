@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import type { Enemy } from '../combat/enemy';
+import { buildLetter, type Font } from './letterMesh';
+
+let letterFont: Font | null = null;
+/** The font the fighters made of letters (bandits, gladiators, the champion) are built from. Set once at the start. */
+export function setEnemyFont(f: Font) { letterFont = f; }
 
 const mat = (c: number) => new THREE.MeshToonMaterial({ color: c });
 const white = () => new THREE.MeshToonMaterial({ color: 0xffffff });
@@ -58,6 +63,40 @@ function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs
     [-0.4, 0.1, 0.55].forEach((z) => { const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.08, 0.12), st); stripe.position.set(0, 1.55, z); root.add(stripe); });
     root.add(cone(0.1, 1.0, o, 0, 1.3, -1.2, -Math.PI / 2 + 0.6, 0));
     [[-0.4, 0.6], [0.4, 0.6], [-0.4, -0.6], [0.4, -0.6]].forEach(([x, z]) => { const l = leg(x, z, 0.55, st, 0.15); legs.push(l); root.add(l); });
+  } else if (type === 'wolf') {
+    const gray = mat(0x8a8f9a), light = mat(0xd5d9e0), dk = mat(0x5a5f6a);
+    root.add(sphere(0.6, gray, 0, 0.95, 0, 0.85, 0.9, 1.5), sphere(0.42, light, 0, 0.8, 0.25, 0.7, 0.7, 1.2), sphere(0.4, gray, 0, 1.15, 0.95));
+    root.add(cone(0.2, 0.6, dk, 0, 1.05, 1.4, Math.PI / 2, 0));                       // snout
+    root.add(sphere(0.08, dark(), 0, 1.08, 1.7));
+    [-1, 1].forEach((k) => {
+      root.add(cone(0.14, 0.4, dk, k * 0.22, 1.6, 0.85));                               // ears
+      root.add(sphere(0.09, new THREE.MeshToonMaterial({ color: 0xffd23a }), k * 0.2, 1.25, 1.2), sphere(0.04, dark(), k * 0.2, 1.25, 1.28));
+    });
+    root.add(cone(0.28, 1.0, gray, 0, 1.15, -1.1, -Math.PI / 2 - 0.5, 0));              // bushy tail
+    [[-0.3, 0.55], [0.3, 0.55], [-0.3, -0.55], [0.3, -0.55]].forEach(([x, z]) => { const l = leg(x, z, 0.65, dk, 0.1); legs.push(l); root.add(l); });
+  } else if (type === 'bandit' || type === 'gladiator' || type === 'crassus') {
+    // a letter C in rough clothes, with the things that make each one different
+    const color = type === 'bandit' ? 0x7a6a55 : type === 'gladiator' ? 0xaab2c2 : 0xe2b23a;
+    if (letterFont) { const c = buildLetter(letterFont, 'C', { color, size: 1.7 }); c.position.y = 1.15; root.add(c); }
+    const cloth = mat(type === 'bandit' ? 0x8a6a45 : type === 'gladiator' ? 0x7a3a2a : 0xb02a2a);
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.74, 0.7, 12), cloth); skirt.position.y = 0.8; root.add(skirt);
+    [-1, 1].forEach((k) => {
+      root.add(sphere(0.11, white(), k * 0.16 - 0.08, 1.55, 0.33), sphere(0.055, dark(), k * 0.16 - 0.08, 1.55, 0.42));
+    });
+    const steel = mat(0xcfd5e2), goldM = mat(0xe2b23a), wood = mat(0x7a5a3a);
+    if (type === 'bandit') {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 12), mat(0xb02a2a)); band.position.set(-0.05, 1.98, 0); root.add(band);
+      const mask = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.1), dark()); mask.position.set(-0.08, 1.56, 0.36); root.add(mask);
+      const club = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 1.2, 6), wood); club.position.set(0.85, 1.4, 0.3); club.rotation.z = -0.4; root.add(club);
+    } else {
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), type === 'crassus' ? goldM : mat(0xaab2c2)); helm.position.set(-0.05, 1.93, 0); root.add(helm);
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.12, type === 'crassus' ? 0.95 : 0.5, 0.9), mat(0xb02a2a)); crest.position.set(-0.05, type === 'crassus' ? 2.55 : 2.4, 0); root.add(crest);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, type === 'crassus' ? 1.6 : 1.1, 0.04), steel); blade.position.set(0.9, 1.35, 0.3); root.add(blade);
+      const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.1), goldM); hilt.position.set(0.9, 0.8, 0.3); root.add(hilt);
+      const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 14).rotateX(Math.PI / 2), type === 'crassus' ? mat(0xb02a2a) : mat(0xb0752a)); shield.position.set(-0.9, 1.2, 0.35); root.add(shield);
+      const boss = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), goldM); boss.position.set(-0.9, 1.2, 0.44); root.add(boss);
+      if (type === 'crassus') { const cape = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.08), mat(0xb02a2a)); cape.position.set(0, 1.25, -0.45); root.add(cape); root.scale.setScalar(1.7); }
+    }
   } else if (type === 'trex') {
     const g = mat(0x5aa84a), dk = mat(0x3d7a35), belly = mat(0xd9e8a0), tooth = mat(0xffffff), orange = mat(0xe8963c);
     root.add(sphere(1.0, g, 0, 2.0, 0, 1, 1.05, 1.6), sphere(0.8, belly, 0, 1.7, 0.45, 0.8, 0.8, 1.3), sphere(0.6, g, 0, 2.9, 1.5, 1, 1.1, 1.2));
@@ -107,16 +146,21 @@ export class EnemyView {
     this.root.add(this.model.root);
     this.model.root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshToonMaterial) this.mats.push(m); });
     this.stars = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
-    this.stars.position.y = enemy.type === 'trex' ? 9 : 2.4; this.stars.visible = false;
-    if (enemy.type === 'trex') this.stars.scale.setScalar(3);
+    const big = enemy.type === 'trex' ? 3 : enemy.type === 'crassus' ? 1.8 : 1;
+    this.stars.position.y = enemy.type === 'trex' ? 9 : enemy.type === 'crassus' ? 5.4 : 2.4; this.stars.visible = false;
+    if (big > 1) this.stars.scale.setScalar(big);
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     this.shadow.position.y = 0.03;
     if (enemy.type === 'trex') this.shadow.scale.setScalar(3.2);
+    if (enemy.type === 'crassus') this.shadow.scale.setScalar(2);
     this.root.add(this.stars);
   }
 
   /** The shadow is a separate object so it stays on the ground when the animal flies. */
   addTo(scene: THREE.Scene) { scene.add(this.root, this.shadow); }
+
+  /** Take this animal out of the world for good. */
+  removeFrom(scene: THREE.Scene) { scene.remove(this.root, this.shadow); }
 
   /** Hide animals that are far from the hero (saves drawing time). */
   cull(near: boolean) { this.root.visible = near; this.shadow.visible = near; }
@@ -142,7 +186,8 @@ export class EnemyView {
     this.model.wings.forEach((w) => { w.rotation.z = (w.userData.k as number) * Math.sin(time * 50 + e.id) * 0.5; });
     // wind-up: lean back a little so the hit is readable
     this.model.root.rotation.x = e.phase === 'windup' ? -0.25 : e.phase === 'stomp' ? 0.22 : e.phase === 'roar' ? -0.3 : 0;
-    if (e.type === 'trex') { const k = e.phase === 'roar' ? 1 + Math.sin(time * 30) * 0.03 : 1; this.model.root.scale.setScalar((e.dead ? this.model.root.scale.x : 2.1) * k); }
+    const base = e.type === 'trex' ? 2.1 : e.type === 'crassus' ? 1.7 : 0;
+    if (base) { const k = e.phase === 'roar' ? 1 + Math.sin(time * 30) * 0.03 : 1; this.model.root.scale.setScalar((e.dead ? this.model.root.scale.x : base) * k); }
     this.stars.visible = e.stunned && !e.dead;
     this.stars.rotation.y = time * 8;
     const flash = e.hitFlash > 0 ? 0.6 : 0;

@@ -1,7 +1,7 @@
 import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
-import { ARENA } from '../world/terrain';
+import { ARENA, COLOSSEUM } from '../world/terrain';
 import { inSafeZone } from '../world/zones';
 
 export interface BossHero extends HeroLike { y: number; airHeight: number; stun(seconds: number): void }
@@ -13,6 +13,22 @@ export const STOMP_STUN = 1.0;
 export const STOMP_COOLDOWN = 12;
 export const ROAR_TIME = 1.5;
 
+/** What makes each boss different: the area attack, who it calls for help, and how far it may wander from its place. */
+export interface BossMoves {
+  stompRadius: number; stompWindup: number; stompDamage: number; stompStun: number; stompCooldown: number;
+  callTime: number; callType: EnemyType; callOffsets: [number, number][]; callText: string;
+  leash: number; firstStompIn: number;
+}
+export const TREX_MOVES: BossMoves = {
+  stompRadius: STOMP_RADIUS, stompWindup: STOMP_WINDUP, stompDamage: STOMP_DAMAGE, stompStun: STOMP_STUN, stompCooldown: STOMP_COOLDOWN,
+  callTime: ROAR_TIME, callType: 'raptor', callOffsets: [[-6, 4]], callText: 'ROAR!', leash: ARENA.r - 4, firstStompIn: 8,
+};
+/** Champion Crassus: a sweep of his sword along the ground (jump over it) and a call for one more gladiator at half health. */
+export const CHAMPION_MOVES: BossMoves = {
+  stompRadius: 6, stompWindup: 1.2, stompDamage: 5, stompStun: 1, stompCooldown: 12,
+  callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, 0]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8,
+};
+
 /**
  * The T-Rex, boss of the Land of A. Three attacks:
  *  - bite: 10 damage after a 1.1 s wind-up (step back to dodge it);
@@ -22,8 +38,9 @@ export const ROAR_TIME = 1.5;
  * It never respawns and never leaves the arena.
  */
 export class Trex extends Enemy {
+  moves: BossMoves;
   roared = false;
-  private stompCd = 8;
+  private stompCd: number;
   private atkCd = 1;
   private t = 0;          // timer of the current phase
   private bite = 0;
@@ -32,15 +49,17 @@ export class Trex extends Enemy {
   onStompHit?: (x: number, z: number, radius: number) => void;
   onRoar?: () => void;
 
-  constructor(x: number, z: number) {
-    super('trex', x, z);
+  constructor(x: number, z: number, moves: BossMoves = TREX_MOVES, type: EnemyType = 'trex') {
+    super(type, x, z);
+    this.moves = moves;
+    this.stompCd = moves.firstStompIn;
     this.respawns = false;
   }
 
   /** Called when the hero was defeated: the boss heals and goes back to its place. */
   resetFight() {
     this.hp = this.maxHp; this.roared = false; this.phase = 'idle'; this.x = this.homeX; this.z = this.homeZ;
-    this.stompCd = 8; this.atkCd = 2; this.kx = 0; this.kz = 0; this.stunTimer = 0;
+    this.stompCd = this.moves.firstStompIn; this.atkCd = 2; this.kx = 0; this.kz = 0; this.stunTimer = 0;
   }
 
   override update(dt: number, hero?: HeroLike, rng?: Rng) {
@@ -58,7 +77,7 @@ export class Trex extends Enemy {
       this.x += mx * sp * dt; this.z += mz * sp * dt;
       // never leave the arena
       const ax = this.x - this.homeX, az = this.z - this.homeZ, ad = Math.hypot(ax, az);
-      const lim = ARENA.r - 4;
+      const lim = this.moves.leash;
       if (ad > lim) { this.x = this.homeX + (ax / ad) * lim; this.z = this.homeZ + (az / ad) * lim; }
       this.yaw = Math.atan2(mx, mz);
     };
@@ -66,7 +85,7 @@ export class Trex extends Enemy {
     if (this.phase === 'roar') {
       this.t -= dt;
       if (this.t <= 0) {
-        this.onSummon?.('raptor', this.x - 6, this.z + 4); // one raptor (it was two before the first playtest)
+        for (const [ox, oz] of this.moves.callOffsets) this.onSummon?.(this.moves.callType, this.x + ox, this.z + oz); // one helper (the T-Rex had two raptors before the first playtest)
         this.phase = 'chase'; this.atkCd = 1;
       }
       return;
@@ -75,8 +94,8 @@ export class Trex extends Enemy {
       this.t -= dt;
       this.yaw = Math.atan2(ux, uz);
       if (this.t <= 0) {
-        this.onStompHit?.(this.x, this.z, STOMP_RADIUS);
-        if (d <= STOMP_RADIUS && h.airHeight < 0.7) { h.takeDamage(STOMP_DAMAGE); h.stun(STOMP_STUN); }
+        this.onStompHit?.(this.x, this.z, this.moves.stompRadius);
+        if (d <= this.moves.stompRadius && h.airHeight < 0.7) { h.takeDamage(this.moves.stompDamage); h.stun(this.moves.stompStun); }
         this.phase = 'chase'; this.atkCd = 2;
       }
       return;
@@ -98,12 +117,12 @@ export class Trex extends Enemy {
     }
     this.phase = 'chase';
     if (!this.roared && this.hp <= this.maxHp / 2) {
-      this.roared = true; this.phase = 'roar'; this.t = ROAR_TIME; this.onRoar?.();
+      this.roared = true; this.phase = 'roar'; this.t = this.moves.callTime; this.onRoar?.();
       return;
     }
-    if (this.stompCd <= 0 && d <= STOMP_RADIUS + 1) {
-      this.phase = 'stomp'; this.t = STOMP_WINDUP; this.stompCd = STOMP_COOLDOWN;
-      this.onStompStart?.(this.x, this.z, STOMP_RADIUS);
+    if (this.stompCd <= 0 && d <= this.moves.stompRadius + 1) {
+      this.phase = 'stomp'; this.t = this.moves.stompWindup; this.stompCd = this.moves.stompCooldown;
+      this.onStompStart?.(this.x, this.z, this.moves.stompRadius);
       return;
     }
     if (d > this.cfg.reach * 0.9) move(ux, uz, this.cfg.speed); else this.yaw = Math.atan2(ux, uz);
@@ -112,4 +131,10 @@ export class Trex extends Enemy {
     }
     void rng; void this.bite;
   }
+}
+
+
+/** Champion Crassus, boss of the Colosseum. Works like the T-Rex (sword swing, sweep along the ground, a call for help) with his own numbers. */
+export class Champion extends Trex {
+  constructor(x: number = COLOSSEUM.x, z: number = COLOSSEUM.z) { super(x, z, CHAMPION_MOVES, 'crassus'); }
 }

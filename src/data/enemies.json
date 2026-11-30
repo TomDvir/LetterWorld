@@ -76,5 +76,66 @@
    0
   ],
   "part": ""
+ },
+ "wolf": {
+  "name": "Wolf",
+  "hp": 35,
+  "damage": 8,
+  "speed": 6,
+  "aggro": 10,
+  "reach": 1.7,
+  "windup": 0.5,
+  "cooldown": 1.8,
+  "coins": [
+   2,
+   4
+  ],
+  "part": "wolf_pelt",
+  "circle": true
+ },
+ "bandit": {
+  "name": "Bandit",
+  "hp": 45,
+  "damage": 8,
+  "speed": 4.5,
+  "aggro": 10,
+  "reach": 2.0,
+  "windup": 0.7,
+  "cooldown": 2.2,
+  "coins": [
+   3,
+   5
+  ],
+  "part": ""
+ },
+ "gladiator": {
+  "name": "Gladiator",
+  "hp": 60,
+  "damage": 10,
+  "speed": 4.5,
+  "aggro": 40,
+  "reach": 2.2,
+  "windup": 0.8,
+  "cooldown": 2.4,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
+ },
+ "crassus": {
+  "name": "Champion Crassus",
+  "hp": 300,
+  "damage": 10,
+  "speed": 4.5,
+  "aggro": 45,
+  "reach": 2.6,
+  "windup": 1.1,
+  "cooldown": 3.5,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

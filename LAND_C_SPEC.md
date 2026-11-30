@@ -60,7 +60,7 @@ Gladius (short sword, damage 14, reach 2.4, swing 0.4 s): 40. Pilum (thrown jave
 - [x] C1 Two lands (done): see "Built in C1" in `PROGRESS.md`.
 - [x] C2 Scenery (done)
 - [x] C3 People, dialogue, shop (done)
-- [ ] C4 Enemies, weapons, arena
+- [x] C4 Enemies, weapons, arena (done)
 - [ ] C5 Quest
 - [ ] C6 Polish (and set `LAND_C_LIVE = true` in `src/world/lands.ts`)
 

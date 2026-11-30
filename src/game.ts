@@ -23,14 +23,16 @@ import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { Trex } from './combat/boss';
+import { Champion, Trex } from './combat/boss';
+import { ArenaRounds } from './quests/arenaRounds';
+import { setEnemyFont } from './gfx/enemyViews';
 import { QuestMarker } from './gfx/questMarker';
-import { ARENA } from './world/terrain';
+import { ARENA, COLOSSEUM } from './world/terrain';
 import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, SAFE_RADIUS, SPAWNS, SPAWNS_C, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { ARRIVAL, GATE_A, GATE_C, GATE_TRIGGER_RADIUS, LAND_LOOK, LAND_WAKE, landAt, type LandId } from './world/lands';
 import { heightAt } from './world/terrain';
@@ -103,6 +105,8 @@ export class Game {
   quest!: QuestEngine;
   marker = new QuestMarker();
   trex: Trex | null = null;
+  champion: Champion | null = null;
+  arena!: ArenaRounds;
   sparkMesh = new THREE.Group();
   /** Seconds until the chief speaks after the fire is lit (0 = nothing waiting). */
   private chiefTalkIn = 0;
@@ -197,9 +201,19 @@ export class Game {
       celebrate: (t) => { this.hud.celebrate(t, 'A'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('letterWon', { letter: 'A' }); },
       message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
+    setEnemyFont(font);
+    this.arena = new ArenaRounds({
+      spawn: (types, mult) => this.spawnGladiators(types, mult),
+      clear: () => this.clearGladiators(),
+      aliveCount: () => this.enemies.filter((e) => e.temporary && !e.dead).length,
+      message: (t) => { this.hud.toast(t); },
+      heal: (n) => { this.hero.hp = Math.min(this.hero.maxHp, this.hero.hp + n); this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#6fe0a0'); },
+      horn: () => this.sfx('horn'),
+      won: () => { this.sfx('fanfare'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('arenaWon', {}); },
+    });
     this.events.on('enemyKilled', (e) => this.quest.onEnemyKilled(e.type));
     this.events.on('talkFinished', (e) => this.quest.onTalkEnded(e.id));
-    this.events.on('heroDefeated', () => this.trex?.resetFight());
+    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -497,22 +511,75 @@ export class Game {
   }
 
   /** The boss appears in the arena when the quest reaches step 5. */
+  /** Callbacks every boss needs: warning ring, sounds, floating words, helpers that arrive. */
+  private setupBoss(t: Trex) {
+    t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, t.moves.stompWindup); this.sfx('stomp_warn'); };
+    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : 'STOMP!', '#ff6a50'); };
+    t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, t.moves.callText, '#ffe27a'); this.sfx(t.type === 'crassus' ? 'horn' : 'roar'); };
+    t.onSummon = (type, x, z) => {
+      const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; r.temporary = true;
+      if (type === 'gladiator') r.leash = 500;
+      this.effects.poof(x, 0, z);
+    };
+  }
+
   spawnTrex() {
     if (this.trex) return this.trex;
     const t = this.addEnemy(new Trex(ARENA.x, ARENA.z));
-    t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, 1.0); this.sfx('stomp_warn'); };
-    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, 'STOMP!', '#ff6a50'); };
-    t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, 'ROAR!', '#ffe27a'); this.sfx('roar'); };
-    t.onSummon = (type, x, z) => { const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; this.effects.poof(x, 0, z); };
+    this.setupBoss(t);
     this.trex = t;
     this.poofAt(ARENA.x, 0, ARENA.z);
     this.hud.toast('A T-Rex stomps into the arena!');
     return t;
   }
+
+  /** Champion Crassus walks onto the sand. */
+  spawnChampion() {
+    if (this.champion) return this.champion;
+    const c = this.addEnemy(new Champion(COLOSSEUM.x, COLOSSEUM.z - 6));
+    this.setupBoss(c);
+    this.champion = c;
+    this.poofAt(c.x, 0, c.z);
+    this.sfx('horn');
+    this.hud.toast('Champion Crassus enters the arena!');
+    return c;
+  }
+
+  // ---------- the arena games ----------
+  private spawnGladiators(types: EnemyType[], hpMult: number) {
+    const spots: [number, number][] = types.length === 1 ? [[0, -12]] : [[-9, -10], [9, -10]];
+    types.forEach((t, i) => {
+      const e = this.addEnemy(new Enemy(t, COLOSSEUM.x + spots[i][0], COLOSSEUM.z + spots[i][1]));
+      e.respawns = false; e.temporary = true; e.leash = 500;
+      e.maxHp = Math.round(e.maxHp * hpMult); e.hp = e.maxHp;
+      this.effects.poof(e.x, 0, e.z);
+    });
+  }
+
+  /** The games stop: every gladiator still standing goes away (no coins, no story points). */
+  private clearGladiators() {
+    for (const e of this.enemies) {
+      if (!e.temporary || e.dead) continue;
+      this.effects.poof(e.x, 0, e.z);
+      e.hp = 0; e.dead = true; e.deathHandled = true; e.removeAt = this.time + 0.2;
+    }
+  }
+
+  /** Take enemies made for one fight out of the world after their goodbye animation. */
+  private dropFinishedTemporaries() {
+    for (const e of this.enemies) {
+      if (!e.temporary || !e.dead || !e.deathHandled) continue;
+      if (!e.removeAt) e.removeAt = this.time + 1.2;
+      if (this.time < e.removeAt) continue;
+      const i = this.targets.indexOf(e); if (i >= 0) this.targets.splice(i, 1);
+      const j = this.enemyViews.findIndex((v) => v.enemy === e);
+      if (j >= 0) { this.enemyViews[j].removeFrom(this.scene); this.enemyViews.splice(j, 1); }
+    }
+  }
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    SPAWNS.forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
+    [...SPAWNS, ...SPAWNS_C].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
   }
 
   private registerTarget(t: Target) {
@@ -662,6 +729,8 @@ export class Game {
     this.projectiles = this.projectiles.filter((pr) => { if (pr.p.done) { this.scene.remove(pr.mesh); return false; } return true; });
     // defeated animals
     for (const e of this.enemies) if (e.dead && !e.deathHandled) this.handleKill(e);
+    this.dropFinishedTemporaries();
+    this.arena.update(dt, this.landId === 'C' && Math.hypot(this.hero.x - COLOSSEUM.x, this.hero.z - COLOSSEUM.z) <= 28);
     // coins on the ground
     for (const pk of this.pickups) {
       pk.p.age += dt;
@@ -735,8 +804,10 @@ export class Game {
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
-    const tx = this.trex;
-    this.hud.setBoss(tx && !tx.dead && Math.hypot(tx.x - h.x, tx.z - h.z) < 50 ? 'T-Rex' : null, tx ? tx.hp / tx.maxHp : 1);
+    const bosses = [this.trex, this.champion].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
+    const tx = bosses[0] ?? null;
+    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
+    this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
@@ -831,6 +902,8 @@ export class Game {
       landCEnabled: this.landCEnabled,
       questStep: this.questStep,
       quest: { ...this.quest.state, completed: this.quest.completed, objective: this.quest.objective().text },
+      champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,
+      arena: { enabled: this.arena.enabled, phase: this.arena.phase, round: this.arena.round, alive: this.enemies.filter((e) => e.temporary && !e.dead).length },
       trex: this.trex ? { hp: this.trex.hp, maxHp: this.trex.maxHp, phase: this.trex.phase, x: this.trex.x, z: this.trex.z, dead: this.trex.dead, roared: this.trex.roared } : null,
       aba: (() => { const a = this.npcs.find((n) => n.id === 'aba')!; return { x: a.x, z: a.z }; })(),
       stunned: this.hero.stunned,

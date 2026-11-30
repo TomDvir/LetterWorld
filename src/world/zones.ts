@@ -75,3 +75,10 @@ export const SPAWNS: [EnemyType, number, number][] = [
   ['dragonfly', -125, -15], ['dragonfly', -150, -85], ['dragonfly', -195, -10],
   ['raptor', 60, -140],
 ];
+
+/** Where the wolves and bandits of the Land of C live (none in the forum). Wolves in the hills, bandits in their camp and on the east road. */
+export const SPAWNS_C: [EnemyType, number, number][] = [
+  ['wolf', 1290, 70], ['wolf', 1350, 130], ['wolf', 1385, 60], ['wolf', 1300, 150], ['wolf', 1420, 110],
+  ['bandit', 1654, 119], ['bandit', 1646, 123], ['bandit', 1650, 114], ['bandit', 1655, 132],
+  ['bandit', 1585, 45], ['bandit', 1612, 88],
+];
