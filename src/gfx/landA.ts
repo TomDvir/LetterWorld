@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { mergeStatic } from './mergeStatic';
-import { addCollider, clearColliders } from '../world/colliders';
+import { addCollider, clearColliders, removeColliders } from '../world/colliders';
 import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO, heightAt, smooth, volcanoHeight } from '../world/terrain';
 import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
 import { GATE } from '../world/zones';
@@ -147,7 +147,7 @@ function bonesRibcage(x: number, z: number, rot: number, s = 1): THREE.Group {
   return g;
 }
 
-export interface LandA { group: THREE.Group; update: (time: number) => void; setFireLit: (v: boolean) => void; counts: { trees: number; rocks: number; huts: number } }
+export interface LandA { group: THREE.Group; update: (time: number) => void; setFireLit: (v: boolean) => void; setGateOpen: (open: boolean) => void; sky: THREE.Mesh; counts: { trees: number; rocks: number; huts: number } }
 
 /** Builds the whole Land of A and registers the obstacles. */
 export function buildLandA(scene: THREE.Scene): LandA {
@@ -156,7 +156,8 @@ export function buildLandA(scene: THREE.Scene): LandA {
   const rng = new Rng(777);
   scene.background = new THREE.Color(0xdff1ff);
   scene.fog = new THREE.Fog(0xdff1ff, 90, 420);
-  group.add(buildSky(), buildTerrain());
+  const sky = buildSky();
+  group.add(sky, buildTerrain());
 
   // ----- village -----
   const village = new THREE.Group();
@@ -296,7 +297,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
   const stone = mat(0x8b8176), stoneDk = mat(0x6f6a60), wood = mat(0x8a5a2b);
   [-4.2, 4.2].forEach((x) => { const pil = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9, 2.4), stone); pil.position.set(x, 4.5, 0); gate.add(pil); const cap = new THREE.Mesh(new THREE.BoxGeometry(3, 0.8, 3), stoneDk); cap.position.set(x, 9.3, 0); gate.add(cap); });
   const gateTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.6, 2.2), stone); gateTop.position.set(0, 8.6, 0); gate.add(gateTop);
-  for (let i = 0; i < 5; i++) { const slab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 7.6 - (i % 2) * 0.4, 1.2), i % 2 ? stoneDk : stone); slab.position.set(-3.4 + i * 1.7, 3.8, 0); gate.add(slab); }
+  for (let i = 0; i < 5; i++) { const slab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 7.6 - (i % 2) * 0.4, 1.2), i % 2 ? stoneDk : stone); slab.position.set(-3.4 + i * 1.7, 3.8, 0); slab.userData.keep = true; gate.add(slab); }
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 2.6, 6), wood); post.position.set(0, 1.3, 4.5); gate.add(post);
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
   const g2 = cv.getContext('2d')!;
@@ -306,16 +307,42 @@ export function buildLandA(scene: THREE.Scene): LandA {
   g2.font = '900 74px "Lilita One", system-ui, sans-serif'; g2.fillText('More lands', 256, 92); g2.fillText('soon!', 256, 170);
   g2.font = '900 34px "Lilita One", system-ui, sans-serif'; g2.fillStyle = '#c23a2b'; g2.fillText('B  C  D  E  F ...', 256, 222);
   const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.1, 0.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
-  board.position.set(0, 3.3, 4.6); gate.add(board);
+  board.position.set(0, 3.3, 4.6); board.userData.keep = true; gate.add(board);
   gate.position.set(GATE.x, heightAt(GATE.x, GATE.z), GATE.z);
   gate.rotation.y = Math.atan2(-GATE.x, -GATE.z); // the front faces the valley
   const gateMerged = mergeStatic(gate); // merged in the gate's own space, so it keeps the gate's place and turn
-  gateMerged.add(board.clone());
   gateMerged.position.copy(gate.position); gateMerged.rotation.copy(gate.rotation);
   group.add(gateMerged);
+  // the sign changes when the gate opens: "To the Land of C"
+  const cv2 = document.createElement('canvas'); cv2.width = 512; cv2.height = 256;
+  const g3 = cv2.getContext('2d')!;
+  g3.fillStyle = '#f0e2c0'; g3.fillRect(0, 0, 512, 256);
+  g3.strokeStyle = '#a2362b'; g3.lineWidth = 14; g3.strokeRect(7, 7, 498, 242);
+  g3.fillStyle = '#2b1d14'; g3.textAlign = 'center'; g3.textBaseline = 'middle';
+  g3.font = '900 70px "Lilita One", system-ui, sans-serif'; g3.fillText('Land of C', 256, 88); g3.fillText('this way!', 256, 164);
+  g3.font = '900 34px "Lilita One", system-ui, sans-serif'; g3.fillStyle = '#a2362b'; g3.fillText('walk through the gate', 256, 224);
+  const openTex = new THREE.CanvasTexture(cv2);
+  const kept: THREE.Mesh[] = [];
+  gateMerged.children.forEach((c) => { if (c.userData.keep) kept.push(c as THREE.Mesh); });
+  const slabMeshes = kept.filter((m) => !(m.material as THREE.Material & { map?: unknown }).map);
+  const boardMesh = kept.find((m) => (m.material as THREE.MeshBasicMaterial).map)!;
+  const portal = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 8), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
+  portal.position.set(0, 4.2, 0); portal.visible = false;
+  gateMerged.add(portal);
+  const closedTex = (boardMesh.material as THREE.MeshBasicMaterial).map;
+  let gateOpen = false;
+  const setGateOpen = (open: boolean) => {
+    if (open === gateOpen) return;
+    gateOpen = open;
+    slabMeshes.forEach((m) => { m.visible = !open; });
+    portal.visible = open;
+    (boardMesh.material as THREE.MeshBasicMaterial).map = open ? openTex : closedTex;
+    (boardMesh.material as THREE.MeshBasicMaterial).needsUpdate = true;
+    if (open) removeColliders('gateWall');
+  };
   // obstacles: a wall across the gap, and the sign post
   const fx = Math.cos(gate.rotation.y), fz = -Math.sin(gate.rotation.y);
-  [-5, -3, -1, 1, 3, 5].forEach((o) => addCollider(GATE.x + fx * o, GATE.z + fz * o, 1.4));
+  [-5, -3, -1, 1, 3, 5].forEach((o) => addCollider(GATE.x + fx * o, GATE.z + fz * o, 1.4, 'gateWall'));
   addCollider(GATE.x + Math.sin(gate.rotation.y) * 4.5, GATE.z + Math.cos(gate.rotation.y) * 4.5, 0.5);
 
   // ----- distant mountains and clouds -----
@@ -342,6 +369,8 @@ export function buildLandA(scene: THREE.Scene): LandA {
   return {
     group,
     setFireLit: fire.setLit,
+    setGateOpen,
+    sky,
     counts: { trees: spots.length, rocks: rocks.length, huts },
     update: (t: number) => {
       fire.update(t);

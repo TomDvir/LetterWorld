@@ -1,12 +1,16 @@
-import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO } from './terrain';
+import { ARENA, BANDIT_CAMP, CAVE_MOUND, COLOSSEUM, FOREST, FORUM, MEADOW, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
+import { GATE_A, GATE_C, LAND_WAKE, type LandId, landAt } from './lands';
 import type { EnemyType } from '../combat/enemy';
 
 export const CAMPFIRE = { x: 0, z: 0 };
 /** Where the hero starts and wakes up after a defeat. */
-export const WAKE_POINT = { x: 0, z: 4.5 };
+export const WAKE_POINT = LAND_WAKE.A;
+export const wakePointFor = (land: LandId) => LAND_WAKE[land];
 /** A sealed stone gate at the east edge of the valley. The sign says "More lands soon!". */
-export const GATE = { x: 238, z: 30 };
+export const GATE = GATE_A;
 export const GATE_READ_RADIUS = 8;
+/** A spot a few metres in front of the gate in the Land of C (for tests). */
+export const GATE_C_APPROACH = { x: GATE_C.x + 8, z: GATE_C.z };
 export const SAFE_RADIUS = 34; // animals never chase the hero inside the village
 
 export interface Zone { id: string; name: string; x: number; z: number; r: number }
@@ -20,13 +24,21 @@ export const ZONES: Zone[] = [
   { id: 'forest', name: 'Fern Forest', x: FOREST.x, z: FOREST.z, r: FOREST.r },
   { id: 'valley', name: 'Dinosaur Valley', x: -160, z: -40, r: 90 },
   { id: 'meadow', name: 'Quiet Meadow', x: MEADOW.x, z: MEADOW.z, r: 40 },
+  // Land of C
+  { id: 'c_forum', name: 'The Forum', x: FORUM.x, z: FORUM.z, r: 70 },
+  { id: 'c_arena', name: 'The Colosseum', x: COLOSSEUM.x, z: COLOSSEUM.z, r: COLOSSEUM.r + 20 },
+  { id: 'c_camp', name: 'Bandit Camp', x: BANDIT_CAMP.x, z: BANDIT_CAMP.z, r: 45 },
+  { id: 'c_hills', name: 'Wolf Hills', x: WOLF_HILLS.x, z: WOLF_HILLS.z, r: WOLF_HILLS.r },
 ];
 
 export function zoneAt(x: number, z: number): Zone | null {
   for (const zn of ZONES) if (Math.hypot(x - zn.x, z - zn.z) <= zn.r) return zn;
   return null;
 }
-export const inSafeZone = (x: number, z: number) => Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
+export const SAFE_RADIUS_C = 70;
+/** Safe places: animals and bandits never chase the hero inside them. */
+export const inSafeZone = (x: number, z: number) =>
+  landAt(x, z) === 'C' ? Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C : Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
 
 /** Places agents and quests refer to. */
 export const PLACES = {
@@ -48,6 +60,11 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   arena: { x: -165, z: -40 },
   meadow: { x: MEADOW.x, z: MEADOW.z },
   gate: { x: 231, z: 29.5 },
+  c_forum: { x: FORUM.x, z: FORUM.z + 20 },
+  c_arena: { x: COLOSSEUM.x, z: COLOSSEUM.z + 50 },
+  c_camp: { x: BANDIT_CAMP.x, z: BANDIT_CAMP.z },
+  c_hills: { x: WOLF_HILLS.x, z: WOLF_HILLS.z },
+  c_gate: { x: GATE_C_APPROACH.x, z: GATE_C_APPROACH.z },
 };
 
 /** Where the animals live (none in the village). */

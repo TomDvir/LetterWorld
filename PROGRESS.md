@@ -127,4 +127,15 @@ None yet.
 - Owner asked for T-Rex damage 10 and 5: bite 10, stomp 5 (see `FEEDBACK.md`).
 
 ## Land of C (planned, nothing built yet)
-- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. NEXT: C1 (two lands in one game).
+- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1 is done (below). NEXT: C2 (the scenery of the Land of C).
+
+## Built in C1 (two lands in one game)
+- `src/world/lands.ts`: `landAt(x,z)` (everything east of x = 750 is the Land of C), land centres and walls (C centre (1500, 0), wall radius 258), per-land fog and sky colour (`LAND_LOOK`), wake points (`LAND_WAKE`), the two gates (`GATE_A` at (238, 30), `GATE_C` at (1270, 0)), arrival spots (`ARRIVAL`) and the switch `LAND_C_LIVE` (false for now: the normal game shows only the Land of A; `?lands=1` in the link switches the Land of C on for testing; C6 turns it on for everyone).
+- Terrain: `heightAt` picks the land by position. Land of C: flat forum (55 m), flat Colosseum ground (45 m, centre (1500,-130)), flat bandit camp ((1650,120), 26 m), flat way to the gate, gentle hills, mountain wall at the edge. `clampToWorld` uses the wall of the land the hero is in.
+- Zones in the Land of C (`src/world/zones.ts`): `c_forum` (a safe place, nobody chases you inside it), `c_arena`, `c_camp`, `c_hills`. Test teleports: `c_forum`, `c_arena`, `c_camp`, `c_hills`, `c_gate`. `inSafeZone` knows both lands.
+- Gates: the gate in the Land of A opens (wall obstacles removed, golden glow, the sign says "Land of C this way!") when the letter A is won and the Land of C is open (`Game.refreshGate`). Walking into the gate area fades to black, moves the hero to the other land and fades back (`Game.startTravel/finishTravel`). The gate in the Land of C is always open and leads back. `removeColliders(tag)` in `src/world/colliders.ts` takes obstacles away.
+- Sky: one sky that follows the camera; fog and background change by land (`Game.applyLandLook`).
+- Choosing C at the start (when the land is open) starts in the Land of C (forum). No lesson there yet (it comes with C5: Cornelius). Defeat wakes the hero in the land he is in. Saves have `land` (old saves without it load in the Land of A).
+- The Land of C ground is `src/gfx/landC.ts` (terrain colours, the return gate). The town, Colosseum and aqueduct come in C2.
+- Quest log in the Land of C is a placeholder until C5.
+- Tests: `tests/unit/lands.test.ts`, `tests/e2e/lands.spec.ts` (test links need `?lands=1`).

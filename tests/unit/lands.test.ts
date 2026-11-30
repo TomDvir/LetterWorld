@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { ARRIVAL, GATE_A, GATE_C, GATE_TRIGGER_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_LOOK, LAND_WAKE, landAt } from '../../src/world/lands';
+import { BANDIT_CAMP, COLOSSEUM, FORUM, WOLF_HILLS, WORLD_RADIUS, clampToWorld, heightAt } from '../../src/world/terrain';
+import { GATE_C_APPROACH, TELEPORTS, inSafeZone, zoneAt } from '../../src/world/zones';
+import { addCollider, clearColliders, pushOut, removeColliders } from '../../src/world/colliders';
+import { HeroBody } from '../../src/hero/heroBody';
+import { Enemy } from '../../src/combat/enemy';
+import { Rng } from '../../src/core/rng';
+
+describe('two lands in one world', () => {
+  it('knows which land a place is in', () => {
+    expect(landAt(0, 0)).toBe('A');
+    expect(landAt(-285, 40)).toBe('A');
+    expect(landAt(285, -100)).toBe('A');
+    expect(landAt(LAND_C_CENTER.x, LAND_C_CENTER.z)).toBe('C');
+    expect(landAt(LAND_C_CENTER.x - 258, 0)).toBe('C');
+    expect(LAND_C_CENTER.x - LAND_C_RADIUS).toBeGreaterThan(WORLD_RADIUS + 300);   // far apart: nobody sees one land from the other
+  });
+  it('the Land of A did not change', () => {
+    expect(heightAt(0, 0)).toBe(0);
+    expect(heightAt(40, -200)).toBeGreaterThan(20);   // the volcano
+  });
+  it('the town centre, Colosseum ground, bandit camp and the way to the gate are flat', () => {
+    for (const p of [FORUM, { x: FORUM.x + 30, z: FORUM.z + 20 }, COLOSSEUM, { x: COLOSSEUM.x + 25, z: COLOSSEUM.z }, BANDIT_CAMP, { x: GATE_C.x, z: GATE_C.z }, { x: GATE_C.x + 8, z: GATE_C.z }, ARRIVAL.C]) {
+      expect(Math.abs(heightAt(p.x, p.z) - heightAt(p.x + 0.01, p.z)), `${p.x},${p.z}`).toBeLessThan(0.01);
+    }
+    expect(Math.abs(heightAt(FORUM.x, FORUM.z))).toBeLessThan(0.01);
+    expect(Math.abs(heightAt(COLOSSEUM.x, COLOSSEUM.z))).toBeLessThan(0.01);
+  });
+  it('the hills roll gently and every slope in the Land of C is walkable', () => {
+    let steepest = 0, highest = -99, lowest = 99;
+    for (let a = 0; a < Math.PI * 2; a += 0.1) for (let r = 0; r <= 245; r += 4) {   // the steep mountain wall starts further out
+      const x = LAND_C_CENTER.x + Math.cos(a) * r, z = LAND_C_CENTER.z + Math.sin(a) * r;
+      const h = heightAt(x, z);
+      expect(Number.isFinite(h)).toBe(true);
+      steepest = Math.max(steepest, Math.abs(heightAt(x + 1, z) - h), Math.abs(heightAt(x, z + 1) - h));
+      if (r < 225) { highest = Math.max(highest, h); lowest = Math.min(lowest, h); }
+    }
+    expect(steepest).toBeLessThan(0.85);
+    expect(highest).toBeLessThan(8); expect(lowest).toBeGreaterThan(-8);
+    expect(heightAt(LAND_C_CENTER.x + 255, LAND_C_CENTER.z)).toBeGreaterThan(8);   // mountain wall at the edge
+  });
+  it('each land has its own invisible wall around its own centre', () => {
+    const [ax, az] = clampToWorld(900 - 700, 0);   // inside A
+    expect([ax, az]).toEqual([200, 0]);
+    const [bx] = clampToWorld(600, 0);              // outside A's wall but still A
+    expect(bx).toBeCloseTo(WORLD_RADIUS);
+    const [cx, cz] = clampToWorld(LAND_C_CENTER.x + 900, 0);
+    expect(Math.hypot(cx - LAND_C_CENTER.x, cz - LAND_C_CENTER.z)).toBeCloseTo(LAND_C_RADIUS);
+    expect(landAt(cx, cz)).toBe('C');                // the wall never throws the hero back into the Land of A
+    expect(clampToWorld(LAND_C_CENTER.x + 10, 20)).toEqual([LAND_C_CENTER.x + 10, 20]);
+  });
+  it('a hero walking out of the Land of C hits the wall, not the Land of A', () => {
+    const h = new HeroBody(LAND_C_CENTER.x + 200, 0);
+    for (let i = 0; i < 60 * 30; i++) h.update(1 / 60, { forward: 1, right: 0, jump: false }, -Math.PI / 2);   // walk east for 30 s
+    expect(landAt(h.x, h.z)).toBe('C');
+    expect(Math.hypot(h.x - LAND_C_CENTER.x, h.z - LAND_C_CENTER.z)).toBeLessThanOrEqual(LAND_C_RADIUS + 0.01);
+    expect(h.grounded).toBe(true);
+  });
+  it('zones of the Land of C, and the forum is a safe place (no chasing inside it)', () => {
+    expect(zoneAt(TELEPORTS.c_forum.x, TELEPORTS.c_forum.z)?.id).toBe('c_forum');
+    expect(zoneAt(TELEPORTS.c_arena.x, TELEPORTS.c_arena.z)?.id).toBe('c_arena');
+    expect(zoneAt(TELEPORTS.c_camp.x, TELEPORTS.c_camp.z)?.id).toBe('c_camp');
+    expect(zoneAt(TELEPORTS.c_hills.x, TELEPORTS.c_hills.z)?.id).toBe('c_hills');
+    expect(inSafeZone(FORUM.x, FORUM.z)).toBe(true);
+    expect(inSafeZone(TELEPORTS.c_arena.x, TELEPORTS.c_arena.z)).toBe(false);
+    expect(inSafeZone(0, 0)).toBe(true);                     // the Land of A village still safe
+    expect(inSafeZone(0, 200)).toBe(false);
+    expect(zoneAt(0, 0)?.id).toBe('village');                // and the Land of A zones unchanged
+    expect(zoneAt(TELEPORTS.volcano.x, TELEPORTS.volcano.z)?.id).toBe('volcano');
+    const hero = new HeroBody(FORUM.x, FORUM.z + 5);
+    const boar = new Enemy('boar', FORUM.x + 40, FORUM.z);
+    for (let i = 0; i < 120; i++) boar.update(1 / 60, hero, new Rng(1));
+    expect(boar.phase).toBe('idle');
+  });
+  it('the gates: far from their arrival spots, and arrival spots are free ground in the right land', () => {
+    expect(landAt(GATE_A.x, GATE_A.z)).toBe('A');
+    expect(landAt(GATE_C.x, GATE_C.z)).toBe('C');
+    expect(Math.hypot(ARRIVAL.A.x - GATE_A.x, ARRIVAL.A.z - GATE_A.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS + 5);   // no bouncing back and forth
+    expect(Math.hypot(ARRIVAL.C.x - GATE_C.x, ARRIVAL.C.z - GATE_C.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS + 5);
+    expect(landAt(ARRIVAL.A.x, ARRIVAL.A.z)).toBe('A');
+    expect(landAt(ARRIVAL.C.x, ARRIVAL.C.z)).toBe('C');
+    expect(Math.hypot(GATE_C_APPROACH.x - GATE_C.x, GATE_C_APPROACH.z - GATE_C.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS);
+    expect(TELEPORTS.c_gate).toEqual(GATE_C_APPROACH);
+  });
+  it('waking up in the Land of C is in the forum, next to the town; each land has its own sky and fog', () => {
+    expect(zoneAt(LAND_WAKE.C.x, LAND_WAKE.C.z)?.id).toBe('c_forum');
+    expect(inSafeZone(LAND_WAKE.C.x, LAND_WAKE.C.z)).toBe(true);
+    expect(LAND_LOOK.A.fogColor).not.toBe(LAND_LOOK.C.fogColor);
+    expect(LAND_LOOK.C.name).toBe('Land of C');
+  });
+});
+
+describe('obstacles that can be removed (a gate that opens)', () => {
+  it('tagged obstacles can be taken away without touching the others', () => {
+    clearColliders();
+    addCollider(10, 10, 2, 'gate');
+    addCollider(10, 14, 2, 'gate');
+    addCollider(30, 30, 2);
+    expect(pushOut(10, 11)).not.toEqual([10, 11]);
+    removeColliders('gate');
+    expect(pushOut(10, 11)).toEqual([10, 11]);
+    expect(pushOut(30, 31)).not.toEqual([30, 31]);   // the untagged one is still there
+    removeColliders('nothing');                       // harmless
+    clearColliders();
+  });
+});

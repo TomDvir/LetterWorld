@@ -5,6 +5,7 @@ import { LETTERS, buildLetter, parseFont } from './gfx/letterMesh';
 import { Game } from './game';
 import { installTestApi } from './debug/testApi';
 import { Menus } from './ui/menus';
+import { LAND_C_LIVE } from './world/lands';
 import { clearSave, readSave, type SaveData } from './core/save';
 
 const PALETTE = [0xe8452c, 0x2f6fed, 0x18a374, 0x8a4fe0, 0xf5b81b, 0xe86fa6, 0x4aa8ff, 0xc9583a];
@@ -42,10 +43,11 @@ async function start() {
     const menus = new Menus();
     const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean) => {
+    const landC = params.get('lands') === '1' || LAND_C_LIVE;
+    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'C' = 'A') => {
       menus.showLoading();
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
-      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies });
+      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial: tutorial && startLand === 'A', save, enemies, startLand, landC });
       menus.hideTitle();
       installTestApi(game);
       renderer.setAnimationLoop(() => game.frame());
@@ -61,14 +63,14 @@ async function start() {
     // Test and debug links (?start=A, ?empty=1) go straight into the game. Everyone else sees the title screen.
     if (params.has('start') || params.has('empty')) {
       const start = (params.get('start') ?? 'A').toUpperCase();
-      await begin(['A', 'C', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1');
+      await begin(['A', 'C', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1', params.get('land') === 'c' ? 'C' : 'A');
       return;
     }
     const showTitle = () => {
       const saved = readSave();
       menus.hidePick();
       menus.showTitle(saved !== null, {
-        onNew: () => menus.showLetterPick((letter) => { clearSave(); void begin(letter, true, null, true); }, () => { menus.hidePick(); showTitle(); }),
+        onNew: () => menus.showLetterPick((letter) => { clearSave(); void begin(letter, true, null, true, letter === 'C' && landC ? 'C' : 'A'); }, () => { menus.hidePick(); showTitle(); }),
         onContinue: () => { const s = readSave(); if (s) void begin(s.startLetter, false, s, true); },
       });
     };

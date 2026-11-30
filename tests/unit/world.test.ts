@@ -29,7 +29,7 @@ describe('terrain', () => {
   });
   it('is deterministic', () => { expect(heightAt(33.3, -71.1)).toBe(heightAt(33.3, -71.1)); });
   it('the world wall keeps points inside the valley', () => {
-    const [x, z] = clampToWorld(1000, 0);
+    const [x, z] = clampToWorld(600, 0);
     expect(Math.hypot(x, z)).toBeCloseTo(WORLD_RADIUS);
     expect(clampToWorld(10, 10)).toEqual([10, 10]);
   });

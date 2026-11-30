@@ -116,6 +116,10 @@ export class Menus {
     void this.fade.offsetWidth;
     this.fade.style.transition = 'opacity 1.4s'; this.fade.style.opacity = '0';
   }
+  /** Fade to black (for travelling between lands). */
+  fadeToBlack(seconds = 0.5) {
+    this.fade.style.transition = `opacity ${seconds}s`; this.fade.style.opacity = '1';
+  }
   setMute(muted: boolean) { this.muteBtn.textContent = muted ? '🔇' : '🔊'; this.muteBtn.title = muted ? 'Sound is off (M)' : 'Sound is on (M)'; }
   showMute() { this.muteBtn.style.display = 'block'; }
 

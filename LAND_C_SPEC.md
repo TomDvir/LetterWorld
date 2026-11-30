@@ -56,5 +56,13 @@ Gladius (short sword, damage 14, reach 2.4, swing 0.4 s): 40. Pilum (thrown jave
 - **C5 The quest.** "Gladiator games" engine (pure, tested), markers, quest log, letter C reward, celebration, Cornelius' lesson for a start in C.
 - **C6 Polish.** Full checklist for C (`CHECKLIST.md` gets a Land of C section), a bot that wins the Champion fight, README, build to `docs/`, pictures.
 
+## Status
+- [x] C1 Two lands (done): see "Built in C1" in `PROGRESS.md`.
+- [ ] C2 Scenery
+- [ ] C3 People, dialogue, shop
+- [ ] C4 Enemies, weapons, arena
+- [ ] C5 Quest
+- [ ] C6 Polish (and set `LAND_C_LIVE = true` in `src/world/lands.ts`)
+
 ## Questions for the owner
 None yet.

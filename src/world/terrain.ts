@@ -1,4 +1,6 @@
-/** The shape of the Land of A. Pure functions (no graphics), so they can be tested. x = east, z = south. */
+import { LAND_C_CENTER, LAND_C_RADIUS, GATE_C, landAt } from './lands';
+
+/** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 285; // invisible wall
 
 export const VILLAGE = { x: 0, z: 0 };
@@ -25,7 +27,30 @@ export function volcanoHeight(r: number): number {
   return v.h * Math.pow((v.r - r) / v.r, 1.2);
 }
 
+// ----- Land of C (Roman town) -----
+export const FORUM = { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z, r: 55 };
+export const COLOSSEUM = { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z - 130, r: 45 };
+export const BANDIT_CAMP = { x: LAND_C_CENTER.x + 150, z: LAND_C_CENTER.z + 120, r: 26 };
+export const WOLF_HILLS = { x: LAND_C_CENTER.x - 170, z: LAND_C_CENTER.z + 100, r: 100 };
+
+function rollingC(x: number, z: number) {
+  const lx = x - LAND_C_CENTER.x, lz = z - LAND_C_CENTER.z;
+  return 3.0 * Math.sin(lx * 0.012 + 0.5) * Math.cos(lz * 0.010) + 1.6 * Math.sin(lx * 0.03 + lz * 0.026) + 0.8 * Math.cos(lx * 0.06 - lz * 0.045);
+}
+
+function heightC(x: number, z: number): number {
+  let h = rollingC(x, z);
+  h *= smooth(FORUM.r, FORUM.r + 40, dist(x, z, FORUM));                    // flat forum and town centre
+  h *= smooth(COLOSSEUM.r + 4, COLOSSEUM.r + 40, dist(x, z, COLOSSEUM));    // flat Colosseum ground
+  h *= smooth(BANDIT_CAMP.r, BANDIT_CAMP.r + 24, dist(x, z, BANDIT_CAMP));  // flat bandit camp
+  h *= smooth(14, 40, dist(x, z, GATE_C));                                   // flat in front of the gate
+  const e = Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z);
+  if (e > 235) h += 30 * Math.pow((e - 235) / 30, 2);                        // mountain wall at the edge
+  return h;
+}
+
 export function heightAt(x: number, z: number): number {
+  if (landAt(x, z) === 'C') return heightC(x, z);
   let h = rolling(x, z);
   h *= smooth(28, 58, dist(x, z, VILLAGE));        // flat village
   h *= smooth(ARENA.r, ARENA.r + 22, dist(x, z, ARENA)); // flat T-Rex arena
@@ -40,8 +65,11 @@ export function heightAt(x: number, z: number): number {
 
 /** Keep a point inside the valley. */
 export function clampToWorld(x: number, z: number): [number, number] {
-  const d = Math.hypot(x, z);
-  if (d <= WORLD_RADIUS) return [x, z];
-  const k = WORLD_RADIUS / d;
-  return [x * k, z * k];
+  const c = landAt(x, z) === 'C' ? LAND_C_CENTER : { x: 0, z: 0 };
+  const radius = landAt(x, z) === 'C' ? LAND_C_RADIUS : WORLD_RADIUS;
+  const dx = x - c.x, dz = z - c.z;
+  const d = Math.hypot(dx, dz);
+  if (d <= radius) return [x, z];
+  const k = radius / d;
+  return [c.x + dx * k, c.z + dz * k];
 }

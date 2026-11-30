@@ -30,7 +30,9 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, SAFE_RADIUS, SPAWNS, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { buildLandC, type LandC } from './gfx/landC';
+import { ARRIVAL, GATE_A, GATE_C, GATE_TRIGGER_RADIUS, LAND_LOOK, LAND_WAKE, landAt, type LandId } from './world/lands';
 import { heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
@@ -49,6 +51,10 @@ export interface GameOptions {
   save?: SaveData | null;
   /** Animals in the world (turn off for tests). Default: on. */
   enemies?: boolean;
+  /** Which land to start in (a new game). Default: the Land of A. */
+  startLand?: LandId;
+  /** Is the Land of C open (the gate in the Land of A can open, starting in C works)? */
+  landC?: boolean;
 }
 
 export const STEP = 1 / 60;
@@ -98,8 +104,13 @@ export class Game {
   talkingTo: Npc | null = null;
   /** 0 = quest not started, 1 to 5 = current step, 6 = finished. */
   get questStep() { return this.quest.step; }
-  set questStep(n: number) { this.quest.jumpTo(n); if (n === 5) this.spawnTrex(); this.land.setFireLit(n >= 6); }
+  set questStep(n: number) { this.quest.jumpTo(n); if (n === 5) this.spawnTrex(); this.land.setFireLit(n >= 6); this.refreshGate(); }
   zoneId = '';
+  landC!: LandC;
+  landId: LandId = 'A';
+  landCEnabled = false;
+  gateOpen = false;
+  private travel: { to: LandId; t: number } | null = null;
   heroMesh: THREE.Group;
   weaponPivot = new THREE.Group();
   weaponMesh: THREE.Group | null = null;
@@ -140,6 +151,8 @@ export class Game {
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
     this.land = buildLandA(this.scene);
+    this.landC = buildLandC(this.scene);
+    this.landCEnabled = !!opts.landC;
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
     this.heroMesh = this.visual.root;
@@ -183,7 +196,7 @@ export class Game {
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
-    this.events.on('letterWon', () => { this.sfx('fanfare'); this.saveGame(); });
+    this.events.on('letterWon', () => { this.sfx('fanfare'); this.refreshGate(); this.saveGame(); });
     this.events.on('talked', (e) => { this.sfx('blip'); this.tutorial.onTalk(e.id); });
     this.events.on('attacked', () => this.tutorial.onAttack());
     this.events.on('abilityUsed', () => this.tutorial.onAbility());
@@ -206,7 +219,11 @@ export class Game {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.saveGame(); });
     window.addEventListener('beforeunload', () => this.saveGame());
     if (opts.enemies !== false) this.spawnDefaultEnemies();
+    if (opts.startLand === 'C' && this.landCEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.C.x, LAND_WAKE.C.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.save) this.applySave(opts.save);
+    this.landId = landAt(this.hero.x, this.hero.z);
+    this.applyLandLook(this.landId);
+    this.refreshGate();
     this.lastStep = this.quest.step;
     this.tutorialDone = opts.save ? opts.save.tutorialDone : !opts.tutorial;
     this.introPending = !!opts.tutorial && !opts.save;
@@ -243,6 +260,50 @@ export class Game {
     return m;
   }
 
+  // ---------- lands, gates and travel ----------
+  /** Sky colour and fog of the land the hero is in. */
+  private applyLandLook(land: LandId) {
+    const look = LAND_LOOK[land];
+    this.scene.background = new THREE.Color(look.background);
+    this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, look.fogFar);
+  }
+
+  /** The gate in the Land of A opens when the letter A is won (and the Land of C is open to players). */
+  refreshGate() {
+    this.gateOpen = this.landCEnabled && this.quest.completed;
+    this.land.setGateOpen(this.gateOpen);
+  }
+
+  /** Walk through a gate: fade to black, appear at the other gate, fade back. */
+  startTravel(to: LandId) {
+    if (this.travel) return;
+    this.travel = { to, t: 0.55 };
+    this.menus.fadeToBlack(0.5);
+    this.sfx('quest');
+  }
+
+  private finishTravel() {
+    const t = this.travel!;
+    const a = ARRIVAL[t.to];
+    this.travel = null;
+    this.hero.teleport(a.x, a.z);
+    this.hero.hurtTimer = 1.2;
+    this.rig.yaw = a.yaw;
+    this.landId = landAt(a.x, a.z);
+    this.applyLandLook(this.landId);
+    this.menus.fadeFromBlack();
+    this.hud.toast(`Welcome to the ${LAND_LOOK[this.landId].name}!`);
+    this.events.emit('travelled', { to: t.to });
+    this.saveGame();
+  }
+
+  private stepGates() {
+    if (this.travel) return;
+    const h = this.hero;
+    if (this.landId === 'A' && this.gateOpen && Math.hypot(h.x - GATE_A.x, h.z - GATE_A.z) < GATE_TRIGGER_RADIUS) this.startTravel('C');
+    else if (this.landId === 'C' && Math.hypot(h.x - GATE_C.x, h.z - GATE_C.z) < GATE_TRIGGER_RADIUS) this.startTravel('A');
+  }
+
   // ---------- pause menu ----------
   openPause() {
     this.menus.showPause(this.sounds.muted, {
@@ -272,7 +333,7 @@ export class Game {
     const aba = this.npcs.find((n) => n.id === 'aba')!;
     const h = this.hero;
     return {
-      version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!,
+      version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!, land: landAt(this.hero.x, this.hero.z),
       owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
       weapons: { owned: [...this.weapons.owned], held: this.weapons.held },
       coins: this.coins, parts: { ...this.parts },
@@ -501,7 +562,8 @@ export class Game {
     this.sfx('defeat');
     this.effects.poof(this.hero.x, this.hero.y, this.hero.z);
     this.coins = coinsAfterDefeat(this.coins);
-    this.hero.teleport(WAKE_POINT.x, WAKE_POINT.z);
+    const wake = wakePointFor(landAt(this.hero.x, this.hero.z));
+    this.hero.teleport(wake.x, wake.z);
     this.hero.hp = this.hero.maxHp;
     this.hero.shieldTime = 0;
     this.hero.hurtTimer = 1.5; // a moment of safety after waking up
@@ -545,6 +607,12 @@ export class Game {
     if (i.wasPressed('KeyE')) this.interact();
     if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open && !this.menus.pauseOpen) { this.inventory.toggle(); this.sfx('click'); }
     if (this.paused) { i.endFrame(); return; }
+    if (this.travel) {            // walking through a gate: the screen fades, nothing else happens
+      this.travel.t -= dt;
+      if (this.travel.t <= 0) this.finishTravel();
+      i.endFrame();
+      return;
+    }
     this.rig.look(i.mouseDX, i.mouseDY);
     if (i.isDown('ArrowLeft')) this.rig.look(-400 * dt, 0);
     if (i.isDown('ArrowRight')) this.rig.look(400 * dt, 0);
@@ -602,6 +670,10 @@ export class Game {
     if (this.hero.hp <= 0) this.defeat();
     this.effects.update(dt, this.hero, this.time);
     this.land.update(this.time);
+    this.landC.update(this.time);
+    const nowLand = landAt(this.hero.x, this.hero.z);
+    if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
+    this.stepGates();
     const z = zoneAt(this.hero.x, this.hero.z)?.id ?? '';
     if (z !== this.zoneId) { this.zoneId = z; this.hud.showZone(zoneAt(this.hero.x, this.hero.z)?.name ?? ''); }
     this.time += dt;
@@ -636,7 +708,8 @@ export class Game {
     const atGate = !this.paused && !near && this.nearGate();
     this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
-    const obj = this.quest.objective();
+    const inC = landAt(h.x, h.z) === 'C';
+    const obj = inC ? { title: 'Land of C', text: 'Look around the Roman town. The adventure is coming soon!', target: null } : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     this.marker.setTarget(obj.target);
     this.marker.update(this.time, h.x, h.z);
@@ -652,6 +725,7 @@ export class Game {
     const c = this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
+    this.land.sky.position.set(c.pos[0], 0, c.pos[2]);   // the sky always surrounds the camera, in every land
   }
 
   renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts }; }
@@ -731,6 +805,11 @@ export class Game {
       weapon: { held: this.weapons.held, owned: [...this.weapons.owned] },
       defeats: this.defeats,
       zone: this.zoneId,
+      land: landAt(h.x, h.z),
+      gateOpen: this.gateOpen,
+      fog: this.scene.fog ? (this.scene.fog as THREE.Fog).color.getHex() : 0,
+      travelling: this.travel !== null,
+      landCEnabled: this.landCEnabled,
       questStep: this.questStep,
       quest: { ...this.quest.state, completed: this.quest.completed, objective: this.quest.objective().text },
       trex: this.trex ? { hp: this.trex.hp, maxHp: this.trex.maxHp, phase: this.trex.phase, x: this.trex.x, z: this.trex.z, dead: this.trex.dead, roared: this.trex.roared } : null,

@@ -1,5 +1,5 @@
 /** Round obstacles (huts, tree trunks, big rocks). The hero cannot walk through them. */
-interface Circle { x: number; z: number; r: number }
+interface Circle { x: number; z: number; r: number; tag?: string }
 
 const CELL = 12;
 const grid = new Map<string, Circle[]>();
@@ -7,13 +7,21 @@ const key = (cx: number, cz: number) => cx + ',' + cz;
 
 export function clearColliders() { grid.clear(); }
 
-export function addCollider(x: number, z: number, r: number) {
-  const c = { x, z, r };
+/** `tag` lets a group of obstacles be taken away later (for example the wall of a gate that opens). */
+export function addCollider(x: number, z: number, r: number, tag?: string) {
+  const c: Circle = { x, z, r, tag };
   const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL);
   const z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL);
   for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
     const k = key(i, j);
     (grid.get(k) ?? grid.set(k, []).get(k)!).push(c);
+  }
+}
+
+export function removeColliders(tag: string) {
+  for (const [k, list] of grid) {
+    const keep = list.filter((c) => c.tag !== tag);
+    if (keep.length) grid.set(k, keep); else grid.delete(k);
   }
 }
 
