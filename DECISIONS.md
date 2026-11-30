@@ -40,3 +40,10 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 34 | Body look | Each equipped part keeps its own letter shape and colour (head, arms, legs) joined to the belly letter. |
 | 35 | Definition of done (first version) | Both: agents run an automatic browser checklist (walk, equip A, each ability, all 5 quests, beat T-Rex, save and reload) and everything must pass; then the owner plays it and gives feedback before it counts as done. |
 | 36 | After the first playtest | Fights are too hard (animals too fast or too many). Make them easier first, then write more funny talk for the people. See `FEEDBACK.md`. |
+| 37 | Land of C: storyline | "Gladiator games". Win in the Colosseum and become the people's hero. |
+| 38 | Land of C: quest steps | 1) Talk to Caesar Cato at the forum. 2) Wolves scare the road: beat 3 wolves. 3) Bandits stole the gladiator helmet: beat the bandits and bring it back. 4) The games: win 3 arena rounds in a row against gladiators. 5) Beat Champion Crassus in the Colosseum. Caesar Cato gives the letter C. |
+| 39 | Land of C: getting there | Both ways: choosing C on the start screen begins in the Land of C, and the sealed gate in the Land of A opens after winning the letter A and leads to the Land of C. |
+| 40 | Land of C: look | Roman town with a Colosseum: marble columns, red-roofed houses, a paved road, an aqueduct, a big round arena in the middle, olive trees, sunny Mediterranean hills. |
+| 41 | Land of C: enemies | Wolves outside town, bandits on the roads (letter C, rough clothes), gladiators in the arena. Champion Crassus is the boss. Cartoon fights, no blood. |
+| 42 | Land of C: shop | Roman-era weapons only: gladius (short sword), pilum (throwing javelin), bow, and a big Roman shield that gives a little protection. About 40 to 90 Lettercoin each. |
+| 43 | Land of C: people | Caesar Cato (ruler, quest giver), Cassia (shopkeeper), Cornelius (gladiator trainer), Clio (small girl with funny talk), Crassus (champion, boss). Villagers: Cleo, Cassius, Cora, Cyrus, Celia, Cato the baker. All names start with C, all are the letter C in Roman clothes. |

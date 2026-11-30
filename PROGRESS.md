@@ -125,3 +125,6 @@ None yet.
 - The T-Rex was too hard, so it was made much easier (numbers in `BUILD_SPEC.md` section 5.5, `src/data/enemies.json` and `src/combat/boss.ts`; see `FEEDBACK.md` round 2). Tests: `tests/unit/quest.test.ts` ("how hard the T-Rex is for a first-time player") and the bot in `tests/e2e/quest.spec.ts` (jumps 0.85 s after the stomp warning starts).
 - NEXT: the owner plays again and reports.
 - Owner asked for T-Rex damage 10 and 5: bite 10, stomp 5 (see `FEEDBACK.md`).
+
+## Land of C (planned, nothing built yet)
+- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. NEXT: C1 (two lands in one game).
