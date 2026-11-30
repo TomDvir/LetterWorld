@@ -159,14 +159,14 @@ describe('T-Rex boss', () => {
     run(200);
     expect(t.dead).toBe(true);
   });
-  it('bites for 15 after a 1.1 s wind-up (and you can step away from it)', () => {
+  it('bites for 10 after a 1.1 s wind-up (and you can step away from it)', () => {
     const { hero, t, run } = trexSetup(ARENA.x + 3, ARENA.z);
     t.x = ARENA.x; t.z = ARENA.z;
     (t as any).stompCd = 99; (t as any).atkCd = 0;
     run(0.6);
     expect(hero.hp).toBe(100);
     run(0.6);
-    expect(hero.hp).toBe(85);
+    expect(hero.hp).toBe(90);
     // dodge: hero far away at impact
     const b = trexSetup(ARENA.x + 3.5, ARENA.z);
     (b.t as any).stompCd = 99; (b.t as any).atkCd = 0;
@@ -176,7 +176,7 @@ describe('T-Rex boss', () => {
     b.run(1.0);
     expect(b.hero.hp).toBe(100);
   });
-  it('stomp: a 1.5 s warning, then 10 damage and 1 s stun to everyone on the ground within 8 m', () => {
+  it('stomp: a 1.5 s warning, then 5 damage and 1 s stun to everyone on the ground within 8 m', () => {
     const { hero, t, log, run } = trexSetup(ARENA.x + 7, ARENA.z);
     (t as any).atkCd = 99; (t as any).stompCd = 0;
     run(0.5);
@@ -186,7 +186,7 @@ describe('T-Rex boss', () => {
     expect(log.stomps).toBe(1);
     expect(hero.hp).toBe(100 - STOMP_DAMAGE);
     expect(hero.stunned).toBe(true);
-    expect(STOMP_STUN).toBe(1); expect(STOMP_RADIUS).toBe(8); expect(STOMP_DAMAGE).toBe(10);
+    expect(STOMP_STUN).toBe(1); expect(STOMP_RADIUS).toBe(8); expect(STOMP_DAMAGE).toBe(5);
   });
   it('a stunned hero cannot walk', () => {
     const h = new HeroBody(80, 80);
@@ -232,8 +232,8 @@ describe('T-Rex boss', () => {
     const t = new Trex(0, 0);
     expect(t.cfg.speed).toBeLessThan(6);          // the hero (6 m/s) can always walk away
     expect(t.cfg.windup).toBeGreaterThanOrEqual(1);
-    expect(t.cfg.damage).toBeLessThanOrEqual(15);
-    expect(STOMP_DAMAGE).toBeLessThanOrEqual(10);
+    expect(t.cfg.damage).toBe(10);
+    expect(STOMP_DAMAGE).toBe(5);
   });
   it('is an Enemy, so weapons and abilities work on it', () => {
     expect(new Trex(0, 0) instanceof Enemy).toBe(true);

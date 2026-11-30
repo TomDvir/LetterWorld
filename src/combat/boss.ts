@@ -8,15 +8,15 @@ export interface BossHero extends HeroLike { y: number; airHeight: number; stun(
 
 export const STOMP_RADIUS = 8;
 export const STOMP_WINDUP = 1.5;
-export const STOMP_DAMAGE = 10;
+export const STOMP_DAMAGE = 5;
 export const STOMP_STUN = 1.0;
 export const STOMP_COOLDOWN = 12;
 export const ROAR_TIME = 1.5;
 
 /**
  * The T-Rex, boss of the Land of A. Three attacks:
- *  - bite: 15 damage after a 1.1 s wind-up (step back to dodge it);
- *  - stomp: after a 1.5 s warning ring, everyone within 8 m on the ground takes 10 damage and is stunned 1 s (jump to dodge it);
+ *  - bite: 10 damage after a 1.1 s wind-up (step back to dodge it);
+ *  - stomp: after a 1.5 s warning ring, everyone within 8 m on the ground takes 5 damage and is stunned 1 s (jump to dodge it);
  *  - roar at half health: calls a raptor.
  * It walks slower than the hero (4.5 against 6 m/s), so you can always walk away. (Made easier after the first playtest.)
  * It never respawns and never leaves the arena.

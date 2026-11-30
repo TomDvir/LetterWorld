@@ -65,7 +65,7 @@
  "trex": {
   "name": "T-Rex",
   "hp": 300,
-  "damage": 15,
+  "damage": 10,
   "speed": 4.5,
   "aggro": 45,
   "reach": 4.2,
