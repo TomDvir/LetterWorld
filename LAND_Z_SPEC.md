@@ -60,7 +60,7 @@ Pistol (damage 12, range 35, swing 0.4 s, fast shot): 80. Taser (damage 8, reach
 
 ## Status
 - [x] Z1 Three lands
-- [ ] Z2 Scenery
+- [x] Z2 Scenery
 - [ ] Z3 People, dialogue, shop
 - [ ] Z4 Enemies and mechanics
 - [ ] Z5 Quest

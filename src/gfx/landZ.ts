@@ -3,6 +3,7 @@ import { mergeStatic } from './mergeStatic';
 import { addCollider } from '../world/colliders';
 import { CITY_HALL, FACTORIES, PARK, STATION, TOWER_PLAZA, heightAt, smooth } from '../world/terrain';
 import { GATE_Z, LAND_Z_CENTER } from '../world/lands';
+import { buildCity, type CityZ } from './cityZ';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -22,6 +23,7 @@ function groundColor(x: number, z: number): number[] {
   c = mix(c, rgb(0x78b86a), 1 - smooth(PARK.r - 8, PARK.r + 2, dist(x, z, PARK)));
   c = mix(c, rgb(0xc4c8cc), 1 - smooth(STATION.r - 8, STATION.r + 2, dist(x, z, STATION)));
   c = mix(c, rgb(0xd9dde2), 1 - smooth(8, 18, dist(x, z, GATE_Z)));
+  if (x > GATE_Z.x && x < LAND_Z_CENTER.x - 150) c = mix(c, rgb(0x8e949c), 1 - smooth(2.5, 4, Math.abs(z)));   // the street from the gate into the city
   c = mix(c, rgb(0x9aa0a6), smooth(225, 255, e));
   return c;
 }
@@ -42,12 +44,15 @@ function buildTerrain(): THREE.Mesh {
   return new THREE.Mesh(g, new THREE.MeshToonMaterial({ vertexColors: true }));
 }
 
-export interface LandZ { group: THREE.Group; update: (time: number) => void; counts: { buildings: number } }
+export interface LandZ { group: THREE.Group; update: (time: number) => void; counts: CityZ['counts']; setFactoryRebooted: CityZ['setFactoryRebooted']; setControlRoomOpen: CityZ['setControlRoomOpen'] }
 
-/** The Land of Z (stage Z1: the ground and the gate back to the Land of C; the city comes in the next stage). */
+/** The Land of Z: the ground, the gate back to the Land of C and the whole modern city. */
 export function buildLandZ(scene: THREE.Scene): LandZ {
   const group = new THREE.Group();
   group.add(buildTerrain());
+  const fixed = new THREE.Group();
+  const city = buildCity(group, fixed);
+  group.add(mergeStatic(fixed));   // the whole city: a few dozen draw calls
 
   // the gate back to the Land of C: always open, steel and concrete, with a golden glow between the pillars
   const gate = new THREE.Group();
@@ -78,5 +83,5 @@ export function buildLandZ(scene: THREE.Scene): LandZ {
   addCollider(GATE_Z.x + 4.5, GATE_Z.z, 0.5);
 
   scene.add(group);
-  return { group, counts: { buildings: 0 }, update: () => {} };
+  return { group, counts: city.counts, update: city.update, setFactoryRebooted: city.setFactoryRebooted, setControlRoomOpen: city.setControlRoomOpen };
 }

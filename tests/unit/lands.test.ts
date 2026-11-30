@@ -6,6 +6,7 @@ import { addCollider, clearColliders, pushOut, removeColliders } from '../../src
 import { HeroBody } from '../../src/hero/heroBody';
 import { Enemy } from '../../src/combat/enemy';
 import { Rng } from '../../src/core/rng';
+import { CAR_LANES, FOUNTAIN, ROBOT_LAB, SIDEWALK, Z_MART, cityBlocks, factoryButton } from '../../src/world/cityZ';
 
 describe('two lands in one world', () => {
   it('knows which land a place is in', () => {
@@ -194,5 +195,44 @@ describe('the Land of Z (modern city) and the third gate', () => {
     expect(new Set([LAND_LOOK.A.fogColor, LAND_LOOK.C.fogColor, LAND_LOOK.Z.fogColor]).size).toBe(3);
     expect(LAND_LOOK.Z.name).toBe('Land of Z');
     expect(LAND_Z_LIVE).toBe(false);          // stage Z6 flips this to true (and this line with it)
+  });
+});
+
+describe('the city of the Land of Z', () => {
+  const blocks = cityBlocks();
+  it('has many skyscraper blocks, always the same ones', () => {
+    expect(blocks.length).toBeGreaterThanOrEqual(25);
+    expect(cityBlocks()).toBe(blocks);
+    expect(blocks.some((b) => b.kind === 'round') && blocks.some((b) => b.kind === 'tier') && blocks.some((b) => b.kind === 'box')).toBe(true);
+    for (const b of blocks) { expect(b.h).toBeGreaterThanOrEqual(18); expect(b.h).toBeLessThanOrEqual(70); expect(b.w).toBeLessThanOrEqual(22); }
+  });
+  it('keeps the streets free: the street from the gate to City Hall and the street through the middle', () => {
+    for (const b of blocks) {
+      expect(Math.abs(b.z - LAND_Z_CENTER.z)).toBeGreaterThan(SIDEWALK / 2 + 2);   // not on the gate street
+      expect(Math.abs(b.x - LAND_Z_CENTER.x)).toBeGreaterThan(SIDEWALK / 2 + 2);
+    }
+  });
+  it('keeps every special place free of blocks', () => {
+    const spots = [CITY_HALL, TOWER_PLAZA, ...FACTORIES, PARK, STATION, { x: CONTROL_ROOM.x, z: CONTROL_ROOM.z, r: 10 }];
+    for (const b of blocks) for (const s of spots) expect(Math.hypot(b.x - s.x, b.z - s.z)).toBeGreaterThan(s.r + 12);
+  });
+  it('puts the factory button in the front yard, toward City Hall, and the shops on the plaza', () => {
+    FACTORIES.forEach((f, i) => {
+      const b = factoryButton(i);
+      expect(Math.hypot(b.x - f.x, b.z - f.z)).toBeCloseTo(16, 5);
+      expect(Math.hypot(b.x - CITY_HALL.x, b.z - CITY_HALL.z)).toBeLessThan(Math.hypot(f.x - CITY_HALL.x, f.z - CITY_HALL.z));
+      expect(zoneAt(b.x, b.z)!.id).toBe('z_factory' + (i + 1));
+    });
+    for (const s of [Z_MART, ROBOT_LAB, FOUNTAIN]) expect(zoneAt(s.x, s.z)!.id).toBe('z_hall');
+  });
+  it('lets cars drive only on free streets', () => {
+    for (const lane of CAR_LANES) {
+      for (let t = 0; t <= 1; t += 0.05) {
+        const a = lane.from + (lane.to - lane.from) * t;
+        const x = lane.axis === 'z' ? lane.fixed : a, z = lane.axis === 'z' ? a : lane.fixed;
+        for (const b of blocks) expect(Math.max(Math.abs(b.x - x), Math.abs(b.z - z))).toBeGreaterThan(SIDEWALK / 2 + 1);
+        for (const s of [CITY_HALL, TOWER_PLAZA, ...FACTORIES, PARK, STATION]) expect(Math.hypot(x - s.x, z - s.z)).toBeGreaterThan(s.r - 1);
+      }
+    }
   });
 });

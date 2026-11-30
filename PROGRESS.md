@@ -192,8 +192,8 @@ None yet.
 - The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
 - NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.
 
-## Land of Z (Z1 done, Z2 next)
-- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z2 (the city scenery). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
+## Land of Z (Z1, Z2 done; Z3 next)
+- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z3 (people, talk, Z-Mart shop). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
 
 ## Built in Z1 (three lands)
 - The Land of Z has its own ground (flat city, hills and mountain wall outside it), places (`CITY_HALL`, `TOWER`, `TOWER_PLAZA`, `FACTORIES`, `CONTROL_ROOM`, `PARK`, `STATION` in `terrain.ts`), zones and safe zone (city hall, radius 75), a light-blue sky and fog, and teleports `z_hall`, `z_tower`, `z_factory1-3`, `z_park`, `z_station`, `z_gate`, `c_gate_east`. Ground and the modern gate are in `src/gfx/landZ.ts`. The city buildings come in Z2.
@@ -202,3 +202,11 @@ None yet.
 - Starting in Z (`&land=z`) wakes the hero at the City Hall plaza; Zack's lesson is not built yet, so the tutorial is skipped there until Z5. Quest log in Z says "The adventure is coming soon!".
 - Tests: `tests/unit/lands.test.ts` (Z world rules), `tests/e2e/lands-z.spec.ts` (5 tests). Totals: 164 unit, 79 browser, all passing. Pictures: `screenshots/z1-*.png`.
 - Not done: city scenery (Z2), people and shop (Z3), robots and weapons (Z4), the quest (Z5), checklist and going live (Z6).
+
+## Built in Z2 (the city)
+- Pure layout (tested): `src/world/cityZ.ts`. Streets form a grid (street centres every 36 m from the land centre; the main street z=0 from the gate to City Hall and the street x=0 stay free). `cityBlocks()` gives about 30 skyscraper blocks (box, two-tier, round; heights 18 to 70; window tint; some neon strips; some antennas) that never touch a special place. Also `FOUNTAIN`, `HALL_BUILDING`, `Z_MART` and `ROBOT_LAB` (the two shops on the City Hall plaza, where Zara and Zack will stand in Z3), `factoryFront(i)`, `factoryButton(i)` (the big reset button for stage Z4/Z5), `CAR_LANES`.
+- Graphics: `src/gfx/cityZ.ts` (`buildCity`), merged by `mergeStatic` in `landZ.ts`. Window textures repeat once per 4 m. Contains: City Hall (columns, clock tower, flags), fountain, benches, Z-Mart, Robot Lab, a welcome arch over the main street, the Central Tower (180 m, glowing rings, observation deck, Z sign) with a ringed plaza, the Control Room (red door, dish), three factories (each with a coloured stripe and sign, chimneys with smoke, tanks, crates, robot arm, and a red reset-button pedestal in the front yard), the park (pond, 30 trees, flowers, benches, playground), Zeta Station (building, platform, canopy, rails, a three-car train) and cars (12 drive on three streets, about 40 parked) drawn as instanced meshes, plus clouds.
+- Hooks for later: `landZ.setFactoryRebooted(i, done)` (button turns green, smoke stops), `landZ.setControlRoomOpen(open)` (door turns green). Not called yet.
+- Solid things use round colliders around the edges (buildings, City Hall, shops, tower, fountain, train, trees, parked cars). Moving cars are not solid (they are only for show, on streets away from the main street).
+- Cost: worst view 92 draw calls and about 150 000 triangles (limit 300 calls). Tests: `tests/e2e/lands-z-scenery.spec.ts` (pictures `screenshots/z2-*.png`, counts, walking), unit tests for the layout in `tests/unit/lands.test.ts`. Totals: 169 unit, 81 browser, all passing.
+- Not done: people and shop (Z3), robots and weapons (Z4), the quest (Z5), checklist and going live (Z6).
