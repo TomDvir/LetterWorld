@@ -79,13 +79,13 @@
  },
  "wolf": {
   "name": "Wolf",
-  "hp": 35,
-  "damage": 8,
-  "speed": 6,
+  "hp": 40,
+  "damage": 10,
+  "speed": 6.5,
   "aggro": 10,
   "reach": 1.7,
-  "windup": 0.5,
-  "cooldown": 1.8,
+  "windup": 0.45,
+  "cooldown": 1.6,
   "coins": [
    2,
    4
@@ -95,13 +95,13 @@
  },
  "bandit": {
   "name": "Bandit",
-  "hp": 45,
-  "damage": 8,
-  "speed": 4.5,
+  "hp": 55,
+  "damage": 10,
+  "speed": 5,
   "aggro": 10,
   "reach": 2.0,
-  "windup": 0.7,
-  "cooldown": 2.2,
+  "windup": 0.6,
+  "cooldown": 1.9,
   "coins": [
    3,
    5
@@ -110,13 +110,13 @@
  },
  "gladiator": {
   "name": "Gladiator",
-  "hp": 60,
-  "damage": 10,
-  "speed": 4.5,
+  "hp": 75,
+  "damage": 12,
+  "speed": 5.2,
   "aggro": 40,
   "reach": 2.2,
-  "windup": 0.8,
-  "cooldown": 2.4,
+  "windup": 0.7,
+  "cooldown": 2.0,
   "coins": [
    0,
    0
@@ -125,13 +125,13 @@
  },
  "crassus": {
   "name": "Champion Crassus",
-  "hp": 300,
-  "damage": 10,
-  "speed": 4.5,
+  "hp": 400,
+  "damage": 12,
+  "speed": 5.0,
   "aggro": 45,
   "reach": 2.6,
-  "windup": 1.1,
-  "cooldown": 3.5,
+  "windup": 1.0,
+  "cooldown": 3.0,
   "coins": [
    0,
    0

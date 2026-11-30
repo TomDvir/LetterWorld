@@ -109,32 +109,32 @@ function fight(champion: Champion, hero: HeroBody, sec: number) {
 const noMove = { forward: 0, right: 0, jump: false };
 
 describe('Champion Crassus (boss of the Colosseum)', () => {
-  it('has 300 health, never respawns, stays on the sand, and is an Enemy of type crassus', () => {
+  it('has 400 health, never respawns, stays on the sand, and is an Enemy of type crassus', () => {
     const c = new Champion();
-    expect(c.maxHp).toBe(300); expect(c.respawns).toBe(false); expect(c.type).toBe('crassus');
+    expect(c.maxHp).toBe(400); expect(c.respawns).toBe(false); expect(c.type).toBe('crassus');
     expect(c instanceof Enemy && c instanceof Trex).toBe(true);
     const hero = new HeroBody(COLOSSEUM.x + 25, COLOSSEUM.z);
     fight(c, hero, 20);
     expect(Math.hypot(c.x - COLOSSEUM.x, c.z - COLOSSEUM.z)).toBeLessThanOrEqual(CHAMPION_MOVES.leash + 0.01);
   });
-  it('sword swing: 10 damage after a 1.1 s warning; stepping away dodges it', () => {
+  it('sword swing: 12 damage after a 1 s warning; stepping away dodges it', () => {
     const hero = new HeroBody(COLOSSEUM.x + 2, COLOSSEUM.z), c = new Champion();
     (c as any).stompCd = 99; (c as any).atkCd = 0;
-    fight(c, hero, 0.6); expect(hero.hp).toBe(100);
-    fight(c, hero, 0.6); expect(hero.hp).toBe(90);
+    fight(c, hero, 0.5); expect(hero.hp).toBe(100);
+    fight(c, hero, 0.6); expect(hero.hp).toBe(88);
     const h2 = new HeroBody(COLOSSEUM.x + 2.4, COLOSSEUM.z), c2 = new Champion();
     (c2 as any).stompCd = 99; (c2 as any).atkCd = 0;
     fight(c2, h2, 0.3); expect(c2.phase).toBe('windup');
     h2.teleport(COLOSSEUM.x + 20, COLOSSEUM.z);
     fight(c2, h2, 1.0); expect(h2.hp).toBe(100);
   });
-  it('sweep along the ground: a 1.2 s warning, then 5 damage and a 1 s stun within 6 m; jumping over it avoids it', () => {
+  it('sweep along the ground: a 1.2 s warning, then 8 damage and a 1 s stun within 6 m; jumping over it avoids it', () => {
     const c = new Champion(), hero = new HeroBody(COLOSSEUM.x + 5, COLOSSEUM.z);
     (c as any).atkCd = 99; (c as any).stompCd = 0;
     let hits = 0; c.onStompHit = () => { hits++; };
     fight(c, hero, 0.5); expect(c.phase).toBe('stomp'); expect(hero.hp).toBe(100);
     fight(c, hero, 1.0);
-    expect(hits).toBe(1); expect(hero.hp).toBe(95); expect(hero.stunned).toBe(true);
+    expect(hits).toBe(1); expect(hero.hp).toBe(92); expect(hero.stunned).toBe(true);
     // far away: nothing
     const far = new HeroBody(COLOSSEUM.x + 7.5, COLOSSEUM.z), c2 = new Champion();
     (c2 as any).atkCd = 99; (c2 as any).stompCd = 0;
@@ -148,18 +148,18 @@ describe('Champion Crassus (boss of the Colosseum)', () => {
     fight(c3, jh, 0.7);
     expect(jh.hp).toBe(100);
   });
-  it('at half health he calls for one more gladiator, once', () => {
+  it('at half health he calls for two more gladiators, once', () => {
     const c = new Champion(), hero = new HeroBody(COLOSSEUM.x + 12, COLOSSEUM.z);
     const called: string[] = []; c.onSummon = (t) => called.push(t);
-    c.takeDamage(160);
+    c.takeDamage(210);
     fight(c, hero, 0.1); expect(c.phase).toBe('roar');
-    fight(c, hero, 2); expect(called).toEqual(['gladiator']);
-    c.takeDamage(40); fight(c, hero, 4); expect(called.length).toBe(1);
+    fight(c, hero, 2); expect(called).toEqual(['gladiator', 'gladiator']);
+    c.takeDamage(40); fight(c, hero, 4); expect(called.length).toBe(2);
   });
   it('heals and goes back to the middle when the hero is defeated', () => {
     const c = new Champion();
     c.takeDamage(200); c.x += 5; c.resetFight();
-    expect(c.hp).toBe(300); expect(c.roared).toBe(false);
+    expect(c.hp).toBe(400); expect(c.roared).toBe(false);
     expect(Math.hypot(c.x - COLOSSEUM.x, c.z - COLOSSEUM.z)).toBeLessThan(0.01);
   });
   it('a first-time player with only the club and no dodging can win, but it costs health', () => {
@@ -184,8 +184,8 @@ describe('Champion Crassus (boss of the Colosseum)', () => {
       time += 1 / 60;
     }
     expect(c.dead, `hero ${Math.round(hero.hp)} after ${Math.round(time)} s`).toBe(true);
-    expect(hero.hp).toBeGreaterThanOrEqual(25);
-    expect(hero.hp).toBeLessThanOrEqual(90);
+    expect(hero.hp).toBeGreaterThanOrEqual(15);   // a close call for a first-timer who never dodges (a bit harder after playtest 3)
+    expect(hero.hp).toBeLessThanOrEqual(80);
   });
 });
 
@@ -209,7 +209,7 @@ function swing(types: EnemyType[], startDistance = 8) {
 
 describe('how hard the fights of the Land of C are (started gentle, because the Land of A was too hard at first)', () => {
   it('one wolf, bandit or gladiator costs a player with only the club and no dodging only a little health', () => {
-    const limits: Record<string, number> = { wolf: 20, bandit: 20, gladiator: 25 };
+    const limits: Record<string, number> = { wolf: 28, bandit: 28, gladiator: 35 };
     for (const [type, limit] of Object.entries(limits)) {
       const r = swing([type as EnemyType]);
       expect(r.won, type).toBe(true);
@@ -220,7 +220,7 @@ describe('how hard the fights of the Land of C are (started gentle, because the 
     for (const pair of [['wolf', 'wolf'], ['bandit', 'bandit'], ['wolf', 'bandit'], ['gladiator', 'gladiator']] as EnemyType[][]) {
       const r = swing(pair);
       expect(r.won, pair.join('+')).toBe(true);
-      expect(r.lost, `${pair.join('+')} ${JSON.stringify(r)}`).toBeLessThanOrEqual(55);
+      expect(r.lost, `${pair.join('+')} ${JSON.stringify(r)}`).toBeLessThanOrEqual(70);
     }
   });
   it('wolves drop a pelt for the shop, bandits drop coins, gladiators and the champion drop nothing (the quest pays)', () => {

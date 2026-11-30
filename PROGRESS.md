@@ -187,3 +187,7 @@ None yet.
 - `CHECKLIST.md` has a Land of C section (items C1 to C13 with the tests that prove them). `README.md` describes both lands, the journey and the test links. `docs/` is built from this version.
 - Tests changed for the switch: the "off" tests use `?lands=0`; the start-screen test expects C to begin in the forum. New: `tests/e2e/landc-journey.spec.ts` (real journey with a plain link, choosing C, a pre-Land-of-C save).
 - Known rough spots in the Land of C (for the owner's playtest): the numbers of the fights, the speed on the real Mac, NPC name tags can overlap when people stand close, trees can hide small details on the hills, and the sound has no special Roman music yet (the village tune is used everywhere).
+
+## Round 3 (playtest of the Land of C)
+- The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
+- NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.

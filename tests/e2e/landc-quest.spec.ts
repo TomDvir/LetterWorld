@@ -103,7 +103,7 @@ test('Gladiator games: the whole quest from Caesar Cato to the letter C', async 
   expect(s.coins).toBe(coins + 40);
   expect(s.arena.enabled).toBe(false);
   expect(s.champion).not.toBeNull();                                 // Crassus is on the sand
-  expect(s.champion.hp).toBe(300);
+  expect(s.champion.hp).toBe(400);
   await expect(page.locator('#quest-text')).toContainText('Crassus');
 
   // 5: the champion falls, the crowd cheers, Caesar gives the letter C

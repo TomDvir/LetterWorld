@@ -39,3 +39,18 @@ Not reported as problems: speed, controls, camera, looks, knowing what to do.
 
 ## Round 2, follow-up (owner's words: "make the damage 10 and 5")
 - Understood as the T-Rex: **bite 10, stomp 5** (was 15 and 10). Set in `src/data/enemies.json` and `STOMP_DAMAGE` in `src/combat/boss.ts`; tests updated. If the owner meant something else, ask.
+
+## Round 3 (first playtest of the Land of C)
+
+| Question | Answer |
+|---|---|
+| How far | Won the letter C (the whole quest). |
+| Fights | **Too easy**: the wolves and bandits, the arena rounds and Champion Crassus. |
+| How much harder | **A bit harder** (not back to the first, too-hard version of the Land of A). |
+| Was the quest clear | Yes, very clear. |
+| Best part | The look, the funny talk, the shop and weapons. |
+| Speed | Smooth. |
+| What next | **The Land of Z** (the modern land). |
+
+Done after round 3: the Land of C fights are a bit harder. Wolf 40 HP / 10 damage / speed 6.5 / 1.6 s between attacks; bandit 55 / 10 / 5 / 1.9 s; gladiator 75 / 12 / 5.2 / 2.0 s (round 3 gladiators 98 HP); Champion Crassus 400 HP, sword swing 12 after a 1 s warning, sweep 8 damage every 9 s, speed 5, calls two gladiators at half health. A first-timer with only the club and no dodging still wins, with about 15 to 80 health left; the bot that dodges and uses the shield wall still wins with about 90 left.
+Next: the Land of Z (interview first).

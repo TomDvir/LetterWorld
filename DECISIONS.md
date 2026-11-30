@@ -47,3 +47,4 @@ Rule: the game is built 100% by AI agents with no human engineering help. Pick s
 | 41 | Land of C: enemies | Wolves outside town, bandits on the roads (letter C, rough clothes), gladiators in the arena. Champion Crassus is the boss. Cartoon fights, no blood. |
 | 42 | Land of C: shop | Roman-era weapons only: gladius (short sword), pilum (throwing javelin), bow, and a big Roman shield that gives a little protection. About 40 to 90 Lettercoin each. |
 | 43 | Land of C: people | Caesar Cato (ruler, quest giver), Cassia (shopkeeper), Cornelius (gladiator trainer), Clio (small girl with funny talk), Crassus (champion, boss). Villagers: Cleo, Cassius, Cora, Cyrus, Celia, Cato the baker. All names start with C, all are the letter C in Roman clothes. |
+| 44 | After the Land of C playtest | Land of C fights a bit harder (done, numbers in `FEEDBACK.md` round 3). Next land to build: the Land of Z (modern day). |

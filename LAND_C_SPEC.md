@@ -26,12 +26,14 @@ Caesar Cato (ruler, quest giver, forum), Cassia (shopkeeper), Cornelius (gladiat
 
 | Enemy | HP | Damage | Speed | Notices | Wind-up | Drops | Notes |
 |---|---|---|---|---|---|---|---|
-| Wolf | 35 | 8 | 6 | 10 m | 0.5 s | 2 to 4 coins, wolf pelt | Outside the town, in the hills. Circles then lunges (like the raptor). |
-| Bandit | 45 | 8 | 4.5 | 10 m | 0.7 s | 3 to 5 coins | On the roads and at the camp. Letter C in rough clothes. Melee club. |
-| Gladiator | 60 | 10 | 4.5 | arena only | 0.8 s | 0 (the quest pays) | Only in the arena rounds. |
+| Wolf | 40 | 10 | 6.5 | 10 m | 0.45 s | 2 to 4 coins, wolf pelt | Outside the town, in the hills. Circles then lunges (like the raptor). |
+| Bandit | 55 | 10 | 5 | 10 m | 0.6 s | 3 to 5 coins | On the roads and at the camp. Letter C in rough clothes. Melee club. |
+| Gladiator | 75 | 12 | 5.2 | arena only | 0.7 s | 0 (the quest pays) | Only in the arena rounds. |
 | Champion Crassus (boss) | 300 | bite 10, big swing: 5 area + 1 s stun | 4.5 | arena | 1.1 s | 0 (the quest pays) | Like the T-Rex, one new trick instead of a roar: he calls 1 gladiator at half health. Never respawns. Heals if the hero is defeated. |
 
 Wolves and bandits respawn after 90 s. Cartoon poof when defeated, no blood.
+
+*(Numbers above were made a bit harder after playtest 3: Champion Crassus now has 400 HP, sword swing 12 after 1 s, sweep 8 every 9 s, speed 5, and calls two gladiators at half health. See `FEEDBACK.md`.)*
 
 ## Shop (Cassia). Prices in Lettercoin
 

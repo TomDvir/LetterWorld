@@ -23,10 +23,10 @@ export const TREX_MOVES: BossMoves = {
   stompRadius: STOMP_RADIUS, stompWindup: STOMP_WINDUP, stompDamage: STOMP_DAMAGE, stompStun: STOMP_STUN, stompCooldown: STOMP_COOLDOWN,
   callTime: ROAR_TIME, callType: 'raptor', callOffsets: [[-6, 4]], callText: 'ROAR!', leash: ARENA.r - 4, firstStompIn: 8,
 };
-/** Champion Crassus: a sweep of his sword along the ground (jump over it) and a call for one more gladiator at half health. */
+/** Champion Crassus: a sweep of his sword along the ground (jump over it) and a call for two gladiators at half health. (Made a bit harder after playtest 3.) */
 export const CHAMPION_MOVES: BossMoves = {
-  stompRadius: 6, stompWindup: 1.2, stompDamage: 5, stompStun: 1, stompCooldown: 12,
-  callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, 0]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8,
+  stompRadius: 6, stompWindup: 1.2, stompDamage: 8, stompStun: 1, stompCooldown: 9,
+  callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, -3], [-6, 3]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8,
 };
 
 /**

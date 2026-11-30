@@ -24,7 +24,7 @@ for (const type of ['wolf', 'bandit', 'gladiator']) {
     await fight(page);
     const s = await st(page);
     expect(s.targets.filter((t: any) => t.kind === type)[0].dead).toBe(true);
-    expect(s.hero.hp).toBeGreaterThan(50);                   // a first-timer swinging a club does not lose
+    expect(s.hero.hp).toBeGreaterThan(40);                   // a first-timer swinging a club does not lose
     expect(errors).toEqual([]);
   });
 }
@@ -95,7 +95,7 @@ test('the arena games: three rounds, then you have won; a heal between rounds; t
   s = await st(page);
   expect(s.arena.round).toBe(3); expect(s.arena.alive).toBe(2);
   const tough = s.targets.filter((t: any) => t.kind === 'gladiator' && !t.dead);
-  expect(tough.every((t: any) => t.hp === 78)).toBe(true);           // 30% tougher than 60
+  expect(tough.every((t: any) => t.hp === 98)).toBe(true);           // 30% tougher than 75
   await page.evaluate(() => { const l = (window as any).__lw; l.killNearestEnemy(); l.advance(0.3); l.killNearestEnemy(); l.advance(0.3); });
   s = await st(page);
   expect(s.arena.phase).toBe('won');
