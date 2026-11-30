@@ -59,7 +59,7 @@ Pistol (damage 12, range 35, swing 0.4 s, fast shot): 80. Taser (damage 8, reach
 - **Z6 Polish.** Checklist for the Land of Z in `CHECKLIST.md`, README, a bot that beats the Mega Robot for real, turn the Land of Z on for everyone, docs build.
 
 ## Status
-- [ ] Z1 Three lands
+- [x] Z1 Three lands
 - [ ] Z2 Scenery
 - [ ] Z3 People, dialogue, shop
 - [ ] Z4 Enemies and mechanics

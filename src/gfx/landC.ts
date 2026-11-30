@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { mergeStatic } from './mergeStatic';
 import { buildLetter, type Font } from './letterMesh';
 import { Rng } from '../core/rng';
-import { addCollider } from '../world/colliders';
+import { addCollider, removeColliders } from '../world/colliders';
 import { BANDIT_CAMP, COLOSSEUM, FORUM, WOLF_HILLS, heightAt, smooth } from '../world/terrain';
-import { GATE_C, LAND_C_CENTER } from '../world/lands';
+import { GATE_C, GATE_C_EAST, LAND_C_CENTER } from '../world/lands';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -18,6 +18,7 @@ type Pt = [number, number];
 const PAVED_ROADS: Pt[][] = [
   [[FORUM.x - 45, FORUM.z], [GATE_C.x + 6, GATE_C.z]],                      // forum to the gate in the west
   [[FORUM.x, FORUM.z - 50], [COLOSSEUM.x, COLOSSEUM.z + 44]],               // forum to the Colosseum entrance in the north
+  [[FORUM.x + 50, FORUM.z], [GATE_C_EAST.x - 6, GATE_C_EAST.z]],            // forum to the gate in the east (to the Land of Z)
 ];
 const DIRT_ROADS: Pt[][] = [
   [[FORUM.x + 55, FORUM.z], [FORUM.x + 100, FORUM.z + 60], [BANDIT_CAMP.x - 20, BANDIT_CAMP.z - 8]],   // east to the bandit camp
@@ -46,6 +47,7 @@ function groundColor(x: number, z: number): number[] {
   c = mix(c, rgb(0xe8d09a), 1 - smooth(COLOSSEUM.r - 14, COLOSSEUM.r - 6, dist(x, z, COLOSSEUM)));
   c = mix(c, rgb(0xc8a878), 1 - smooth(BANDIT_CAMP.r - 6, BANDIT_CAMP.r + 4, dist(x, z, BANDIT_CAMP)));
   c = mix(c, rgb(0xd8cdb4), 1 - smooth(8, 18, dist(x, z, GATE_C)));
+  c = mix(c, rgb(0xd8cdb4), 1 - smooth(8, 18, dist(x, z, GATE_C_EAST)));
   const e = Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z);
   c = mix(c, rgb(0xa89a8a), smooth(225, 255, e));
   return c;
@@ -112,6 +114,8 @@ function crate(x: number, z: number, s = 1): THREE.Mesh {
 
 export interface LandC {
   group: THREE.Group;
+  /** The east gate (to the Land of Z) opens when the letter C is won. */
+  setEastGateOpen: (open: boolean) => void;
   update: (time: number) => void;
   counts: { buildings: number; trees: number; bays: number; crowd: number };
   /** Places that the quest and the people use. */
@@ -153,6 +157,55 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   group.add(gateMerged);
   [-4.2, 4.2].forEach((o) => addCollider(GATE_C.x, GATE_C.z + o, 1.4));
   addCollider(GATE_C.x + 4.5, GATE_C.z, 0.5);
+
+  // ----- the east gate (to the Land of Z): sealed with marble slabs until the letter C is won -----
+  const east = new THREE.Group();
+  [-4.2, 4.2].forEach((x) => {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 9, 12), marble()); col.position.set(x, 4.5, 0); east.add(col);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(3, 0.8, 3), marbleDk()); cap.position.set(x, 9.4, 0); east.add(cap);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 3), marbleDk()); base.position.set(x, 0.3, 0); east.add(base);
+  });
+  const eastTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.6, 2.2), marble()); eastTop.position.set(0, 10.2, 0); east.add(eastTop);
+  for (let i = 0; i < 5; i++) { const slab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 7.8 - (i % 2) * 0.4, 1.2), i % 2 ? marbleDk() : marble()); slab.position.set(-3.4 + i * 1.7, 3.9, 0); slab.userData.keep = true; east.add(slab); }
+  const eastPost = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 2.6, 6), mat(0x8a5a2b)); eastPost.position.set(0, 1.3, 4.5); east.add(eastPost);
+  const signCanvas = (l1: string, l2: string, l3: string) => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#f0e2c0'; g.fillRect(0, 0, 512, 256);
+    g.strokeStyle = '#a2362b'; g.lineWidth = 14; g.strokeRect(7, 7, 498, 242);
+    g.fillStyle = '#2b1d14'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 62px "Lilita One", system-ui, sans-serif'; g.fillText(l1, 256, 78); g.fillText(l2, 256, 150);
+    g.font = '900 34px "Lilita One", system-ui, sans-serif'; g.fillStyle = '#a2362b'; g.fillText(l3, 256, 218);
+    return new THREE.CanvasTexture(c);
+  };
+  const closedTex = signCanvas('Sealed gate', 'Win the letter C', 'More lands soon!');
+  const openTex = signCanvas('Land of Z', 'this way!', 'walk through the gate');
+  const eastBoard = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.1, 0.2), new THREE.MeshBasicMaterial({ map: closedTex }));
+  eastBoard.position.set(0, 3.3, 4.6); eastBoard.userData.keep = true; east.add(eastBoard);
+  east.position.set(GATE_C_EAST.x, heightAt(GATE_C_EAST.x, GATE_C_EAST.z), GATE_C_EAST.z);
+  east.rotation.y = -Math.PI / 2;   // the front faces west, into the Land of C
+  const eastMerged = mergeStatic(east);
+  eastMerged.position.copy(east.position); eastMerged.rotation.copy(east.rotation);
+  group.add(eastMerged);
+  const eastKept: THREE.Mesh[] = [];
+  eastMerged.children.forEach((c) => { if (c.userData.keep) eastKept.push(c as THREE.Mesh); });
+  const eastBoardMesh = eastKept.find((m) => (m.material as THREE.MeshBasicMaterial).map)!;
+  const eastSlabs = eastKept.filter((m) => !(m.material as THREE.Material & { map?: unknown }).map);
+  const eastPortal = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 8), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
+  eastPortal.position.set(0, 4.2, 0); eastPortal.visible = false;
+  eastMerged.add(eastPortal);
+  let eastOpen = false;
+  const setEastGateOpen = (open: boolean) => {
+    if (open === eastOpen) return;
+    eastOpen = open;
+    eastSlabs.forEach((m) => { m.visible = !open; });
+    eastPortal.visible = open;
+    (eastBoardMesh.material as THREE.MeshBasicMaterial).map = open ? openTex : closedTex;
+    (eastBoardMesh.material as THREE.MeshBasicMaterial).needsUpdate = true;
+    if (open) removeColliders('gateWallCE');
+  };
+  [-5, -3, -1, 1, 3, 5].forEach((o) => addCollider(GATE_C_EAST.x, GATE_C_EAST.z + o, 1.4, 'gateWallCE'));
+  addCollider(GATE_C_EAST.x - 4.5, GATE_C_EAST.z, 0.5);
 
   // ----- the forum: a giant marble letter C on a pedestal, columns around the edge -----
   const statue = { x: FORUM.x, z: FORUM.z };
@@ -336,6 +389,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
     if (dist(x, z, COLOSSEUM) < 64 + margin) return false;
     if (dist(x, z, BANDIT_CAMP) < 34 + margin) return false;
     if (dist(x, z, GATE_C) < 32) return false;
+    if (dist(x, z, GATE_C_EAST) < 32) return false;
     if (roadDistance(x, z) < 6 + margin) return false;
     if (Math.abs(z - (FORUM.z - 85)) < 6 && x > FORUM.x - 215 && x < FORUM.x - 55) return false;   // under the aqueduct
     if (Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z) > 228) return false;
@@ -358,6 +412,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   };
   lineRoad(PAVED_ROADS[0][0], PAVED_ROADS[0][1], 14, 7.5);
   lineRoad(PAVED_ROADS[1][0], PAVED_ROADS[1][1], 14, 7.5);
+  lineRoad(PAVED_ROADS[2][0], PAVED_ROADS[2][1], 14, 7.5);
   guard = 0;
   while (cypress.length < 110 && guard++ < 20000) {
     const x = LAND_C_CENTER.x + rng.range(-225, 225), z = LAND_C_CENTER.z + rng.range(-225, 225);
@@ -404,7 +459,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   const flameMesh = merged.children.find((c) => c.userData.keep);
   scene.add(group);
   return {
-    group, counts: { buildings, trees: olives.length + cypress.length, bays, crowd: crowdSpots.length },
+    group, setEastGateOpen, counts: { buildings, trees: olives.length + cypress.length, bays, crowd: crowdSpots.length },
     anchors: { colosseumEntrance: { x: gateX, z: gateZ }, campCenter: { x: cx, z: cz }, statue },
     update: (t: number) => {
       if (flameMesh) flameMesh.scale.y = 1 + Math.sin(t * 9) * 0.15;

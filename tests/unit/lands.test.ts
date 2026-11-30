@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ARRIVAL, GATE_A, GATE_C, GATE_TRIGGER_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_LOOK, LAND_WAKE, landAt } from '../../src/world/lands';
-import { BANDIT_CAMP, COLOSSEUM, FORUM, WOLF_HILLS, WORLD_RADIUS, clampToWorld, heightAt } from '../../src/world/terrain';
-import { GATE_C_APPROACH, TELEPORTS, inSafeZone, zoneAt } from '../../src/world/zones';
+import { ARRIVAL, GATE_A, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_C_CENTER, LAND_C_RADIUS, LAND_LOOK, LAND_WAKE, LAND_Z_CENTER, LAND_Z_RADIUS, LAND_Z_LIVE, landAt } from '../../src/world/lands';
+import { BANDIT_CAMP, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, FORUM, PARK, STATION, TOWER, TOWER_PLAZA, WOLF_HILLS, WORLD_RADIUS, clampToWorld, heightAt } from '../../src/world/terrain';
+import { GATE_C_APPROACH, GATE_C_EAST_APPROACH, TELEPORTS, inSafeZone, zoneAt } from '../../src/world/zones';
 import { addCollider, clearColliders, pushOut, removeColliders } from '../../src/world/colliders';
 import { HeroBody } from '../../src/hero/heroBody';
 import { Enemy } from '../../src/combat/enemy';
@@ -14,6 +14,10 @@ describe('two lands in one world', () => {
     expect(landAt(285, -100)).toBe('A');
     expect(landAt(LAND_C_CENTER.x, LAND_C_CENTER.z)).toBe('C');
     expect(landAt(LAND_C_CENTER.x - 258, 0)).toBe('C');
+    expect(landAt(LAND_Z_CENTER.x, 0)).toBe('Z');
+    expect(landAt(LAND_Z_CENTER.x - 258, 0)).toBe('Z');
+    expect(landAt(LAND_C_CENTER.x + 258, 0)).toBe('C');
+    expect(LAND_Z_CENTER.x - LAND_Z_RADIUS).toBeGreaterThan(LAND_C_CENTER.x + LAND_C_RADIUS + 300);   // far apart
     expect(LAND_C_CENTER.x - LAND_C_RADIUS).toBeGreaterThan(WORLD_RADIUS + 300);   // far apart: nobody sees one land from the other
   });
   it('the Land of A did not change', () => {
@@ -45,7 +49,7 @@ describe('two lands in one world', () => {
     expect([ax, az]).toEqual([200, 0]);
     const [bx] = clampToWorld(600, 0);              // outside A's wall but still A
     expect(bx).toBeCloseTo(WORLD_RADIUS);
-    const [cx, cz] = clampToWorld(LAND_C_CENTER.x + 900, 0);
+    const [cx, cz] = clampToWorld(LAND_C_CENTER.x + 500, 0);
     expect(Math.hypot(cx - LAND_C_CENTER.x, cz - LAND_C_CENTER.z)).toBeCloseTo(LAND_C_RADIUS);
     expect(landAt(cx, cz)).toBe('C');                // the wall never throws the hero back into the Land of A
     expect(clampToWorld(LAND_C_CENTER.x + 10, 20)).toEqual([LAND_C_CENTER.x + 10, 20]);
@@ -120,4 +124,75 @@ describe('roads of the Land of C', () => {
 import { LAND_C_LIVE } from '../../src/world/lands';
 describe('the Land of C is open to everybody', () => {
   it('the switch is on (add ?lands=0 to a link to turn it off for testing)', () => { expect(LAND_C_LIVE).toBe(true); });
+});
+
+
+describe('the Land of Z (modern city) and the third gate', () => {
+  it('the city is flat: city hall plaza, tower plaza, factories, park, station, the gate and the streets between', () => {
+    for (const p of [CITY_HALL, TOWER_PLAZA, FACTORIES[0], FACTORIES[1], FACTORIES[2], PARK, STATION, CONTROL_ROOM, GATE_Z, ARRIVAL.Z, { x: GATE_Z.x + 8, z: 0 }, { x: LAND_Z_CENTER.x + 80, z: 30 }, { x: LAND_Z_CENTER.x - 120, z: -40 }]) {
+      expect(Math.abs(heightAt(p.x, p.z)), `${p.x},${p.z}`).toBeLessThan(0.01);
+    }
+  });
+  it('outside the city the hills are gentle, every slope is walkable, and a mountain wall rises at the edge', () => {
+    let steepest = 0, highest = -99, lowest = 99;
+    for (let a = 0; a < Math.PI * 2; a += 0.1) for (let r = 0; r <= 245; r += 4) {
+      const x = LAND_Z_CENTER.x + Math.cos(a) * r, z = LAND_Z_CENTER.z + Math.sin(a) * r;
+      const h = heightAt(x, z);
+      expect(Number.isFinite(h)).toBe(true);
+      steepest = Math.max(steepest, Math.abs(heightAt(x + 1, z) - h), Math.abs(heightAt(x, z + 1) - h));
+      if (r < 225) { highest = Math.max(highest, h); lowest = Math.min(lowest, h); }
+    }
+    expect(steepest).toBeLessThan(0.85);
+    expect(highest).toBeLessThan(5); expect(lowest).toBeGreaterThan(-5);
+    expect(heightAt(LAND_Z_CENTER.x + 255, LAND_Z_CENTER.z)).toBeGreaterThan(8);
+  });
+  it('each land keeps its own wall: the Land of Z has its own, and never throws the hero into the Land of C', () => {
+    const [x, z] = clampToWorld(LAND_Z_CENTER.x + 900, 0);
+    expect(Math.hypot(x - LAND_Z_CENTER.x, z - LAND_Z_CENTER.z)).toBeCloseTo(LAND_Z_RADIUS);
+    expect(landAt(x, z)).toBe('Z');
+    const [wx] = clampToWorld(LAND_Z_CENTER.x - 400, 0);
+    expect(landAt(wx, 0)).toBe('Z');                          // pushed back inside the Land of Z, not into the Land of C
+    expect(wx).toBeCloseTo(LAND_Z_CENTER.x - LAND_Z_RADIUS);
+    expect(clampToWorld(LAND_Z_CENTER.x + 20, 10)).toEqual([LAND_Z_CENTER.x + 20, 10]);
+    const h = new HeroBody(LAND_Z_CENTER.x + 200, 0);
+    for (let i = 0; i < 60 * 30; i++) h.update(1 / 60, { forward: 1, right: 0, jump: false }, -Math.PI / 2);
+    expect(landAt(h.x, h.z)).toBe('Z');
+    expect(Math.hypot(h.x - LAND_Z_CENTER.x, h.z - LAND_Z_CENTER.z)).toBeLessThanOrEqual(LAND_Z_RADIUS + 0.01);
+    expect(h.grounded).toBe(true);
+  });
+  it('places of the city have names; the city hall plaza is a safe place; the tower plaza and factories are not', () => {
+    for (const [spot, id] of [['z_hall', 'z_hall'], ['z_tower', 'z_tower'], ['z_factory1', 'z_factory1'], ['z_factory2', 'z_factory2'], ['z_factory3', 'z_factory3'], ['z_park', 'z_park'], ['z_station', 'z_station']] as const) {
+      expect(zoneAt(TELEPORTS[spot].x, TELEPORTS[spot].z)?.id, spot).toBe(id);
+    }
+    expect(zoneAt(LAND_Z_CENTER.x + 150, LAND_Z_CENTER.z + 130)?.id).toBe('z_city');      // anywhere else in the city
+    expect(inSafeZone(CITY_HALL.x, CITY_HALL.z)).toBe(true);
+    expect(inSafeZone(TELEPORTS.z_tower.x, TELEPORTS.z_tower.z)).toBe(false);
+    for (const f of FACTORIES) expect(inSafeZone(f.x, f.z)).toBe(false);
+    expect(inSafeZone(LAND_WAKE.Z.x, LAND_WAKE.Z.z)).toBe(true);
+    expect(zoneAt(LAND_WAKE.Z.x, LAND_WAKE.Z.z)?.id).toBe('z_hall');
+    expect(TOWER.z).toBeLessThan(TOWER_PLAZA.z + 1);
+    expect(inSafeZone(0, 0)).toBe(true); expect(inSafeZone(FORUM.x, FORUM.z)).toBe(true);   // the other lands are unchanged
+  });
+  it('the factories, tower, park and station do not overlap each other', () => {
+    const things = [CITY_HALL, TOWER_PLAZA, ...FACTORIES, PARK, STATION];
+    for (const a of things) for (const b of things) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.x},${a.z} / ${b.x},${b.z}`).toBeGreaterThan(Math.max(a.r, b.r) + 10);
+  });
+  it('the gates: the east gate of the Land of C and the gate of the Land of Z, with arrival spots far from the triggers (no bouncing)', () => {
+    expect(landAt(GATE_C_EAST.x, GATE_C_EAST.z)).toBe('C');
+    expect(landAt(GATE_Z.x, GATE_Z.z)).toBe('Z');
+    expect(landAt(ARRIVAL.Z.x, ARRIVAL.Z.z)).toBe('Z');
+    expect(landAt(ARRIVAL.C_FROM_Z.x, ARRIVAL.C_FROM_Z.z)).toBe('C');
+    expect(Math.hypot(ARRIVAL.Z.x - GATE_Z.x, ARRIVAL.Z.z - GATE_Z.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS + 5);
+    expect(Math.hypot(ARRIVAL.C_FROM_Z.x - GATE_C_EAST.x, ARRIVAL.C_FROM_Z.z - GATE_C_EAST.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS + 5);
+    expect(Math.hypot(ARRIVAL.C_FROM_Z.x - GATE_C.x, ARRIVAL.C_FROM_Z.z - GATE_C.z)).toBeGreaterThan(100);   // not near the west gate either
+    expect(Math.hypot(GATE_C_EAST_APPROACH.x - GATE_C_EAST.x, GATE_C_EAST_APPROACH.z - GATE_C_EAST.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS);
+    expect(TELEPORTS.c_gate_east).toEqual(GATE_C_EAST_APPROACH);
+    expect(Math.abs(heightAt(GATE_C_EAST.x, GATE_C_EAST.z)) + Math.abs(heightAt(ARRIVAL.C_FROM_Z.x, ARRIVAL.C_FROM_Z.z))).toBeLessThan(0.02);
+    expect(ARRIVAL.A.x).toBe(226);                                                              // the first two gates did not change
+  });
+  it('each land has its own sky, and the Land of Z is switched off until it is finished', () => {
+    expect(new Set([LAND_LOOK.A.fogColor, LAND_LOOK.C.fogColor, LAND_LOOK.Z.fogColor]).size).toBe(3);
+    expect(LAND_LOOK.Z.name).toBe('Land of Z');
+    expect(LAND_Z_LIVE).toBe(false);          // stage Z6 flips this to true (and this line with it)
+  });
 });

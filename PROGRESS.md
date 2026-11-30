@@ -192,5 +192,13 @@ None yet.
 - The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
 - NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.
 
-## Land of Z (planned, nothing built yet)
-- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z1 (three lands in one game). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
+## Land of Z (Z1 done, Z2 next)
+- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z2 (the city scenery). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
+
+## Built in Z1 (three lands)
+- The Land of Z has its own ground (flat city, hills and mountain wall outside it), places (`CITY_HALL`, `TOWER`, `TOWER_PLAZA`, `FACTORIES`, `CONTROL_ROOM`, `PARK`, `STATION` in `terrain.ts`), zones and safe zone (city hall, radius 75), a light-blue sky and fog, and teleports `z_hall`, `z_tower`, `z_factory1-3`, `z_park`, `z_station`, `z_gate`, `c_gate_east`. Ground and the modern gate are in `src/gfx/landZ.ts`. The city buildings come in Z2.
+- Second gate: the Land of C has an east gate (`GATE_C_EAST`), sealed with marble until the letter C is won, then open. It leads to the Land of Z (arrive at about x 2795) and the Z gate leads back (arrive at about x 1705). Travel uses `ARRIVAL` (A, C, Z, C_FROM_Z) so there is no bouncing.
+- Switch: `LAND_Z_LIVE = false`. `?z=1` turns the Land of Z on for testing, `?lands=0` turns every new land off. While off, the east gate stays sealed and choosing Z starts in the Land of A. A save made in Z still loads (`land: 'Z'`).
+- Starting in Z (`&land=z`) wakes the hero at the City Hall plaza; Zack's lesson is not built yet, so the tutorial is skipped there until Z5. Quest log in Z says "The adventure is coming soon!".
+- Tests: `tests/unit/lands.test.ts` (Z world rules), `tests/e2e/lands-z.spec.ts` (5 tests). Totals: 164 unit, 79 browser, all passing. Pictures: `screenshots/z1-*.png`.
+- Not done: city scenery (Z2), people and shop (Z3), robots and weapons (Z4), the quest (Z5), checklist and going live (Z6).

@@ -71,9 +71,10 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(onPick: (letter: string) => void, onBack: () => void) {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void) {
     const cards = ['A', 'C', 'Z'].map((l) => {
-      const i = LETTER_INFO[l];
+      const i = { ...LETTER_INFO[l] };
+      if (l === 'Z' && landZ) i.start = 'You begin in the modern Land of Z.';
       return `<button class="pick" data-pick="${l}" type="button"><span class="big" style="color:${hex((letters as any)[l].color)}">${l}</span><b>${i.name}</b><small>${i.text}</small><small>Ready again after ${i.cd} seconds</small><small style="color:#18a374">${i.start}</small></button>`;
     }).join('');
     this.pick.innerHTML = `<h1 style="font-size:clamp(34px,7vw,64px)">Pick your first letter</h1>

@@ -1,4 +1,4 @@
-import { LAND_C_CENTER, LAND_C_RADIUS, GATE_C, landAt } from './lands';
+import { LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 285; // invisible wall
@@ -43,14 +43,41 @@ function heightC(x: number, z: number): number {
   h *= smooth(FORUM.r, FORUM.r + 40, dist(x, z, FORUM));                    // flat forum and town centre
   h *= smooth(COLOSSEUM.r + 4, COLOSSEUM.r + 40, dist(x, z, COLOSSEUM));    // flat Colosseum ground
   h *= smooth(BANDIT_CAMP.r, BANDIT_CAMP.r + 24, dist(x, z, BANDIT_CAMP));  // flat bandit camp
-  h *= smooth(14, 40, dist(x, z, GATE_C));                                   // flat in front of the gate
+  h *= smooth(32, 58, dist(x, z, GATE_C));                                   // flat in front of the west gate
+  h *= smooth(32, 58, dist(x, z, GATE_C_EAST));                              // flat in front of the east gate
   const e = Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z);
   if (e > 235) h += 30 * Math.pow((e - 235) / 30, 2);                        // mountain wall at the edge
   return h;
 }
 
+// ----- Land of Z (modern city) -----
+export const CITY_HALL = { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z, r: 60 };
+export const TOWER = { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z - 150, r: 14 };          // the giant Central Tower
+export const TOWER_PLAZA = { x: TOWER.x, z: TOWER.z, r: 45 };                         // flat ground at its foot: the Mega Robot is fought here
+export const FACTORIES = [
+  { x: LAND_Z_CENTER.x - 150, z: LAND_Z_CENTER.z - 110, r: 30 },
+  { x: LAND_Z_CENTER.x + 165, z: LAND_Z_CENTER.z - 50, r: 30 },
+  { x: LAND_Z_CENTER.x + 40, z: LAND_Z_CENTER.z + 165, r: 30 },
+];
+export const CONTROL_ROOM = { x: LAND_Z_CENTER.x - 45, z: LAND_Z_CENTER.z - 110 };
+export const PARK = { x: LAND_Z_CENTER.x - 100, z: LAND_Z_CENTER.z + 60, r: 50 };
+export const STATION = { x: LAND_Z_CENTER.x + 110, z: LAND_Z_CENTER.z + 95, r: 40 };
+
+/** The city is flat (streets, plazas, factory yards); gentle hills only outside it. */
+function heightZ(x: number, z: number): number {
+  const lx = x - LAND_Z_CENTER.x, lz = z - LAND_Z_CENTER.z;
+  let h = 1.5 * Math.sin(lx * 0.015) * Math.cos(lz * 0.013) + 0.8 * Math.sin(lx * 0.04 + lz * 0.03);
+  const e = Math.hypot(lx, lz);
+  h *= smooth(190, 230, e);
+  h *= smooth(32, 58, dist(x, z, GATE_Z));                                   // flat in front of the gate
+  if (e > 235) h += 30 * Math.pow((e - 235) / 30, 2);                        // mountain wall at the edge
+  return h;
+}
+
 export function heightAt(x: number, z: number): number {
-  if (landAt(x, z) === 'C') return heightC(x, z);
+  const land = landAt(x, z);
+  if (land === 'Z') return heightZ(x, z);
+  if (land === 'C') return heightC(x, z);
   let h = rolling(x, z);
   h *= smooth(28, 58, dist(x, z, VILLAGE));        // flat village
   h *= smooth(ARENA.r, ARENA.r + 22, dist(x, z, ARENA)); // flat T-Rex arena
@@ -65,8 +92,9 @@ export function heightAt(x: number, z: number): number {
 
 /** Keep a point inside the valley. */
 export function clampToWorld(x: number, z: number): [number, number] {
-  const c = landAt(x, z) === 'C' ? LAND_C_CENTER : { x: 0, z: 0 };
-  const radius = landAt(x, z) === 'C' ? LAND_C_RADIUS : WORLD_RADIUS;
+  const land = landAt(x, z);
+  const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : { x: 0, z: 0 };
+  const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : WORLD_RADIUS;
   const dx = x - c.x, dz = z - c.z;
   const d = Math.hypot(dx, dz);
   if (d <= radius) return [x, z];

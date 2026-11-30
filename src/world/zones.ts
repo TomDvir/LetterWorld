@@ -1,5 +1,5 @@
-import { ARENA, BANDIT_CAMP, CAVE_MOUND, COLOSSEUM, FOREST, FORUM, MEADOW, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_A, GATE_C, LAND_WAKE, type LandId, landAt } from './lands';
+import { ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, FACTORIES, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
+import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_WAKE, type LandId, landAt } from './lands';
 import type { EnemyType } from '../combat/enemy';
 
 export const CAMPFIRE = { x: 0, z: 0 };
@@ -11,6 +11,8 @@ export const GATE = GATE_A;
 export const GATE_READ_RADIUS = 8;
 /** A spot a few metres in front of the gate in the Land of C (for tests). */
 export const GATE_C_APPROACH = { x: GATE_C.x + 8, z: GATE_C.z };
+/** A spot a few metres in front of the sealed east gate of the Land of C (for tests). */
+export const GATE_C_EAST_APPROACH = { x: GATE_C_EAST.x - 8, z: GATE_C_EAST.z };
 export const SAFE_RADIUS = 34; // animals never chase the hero inside the village
 
 export interface Zone { id: string; name: string; x: number; z: number; r: number }
@@ -29,6 +31,15 @@ export const ZONES: Zone[] = [
   { id: 'c_arena', name: 'The Colosseum', x: COLOSSEUM.x, z: COLOSSEUM.z, r: COLOSSEUM.r + 20 },
   { id: 'c_camp', name: 'Bandit Camp', x: BANDIT_CAMP.x, z: BANDIT_CAMP.z, r: 45 },
   { id: 'c_hills', name: 'Wolf Hills', x: WOLF_HILLS.x, z: WOLF_HILLS.z, r: WOLF_HILLS.r },
+  // Land of Z
+  { id: 'z_hall', name: 'City Hall Plaza', x: CITY_HALL.x, z: CITY_HALL.z, r: 75 },
+  { id: 'z_tower', name: 'Central Tower Plaza', x: TOWER_PLAZA.x, z: TOWER_PLAZA.z, r: TOWER_PLAZA.r + 12 },
+  { id: 'z_factory1', name: 'Factory One', x: FACTORIES[0].x, z: FACTORIES[0].z, r: 42 },
+  { id: 'z_factory2', name: 'Factory Two', x: FACTORIES[1].x, z: FACTORIES[1].z, r: 42 },
+  { id: 'z_factory3', name: 'Factory Three', x: FACTORIES[2].x, z: FACTORIES[2].z, r: 42 },
+  { id: 'z_park', name: 'Zeta Park', x: PARK.x, z: PARK.z, r: PARK.r },
+  { id: 'z_station', name: 'Train Station', x: STATION.x, z: STATION.z, r: STATION.r },
+  { id: 'z_city', name: 'Zeta City', x: CITY_HALL.x, z: CITY_HALL.z, r: 210 },
 ];
 
 export function zoneAt(x: number, z: number): Zone | null {
@@ -36,9 +47,14 @@ export function zoneAt(x: number, z: number): Zone | null {
   return null;
 }
 export const SAFE_RADIUS_C = 70;
-/** Safe places: animals and bandits never chase the hero inside them. */
-export const inSafeZone = (x: number, z: number) =>
-  landAt(x, z) === 'C' ? Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C : Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
+export const SAFE_RADIUS_Z = 75;
+/** Safe places: animals, bandits and robots never chase the hero inside them. */
+export const inSafeZone = (x: number, z: number) => {
+  const land = landAt(x, z);
+  if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
+  if (land === 'C') return Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C;
+  return Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
+};
 
 /** Places agents and quests refer to. */
 export const PLACES = {
@@ -76,6 +92,15 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   c_camp: { x: BANDIT_CAMP.x, z: BANDIT_CAMP.z },
   c_hills: { x: WOLF_HILLS.x, z: WOLF_HILLS.z },
   c_gate: { x: GATE_C_APPROACH.x, z: GATE_C_APPROACH.z },
+  c_gate_east: { x: GATE_C_EAST_APPROACH.x, z: GATE_C_EAST_APPROACH.z },
+  z_hall: { x: CITY_HALL.x, z: CITY_HALL.z + 20 },
+  z_tower: { x: TOWER_PLAZA.x, z: TOWER_PLAZA.z + 40 },
+  z_factory1: { x: FACTORIES[0].x, z: FACTORIES[0].z },
+  z_factory2: { x: FACTORIES[1].x, z: FACTORIES[1].z },
+  z_factory3: { x: FACTORIES[2].x, z: FACTORIES[2].z },
+  z_park: { x: PARK.x, z: PARK.z },
+  z_station: { x: STATION.x, z: STATION.z },
+  z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
 };
 
 /** Where the animals live (none in the village). */
