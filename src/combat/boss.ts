@@ -6,23 +6,24 @@ import { inSafeZone } from '../world/zones';
 
 export interface BossHero extends HeroLike { y: number; airHeight: number; stun(seconds: number): void }
 
-export const STOMP_RADIUS = 9;
-export const STOMP_WINDUP = 1.0;
-export const STOMP_DAMAGE = 15;
-export const STOMP_STUN = 1.5;
-export const STOMP_COOLDOWN = 8;
+export const STOMP_RADIUS = 8;
+export const STOMP_WINDUP = 1.5;
+export const STOMP_DAMAGE = 10;
+export const STOMP_STUN = 1.0;
+export const STOMP_COOLDOWN = 12;
 export const ROAR_TIME = 1.5;
 
 /**
  * The T-Rex, boss of the Land of A. Three attacks:
- *  - bite: 25 damage after a 0.8 s wind-up (step back to dodge it);
- *  - stomp: after a 1 s warning ring, everyone within 9 m on the ground takes 15 damage and is stunned 1.5 s (jump to dodge it);
- *  - roar at half health: calls two raptors.
+ *  - bite: 15 damage after a 1.1 s wind-up (step back to dodge it);
+ *  - stomp: after a 1.5 s warning ring, everyone within 8 m on the ground takes 10 damage and is stunned 1 s (jump to dodge it);
+ *  - roar at half health: calls a raptor.
+ * It walks slower than the hero (4.5 against 6 m/s), so you can always walk away. (Made easier after the first playtest.)
  * It never respawns and never leaves the arena.
  */
 export class Trex extends Enemy {
   roared = false;
-  private stompCd = 4;
+  private stompCd = 8;
   private atkCd = 1;
   private t = 0;          // timer of the current phase
   private bite = 0;
@@ -39,7 +40,7 @@ export class Trex extends Enemy {
   /** Called when the hero was defeated: the boss heals and goes back to its place. */
   resetFight() {
     this.hp = this.maxHp; this.roared = false; this.phase = 'idle'; this.x = this.homeX; this.z = this.homeZ;
-    this.stompCd = 4; this.atkCd = 2; this.kx = 0; this.kz = 0; this.stunTimer = 0;
+    this.stompCd = 8; this.atkCd = 2; this.kx = 0; this.kz = 0; this.stunTimer = 0;
   }
 
   override update(dt: number, hero?: HeroLike, rng?: Rng) {
@@ -65,8 +66,7 @@ export class Trex extends Enemy {
     if (this.phase === 'roar') {
       this.t -= dt;
       if (this.t <= 0) {
-        this.onSummon?.('raptor', this.x - 6, this.z + 4);
-        this.onSummon?.('raptor', this.x - 6, this.z - 4);
+        this.onSummon?.('raptor', this.x - 6, this.z + 4); // one raptor (it was two before the first playtest)
         this.phase = 'chase'; this.atkCd = 1;
       }
       return;
@@ -77,7 +77,7 @@ export class Trex extends Enemy {
       if (this.t <= 0) {
         this.onStompHit?.(this.x, this.z, STOMP_RADIUS);
         if (d <= STOMP_RADIUS && h.airHeight < 0.7) { h.takeDamage(STOMP_DAMAGE); h.stun(STOMP_STUN); }
-        this.phase = 'chase'; this.atkCd = 1.2;
+        this.phase = 'chase'; this.atkCd = 2;
       }
       return;
     }

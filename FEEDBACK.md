@@ -29,3 +29,10 @@ Not reported as problems: speed, controls, camera, looks, knowing what to do.
 - Fights made easier (animals slower, fewer, spread out, longer warnings; hero safe 0.8 s after a hit, heals faster, 12 HP/s in the village). Details in `BUILD_SPEC.md` section 5.5. A test now plays "walk up and swing, never dodge" and checks the cost per animal (one animal: 10 to 30 HP at most; two together: 50 HP at most; the T-Rex bot still wins).
 - More funny talk written for Aba and the six villagers (`src/data/npcs.json`). Quest lines unchanged.
 - Next: the owner plays again (round 2).
+
+## Round 2
+
+- Owner reached the T-Rex and said it was **not easier** (I had left it unchanged in round 1).
+- Done: T-Rex made much easier. 300 HP (was 400), bite 15 (was 25) with a 1.1 s warning (was 0.8), stomp 10 damage and 1 s stun (was 15 and 1.5) with a 1.5 s warning (was 1.0), every 12 s (was 8), 8 m radius (was 9), speed 4.5 so the hero can always walk away (was 6), calls 1 raptor (was 2).
+- A test plays a first-time player (only the club, no powers, no dodging): wins in about 18 s with about 56 HP left. The T-Rex bot test still wins.
+- Next: owner plays again (round 3).

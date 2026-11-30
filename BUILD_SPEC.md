@@ -121,7 +121,7 @@ Only one weapon is held at a time; switch from the inventory. Attack has a 0.5 s
 | Small raptor | 30 | 8 | 6 | 10 m | 0.45 s | 2 to 4 coins | Circles at about 3.5 m, then dashes |
 | Sabre-tooth cat | 60 | 14 | 5.5 | 10 m | 0.6 s | 4 to 6 coins | Leaps from 3 to 7 m (every 6 s) |
 | Giant dragonfly | 20 | 5 | 4 | 10 m | 0.5 s | 1 to 3 coins | Flies low, dives at you |
-| T-Rex (boss) | 400 | 25 | 6 | 45 m | 0.8 s | 100 coins (via quest) | Stomp (area stun), bite, roar (summons 2 raptors at half health) |
+| T-Rex (boss) | 300 | 15 | 4.5 (slower than the hero) | 45 m | 1.1 s | 100 coins (via quest) | Bite (15), stomp (10 damage and 1 s stun within 8 m, after a 1.5 s warning ring, every 12 s; jump to dodge), roar at half health (calls 1 raptor). Tuned twice after playtests: a first-time player with only the club and no dodging wins with about half health left |
 
 The hero is safe for 0.8 s after a hit, heals 5 HP per second after 3 s out of a fight, and 12 HP per second when resting in the village. There are 13 animals in the valley, spread out at least 25 m apart (4 boars, 3 raptors, 3 cats, 3 dragonflies; see `SPAWNS` in `src/world/zones.ts`). Enemies respawn 90 s after defeat, except the boss. Defeat effect: spin and poof, no blood.
 

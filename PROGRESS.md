@@ -120,3 +120,7 @@ None yet.
 - People are 20% bigger; empty body slots show smaller stubs.
 - `README.md` (how to play, how to run, how to turn on GitHub Pages), `public/.nojekyll`, built game in `docs/`.
 - Rough spots still open: the cave has no interior; the volcano can look like a long slope from some angles; fur tunics hide much of the letter A on people; sound, T-Rex difficulty and animal speeds were never judged by a human; real GPU speed unknown.
+
+## Round 2 (playtest 2)
+- The T-Rex was too hard, so it was made much easier (numbers in `BUILD_SPEC.md` section 5.5, `src/data/enemies.json` and `src/combat/boss.ts`; see `FEEDBACK.md` round 2). Tests: `tests/unit/quest.test.ts` ("how hard the T-Rex is for a first-time player") and the bot in `tests/e2e/quest.spec.ts` (jumps 0.85 s after the stomp warning starts).
+- NEXT: the owner plays again and reports.

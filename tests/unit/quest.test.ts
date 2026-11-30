@@ -149,9 +149,9 @@ function trexSetup(heroX: number, heroZ: number) {
 }
 
 describe('T-Rex boss', () => {
-  it('has 400 health, never respawns, and stays in the arena', () => {
+  it('has 300 health, never respawns, and stays in the arena', () => {
     const { t, run } = trexSetup(ARENA.x + 20, ARENA.z);
-    expect(t.maxHp).toBe(400);
+    expect(t.maxHp).toBe(300);
     expect(t.respawns).toBe(false);
     run(5);
     expect(Math.hypot(t.x - ARENA.x, t.z - ARENA.z)).toBeLessThanOrEqual(ARENA.r - 4 + 0.01);
@@ -159,34 +159,34 @@ describe('T-Rex boss', () => {
     run(200);
     expect(t.dead).toBe(true);
   });
-  it('bites for 25 after a 0.8 s wind-up (and you can step away from it)', () => {
+  it('bites for 15 after a 1.1 s wind-up (and you can step away from it)', () => {
     const { hero, t, run } = trexSetup(ARENA.x + 3, ARENA.z);
     t.x = ARENA.x; t.z = ARENA.z;
     (t as any).stompCd = 99; (t as any).atkCd = 0;
     run(0.6);
     expect(hero.hp).toBe(100);
-    run(0.4);
-    expect(hero.hp).toBe(75);
+    run(0.6);
+    expect(hero.hp).toBe(85);
     // dodge: hero far away at impact
     const b = trexSetup(ARENA.x + 3.5, ARENA.z);
     (b.t as any).stompCd = 99; (b.t as any).atkCd = 0;
     b.run(0.3);
     expect(b.t.phase).toBe('windup');
     b.hero.teleport(ARENA.x + 20, ARENA.z);
-    b.run(0.7);
+    b.run(1.0);
     expect(b.hero.hp).toBe(100);
   });
-  it('stomp: warning, then 15 damage and 1.5 s stun to everyone on the ground within 9 m', () => {
+  it('stomp: a 1.5 s warning, then 10 damage and 1 s stun to everyone on the ground within 8 m', () => {
     const { hero, t, log, run } = trexSetup(ARENA.x + 7, ARENA.z);
     (t as any).atkCd = 99; (t as any).stompCd = 0;
     run(0.5);
     expect(t.phase).toBe('stomp');          // the warning
     expect(hero.hp).toBe(100);
-    run(0.6);
+    run(1.2);
     expect(log.stomps).toBe(1);
     expect(hero.hp).toBe(100 - STOMP_DAMAGE);
     expect(hero.stunned).toBe(true);
-    expect(STOMP_STUN).toBe(1.5); expect(STOMP_RADIUS).toBe(9);
+    expect(STOMP_STUN).toBe(1); expect(STOMP_RADIUS).toBe(8); expect(STOMP_DAMAGE).toBe(10);
   });
   it('a stunned hero cannot walk', () => {
     const h = new HeroBody(80, 80);
@@ -202,33 +202,80 @@ describe('T-Rex boss', () => {
     hero.teleport(ARENA.x + 7, ARENA.z);
     run(0.2);
     expect(t.phase).toBe('stomp');
-    run(0.4);
-    hero.vy = 9; hero.grounded = false; // jump: in the air for about 0.9 s, so it is up when the stomp lands at 1 s
-    run(0.5);
+    run(0.7);
+    hero.vy = 9; hero.grounded = false; // jump: in the air for about 0.9 s, so it is up when the stomp lands at 1.5 s
+    run(0.7);
     expect(log.stomps).toBe(1);
     expect(hero.hp).toBe(100);
   });
-  it('roars once at half health and calls two raptors', () => {
+  it('roars once at half health and calls a raptor', () => {
     const { t, log, run } = trexSetup(ARENA.x + 12, ARENA.z);
-    t.takeDamage(200);
+    t.takeDamage(160);
     run(0.1);
     expect(t.phase).toBe('roar');
     expect(log.roars).toBe(1);
     run(2);
-    expect(log.summons).toEqual(['raptor', 'raptor']);
+    expect(log.summons).toEqual(['raptor']);
     t.takeDamage(50); run(3);
     expect(log.roars).toBe(1);
-    expect(log.summons.length).toBe(2);
+    expect(log.summons.length).toBe(1);
   });
   it('can be stunned by Stone Smash, and heals when the hero is defeated', () => {
     const { t, run } = trexSetup(ARENA.x + 3, ARENA.z);
     t.stun(2);
     run(1.5);
     expect(t.phase).not.toBe('windup');
-    t.takeDamage(300); t.resetFight();
-    expect(t.hp).toBe(400); expect(t.roared).toBe(false);
+    t.takeDamage(200); t.resetFight();
+    expect(t.hp).toBe(300); expect(t.roared).toBe(false);
+  });
+  it('is easier than the first version: slower than the hero, longer warnings, smaller hits', () => {
+    const t = new Trex(0, 0);
+    expect(t.cfg.speed).toBeLessThan(6);          // the hero (6 m/s) can always walk away
+    expect(t.cfg.windup).toBeGreaterThanOrEqual(1);
+    expect(t.cfg.damage).toBeLessThanOrEqual(15);
+    expect(STOMP_DAMAGE).toBeLessThanOrEqual(10);
   });
   it('is an Enemy, so weapons and abilities work on it', () => {
     expect(new Trex(0, 0) instanceof Enemy).toBe(true);
+  });
+});
+
+import { Weapons } from '../../src/combat/weapons';
+import type { Target } from '../../src/combat/target';
+
+/** The first-time player: only the starting club, no powers, never dodges. Walks up and swings. */
+function clubOnlyFight() {
+  const hero = new HeroBody(ARENA.x + 14, ARENA.z);
+  const weapons = new Weapons();
+  const t = new Trex(ARENA.x, ARENA.z);
+  const foes: Enemy[] = [t];
+  t.onSummon = (type, x, z) => { const r = new Enemy(type, x, z); r.respawns = false; foes.push(r); };
+  const rng = new Rng(3);
+  let time = 0, defeats = 0;
+  while (time < 150 && !t.dead) {
+    let near: Enemy | null = null, nd = Infinity;
+    for (const e of foes) { if (e.dead) continue; const d = Math.hypot(e.x - hero.x, e.z - hero.z); if (d < nd) { near = e; nd = d; } }
+    const yaw = near ? Math.atan2(hero.x - near.x, hero.z - near.z) : 0;
+    hero.update(1 / 60, { forward: near && nd > 2.2 ? 1 : 0, right: 0, jump: false }, yaw);
+    weapons.update(1 / 60);
+    if (near && nd < 2.9 && !hero.stunned) {
+      const dx = near.x - hero.x, dz = near.z - hero.z, l = Math.hypot(dx, dz) || 1;
+      weapons.attack({ x: hero.x, z: hero.z, aimX: dx / l, aimZ: dz / l, targets: foes as Target[], spawnProjectile: () => {} });
+    }
+    for (const e of foes) e.update(1 / 60, hero, rng);
+    if (hero.hp <= 0) { defeats++; break; }
+    time += 1 / 60;
+  }
+  return { won: t.dead, defeats, hp: Math.round(hero.hp), seconds: Math.round(time), roared: t.roared };
+}
+
+describe('how hard the T-Rex is for a first-time player (playtest 1: not easy enough)', () => {
+  it('a player with only the starting club who never dodges can win, but it costs real health', () => {
+    const r = clubOnlyFight();
+    expect(r.won, JSON.stringify(r)).toBe(true);
+    expect(r.defeats).toBe(0);
+    expect(r.roared).toBe(true);
+    expect(r.hp, JSON.stringify(r)).toBeGreaterThanOrEqual(25);   // wins with a safety margin
+    expect(r.hp, JSON.stringify(r)).toBeLessThanOrEqual(90);      // still a boss: it hurts
   });
 });

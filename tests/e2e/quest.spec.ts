@@ -89,7 +89,7 @@ test('Hunt and fire: the whole quest from the chief to the letter A', async ({ p
   expect(s.quest.step).toBe(5);
   expect(s.coins).toBe(coinsFromFights + 20 + 30 + 40);
   expect(s.trex).not.toBeNull();                                                   // the T-Rex arrived in the arena
-  expect(s.trex.hp).toBe(400);
+  expect(s.trex.hp).toBe(300);
 
   // 5: the T-Rex falls, the fire is lit, the chief gives the letter A
   await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('village'); l.hurtTrex(9999); l.advance(0.3); });
@@ -169,7 +169,7 @@ test('the T-Rex fight can be won, for real', async ({ page }) => {
       l.setKey('KeyW', false); l.setKey('KeyS', false); l.setKey('Space', false);
       if (s.trex.phase === 'stomp') {
         if (stompSeen < 0) stompSeen = t;
-        if (!jumped && t - stompSeen >= 0.35) { l.setKey('Space', true); jumped = true; }
+        if (!jumped && t - stompSeen >= 0.85) { l.setKey('Space', true); jumped = true; }   // lands 1.5 s after the warning starts
       } else { stompSeen = -1; jumped = false; }
       if (s.trex.phase === 'windup' || s.trex.phase === 'roar') {
         if (s.trex.phase === 'windup' && d < 6.5) l.setKey('KeyS', true);              // step back out of the bite
