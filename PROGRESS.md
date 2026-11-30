@@ -191,3 +191,6 @@ None yet.
 ## Round 3 (playtest of the Land of C)
 - The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
 - NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.
+
+## Land of Z (planned, nothing built yet)
+- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z1 (three lands in one game). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
