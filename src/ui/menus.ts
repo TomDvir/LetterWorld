@@ -1,9 +1,9 @@
 import letters from '../data/letters.json';
 
-const LETTER_INFO: Record<string, { name: string; text: string; cd: number }> = {
-  A: { name: 'Stone Smash', text: 'Slam the ground. Enemies close to you are stunned and hurt.', cd: 20 },
-  C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25 },
-  Z: { name: 'Zap Drone', text: 'A little drone zaps the nearest enemies with lightning for 8 seconds.', cd: 30 },
+const LETTER_INFO: Record<string, { name: string; text: string; cd: number; start: string }> = {
+  A: { name: 'Stone Smash', text: 'Slam the ground. Enemies close to you are stunned and hurt.', cd: 20, start: 'You begin in the caveman Land of A.' },
+  C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25, start: 'You begin in the Roman Land of C.' },
+  Z: { name: 'Zap Drone', text: 'A little drone zaps the nearest enemies with lightning for 8 seconds.', cd: 30, start: 'You begin in the Land of A (the modern land is coming later).' },
 };
 const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const COLORS = ['#e8452c', '#f5b81b', '#2f6fed', '#18a374', '#8a4fe0', '#e86fa6', '#4aa8ff', '#c9583a'];
@@ -74,7 +74,7 @@ export class Menus {
   showLetterPick(onPick: (letter: string) => void, onBack: () => void) {
     const cards = ['A', 'C', 'Z'].map((l) => {
       const i = LETTER_INFO[l];
-      return `<button class="pick" data-pick="${l}" type="button"><span class="big" style="color:${hex((letters as any)[l].color)}">${l}</span><b>${i.name}</b><small>${i.text}</small><small>Ready again after ${i.cd} seconds</small></button>`;
+      return `<button class="pick" data-pick="${l}" type="button"><span class="big" style="color:${hex((letters as any)[l].color)}">${l}</span><b>${i.name}</b><small>${i.text}</small><small>Ready again after ${i.cd} seconds</small><small style="color:#18a374">${i.start}</small></button>`;
     }).join('');
     this.pick.innerHTML = `<h1 style="font-size:clamp(34px,7vw,64px)">Pick your first letter</h1>
       <p class="sub">It becomes your belly. Win more letters to wear on your head, arms and legs.</p>

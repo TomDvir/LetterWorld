@@ -62,7 +62,7 @@ Gladius (short sword, damage 14, reach 2.4, swing 0.4 s): 40. Pilum (thrown jave
 - [x] C3 People, dialogue, shop (done)
 - [x] C4 Enemies, weapons, arena (done)
 - [x] C5 Quest (done)
-- [ ] C6 Polish (and set `LAND_C_LIVE = true` in `src/world/lands.ts`)
+- [x] C6 Polish (done; `LAND_C_LIVE = true` in `src/world/lands.ts`)
 
 ## Questions for the owner
 None yet.

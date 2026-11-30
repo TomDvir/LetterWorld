@@ -81,9 +81,9 @@ test('the gate in the Land of A: sealed before the letter A is won, then it open
   expect(errors).toEqual([]);
 });
 
-test('with the Land of C switched off (the normal game for now) the gate stays sealed even after winning A', async ({ page }) => {
+test('with the Land of C switched off (?lands=0) the gate stays sealed even after winning A', async ({ page }) => {
   const errors = watch(page);
-  await page.goto('/?empty=1&start=A');
+  await page.goto('/?lands=0&empty=1&start=A');
   await ready(page);
   const s = await page.evaluate(() => {
     const l = (window as any).__lw;
@@ -109,7 +109,7 @@ test('starting in the Land of C (choosing C): wakes up in the forum; it only wor
   expect(s.visual.belly).toBe('C');
   expect(s.equipment.owned).toEqual([]);
   expect(Math.hypot(s.hero.x - 1500, s.hero.z - 9)).toBeLessThan(2);
-  await page.goto('/?empty=1&start=C&land=c');             // land not open: starts in the Land of A as before
+  await page.goto('/?lands=0&empty=1&start=C&land=c');     // land switched off: starts in the Land of A
   await ready(page);
   await page.evaluate(() => (window as any).__lw.advance(0.3));
   s = await st(page);

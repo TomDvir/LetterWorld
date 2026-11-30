@@ -471,7 +471,10 @@ export class Game {
     if (this.quest.canLightFire() && Math.hypot(this.hero.x - CAMPFIRE.x, this.hero.z - CAMPFIRE.z) <= FIRE_RADIUS) { this.quest.lightFire(); return; }
     const n = nearestTalkable(this.npcs, this.hero.x, this.hero.z);
     if (n) { this.talk(n); return; }
-    if (this.nearGate()) { this.hud.toast('A sealed stone gate. The sign says: "More lands soon!"'); this.sfx('click'); }
+    if (this.nearGate()) {
+      this.hud.toast(this.gateOpen ? 'The gate is open: walk through to the Land of C!' : this.landCEnabled ? 'A sealed stone gate. Win the letter A to open the way to the Land of C. More lands soon!' : 'A sealed stone gate. The sign says: "More lands soon!"');
+      this.sfx('click');
+    }
   }
 
   private nearGate() { return Math.hypot(this.hero.x - GATE.x, this.hero.z - GATE.z) <= GATE_READ_RADIUS; }

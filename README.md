@@ -2,7 +2,9 @@
 
 A 3D open-world adventure for ages 9+, where everyone is a letter. Each land belongs to one letter. Finish a land's story, win its letter, and wear it on your head, arms or legs to gain its power.
 
-**Version 1 is the Land of A**: a caveman valley, 10,000 BC, with a tribe, dinosaurs, a volcano and a T-Rex. It was built entirely by AI agents.
+**Two lands so far, built entirely by AI agents:**
+- **The Land of A**: a caveman valley, 10,000 BC, with a tribe, dinosaurs, a volcano and a T-Rex.
+- **The Land of C**: a sunny Roman town with a forum, a Colosseum, an aqueduct, a bandit camp and wolf hills. The time moves on from land to land: A is the oldest, Z will be the newest.
 
 ## Play it
 
@@ -28,10 +30,12 @@ Nothing to install. The game saves by itself in your browser (press Continue on 
 
 ### What to do
 
-1. Pick A, C or Z as your first letter. It is your belly and gives you its power.
-2. Alo wakes you by the campfire and teaches you the basics.
-3. Talk to Chief Arok. The quest is **Hunt and fire**: hunt boars, rescue Aba from the sabre-tooth cats, fetch the Spark from Fire Mountain, beat the T-Rex, light the campfire and win the letter **A**.
-4. Spend Lettercoin at Anka's shop on a better club, a spear, a sling or a stone axe. Sell her animal parts.
+1. Pick A, C or Z as your first letter. It is your belly and gives you its power. A and Z begin in the Land of A, C begins in the Land of C.
+2. Alo (in the Land of A) or Cornelius (in the Land of C) wakes you up and teaches you the basics.
+3. **Land of A, "Hunt and fire":** talk to Chief Arok. Hunt boars, rescue Aba from the sabre-tooth cats, fetch the Spark from Fire Mountain, beat the T-Rex, light the campfire and win the letter **A**.
+4. **The gate:** the sealed stone gate at the east edge of the Land of A opens when you have won the letter A. Walk through it to the Land of C (the gate in the Land of C leads back).
+5. **Land of C, "Gladiator games":** talk to Caesar Cato. Beat 3 wolves, beat the bandits and take back the gladiator helmet, win three rounds in the Colosseum, beat Champion Crassus, and win the letter **C**.
+6. Spend Lettercoin at Anka's shop (stone-age things) or Cassia's market (gladius, pilum, bow and the big Roman shield). Sell animal parts and wolf pelts.
 
 ## Turn on GitHub Pages (once)
 
@@ -61,13 +65,14 @@ npm run build     # checks the code and builds the game into docs/
 npm run e2e       # browser tests (build first; uses Chromium)
 ```
 
-Handy test links: `/?start=A` (skip the menus), `/?empty=1` (no animals), `/?debug=letters` (the letter sheet).
+Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the Land of C), `/?empty=1` (no animals), `/?lands=0` (switch the Land of C off), `/?debug=letters` (the letter sheet).
 
 ## Where things are
 
 | Path | What is in it |
 |---|---|
 | `BUILD_SPEC.md` | The plan every agent follows: rules, numbers, tasks |
+| `LAND_C_SPEC.md` | The build plan of the Land of C (stages C1 to C6, all done) |
 | `DECISIONS.md` | The owner's decisions (they win over everything) |
 | `PROGRESS.md` | What is done, what to know, rough spots |
 | `CHECKLIST.md` | The finished-version checklist and which test proves each item |
@@ -79,4 +84,4 @@ Handy test links: `/?start=A` (skip the menus), `/?empty=1` (no animals), `/?deb
 
 ## Adding the next land
 
-Use the Land of A as the recipe: a new era and look (`src/gfx/`, `src/world/`), people whose names start with the land's letter (`src/data/npcs.json`), animals (`src/data/enemies.json`), weapons for that era in the shop (`src/data/weapons.json`, `src/data/shop.json`), a storyline (`src/quests/`), and a letter with its power (`src/data/letters.json`, `src/data/abilities.json`, `src/abilities/`). Suggested order: C (Roman), the Pirate Isles (P and your ship), Space Land (S), then B, T, F, E and on to Z (modern).
+Use the Land of A and the Land of C as the recipe (`LAND_C_SPEC.md` shows how a land was added: terrain and gates, scenery, people and shop, enemies, quest, polish): a new era and look (`src/gfx/`, `src/world/`), people whose names start with the land's letter (`src/data/npcs.json`), animals (`src/data/enemies.json`), weapons for that era in the shop (`src/data/weapons.json`, `src/data/shop.json`), a storyline (`src/quests/`), and a letter with its power (`src/data/letters.json`, `src/data/abilities.json`, `src/abilities/`). Suggested order: the Pirate Isles (P and your ship), Space Land (S), then B, T, D, E, F and on to Z (modern).

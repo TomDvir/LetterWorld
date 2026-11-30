@@ -116,3 +116,8 @@ describe('roads of the Land of C', () => {
     expect(roadDistance(FORUM.x + 100, FORUM.z - 100)).toBeGreaterThan(30);         // far from any road
   });
 });
+
+import { LAND_C_LIVE } from '../../src/world/lands';
+describe('the Land of C is open to everybody', () => {
+  it('the switch is on (add ?lands=0 to a link to turn it off for testing)', () => { expect(LAND_C_LIVE).toBe(true); });
+});

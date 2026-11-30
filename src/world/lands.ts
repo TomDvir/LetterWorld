@@ -2,10 +2,11 @@
 export type LandId = 'A' | 'C';
 
 /**
- * Is the Land of C open to players? While it is being built this stays false, so the finished game only shows
- * the Land of A. Tests and testers can switch it on with `?lands=1` in the link. The last stage (C6) sets it to true.
+ * Is the Land of C open to players? Yes: since stage C6 the gate in the Land of A opens after the letter A is won,
+ * and choosing C on the start screen begins in the Land of C. Put `?lands=0` in the link to switch it off (for tests),
+ * `?lands=1` forces it on.
  */
-export const LAND_C_LIVE = false;
+export const LAND_C_LIVE = true;
 
 export const LAND_C_CENTER = { x: 1500, z: 0 };
 export const LAND_C_RADIUS = 258;       // invisible wall

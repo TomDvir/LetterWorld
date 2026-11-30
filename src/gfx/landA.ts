@@ -304,8 +304,8 @@ export function buildLandA(scene: THREE.Scene): LandA {
   g2.fillStyle = '#c9985a'; g2.fillRect(0, 0, 512, 256);
   g2.strokeStyle = '#5e3b25'; g2.lineWidth = 14; g2.strokeRect(7, 7, 498, 242);
   g2.fillStyle = '#2b1d14'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-  g2.font = '900 74px "Lilita One", system-ui, sans-serif'; g2.fillText('More lands', 256, 92); g2.fillText('soon!', 256, 170);
-  g2.font = '900 34px "Lilita One", system-ui, sans-serif'; g2.fillStyle = '#c23a2b'; g2.fillText('B  C  D  E  F ...', 256, 222);
+  g2.font = '900 62px "Lilita One", system-ui, sans-serif'; g2.fillText('Sealed gate', 256, 78); g2.fillText('Win the letter A', 256, 150);
+  g2.font = '900 34px "Lilita One", system-ui, sans-serif'; g2.fillStyle = '#c23a2b'; g2.fillText('More lands soon!', 256, 218);
   const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.1, 0.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
   board.position.set(0, 3.3, 4.6); board.userData.keep = true; gate.add(board);
   gate.position.set(GATE.x, heightAt(GATE.x, GATE.z), GATE.z);

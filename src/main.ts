@@ -43,7 +43,7 @@ async function start() {
     const menus = new Menus();
     const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-    const landC = params.get('lands') === '1' || LAND_C_LIVE;
+    const landC = params.get('lands') === '0' ? false : params.get('lands') === '1' || LAND_C_LIVE;
     const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'C' = 'A') => {
       menus.showLoading();
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built

@@ -14,7 +14,7 @@ const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.re
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const rafFps = (page: any, ms = 3000) => page.evaluate((d: number) => new Promise<number>((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < d) requestAnimationFrame(f); else res((n * 1000) / (performance.now() - t0)); }; requestAnimationFrame(f); }), ms);
 
-test('item 1 and 2: loads with no errors; each of A, C, Z starts in the Land of A as the belly letter', async ({ page }) => {
+test('item 1 and 2: loads with no errors; A and Z start in the Land of A and C in the Land of C, each as the belly letter', async ({ page }) => {
   test.setTimeout(120000);
   const errors = watch(page);
   for (const letter of ['A', 'C', 'Z']) {
@@ -24,7 +24,8 @@ test('item 1 and 2: loads with no errors; each of A, C, Z starts in the Land of 
     await page.click('#new-game');
     await page.click(`[data-pick="${letter}"]`);
     await ready(page);
-    await page.waitForFunction(() => (window as any).__lw.state().zone === 'village');
+    // A and Z begin in the caveman village, C begins in the Roman forum
+    await page.waitForFunction((z) => (window as any).__lw.state().zone === z, letter === 'C' ? 'c_forum' : 'village');
     const s = await st(page);
     expect(s.visual.belly, letter).toBe(letter);
     expect(s.equipment.owned, letter).toEqual([]);

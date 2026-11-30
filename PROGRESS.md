@@ -127,7 +127,7 @@ None yet.
 - Owner asked for T-Rex damage 10 and 5: bite 10, stomp 5 (see `FEEDBACK.md`).
 
 ## Land of C (planned, nothing built yet)
-- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. C1 to C5 are done (below). NEXT: C6 (polish, the full checklist for the Land of C, README, and switching the Land of C on for everyone by setting `LAND_C_LIVE = true`).
+- Interview done (decisions 37 to 43 in `DECISIONS.md`). The build plan and stages C1 to C6 are in `LAND_C_SPEC.md`. The Land of C is finished and OPEN for everyone (C1 to C6, below). NEXT: the owner plays the Land of C and reports in plain words (see `FEEDBACK.md` for how earlier rounds went).
 
 ## Built in C1 (two lands in one game)
 - `src/world/lands.ts`: `landAt(x,z)` (everything east of x = 750 is the Land of C), land centres and walls (C centre (1500, 0), wall radius 258), per-land fog and sky colour (`LAND_LOOK`), wake points (`LAND_WAKE`), the two gates (`GATE_A` at (238, 30), `GATE_C` at (1270, 0)), arrival spots (`ARRIVAL`) and the switch `LAND_C_LIVE` (false for now: the normal game shows only the Land of A; `?lands=1` in the link switches the Land of C on for testing; C6 turns it on for everyone).
@@ -180,3 +180,10 @@ None yet.
 - Test API / state: `setQuestStepC(n)` jumps the quest (and switches the arena or spawns Crassus accordingly); `state()` has `questC {...state, completed, objective}`, `helmetVisible`, `introGiver`.
 - Tests: `tests/e2e/landc-quest.spec.ts` (the whole quest with real talking, out-of-order things, saving at each step, the lesson in the Land of C). Crassus is beaten for real by a bot in `tests/e2e/landc-combat.spec.ts`.
 - Not done: C6 (final checklist for the Land of C, README, turning the Land of C on for everyone).
+
+## Built in C6 (polish and going live)
+- `LAND_C_LIVE = true` in `src/world/lands.ts`: the Land of C is open. `?lands=0` in a link switches it off, `?lands=1` forces it on. With it on: the gate in the Land of A opens when the letter A is won, and choosing C on the start screen begins in the Land of C.
+- The start screen tells each letter's starting place ("You begin in the caveman Land of A." / "Roman Land of C." / Z begins in the Land of A). The sign at the sealed gate says "Sealed gate, Win the letter A, More lands soon!". `E` at the gate says what to do.
+- `CHECKLIST.md` has a Land of C section (items C1 to C13 with the tests that prove them). `README.md` describes both lands, the journey and the test links. `docs/` is built from this version.
+- Tests changed for the switch: the "off" tests use `?lands=0`; the start-screen test expects C to begin in the forum. New: `tests/e2e/landc-journey.spec.ts` (real journey with a plain link, choosing C, a pre-Land-of-C save).
+- Known rough spots in the Land of C (for the owner's playtest): the numbers of the fights, the speed on the real Mac, NPC name tags can overlap when people stand close, trees can hide small details on the hills, and the sound has no special Roman music yet (the village tune is used everywhere).

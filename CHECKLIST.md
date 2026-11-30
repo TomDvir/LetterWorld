@@ -31,3 +31,26 @@ The spec asked for an average of at least 25 frames per second in the headless b
 - Play it: is it clear, fun, too easy or too hard? Is the T-Rex fair? Is anything ugly or broken?
 - Listen to the sound and music: volume, taste.
 - Check how the mouse look and `Esc` feel in a real browser.
+
+
+# Land of C checklist
+
+Every automatic item is proved by a browser or unit test. The Land of C is open for everybody (`LAND_C_LIVE = true`). `?lands=0` in a link switches it off (used by two tests).
+
+| # | Item | Proved by |
+|---|---|---|
+| C1 | The start screen says where each letter begins; A and Z begin in the Land of A, C in the Land of C | `checklist.spec.ts` item 1 and 2, `landc-journey.spec.ts` |
+| C2 | The gate in the Land of A is sealed until the letter A is won, then opens with a glow and a fade; the gate in the Land of C leads back; no bouncing | `lands.spec.ts`, `landc-journey.spec.ts` |
+| C3 | Old saves (no land, no gear, no Land of C quest) still load; a Land of C save brings you back there | `lands.spec.ts`, `landc-journey.spec.ts`, `save-audio.test.ts` |
+| C4 | The Land of C has a town, Colosseum with a crowd, aqueduct, camp, roads and trees; roads are free, buildings are solid, the arena can be entered; light to draw | `landc-scenery.spec.ts`, `lands.test.ts` |
+| C5 | Ten people, all the letter C with names starting with C, funny talk, lines for every step of the quest | `npc-shop.test.ts`, `landc-people.spec.ts` |
+| C6 | Cassia sells gladius 40, pilum 55, bow 70 and the big shield 90; refuses stone-age things; buys wolf pelts; the shield takes a quarter off every hit; kept in saves | `npc-shop.test.ts`, `landc-people.spec.ts` |
+| C7 | Wolves, bandits and gladiators hurt and can be beaten with the starting club; wolves drop pelts; bandits drop coins | `landc-combat.spec.ts`, `arena.test.ts` |
+| C8 | Arena games: three rounds, heal between, fail on defeat or leaving the sand, then try again; only in quest step 4 | `landc-combat.spec.ts`, `landc-quest.spec.ts`, `arena.test.ts` |
+| C9 | Champion Crassus can be beaten for real (a bot, no damage shortcuts) | `landc-combat.spec.ts`, `arena.test.ts` |
+| C10 | The whole Gladiator games quest in order, rewards 20 + 30 + 40 + 100 once, the letter C is won and can be worn; out-of-order things do not count; saved at every step | `landc-quest.spec.ts`, `gladiator.test.ts` |
+| C11 | A new game in the Land of C starts with Cornelius' lesson | `landc-quest.spec.ts` |
+| C12 | Land of C scenes stay under 300 draw calls and 250,000 triangles | `landc-scenery.spec.ts`, `landc-combat.spec.ts` |
+| C13 | The whole journey with a plain link: new game, win A, gate, Land of C, back | `landc-journey.spec.ts` |
+
+Still needs a human: play the Land of C. Is the quest clear? Are the fights fair (the numbers started gentle)? Is the Colosseum fun? Do the funny lines make you smile? How does it run on the Mac?
