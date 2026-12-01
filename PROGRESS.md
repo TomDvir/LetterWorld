@@ -265,3 +265,11 @@ None yet.
 - Letter B power **Bull Rush** (`bull_rush` in `abilities.json`, `abilities.ts`): a dash of 8 m forward; everything within 2 m of the path takes 12 damage and is stunned 1.5 s; walls and trees stop it; 22 s cooldown. Effect: poofs along the path.
 - Tests: unit (`lands.test.ts` Land of B part), browser `tests/e2e/lands-b.spec.ts` (places, gates both ways, switch off, Bull Rush, start screen, defeat and saving). Totals: 216 unit, 103 browser, all passing. Pictures `screenshots/b1-*.png`.
 - Not done: scenery (B2), people and shop (B3), enemies (B4), quest (B5), polish and going live (B6). Until B3, the lesson for a new game in B is given by Alo (B1 placeholder).
+
+## Land of B (stage B2 done: scenery)
+- Layout (pure, tested): `src/world/placesB.ts`: `CHIEF_HALL`, `MARKET`, `STONE_RING`, dirt roads `ROADS_B` and `roadDistanceB`, `hutSites()` (about 17 round huts on two rings, none on a road), `HILLFORT_GAP` (the entrance of the hillfort faces the village).
+- Graphics: `src/gfx/sceneryB.ts` (`buildSceneryB`), merged in `landB.ts` with the shared vertex-colour trick (`paintVertexColors`). Contains: the Moot Circle (12 standing stones with bronze bands, fire pit, seats, banners), the chief's long hall (straw roof, gable horns, sign), Brea's market stall (striped awning, wares, sign), the forge (furnace, chimney, glow, anvil, bellows, sword rack), round huts with fences and haystacks, the farms (fence, haystacks, round barn, ox carts, 1500 wheat tufts), the hillfort (palisade with an entrance gap, bronze gate posts, watchtower, three tents, camp fire), the dark Bear Woods (about 270 trees), scattered trees and rocks, far green hills, clouds, and dirt roads painted on the ground.
+- Solid: stones, fire pit, hall, stall, forge, huts, haystacks, barn, carts, palisade, tents, tower, trees, rocks (round colliders). The road from the gate to the village is free.
+- Cost: worst view 54 draw calls and about 300 000 triangles (most are the instanced trees and wheat, which are drawn even when off screen). Test API: `hutSite()`, `hillfortGate()`.
+- Tests: `tests/e2e/lands-b-scenery.spec.ts` (counts, 10 pictures `screenshots/b2-*.png`, draw calls, walking) and a unit test for the layout in `lands.test.ts`.
+- Not done: people and shop (B3), enemies (B4), quest (B5), polish (B6).

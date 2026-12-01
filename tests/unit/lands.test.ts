@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, LAND_B_CENTER, LAND_B_RADIUS, LAND_B_LIVE, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_C_CENTER, LAND_C_RADIUS, LAND_LOOK, LAND_WAKE, LAND_Z_CENTER, LAND_Z_RADIUS, LAND_Z_LIVE, landAt } from '../../src/world/lands';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, BANDIT_CAMP, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, FORUM, PARK, STATION, TOWER, TOWER_PLAZA, WOLF_HILLS, WORLD_RADIUS, clampToWorld, heightAt } from '../../src/world/terrain';
-import { GATE_C_APPROACH, GATE_C_EAST_APPROACH, TELEPORTS, inSafeZone, zoneAt } from '../../src/world/zones';
+import { SAFE_RADIUS_B as SAFE_B, GATE_C_APPROACH, GATE_C_EAST_APPROACH, TELEPORTS, inSafeZone, zoneAt } from '../../src/world/zones';
 import { addCollider, clearColliders, pushOut, removeColliders } from '../../src/world/colliders';
 import { HeroBody } from '../../src/hero/heroBody';
 import { Enemy } from '../../src/combat/enemy';
@@ -292,5 +292,26 @@ describe('the Land of B (Bronze Age) and the gate on the west edge of the Land o
     expect(LAND_LOOK.B.name).toBe('Land of B');
     expect(zoneAt(LAND_WAKE.B.x, LAND_WAKE.B.z)?.id).toBe('b_moot'); expect(inSafeZone(LAND_WAKE.B.x, LAND_WAKE.B.z)).toBe(true);
     expect(LAND_B_LIVE).toBe(false);          // stage B6 flips this to true (and this line with it)
+  });
+});
+
+describe('the village of the Land of B', () => {
+  it('has round huts that keep off the roads and the special buildings, and roads that join the places', async () => {
+    const { hutSites, roadDistanceB, CHIEF_HALL, MARKET, ROADS_B } = await import('../../src/world/placesB');
+    const huts = hutSites();
+    expect(huts.length).toBeGreaterThanOrEqual(12);
+    for (const h of huts) {
+      expect(roadDistanceB(h.x, h.z)).toBeGreaterThan(10);
+      expect(Math.hypot(h.x - FORGE.x, h.z - FORGE.z)).toBeGreaterThan(20);
+      expect(Math.hypot(h.x - CHIEF_HALL.x, h.z - CHIEF_HALL.z)).toBeGreaterThan(20);
+      expect(Math.hypot(h.x - MARKET.x, h.z - MARKET.z)).toBeGreaterThan(18);
+      expect(inSafeZone(h.x, h.z) || Math.hypot(h.x - MOOT.x, h.z - MOOT.z) < 110).toBe(true);
+    }
+    for (let i = 0; i < huts.length; i++) for (let j = i + 1; j < huts.length; j++) expect(Math.hypot(huts[i].x - huts[j].x, huts[i].z - huts[j].z)).toBeGreaterThan(9);
+    expect(roadDistanceB(GATE_B.x - 100, GATE_B.z)).toBeLessThan(1);          // the road to the gate
+    expect(roadDistanceB(FARMS.x, FARMS.z)).toBeLessThan(1); expect(roadDistanceB(HILLFORT.x, HILLFORT.z + 20)).toBeLessThan(1);
+    expect(ROADS_B.length).toBeGreaterThanOrEqual(6);
+    expect(Math.hypot(CHIEF_HALL.x - MOOT.x, CHIEF_HALL.z - MOOT.z)).toBeLessThan(SAFE_B);
+    expect(zoneAt(MARKET.x, MARKET.z)?.id).toBe('b_moot');
   });
 });

@@ -2,6 +2,8 @@ import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
 import { TELEPORTS } from '../world/zones';
 import { overlaps } from '../world/colliders';
+import { HILLFORT_GAP, hutSites } from '../world/placesB';
+import { HILLFORT } from '../world/terrain';
 
 /** window.__lw: lets automatic tests look at and steer the game. */
 export function installTestApi(game: Game, extra: Record<string, unknown> = {}) {
@@ -47,6 +49,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     /** Is the hero standing inside a tree, building or other solid thing? */
     heroStuck: () => overlaps(game.hero.x, game.hero.z, 0.5),
     carCircles: () => game.landZ.carCircles().map((c) => ({ ...c })),
+    hutSite: () => hutSites()[0],
+    hillfortGate: () => ({ cx: HILLFORT.x, cz: HILLFORT.z, x: HILLFORT.x + Math.cos(HILLFORT_GAP) * 24, z: HILLFORT.z + Math.sin(HILLFORT_GAP) * 24, dx: -Math.cos(HILLFORT_GAP), dz: -Math.sin(HILLFORT_GAP) }),
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },
     pressButton: (i: number) => game.pressFactoryButton(i),

@@ -3,6 +3,9 @@ import { mergeStatic } from './mergeStatic';
 import { addCollider, removeColliders } from '../world/colliders';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt, smooth } from '../world/terrain';
 import { GATE_A_WEST, GATE_B, LAND_B_CENTER } from '../world/lands';
+import { roadDistanceB } from '../world/placesB';
+import { buildSceneryB } from './sceneryB';
+import { paintVertexColors } from './cityZ';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material (so they can be merged). */
@@ -22,6 +25,7 @@ function groundColor(x: number, z: number): number[] {
   c = mix(c, rgb(0xc9a877), 1 - smooth(FORGE.r - 4, FORGE.r + 8, dist(x, z, FORGE)));
   c = mix(c, rgb(0xa89870), 1 - smooth(HILLFORT.r - 6, HILLFORT.r + 6, dist(x, z, HILLFORT)));   // bare hilltop
   c = mix(c, rgb(0xcfb287), 1 - smooth(8, 18, dist(x, z, GATE_B)));
+  c = mix(c, rgb(0xcfb287), 1 - smooth(2.2, 3.6, roadDistanceB(x, z)));                  // dirt roads
   c = mix(c, rgb(0x9a9486), smooth(354, 384, e));                                        // rock at the edge
   return c;
 }
@@ -59,13 +63,15 @@ export interface LandB {
   update: (time: number) => void;
   /** The west gate of the Land of A (it stands in the Land of A's valley): opens when the letter A is won. */
   setAGateOpen: (open: boolean) => void;
-  counts: { buildings: number; trees: number; fields: number };
+  counts: { buildings: number; trees: number; fields: number; stones: number; huts: number };
 }
 
 /** The Land of B: the ground and its two gates. (The village and the rest come in the next stage.) */
 export function buildLandB(scene: THREE.Scene): LandB {
   const group = new THREE.Group();
   group.add(buildTerrain());
+  const fixed = new THREE.Group();
+  const scenery = buildSceneryB(group, fixed);
 
   // ----- the sealed stone gate on the west edge of the Land of A: opens when the letter A is won -----
   const stone = matB(0x8b8176), stoneDk = matB(0x6f6a60), wood = matB(0x8a5a2b);
@@ -129,6 +135,8 @@ export function buildLandB(scene: THREE.Scene): LandB {
   [-4.2, 4.2].forEach((off) => addCollider(GATE_B.x, GATE_B.z + off, 1.2));
   addCollider(GATE_B.x - 4.5, GATE_B.z, 0.5);
 
+  paintVertexColors(fixed);
+  group.add(mergeStatic(fixed));   // the village and everything standing in the land: a few draw calls
   scene.add(group);
-  return { group, update: () => {}, setAGateOpen, counts: { buildings: 0, trees: 0, fields: 0 } };
+  return { group, update: scenery.update, setAGateOpen, counts: { buildings: scenery.counts.buildings, trees: scenery.counts.trees, fields: scenery.counts.fields, stones: scenery.counts.stones, huts: scenery.counts.huts } };
 }
