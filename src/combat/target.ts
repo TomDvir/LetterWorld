@@ -5,6 +5,9 @@ export class Target {
   y = 0;
   hp: number;
   stunTimer = 0;
+  /** After a taser stun the target cannot be tased again for a moment (no endless stun-lock). */
+  taseGuard = 0;
+  taseRest = 1.2;
   dead = false;
   hitFlash = 0;
   kx = 0;
@@ -28,6 +31,13 @@ export class Target {
     this.stunTimer = Math.max(this.stunTimer, seconds);
   }
 
+  /** A taser hit: stun for `seconds`, then a short rest during which another taser hit does nothing. */
+  tase(seconds: number) {
+    if (this.dead || this.taseGuard > 0) return;
+    this.stun(seconds);
+    this.taseGuard = seconds + this.taseRest;
+  }
+
   /** Cartoon knockback: a quick shove away from (fromX, fromZ). */
   knock(fromX: number, fromZ: number, strength = 6) {
     const dx = this.x - fromX, dz = this.z - fromZ;
@@ -39,6 +49,7 @@ export class Target {
 
   update(dt: number) {
     this.stunTimer = Math.max(0, this.stunTimer - dt);
+    this.taseGuard = Math.max(0, this.taseGuard - dt);
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     if (this.kx || this.kz) {
       this.x += this.kx * dt; this.z += this.kz * dt;

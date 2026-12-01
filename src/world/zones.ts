@@ -1,5 +1,6 @@
 import { ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, FACTORIES, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_WAKE, type LandId, landAt } from './lands';
+import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
 export const CAMPFIRE = { x: 0, z: 0 };
@@ -117,4 +118,13 @@ export const SPAWNS_C: [EnemyType, number, number][] = [
   ['wolf', 1290, 70], ['wolf', 1350, 130], ['wolf', 1385, 60], ['wolf', 1300, 150], ['wolf', 1420, 110],
   ['bandit', 1654, 119], ['bandit', 1646, 123], ['bandit', 1650, 114], ['bandit', 1655, 132],
   ['bandit', 1585, 45], ['bandit', 1612, 88],
+];
+
+const ZC = LAND_Z_CENTER;
+/** Where the robots of the Land of Z live: runaway small robots in the streets and the park, drones over the city, one guard robot in the front yard of each factory. None on City Hall Plaza. */
+export const SPAWNS_Z: [EnemyType, number, number][] = [
+  ['smallrobot', ZC.x - 108, -36], ['smallrobot', ZC.x + 108, -36], ['smallrobot', ZC.x - 90, 60], ['smallrobot', ZC.x - 115, 75],
+  ['smallrobot', ZC.x + 108, 36], ['smallrobot', ZC.x - 36, 108], ['smallrobot', ZC.x + 72, -108], ['smallrobot', ZC.x + 36, 108],
+  ['drone', ZC.x - 72, -72], ['drone', ZC.x + 72, 72], ['drone', ZC.x - 140, 0], ['drone', ZC.x + 140, 20],
+  ...FACTORIES.map((f, i): [EnemyType, number, number] => { const n = factoryFront(i); return ['guardrobot', f.x + n.x * 8, f.z + n.z * 8]; }),
 ];

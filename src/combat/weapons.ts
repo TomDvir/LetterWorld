@@ -3,7 +3,7 @@ import type { Target } from './target';
 
 export type WeaponId = keyof typeof weaponData;
 export const WEAPON_IDS = Object.keys(weaponData) as WeaponId[];
-export const weaponInfo = (id: WeaponId) => weaponData[id] as { name: string; price: number; damage: number; reach?: number; range?: number; swing: number; kind: string; speed?: number };
+export const weaponInfo = (id: WeaponId) => weaponData[id] as { name: string; price: number; damage: number; reach?: number; range?: number; swing: number; kind: string; speed?: number; stun?: number; wild?: number };
 
 export interface AttackContext {
   x: number; z: number;
@@ -12,6 +12,8 @@ export interface AttackContext {
   targets: Target[];
   spawnProjectile: (p: Projectile) => void;
   onHit?: (t: Target, damage: number) => void;
+  /** Random numbers from 0 to 1 (the minigun is a bit wild). Tests give their own. */
+  rand?: () => number;
 }
 
 const ENEMY_RADIUS = 0.7;
@@ -63,7 +65,12 @@ export class Weapons {
     this.cooldown = w.swing; this.swingT = w.swing;
     const hits: Target[] = [];
     if (w.kind === 'ranged') {
-      c.spawnProjectile(new Projectile(c.x, c.z, c.aimX, c.aimZ, w.damage, w.range!, w.speed!));
+      let ax = c.aimX, az = c.aimZ;
+      if (w.wild) {   // a bit wild: the shot is turned a little to one side
+        const a = ((c.rand ?? Math.random)() * 2 - 1) * w.wild, cs = Math.cos(a), sn = Math.sin(a);
+        ax = c.aimX * cs - c.aimZ * sn; az = c.aimX * sn + c.aimZ * cs;
+      }
+      c.spawnProjectile(new Projectile(c.x, c.z, ax, az, w.damage, w.range!, w.speed!));
       return { ok: true, hits };
     }
     for (const t of c.targets) {
@@ -73,6 +80,7 @@ export class Weapons {
       if (d > w.reach! + ENEMY_RADIUS) continue;
       if (d > 0.01 && (dx * c.aimX + dz * c.aimZ) / d < CONE) continue; // behind or to the side
       t.takeDamage(w.damage); t.knock(c.x, c.z, 6);
+      if (w.stun) t.tase(w.stun);
       c.onHit?.(t, w.damage);
       hits.push(t);
     }

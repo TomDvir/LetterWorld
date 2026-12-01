@@ -137,5 +137,71 @@
    0
   ],
   "part": ""
+ },
+ "smallrobot": {
+  "name": "Small robot",
+  "hp": 40,
+  "damage": 10,
+  "speed": 6,
+  "aggro": 10,
+  "reach": 1.8,
+  "windup": 0.45,
+  "cooldown": 1.8,
+  "coins": [
+   3,
+   5
+  ],
+  "part": "circuit_chip"
+ },
+ "drone": {
+  "name": "Drone",
+  "hp": 30,
+  "damage": 8,
+  "speed": 5,
+  "aggro": 14,
+  "reach": 1.6,
+  "windup": 0.5,
+  "cooldown": 2.5,
+  "coins": [
+   2,
+   4
+  ],
+  "part": "drone_rotor",
+  "flying": true,
+  "hover": 2.4,
+  "shoot": {
+   "range": 12,
+   "speed": 9
+  }
+ },
+ "guardrobot": {
+  "name": "Guard robot",
+  "hp": 110,
+  "damage": 14,
+  "speed": 3.5,
+  "aggro": 12,
+  "reach": 2.6,
+  "windup": 1.0,
+  "cooldown": 3.0,
+  "coins": [
+   8,
+   12
+  ],
+  "part": "robot_gear"
+ },
+ "megarobot": {
+  "name": "Mega Robot",
+  "hp": 450,
+  "damage": 14,
+  "speed": 4.5,
+  "aggro": 50,
+  "reach": 3.4,
+  "windup": 1.1,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

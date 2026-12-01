@@ -4,6 +4,8 @@ import type { Rng } from '../core/rng';
 import { inSafeZone } from '../world/zones';
 
 export type EnemyType = keyof typeof enemyData;
+/** A shot that flies by itself (the drone's spark). Called with where it starts, where it goes and how hard it hits. */
+export type ShootFn = (x: number, z: number, dx: number, dz: number, damage: number, speed: number) => void;
 export interface HeroLike { x: number; z: number; hp: number; takeDamage(n: number): number; }
 
 export const RESPAWN_SECONDS = 90;
@@ -34,15 +36,17 @@ export class Enemy extends Target {
   /** How far from home it still chases. Fighters made for one fight (arena gladiators) never give up. */
   leash = LEASH;
   deathHandled = false;
-  /** Height above the ground (dragonflies fly). */
+  /** Height above the ground (dragonflies and drones fly). */
   flyY = 0;
+  /** Set for shooters (drones): called when the shot leaves. */
+  onShoot?: ShootFn;
 
   constructor(type: EnemyType, x: number, z: number) {
     super(type, x, z, enemyData[type].hp);
     this.type = type;
     this.cfg = enemyData[type];
     this.homeX = x; this.homeZ = z;
-    if ((this.cfg as any).flying) this.flyY = 1.4;
+    if ((this.cfg as any).flying) this.flyY = (this.cfg as any).hover ?? 1.4;
   }
 
   respawn() {
@@ -81,7 +85,8 @@ export class Enemy extends Target {
 
     // dragonflies dive when close
     if ((this.cfg as any).flying) {
-      const goal = d < 5 && chasing ? 0.7 : 1.4;
+      const hover = (this.cfg as any).hover ?? 1.4;
+      const goal = (this.cfg as any).shoot ? hover : d < 5 && chasing ? 0.7 : hover;
       this.flyY += (goal - this.flyY) * Math.min(1, dt * 4);
     }
 
@@ -95,7 +100,9 @@ export class Enemy extends Target {
       this.yaw = Math.atan2(ux, uz);
       this.windup -= dt;
       if (this.windup <= 0) {
-        if (d <= this.cfg.reach * 1.35) hero.takeDamage(this.cfg.damage);
+        const shoot = (this.cfg as any).shoot as { range: number; speed: number } | undefined;
+        if (shoot) this.onShoot?.(this.x, this.z, ux, uz, this.cfg.damage, shoot.speed);   // a drone shoots a spark instead of hitting
+        else if (d <= this.cfg.reach * 1.35) hero.takeDamage(this.cfg.damage);
         this.phase = 'chase';
       }
       return;
@@ -155,6 +162,13 @@ export class Enemy extends Target {
       this.phase = 'circle'; this.phaseT = 1.2;
       return;
     }
+    const shoot = (this.cfg as any).shoot as { range: number; speed: number } | undefined;
+    if (shoot) {
+      // a drone keeps its distance: comes closer than 9 m, backs off when closer than 5 m, shoots from up to `range`
+      if (d > 9) move(ux, uz, this.cfg.speed); else if (d < 5) move(-ux, -uz, this.cfg.speed * 0.7); else this.yaw = Math.atan2(ux, uz);
+      if (d <= shoot.range && this.cd <= 0) { this.phase = 'windup'; this.windup = this.cfg.windup; this.cd = this.cfg.cooldown + this.cfg.windup; }
+      return;
+    }
     if (d > this.cfg.reach * 0.9) move(ux, uz, this.cfg.speed);
     else this.yaw = Math.atan2(ux, uz);
     if (d <= this.cfg.reach && this.cd <= 0) {
@@ -166,5 +180,21 @@ export class Enemy extends Target {
   dropCoins(rng: Rng): number {
     const [a, b] = this.cfg.coins as [number, number];
     return rng.int(a, b);
+  }
+}
+
+/** A spark shot by a drone: slow, so it can be dodged by walking sideways or jumping. */
+export class Spark {
+  done = false;
+  private travelled = 0;
+  constructor(public x: number, public z: number, public dx: number, public dz: number, public damage: number, public speed: number, public range = 16) {}
+  update(dt: number, hero: HeroLike & { airHeight?: number }) {
+    if (this.done) return;
+    const steps = Math.max(1, Math.ceil((this.speed * dt) / 0.4)), h = (this.speed * dt) / steps;
+    for (let i = 0; i < steps && !this.done; i++) {
+      this.x += this.dx * h; this.z += this.dz * h; this.travelled += h;
+      if (hero.hp > 0 && (hero.airHeight ?? 0) < 1.2 && Math.hypot(hero.x - this.x, hero.z - this.z) <= 0.9) { hero.takeDamage(this.damage); this.done = true; }
+      else if (this.travelled >= this.range) this.done = true;
+    }
   }
 }

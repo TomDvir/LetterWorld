@@ -5,7 +5,7 @@ import { ALL_SFX, SoundBoard } from '../../src/audio/soundboard';
 import { BARS, LOOP_STEPS, SCALE, STEPS_PER_BAR, STEP_SECONDS, TEMPO_BPM, stepEvents } from '../../src/audio/music';
 
 const good: SaveData = {
-  version: 1, savedAt: 123, startLetter: 'Z', land: 'A', gear: [], owned: ['A', 'C'],
+  version: 1, savedAt: 123, startLetter: 'Z', land: 'A', gear: [], factories: [true, false, false], owned: ['A', 'C'],
   slots: { belly: 'Z', head: 'A', leftArm: null, rightArm: 'C', leftLeg: null, rightLeg: null },
   weapons: { owned: ['club', 'spear'], held: 'spear' }, coins: 42, parts: { boar_tusk: 2 },
   quest: { step: 3, meat: 3, catsKilled: 1, abaRescued: false, abaHome: false, hasSpark: false, trexDead: false, fireLit: false },

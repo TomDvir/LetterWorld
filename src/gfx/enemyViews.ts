@@ -32,11 +32,53 @@ function eyes(g: THREE.Group, x: number, y: number, z: number, s = 1) {
 }
 
 /** Chunky cartoon animals built from simple shapes. Front is +z. */
-function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs: THREE.Object3D[] } {
+function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  o.position.set(x, y, z);
+  return o;
+}
+
+/** Robots of the Land of Z: boxes and glowing eyes, a little dented and a little silly. */
+function buildRobot(type: string, root: THREE.Group, legs: THREE.Object3D[], spin: THREE.Object3D[]) {
+  const body = mat(type === 'guardrobot' ? 0x4a5a78 : type === 'megarobot' ? 0x8a2f2f : 0x9aa6b8);
+  const trim = mat(type === 'guardrobot' ? 0xffd23a : 0x2f3744), steel = mat(0x59616d);
+  const glow = new THREE.MeshBasicMaterial({ color: type === 'drone' ? 0xff4d4d : type === 'smallrobot' ? 0x4fe0ff : 0xff9a1f });
+  if (type === 'drone') {
+    root.add(box(0.8, 0.3, 0.8, body, 0, 0.1, 0), sphere(0.22, glow, 0, -0.05, 0.35));
+    for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) {
+      root.add(box(0.1, 0.1, 0.1, steel, x * 0.6, 0.1, z * 0.6));
+      const arm = box(0.9, 0.05, 0.05, steel, x * 0.5, 0.15, z * 0.5); arm.rotation.y = Math.atan2(-z, x); root.add(arm);
+      const rotor = new THREE.Group(); rotor.position.set(x, 0.3, z);
+      rotor.add(box(0.9, 0.03, 0.12, trim), box(0.12, 0.03, 0.9, trim));
+      spin.push(rotor); root.add(rotor);
+    }
+    return;
+  }
+  const big = type === 'guardrobot' || type === 'megarobot';
+  const w = big ? 1.3 : 0.9;
+  root.add(box(w, big ? 1.3 : 0.9, w * 0.8, body, 0, big ? 1.5 : 1.0, 0));                 // body
+  root.add(box(w * 0.7, 0.25, w * 0.82, trim, 0, big ? 1.25 : 0.8, 0));                    // belt stripe
+  root.add(box(w * 0.7, big ? 0.7 : 0.55, w * 0.7, steel, 0, big ? 2.5 : 1.75, 0));         // head
+  root.add(box(w * 0.5, 0.14, 0.05, glow, 0, big ? 2.55 : 1.8, w * 0.36));                 // visor
+  root.add(box(0.06, 0.4, 0.06, steel, 0, big ? 3.0 : 2.2, 0), sphere(0.1, glow, 0, big ? 3.25 : 2.45, 0));   // antenna
+  [-1, 1].forEach((k) => {
+    root.add(box(0.22, big ? 1.0 : 0.7, 0.22, steel, k * (w * 0.5 + 0.2), big ? 1.5 : 1.0, 0.1));                       // arms
+    root.add(box(big ? 0.5 : 0.3, big ? 0.5 : 0.3, big ? 0.5 : 0.3, type === 'megarobot' ? trim : steel, k * (w * 0.5 + 0.2), big ? 0.85 : 0.6, 0.2));   // fists
+    const l = box(0.28, big ? 0.9 : 0.5, 0.28, steel, k * w * 0.28, big ? 0.45 : 0.25, 0); legs.push(l); root.add(l);
+    root.add(box(0.4, 0.14, 0.55, trim, k * w * 0.28, 0.07, 0.1));
+  });
+  if (type === 'guardrobot') root.add(box(1.0, 1.0, 0.1, mat(0xffd23a), 0, 1.5, w * 0.42), box(0.7, 0.14, 0.12, dark(), 0, 1.5, w * 0.44));   // a warning sign on the chest
+  if (type === 'megarobot') { [-1, 1].forEach((k) => { const sp = box(0.2, 0.9, 0.2, steel, k * 0.5, 3.05, -0.1); sp.rotation.z = k * 0.2; root.add(sp); }); root.add(box(0.9, 0.5, 0.3, glow, 0, 1.6, w * 0.42)); }
+}
+
+function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs: THREE.Object3D[]; spin: THREE.Object3D[] } {
   const root = new THREE.Group();
   const wings: THREE.Object3D[] = [];
   const legs: THREE.Object3D[] = [];
-  if (type === 'boar') {
+  const spin: THREE.Object3D[] = [];
+  if (type === 'smallrobot' || type === 'drone' || type === 'guardrobot' || type === 'megarobot') {
+    buildRobot(type, root, legs, spin);
+  } else if (type === 'boar') {
     const brown = mat(0x8a5a3b), dk = mat(0x5e3b25), tusk = mat(0xfff3d6);
     root.add(sphere(0.7, brown, 0, 0.85, 0, 1, 0.9, 1.3), sphere(0.42, dk, 0, 0.85, 1.0));
     eyes(root, 0.2, 1.0, 1.32, 0.9);
@@ -130,7 +172,7 @@ function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs
       wings.push(w); root.add(w);
     }));
   }
-  return { root, wings, legs };
+  return { root, wings, legs, spin };
 }
 
 export class EnemyView {
@@ -146,13 +188,15 @@ export class EnemyView {
     this.root.add(this.model.root);
     this.model.root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshToonMaterial) this.mats.push(m); });
     this.stars = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
-    const big = enemy.type === 'trex' ? 3 : enemy.type === 'crassus' ? 1.8 : 1;
-    this.stars.position.y = enemy.type === 'trex' ? 9 : enemy.type === 'crassus' ? 5.4 : 2.4; this.stars.visible = false;
+    const big = enemy.type === 'trex' ? 3 : enemy.type === 'crassus' ? 1.8 : enemy.type === 'megarobot' ? 3 : enemy.type === 'guardrobot' ? 1.4 : 1;
+    this.stars.position.y = enemy.type === 'trex' ? 9 : enemy.type === 'crassus' ? 5.4 : enemy.type === 'megarobot' ? 9 : enemy.type === 'guardrobot' ? 4 : enemy.type === 'drone' ? 0.8 : 2.4; this.stars.visible = false;
     if (big > 1) this.stars.scale.setScalar(big);
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     this.shadow.position.y = 0.03;
     if (enemy.type === 'trex') this.shadow.scale.setScalar(3.2);
     if (enemy.type === 'crassus') this.shadow.scale.setScalar(2);
+    if (enemy.type === 'megarobot') this.shadow.scale.setScalar(3);
+    if (enemy.type === 'guardrobot') this.shadow.scale.setScalar(1.4);
     this.root.add(this.stars);
   }
 
@@ -186,7 +230,8 @@ export class EnemyView {
     this.model.wings.forEach((w) => { w.rotation.z = (w.userData.k as number) * Math.sin(time * 50 + e.id) * 0.5; });
     // wind-up: lean back a little so the hit is readable
     this.model.root.rotation.x = e.phase === 'windup' ? -0.25 : e.phase === 'stomp' ? 0.22 : e.phase === 'roar' ? -0.3 : 0;
-    const base = e.type === 'trex' ? 2.1 : e.type === 'crassus' ? 1.7 : 0;
+    this.model.spin.forEach((r) => { r.rotation.y = time * 40; });
+    const base = e.type === 'trex' ? 2.1 : e.type === 'crassus' ? 1.7 : e.type === 'megarobot' ? 2.4 : e.type === 'guardrobot' ? 1.4 : 0;
     if (base) { const k = e.phase === 'roar' ? 1 + Math.sin(time * 30) * 0.03 : 1; this.model.root.scale.setScalar((e.dead ? this.model.root.scale.x : base) * k); }
     this.stars.visible = e.stunned && !e.dead;
     this.stars.rotation.y = time * 8;

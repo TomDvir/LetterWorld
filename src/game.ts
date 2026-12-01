@@ -9,7 +9,7 @@ import { InventoryUI } from './ui/inventory';
 import { Hud } from './ui/hud';
 import { AbilityManager } from './abilities/abilities';
 import { Target } from './combat/target';
-import { Enemy, type EnemyType } from './combat/enemy';
+import { Enemy, Spark, type EnemyType } from './combat/enemy';
 import { Projectile, Weapons, weaponInfo, type WeaponId } from './combat/weapons';
 import { coinsAfterDefeat } from './combat/rules';
 import { Effects } from './gfx/effects';
@@ -23,7 +23,9 @@ import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { Champion, Trex } from './combat/boss';
+import { Champion, MegaRobot, Trex } from './combat/boss';
+import { Factories, BUTTON_RADIUS } from './quests/factories';
+import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
 import { GladiatorQuest, HELMET_RADIUS } from './quests/gladiatorQuest';
 import { setEnemyFont } from './gfx/enemyViews';
@@ -33,7 +35,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, SAFE_RADIUS, SPAWNS, SPAWNS_C, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { ARRIVAL, GATE_A, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
@@ -119,6 +121,11 @@ export class Game {
   marker = new QuestMarker();
   trex: Trex | null = null;
   champion: Champion | null = null;
+  mega: MegaRobot | null = null;
+  /** Sparks shot by drones. */
+  sparks: { s: Spark; mesh: THREE.Mesh }[] = [];
+  /** The three robot factories of the Land of Z. */
+  factories = new Factories();
   arena!: ArenaRounds;
   sparkMesh = new THREE.Group();
   /** Seconds until the chief speaks after the fire is lit (0 = nothing waiting). */
@@ -242,7 +249,7 @@ export class Game {
     this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); });
     this.events.on('arenaWon', () => this.questC.onGamesWon());
     this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); });
-    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.arena.onHeroDefeated(); });
+    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -407,7 +414,7 @@ export class Game {
     return {
       version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!, land: landAt(this.hero.x, this.hero.z),
       owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
-      weapons: { owned: [...this.weapons.owned], held: this.weapons.held },
+      weapons: { owned: [...this.weapons.owned], held: this.weapons.held }, factories: [...this.factories.rebooted],
       coins: this.coins, parts: { ...this.parts }, gear: [...this.gear],
       quest: { ...this.quest.state }, questCompleted: this.quest.completed,
       questC: { ...this.questC.state }, questCCompleted: this.questC.completed,
@@ -453,6 +460,8 @@ export class Game {
       const e = this.defaultEnemies[d.i];
       if (e) { e.hp = 0; e.dead = true; e.deathHandled = true; e.respawnTimer = d.respawnIn; }
     }
+    this.factories.load(s.factories);
+    this.factories.rebooted.forEach((done, i) => { if (done) this.applyFactory(i); });
     this.playTime = s.playTime; this.defeats = s.defeats;
   }
 
@@ -490,10 +499,35 @@ export class Game {
     if (this.quest.canLightFire() && Math.hypot(this.hero.x - CAMPFIRE.x, this.hero.z - CAMPFIRE.z) <= FIRE_RADIUS) { this.quest.lightFire(); return; }
     const n = nearestTalkable(this.npcs, this.hero.x, this.hero.z);
     if (n) { this.talk(n); return; }
+    const fb = this.nearFactoryButton();
+    if (fb >= 0) { this.pressFactoryButton(fb); return; }
     if (this.nearGate()) {
       this.hud.toast(this.gateOpen ? 'The gate is open: walk through to the Land of C!' : this.landCEnabled ? 'A sealed stone gate. Win the letter A to open the way to the Land of C. More lands soon!' : 'A sealed stone gate. The sign says: "More lands soon!"');
       this.sfx('click');
     }
+  }
+
+  /** Which factory button is within reach (or -1). Only in the Land of Z. */
+  nearFactoryButton(): number {
+    if (this.landId !== 'Z') return -1;
+    for (let i = 0; i < 3; i++) { const b = factoryButton(i); if (Math.hypot(this.hero.x - b.x, this.hero.z - b.z) <= BUTTON_RADIUS) return i; }
+    return -1;
+  }
+  /** The guard robot of factory `i` (the guards are the last three default enemies). */
+  private guardOf(i: number): Enemy | undefined { return this.defaultEnemies.filter((e) => e.type === 'guardrobot')[i]; }
+  /** E at a big red button: reboot the factory if its guard robot is beaten. */
+  pressFactoryButton(i: number) {
+    const g = this.guardOf(i);
+    const r = this.factories.press(i, !g || g.dead);
+    if (r === 'ok') { this.applyFactory(i); this.hud.toast(`Factory ${i + 1} rebooted! The robots there calm down.`); this.sfx('quest'); this.events.emit('factoryRebooted', { i, count: this.factories.count }); this.saveGame(); }
+    else if (r === 'guard') { this.hud.toast('The guard robot is in the way! Beat it first.'); this.sfx('nope'); }
+    else if (r === 'done') { this.hud.toast(`Factory ${i + 1} is already running smoothly.`); this.sfx('click'); }
+    else { this.hud.toast('The button does nothing yet. Talk to Mayor Zed first.'); this.sfx('nope'); }
+  }
+  /** Shows a rebooted factory: green button, no more smoke, and its guard robot stays away. */
+  private applyFactory(i: number) {
+    this.landZ.setFactoryRebooted(i, true);
+    const g = this.guardOf(i); if (g) g.respawns = false;
   }
 
   private nearGate() { return Math.hypot(this.hero.x - GATE.x, this.hero.z - GATE.z) <= GATE_READ_RADIUS; }
@@ -563,6 +597,7 @@ export class Game {
     v.addTo(this.scene);
     this.enemyViews.push(v);
     this.registerTarget(e);
+    e.onShoot = (x, z, dx, dz, dmg, speed) => this.fireSpark(x, z, dx, dz, dmg, speed, e.flyY);
     return e;
   }
 
@@ -570,13 +605,34 @@ export class Game {
   /** Callbacks every boss needs: warning ring, sounds, floating words, helpers that arrive. */
   private setupBoss(t: Trex) {
     t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, t.moves.stompWindup); this.sfx('stomp_warn'); };
-    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : 'STOMP!', '#ff6a50'); };
+    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : 'STOMP!', '#ff6a50'); };
     t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, t.moves.callText, '#ffe27a'); this.sfx(t.type === 'crassus' ? 'horn' : 'roar'); };
     t.onSummon = (type, x, z) => {
       const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; r.temporary = true;
       if (type === 'gladiator') r.leash = 500;
       this.effects.poof(x, 0, z);
     };
+  }
+
+  /** A drone shoots a slow spark at the hero. */
+  private fireSpark(x: number, z: number, dx: number, dz: number, damage: number, speed: number, fromY: number) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0x4fe0ff }));
+    mesh.position.set(x, Math.max(1.2, fromY), z);
+    this.scene.add(mesh);
+    this.sparks.push({ s: new Spark(x, z, dx, dz, damage, speed), mesh });
+    this.sfx('spark');
+  }
+
+  /** The Mega Robot wakes up on the Tower Plaza. */
+  spawnMega() {
+    if (this.mega) return this.mega;
+    const m = this.addEnemy(new MegaRobot());
+    this.setupBoss(m);
+    this.mega = m;
+    this.poofAt(m.x, 0, m.z);
+    this.sfx('roar');
+    this.hud.toast('The Mega Robot wakes up on the Tower Plaza!');
+    return m;
   }
 
   spawnTrex() {
@@ -635,7 +691,7 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    [...SPAWNS, ...SPAWNS_C].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
+    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
   }
 
   private registerTarget(t: Target) {
@@ -670,7 +726,7 @@ export class Game {
         this.projectiles.push({ p, mesh });
       },
     });
-    if (r.ok) { this.hero.combatTimer = 0; this.sfx(this.weapons.info.kind === 'ranged' ? 'sling' : 'swing'); this.events.emit('attacked', {}); }
+    if (r.ok) { this.hero.combatTimer = 0; this.sfx(this.weapons.held === 'taser' ? 'zap' : this.weapons.held === 'minigun' ? 'click' : this.weapons.info.kind === 'ranged' ? 'sling' : 'swing'); this.events.emit('attacked', {}); }
     return r.ok;
   }
 
@@ -788,6 +844,9 @@ export class Game {
       pr.mesh.position.set(pr.p.x, 1.6, pr.p.z);
     }
     this.projectiles = this.projectiles.filter((pr) => { if (pr.p.done) { this.scene.remove(pr.mesh); return false; } return true; });
+    // sparks from drones
+    for (const sp of this.sparks) { sp.s.update(dt, this.hero); sp.mesh.position.set(sp.s.x, 1.5, sp.s.z); }
+    this.sparks = this.sparks.filter((sp) => { if (sp.s.done) { this.scene.remove(sp.mesh); return false; } return true; });
     // defeated animals
     for (const e of this.enemies) if (e.dead && !e.deathHandled) this.handleKill(e);
     this.dropFinishedTemporaries();
@@ -855,7 +914,8 @@ export class Game {
     const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
     const atFire = !this.paused && this.quest.canLightFire() && Math.hypot(h.x - CAMPFIRE.x, h.z - CAMPFIRE.z) <= FIRE_RADIUS;
     const atGate = !this.paused && !near && this.nearGate();
-    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : atGate ? 'E  Read the sign' : null);
+    const fbi = this.paused || near ? -1 : this.nearFactoryButton();
+    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
     const obj = hereLand === 'Z' ? { title: 'Land of Z', text: 'Look around the city. The adventure is coming soon!', target: null } : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
@@ -868,9 +928,9 @@ export class Game {
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
-    const bosses = [this.trex, this.champion].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
+    const bosses = [this.trex, this.champion, this.mega].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
     const tx = bosses[0] ?? null;
-    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
+    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
     this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
@@ -968,6 +1028,9 @@ export class Game {
       gateCOpen: this.gateCOpen,
       questStep: this.questStep,
       quest: { ...this.quest.state, completed: this.quest.completed, objective: this.quest.objective().text },
+      factories: { rebooted: [...this.factories.rebooted], count: this.factories.count },
+      mega: this.mega ? { hp: this.mega.hp, maxHp: this.mega.maxHp, phase: this.mega.phase, x: this.mega.x, z: this.mega.z, dead: this.mega.dead, roared: this.mega.roared } : null,
+      sparks: this.sparks.length,
       champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,
       arena: { enabled: this.arena.enabled, phase: this.arena.phase, round: this.arena.round, alive: this.enemies.filter((e) => e.temporary && !e.dead).length },
       trex: this.trex ? { hp: this.trex.hp, maxHp: this.trex.maxHp, phase: this.trex.phase, x: this.trex.x, z: this.trex.z, dead: this.trex.dead, roared: this.trex.roared } : null,

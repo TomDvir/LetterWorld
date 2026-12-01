@@ -1,7 +1,7 @@
 import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
-import { ARENA, COLOSSEUM } from '../world/terrain';
+import { ARENA, COLOSSEUM, TOWER } from '../world/terrain';
 import { inSafeZone } from '../world/zones';
 
 export interface BossHero extends HeroLike { y: number; airHeight: number; stun(seconds: number): void }
@@ -29,6 +29,12 @@ export const CHAMPION_MOVES: BossMoves = {
   callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, -3], [-6, 3]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8,
 };
 
+/** The Mega Robot: a fist slam (the normal attack), a stomp wave you jump over, and two small robots at half health. */
+export const MEGA_MOVES: BossMoves = {
+  stompRadius: 7, stompWindup: 1.4, stompDamage: 8, stompStun: 1, stompCooldown: 10,
+  callTime: 1.2, callType: 'smallrobot', callOffsets: [[-6, -3], [-6, 3]], callText: 'REINFORCEMENTS!', leash: 24, firstStompIn: 8,
+};
+
 /**
  * The T-Rex, boss of the Land of A. Three attacks:
  *  - bite: 10 damage after a 1.1 s wind-up (step back to dodge it);
@@ -54,6 +60,7 @@ export class Trex extends Enemy {
     this.moves = moves;
     this.stompCd = moves.firstStompIn;
     this.respawns = false;
+    this.taseRest = 4;   // a boss cannot be stun-locked with a taser
   }
 
   /** Called when the hero was defeated: the boss heals and goes back to its place. */
@@ -137,4 +144,9 @@ export class Trex extends Enemy {
 /** Champion Crassus, boss of the Colosseum. Works like the T-Rex (sword swing, sweep along the ground, a call for help) with his own numbers. */
 export class Champion extends Trex {
   constructor(x: number = COLOSSEUM.x, z: number = COLOSSEUM.z) { super(x, z, CHAMPION_MOVES, 'crassus'); }
+}
+
+/** The Mega Robot, boss of the Land of Z. Works like the T-Rex with its own numbers; it stands on the Tower Plaza south of the Central Tower. */
+export class MegaRobot extends Trex {
+  constructor(x: number = TOWER.x, z: number = TOWER.z + 28) { super(x, z, MEGA_MOVES, 'megarobot'); }
 }

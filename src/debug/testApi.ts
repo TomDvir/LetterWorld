@@ -1,4 +1,5 @@
 import type { Game } from '../game';
+import { factoryButton } from '../world/cityZ';
 
 /** window.__lw: lets automatic tests look at and steer the game. */
 export function installTestApi(game: Game, extra: Record<string, unknown> = {}) {
@@ -37,6 +38,10 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     spawnChampion: () => { game.spawnChampion(); },
     hurtChampion: (n: number) => { game.champion?.takeDamage(n); },
     interact: () => game.interact(),
+    spawnMega: () => { game.spawnMega(); },
+    hurtMega: (n: number) => { game.mega?.takeDamage(n); },
+    pressButton: (i: number) => game.pressFactoryButton(i),
+    standNearButton: (i: number) => { const b = factoryButton(i); game.hero.teleport(b.x + 1.5, b.z + 1.5); game.syncVisuals(); },
     spawnTrex: () => { game.spawnTrex(); },
     hurtTrex: (n: number) => { game.trex?.takeDamage(n); },
     setCamera: (yaw: number, pitch: number) => { game.rig.yaw = yaw; game.rig.pitch = pitch; game.syncVisuals(); },
