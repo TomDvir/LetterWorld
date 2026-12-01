@@ -28,6 +28,7 @@ import { Factories, BUTTON_RADIUS } from './quests/factories';
 import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
 import { GladiatorQuest, HELMET_RADIUS } from './quests/gladiatorQuest';
+import { RobotQuest, KEY_RADIUS } from './quests/robotQuest';
 import { setEnemyFont } from './gfx/enemyViews';
 import { QuestMarker } from './gfx/questMarker';
 import { ARENA, COLOSSEUM } from './world/terrain';
@@ -35,7 +36,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { ARRIVAL, GATE_A, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
@@ -103,12 +104,15 @@ export class Game {
   gear = new Set<string>();
   /** Step of the Land of C quest (0 not started .. 6 finished). The quest engine (C5) will take this over. */
   questC!: GladiatorQuest;
+  questZ!: RobotQuest;
+  keycardMesh = new THREE.Group();
+  private keyHintAt = -99;
   helmetMesh = new THREE.Group();
   private helmetHintAt = -99;
   /** Who gives the first lesson: Alo in the Land of A, Cornelius in the Land of C. */
   introGiver = 'alo';
-  /** The quest of the Land of Z is built in stage Z5; until then every person of Z says the "not started" lines. */
-  get questStepZ() { return 0; }
+  get questStepZ() { return this.questZ.step; }
+  set questStepZ(n: number) { this.questZ.jumpTo(n); if (n >= 4) { this.factories.rebooted = [true, true, true]; this.applyAllFactories(); } this.updateFactoryLock(); }
   get questStepC() { return this.questC.step; }
   set questStepC(n: number) { this.questC.jumpTo(n); this.refreshGate(); }
   npcViews: NpcView[] = [];
@@ -236,6 +240,15 @@ export class Game {
       cheer: () => { this.sfx('fanfare'); this.effects.confetti(COLOSSEUM.x, 8, COLOSSEUM.z); this.hud.toast('The crowd cheers!'); },
       message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
+    this.questZ = new RobotQuest({
+      giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
+      giveLetter: (l) => this.giveLetter(l),
+      spawnMega: () => { this.spawnMega(); },
+      controlRoom: (open) => this.landZ.setControlRoomOpen(open),
+      celebrate: (t) => { this.hud.celebrate(t, 'Z', '#2f9bdc'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('letterWon', { letter: 'Z' }); },
+      cheer: () => { this.sfx('fanfare'); this.effects.confetti(PLACES_Z.tower.x, 8, PLACES_Z.tower.z); this.hud.toast('The whole city cheers!'); },
+      message: (t) => { this.hud.toast(t); this.sfx('quest'); },
+    });
     setEnemyFont(font);
     this.arena = new ArenaRounds({
       spawn: (types, mult) => this.spawnGladiators(types, mult),
@@ -246,9 +259,9 @@ export class Game {
       horn: () => this.sfx('horn'),
       won: () => { this.sfx('fanfare'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('arenaWon', {}); },
     });
-    this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); });
+    this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); });
     this.events.on('arenaWon', () => this.questC.onGamesWon());
-    this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); });
+    this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.updateFactoryLock(); });
     this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
@@ -277,6 +290,19 @@ export class Game {
       this.helmetMesh.visible = false;
       this.scene.add(this.helmetMesh);
     }
+    {
+      const card = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.65, 0.06), new THREE.MeshToonMaterial({ color: 0x2f9bdc, emissive: new THREE.Color(0x103a5a) }));
+      const chip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.08), new THREE.MeshToonMaterial({ color: 0xffd23a }));
+      chip.position.set(-0.3, 0.12, 0.01);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.08), new THREE.MeshToonMaterial({ color: 0x1f2433 }));
+      stripe.position.set(0, -0.18, 0.01);
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.05, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4fe0ff, transparent: true, opacity: 0.6 }));
+      halo.position.y = -1.2;
+      card.position.y = 0; const holder = new THREE.Group(); holder.add(card, chip, stripe); this.keycardMesh.add(holder, halo);
+      this.keycardMesh.position.set(PLACES_Z.keycard.x, heightAt(PLACES_Z.keycard.x, PLACES_Z.keycard.z) + 1.6, PLACES_Z.keycard.z);
+      this.keycardMesh.visible = false;
+      this.scene.add(this.keycardMesh);
+    }
     this.scene.add(this.sparkMesh, this.marker.group);
     this.scene.add(this.heroMesh, this.shadow);
     this.input.attach(renderer.domElement);
@@ -298,7 +324,8 @@ export class Game {
     this.tutorialDone = opts.save ? opts.save.tutorialDone : !opts.tutorial;
     this.introPending = !!opts.tutorial && !opts.save;
     this.introGiver = this.landId === 'C' ? 'cornelius' : this.landId === 'Z' ? 'zack' : 'alo';
-    if (opts.save) this.questC.sync();
+    if (opts.save) { this.questC.sync(); this.questZ.sync(); }
+    this.updateFactoryLock();
     this.resize();
     window.addEventListener('resize', () => this.resize());
     this.syncVisuals();
@@ -347,6 +374,7 @@ export class Game {
     this.land.setGateOpen(this.gateOpen);
     // the east gate of the Land of C opens when the letter C is won (and the Land of Z is open to players)
     this.gateCOpen = this.landZEnabled && this.questC.completed;
+    this.updateFactoryLock();
     this.landC.setEastGateOpen(this.gateCOpen);
   }
 
@@ -418,6 +446,7 @@ export class Game {
       coins: this.coins, parts: { ...this.parts }, gear: [...this.gear],
       quest: { ...this.quest.state }, questCompleted: this.quest.completed,
       questC: { ...this.questC.state }, questCCompleted: this.questC.completed,
+      questZ: { ...this.questZ.state, factories: [...this.questZ.state.factories] }, questZCompleted: this.questZ.completed,
       hero: { x: h.x, z: h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
@@ -450,6 +479,8 @@ export class Game {
     this.quest.completed = s.questCompleted;
     Object.assign(this.questC.state, s.questC);
     this.questC.completed = s.questCCompleted;
+    if (s.questZ) Object.assign(this.questZ.state, s.questZ);
+    this.questZ.completed = !!s.questZCompleted;
     if (s.quest.step === 5 && !s.quest.trexDead) { this.spawnTrex(); }
     this.land.setFireLit(s.quest.fireLit);
     this.hero.teleport(s.hero.x, s.hero.z);
@@ -468,7 +499,7 @@ export class Game {
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
     const d = npc.dialogueFor(npc.land === 'Z' ? this.questStepZ : npc.land === 'C' ? this.questStepC : this.questStep);
-    let lines = this.quest.dialogue(npc.id) ?? this.questC.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
+    let lines = this.quest.dialogue(npc.id) ?? this.questC.dialogue(npc.id) ?? this.questZ.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
     if (npc.id === this.introGiver && this.introPending) {
       this.introPending = false;
       lines = [npc.id === 'cornelius' ? 'Wake up, little letter! You fell asleep in the forum.' : npc.id === 'zack' ? 'Wake up, little letter! You fell asleep on the plaza.' : 'Wake up, little letter! You fell asleep by the campfire.', ...lines];
@@ -519,11 +550,14 @@ export class Game {
   pressFactoryButton(i: number) {
     const g = this.guardOf(i);
     const r = this.factories.press(i, !g || g.dead);
-    if (r === 'ok') { this.applyFactory(i); this.hud.toast(`Factory ${i + 1} rebooted! The robots there calm down.`); this.sfx('quest'); this.events.emit('factoryRebooted', { i, count: this.factories.count }); this.saveGame(); }
+    if (r === 'ok') { this.applyFactory(i); this.hud.toast(`Factory ${i + 1} rebooted! The robots there calm down.`); this.sfx('quest'); this.questZ.onFactoryRebooted(this.factories.rebooted); this.events.emit('factoryRebooted', { i, count: this.factories.count }); this.saveGame(); }
     else if (r === 'guard') { this.hud.toast('The guard robot is in the way! Beat it first.'); this.sfx('nope'); }
     else if (r === 'done') { this.hud.toast(`Factory ${i + 1} is already running smoothly.`); this.sfx('click'); }
-    else { this.hud.toast('The button does nothing yet. Talk to Mayor Zed first.'); this.sfx('nope'); }
+    else { this.hud.toast(this.questZ.step >= 4 ? 'The factory is already rebooted.' : 'The button does nothing yet. Talk to Mayor Zed first.'); this.sfx('nope'); }
   }
+  /** The red buttons work only while the quest is at its factory step. */
+  private updateFactoryLock() { this.factories.unlocked = this.questZ.buttonsWork; }
+  private applyAllFactories() { this.factories.rebooted.forEach((done, i) => { if (done) this.applyFactory(i); }); }
   /** Shows a rebooted factory: green button, no more smoke, and its guard robot stays away. */
   private applyFactory(i: number) {
     this.landZ.setFactoryRebooted(i, true);
@@ -774,6 +808,10 @@ export class Game {
   private stepQuestWorld(dt: number) {
     const q = this.quest.state;
     const h = this.hero;
+    if (this.landId === 'Z' && this.questZ.step <= 4 && !this.questZ.state.hasKey && Math.hypot(h.x - PLACES_Z.keycard.x, h.z - PLACES_Z.keycard.z) <= KEY_RADIUS) {
+      if (this.questZ.canTakeKey()) { this.effects.confetti(PLACES_Z.keycard.x, 2, PLACES_Z.keycard.z); this.sfx('spark'); this.questZ.onKeyTaken(); }
+      else if (this.time - this.keyHintAt > 6 && this.questZ.step >= 1) { this.keyHintAt = this.time; this.hud.toast(this.questZ.step === 3 && this.questZ.rebooted >= 3 ? 'Tell Zack the factories are rebooted first!' : 'The Control Room is locked. Reboot the three factories first!'); }
+    }
     if (this.landId === 'C' && this.questC.step === 3 && !this.questC.state.hasHelmet && Math.hypot(h.x - PLACES_C.helmet.x, h.z - PLACES_C.helmet.z) <= HELMET_RADIUS) {
       if (this.questC.canTakeHelmet()) { this.effects.confetti(PLACES_C.helmet.x, 2, PLACES_C.helmet.z); this.sfx('spark'); this.questC.onHelmetTaken(); }
       else if (this.time - this.helmetHintAt > 6) { this.helmetHintAt = this.time; this.hud.toast('The bandits are guarding it. Beat them first!'); }
@@ -918,11 +956,14 @@ export class Game {
     this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
-    const obj = hereLand === 'Z' ? { title: 'Land of Z', text: 'Look around the city. The adventure is coming soon!', target: null } : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
+    const obj = hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     this.marker.setTarget(obj.target);
     this.marker.update(this.time, h.x, h.z);
     this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null, this.introGiver === 'cornelius' ? "Cornelius' lesson" : this.introGiver === 'zack' ? "Zack's lesson" : "Alo's lesson");
+    this.keycardMesh.visible = this.questZ.step === 4 && !this.questZ.state.hasKey;
+    this.keycardMesh.rotation.y = this.time * 1.5;
+    this.keycardMesh.position.y = heightAt(PLACES_Z.keycard.x, PLACES_Z.keycard.z) + 1.6 + Math.sin(this.time * 3) * 0.2;
     this.helmetMesh.visible = this.questC.step === 3 && !this.questC.state.hasHelmet;
     this.helmetMesh.rotation.y = this.time * 1.5;
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
@@ -1048,6 +1089,9 @@ export class Game {
       gear: [...this.gear],
       armor: this.hero.armor,
       questStepC: this.questStepC,
+      questStepZ: this.questStepZ,
+      questZ: { ...this.questZ.state, completed: this.questZ.completed, objective: this.questZ.objective().text, controlRoomOpen: this.questZ.controlRoomOpen },
+      keycardVisible: this.keycardMesh.visible,
       helmetVisible: this.helmetMesh.visible,
       introGiver: this.introGiver,
       questC: { ...this.questC.state, completed: this.questC.completed, objective: this.questC.objective().text },

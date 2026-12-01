@@ -32,7 +32,7 @@ test('the Land of Z exists: places with names, flat ground, its own fog; and a p
     await expect(page.locator('#zone')).not.toHaveText('');
     if (spot === 'z_hall' || spot === 'z_tower') await page.screenshot({ path: `test-results/z1-${spot}.png` });
   }
-  await expect(page.locator('#quest-text')).toContainText('city');
+  await expect(page.locator('#quest-text')).toContainText('Mayor Zed');
   await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('village'); l.advance(0.3); });
   const a = await st(page);
   expect(a.land).toBe('A'); expect(a.zone).toBe('village');

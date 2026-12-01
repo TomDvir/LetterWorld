@@ -1,4 +1,4 @@
-import { ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, FACTORIES, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
+import { ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
 import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
@@ -76,6 +76,18 @@ export const PLACES_C = {
   /** The stolen gladiator helmet lies on a stand in the bandit camp. */
   helmet: { x: BANDIT_CAMP.x + 2, z: BANDIT_CAMP.z - 3 },
   arena: { x: COLOSSEUM.x, z: COLOSSEUM.z + 60 },
+};
+
+/** Where the story of the Land of Z happens. */
+export const PLACES_Z = {
+  zed: { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z - 6 },
+  zack: { x: LAND_Z_CENTER.x - 34.5, z: LAND_Z_CENTER.z + 25.5 },
+  /** Runaway robots roam the streets here. */
+  streets: { x: LAND_Z_CENTER.x + 108, z: LAND_Z_CENTER.z - 36 },
+  /** The Master Key card floats in front of the Control Room door. */
+  keycard: { x: CONTROL_ROOM.x, z: CONTROL_ROOM.z + 9.5 },
+  /** Where the Mega Robot stands. */
+  tower: { x: TOWER.x, z: TOWER.z + 28 },
 };
 
 /** Test-friendly names for teleporting. */

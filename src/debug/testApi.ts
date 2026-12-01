@@ -33,6 +33,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     soundCount: (n: string) => game.sounds.count(n as any),
     openPause: () => game.openPause(),
     setQuestStepC: (n: number) => { game.questStepC = n; },
+    setQuestStepZ: (n: number) => { game.questStepZ = n; },
     setArenaEnabled: (b: boolean) => { game.arena.enabled = b; },
     resetArena: () => game.arena.reset(),
     spawnChampion: () => { game.spawnChampion(); },

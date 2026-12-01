@@ -83,7 +83,7 @@ test('the factory reset buttons: the guard must be beaten first; a rebooted fact
   const errors = watch(page);
   await page.goto('/?z=1&start=A');                       // with the real robots
   await ready(page);
-  await page.evaluate(() => { const l = (window as any).__lw; l.standNearButton(0); l.advance(0.3); });
+  await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStepZ(3); l.standNearButton(0); l.advance(0.3); });
   await expect(page.locator('#prompt')).toContainText('reset button');
   await page.keyboard.press('KeyE');
   await expect(page.locator('#toast')).toContainText('guard robot');
@@ -92,7 +92,7 @@ test('the factory reset buttons: the guard must be beaten first; a rebooted fact
   await page.waitForTimeout(250);
   await page.screenshot({ path: 'test-results/z4-button.png' });
   await page.keyboard.press('KeyE');
-  await expect(page.locator('#toast')).toContainText('Factory 1 rebooted');
+  await expect(page.locator('#toast')).toContainText('Factories rebooted 1/3');
   let s = await st(page);
   expect(s.factories.rebooted).toEqual([true, false, false]);
   await page.keyboard.press('KeyE'); await expect(page.locator('#toast')).toContainText('already');

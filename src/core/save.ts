@@ -1,3 +1,4 @@
+import type { RobotState } from '../quests/robotQuest';
 import type { QuestState } from '../quests/questEngine';
 import type { GladiatorState } from '../quests/gladiatorQuest';
 
@@ -23,6 +24,9 @@ export interface SaveData {
   /** The quest of the Land of C. Old saves have none: not started. */
   questC: GladiatorState;
   questCCompleted: boolean;
+  /** The quest of the Land of Z. Old saves have none: not started. */
+  questZ?: RobotState;
+  questZCompleted?: boolean;
   hero: { x: number; z: number; hp: number };
   aba: { x: number; z: number };
   defeated: { i: number; respawnIn: number }[];
@@ -43,6 +47,12 @@ function parseQuestC(q: any): GladiatorState {
   if (!q || typeof q !== 'object' || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.wolves) || !isNum(q.bandits)) return none;
   for (const k of ['hasHelmet', 'gamesWon', 'championDead']) if (typeof q[k] !== 'boolean') return none;
   return { step: q.step, wolves: Math.min(3, Math.max(0, Math.floor(q.wolves))), bandits: Math.min(3, Math.max(0, Math.floor(q.bandits))), hasHelmet: q.hasHelmet, gamesWon: q.gamesWon, championDead: q.championDead };
+}
+
+function parseQuestZ(q: any): RobotState {
+  const none: RobotState = { step: 0, robots: 0, factories: [false, false, false], hasKey: false, megaDead: false };
+  if (!q || typeof q !== 'object' || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.robots)) return none;
+  return { step: q.step, robots: Math.min(3, Math.max(0, Math.floor(q.robots))), factories: [0, 1, 2].map((i) => Array.isArray(q.factories) && q.factories[i] === true), hasKey: q.hasKey === true, megaDead: q.megaDead === true };
 }
 
 /** Reads and checks save text. Returns null for anything that is not a valid version 1 save (never throws). */
@@ -72,7 +82,7 @@ export function parseSave(text: string | null): SaveData | null {
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,
-    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted,
+    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted,
     hero: { x: d.hero.x, z: d.hero.z, hp: d.hero.hp },
     aba: isNum(d.aba?.x) && isNum(d.aba?.z) ? { x: d.aba.x, z: d.aba.z } : { x: -45, z: 146 },
     defeated, tutorialDone: !!d.tutorialDone, muted: !!d.muted, playTime: isNum(d.playTime) ? d.playTime : 0, defeats: isNum(d.defeats) ? d.defeats : 0,

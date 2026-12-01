@@ -192,8 +192,8 @@ None yet.
 - The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
 - NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.
 
-## Land of Z (Z1 to Z4 done; Z5 next)
-- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z5 (the quest Robot rebellion). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
+## Land of Z (Z1 to Z5 done; Z6 next)
+- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z6 (polish, checklist, README, going live). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
 
 ## Built in Z1 (three lands)
 - The Land of Z has its own ground (flat city, hills and mountain wall outside it), places (`CITY_HALL`, `TOWER`, `TOWER_PLAZA`, `FACTORIES`, `CONTROL_ROOM`, `PARK`, `STATION` in `terrain.ts`), zones and safe zone (city hall, radius 75), a light-blue sky and fog, and teleports `z_hall`, `z_tower`, `z_factory1-3`, `z_park`, `z_station`, `z_gate`, `c_gate_east`. Ground and the modern gate are in `src/gfx/landZ.ts`. The city buildings come in Z2.
@@ -229,3 +229,12 @@ None yet.
 - Test API: `spawnMega`, `hurtMega`, `pressButton(i)`, `standNearButton(i)`; state has `factories`, `mega`, `sparks`.
 - Tests: `tests/unit/robots.test.ts` (numbers, behaviour, sparks, Mega Robot, taser, minigun, factories, save, spawns), `tests/e2e/lands-z-combat.spec.ts` (each robot, drone sparks and pistol, taser and minigun, buttons and saving, a bot that beats the Mega Robot with the pistol in about 19 s of game time without being hit, pictures `screenshots/z4-*.png`, draw calls). Totals: 199 unit, 92 browser, all passing.
 - Known: the Mega Robot is slower than the hero, so a careful player with the pistol wins without a scratch (same as Crassus). To make it harder later: give it a faster slam or a longer-range attack. Moving cars do not block the hero. Not done: the quest (Z5), checklist and going live (Z6).
+
+## Built in Z5 (the quest "Robot rebellion")
+- Rules: `src/quests/robotQuest.ts` (pure, tested in `tests/unit/robotquest.test.ts`). Steps: 0 not started, 1 to 5, 6 finished. (1) hear all of Mayor Zed's intro (Esc does not count) then (2) beat 3 small robots (counted only in step 2), tell Zed: 20 coins; (3) reboot the three factories (the red buttons work only in step 3; beat the guard first), then tell Zack: 30 coins; the Control Room door turns green when the third factory runs; (4) take the Master Key card floating in front of the Control Room (walk into it; before the factories are done it says the room is locked, and it must be after Zack is told): 40 coins; (5) the Mega Robot wakes up on the Tower Plaza when step 5 starts; after it falls the city cheers, then Mayor Zed says everything and gives the letter Z and 100 coins (green-blue big Z celebration). Rewards are paid once. Totals: 20 + 30 + 40 + 100 = 190 and the letter Z.
+- In the game: `Game.questZ`, `Game.questStepZ` (getter/setter, `jumpTo`), `Game.keycardMesh`, `PLACES_Z` in `zones.ts` (Zed, Zack, streets, key card, tower). Quest log and marker show the Robot rebellion quest while the hero is in the Land of Z. `Factories.unlocked` follows the quest (only step 3).
+- Saves: `questZ` and `questZCompleted` (old saves: not started). Loading re-creates the door state and the Mega Robot in step 5.
+- Lesson: Zack's lesson (already from Z3) works with this quest.
+- Test API / state: `setQuestStepZ(n)`, state has `questStepZ`, `questZ {...state, completed, objective, controlRoomOpen}`, `keycardVisible`.
+- Tests: `tests/e2e/lands-z-quest.spec.ts` (the whole quest with real talking, out-of-order things, Esc, the locked Control Room, saving at every step) and the Z4 tests set quest step 3 before using buttons. Pictures `screenshots/z5-*.png`. Totals: 209 unit, 95 browser, all passing.
+- Not done: Z6 (checklist for the Land of Z, README, a final look at fight difficulty, turning the Land of Z on for everyone and the docs build).
