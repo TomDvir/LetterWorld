@@ -193,11 +193,11 @@
   "name": "Mega Robot",
   "hp": 450,
   "damage": 14,
-  "speed": 4.5,
+  "speed": 5.2,
   "aggro": 50,
   "reach": 3.4,
   "windup": 1.1,
-  "cooldown": 3.0,
+  "cooldown": 2.4,
   "coins": [
    0,
    0

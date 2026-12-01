@@ -9,10 +9,11 @@ export type LandId = 'A' | 'C' | 'Z';
 export const LAND_C_LIVE = true;
 
 /**
- * Is the Land of Z open to players? Not yet: while it is being built the normal game shows only the Land of A and the
- * Land of C. Put `?z=1` in a link to switch it on for testing (`?lands=0` switches every new land off). Stage Z6 sets this to true.
+ * Is the Land of Z open to players? Yes: since stage Z6 the east gate of the Land of C opens after the letter C is won,
+ * and choosing Z on the start screen begins in the Land of Z. `?lands=0` in a link switches every new land off (for tests),
+ * `?z=1` forces the Land of Z on.
  */
-export const LAND_Z_LIVE = false;
+export const LAND_Z_LIVE = true;
 
 export const LAND_C_CENTER = { x: 1500, z: 0 };
 export const LAND_Z_CENTER = { x: 3000, z: 0 };

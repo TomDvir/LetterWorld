@@ -4,7 +4,8 @@ A 3D open-world adventure for ages 9+, where everyone is a letter. Each land bel
 
 **Two lands so far, built entirely by AI agents:**
 - **The Land of A**: a caveman valley, 10,000 BC, with a tribe, dinosaurs, a volcano and a T-Rex.
-- **The Land of C**: a sunny Roman town with a forum, a Colosseum, an aqueduct, a bandit camp and wolf hills. The time moves on from land to land: A is the oldest, Z will be the newest.
+- **The Land of Z**: a bright modern city with skyscrapers, streets and cars, City Hall, a park, a train station, three robot factories and a giant Central Tower. The robots have gone wild: the quest is "Robot rebellion". Weapons: pistol, taser, minigun and a vest from Zara's Z-Mart.
+- **The Land of C**: a sunny Roman town with a forum, a Colosseum, an aqueduct, a bandit camp and wolf hills. The time moves on from land to land: A is the oldest, Z is the newest.
 
 ## Play it
 
@@ -30,11 +31,13 @@ Nothing to install. The game saves by itself in your browser (press Continue on 
 
 ### What to do
 
-1. Pick A, C or Z as your first letter. It is your belly and gives you its power. A and Z begin in the Land of A, C begins in the Land of C.
-2. Alo (in the Land of A) or Cornelius (in the Land of C) wakes you up and teaches you the basics.
+1. Pick A, C or Z as your first letter. It is your belly and gives you its power. A begins in the Land of A, C in the Land of C, Z in the Land of Z.
+2. Alo (in the Land of A), Cornelius (in the Land of C) or Zack (in the Land of Z) wakes you up and teaches you the basics.
 3. **Land of A, "Hunt and fire":** talk to Chief Arok. Hunt boars, rescue Aba from the sabre-tooth cats, fetch the Spark from Fire Mountain, beat the T-Rex, light the campfire and win the letter **A**.
 4. **The gate:** the sealed stone gate at the east edge of the Land of A opens when you have won the letter A. Walk through it to the Land of C (the gate in the Land of C leads back).
 5. **Land of C, "Gladiator games":** talk to Caesar Cato. Beat 3 wolves, beat the bandits and take back the gladiator helmet, win three rounds in the Colosseum, beat Champion Crassus, and win the letter **C**.
+6. **The second gate:** the east gate of the Land of C opens when you have won the letter C. The gate in the Land of Z leads back.
+7. **Land of Z, "Robot rebellion":** talk to Mayor Zed. Beat 3 runaway robots, reboot the three factories (beat the guard robot, press E at the red button), tell Zack, take the Master Key card from the Control Room, beat the Mega Robot on the Tower Plaza, and win the letter **Z**.
 6. Spend Lettercoin at Anka's shop (stone-age things) or Cassia's market (gladius, pilum, bow and the big Roman shield). Sell animal parts and wolf pelts.
 
 ## Turn on GitHub Pages (once)
@@ -65,7 +68,7 @@ npm run build     # checks the code and builds the game into docs/
 npm run e2e       # browser tests (build first; uses Chromium)
 ```
 
-Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the Land of C), `/?empty=1` (no animals), `/?lands=0` (switch the Land of C off), `/?debug=letters` (the letter sheet).
+Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the Land of C), `/?empty=1` (no animals), `/?lands=0` (switch the Land of C and the Land of Z off), `/?start=A&land=z` (start in the Land of Z), `/?debug=letters` (the letter sheet).
 
 ## Where things are
 
@@ -73,6 +76,7 @@ Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the
 |---|---|
 | `BUILD_SPEC.md` | The plan every agent follows: rules, numbers, tasks |
 | `LAND_C_SPEC.md` | The build plan of the Land of C (stages C1 to C6, all done) |
+| `LAND_Z_SPEC.md` | The build plan of the Land of Z (stages Z1 to Z6, all done) |
 | `DECISIONS.md` | The owner's decisions (they win over everything) |
 | `PROGRESS.md` | What is done, what to know, rough spots |
 | `CHECKLIST.md` | The finished-version checklist and which test proves each item |

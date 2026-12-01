@@ -31,7 +31,7 @@ export const CHAMPION_MOVES: BossMoves = {
 
 /** The Mega Robot: a fist slam (the normal attack), a stomp wave you jump over, and two small robots at half health. */
 export const MEGA_MOVES: BossMoves = {
-  stompRadius: 7, stompWindup: 1.4, stompDamage: 8, stompStun: 1, stompCooldown: 10,
+  stompRadius: 7, stompWindup: 1.4, stompDamage: 8, stompStun: 1, stompCooldown: 8,
   callTime: 1.2, callType: 'smallrobot', callOffsets: [[-6, -3], [-6, 3]], callText: 'REINFORCEMENTS!', leash: 24, firstStompIn: 8,
 };
 

@@ -79,9 +79,9 @@ test('the east gate of the Land of C: sealed until the letter C is won, then it 
   expect(errors).toEqual([]);
 });
 
-test('with the Land of Z switched off (the normal game for now) the east gate stays sealed even after winning C', async ({ page }) => {
+test('with the new lands switched off (?lands=0) the east gate stays sealed even after winning C', async ({ page }) => {
   const errors = watch(page);
-  await page.goto('/?empty=1&start=A');
+  await page.goto('/?lands=0&empty=1&start=A');
   await ready(page);
   const s = await page.evaluate(() => {
     const l = (window as any).__lw;
@@ -104,7 +104,7 @@ test('starting in the Land of Z (choosing Z): wakes up in the city hall plaza; o
   let s = await st(page);
   expect(s.land).toBe('Z'); expect(s.zone).toBe('z_hall'); expect(s.visual.belly).toBe('Z'); expect(s.equipment.owned).toEqual([]);
   expect(Math.hypot(s.hero.x - 3000, s.hero.z - 9)).toBeLessThan(2);
-  await page.goto('/?empty=1&start=Z&land=z');                         // not open: starts in the Land of A
+  await page.goto('/?lands=0&empty=1&start=Z&land=z');                 // switched off: starts in the Land of A
   await ready(page);
   await page.evaluate(() => (window as any).__lw.advance(0.3));
   expect((await st(page)).land).toBe('A');
@@ -119,7 +119,7 @@ test('in the Land of Z: defeat wakes you at city hall; saving and Continue bring
   let s = await st(page);
   expect(s.land).toBe('Z'); expect(s.zone).toBe('z_hall'); expect(s.hero.hp).toBe(100); expect(s.coins).toBe(45);
   await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('z_park'); l.advance(0.2); l.save(); });
-  await page.goto('/');                                                 // a plain link: the Land of Z is not open, but a save inside it loads
+  await page.goto('/');                                                 // a plain link: the Land of Z is open, a save inside it loads
   await page.click('#continue'); await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'z_park');
   s = await st(page);
@@ -130,7 +130,7 @@ test('in the Land of Z: defeat wakes you at city hall; saving and Continue bring
   await page.goto('/?z=1');
   await page.click('#new-game');
   await expect(page.locator('[data-pick="Z"]')).toContainText('modern Land of Z');
-  await page.goto('/');
+  await page.goto('/?lands=0');
   await page.click('#new-game');
   await expect(page.locator('[data-pick="Z"]')).toContainText('Land of A');
   expect(errors).toEqual([]);

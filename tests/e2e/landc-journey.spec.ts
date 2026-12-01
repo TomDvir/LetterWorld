@@ -26,7 +26,7 @@ test('the real journey with a plain link: new game in the Land of A, win the let
   // the start screen says where each letter begins
   await expect(page.locator('[data-pick="A"]')).toContainText('caveman Land of A');
   await expect(page.locator('[data-pick="C"]')).toContainText('Roman Land of C');
-  await expect(page.locator('[data-pick="Z"]')).toContainText('Land of A');
+  await expect(page.locator('[data-pick="Z"]')).toContainText('modern Land of Z');
   await page.click('[data-pick="A"]');
   await ready(page);
   let s = await st(page);

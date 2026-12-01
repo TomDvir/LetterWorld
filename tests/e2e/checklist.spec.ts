@@ -24,8 +24,8 @@ test('item 1 and 2: loads with no errors; A and Z start in the Land of A and C i
     await page.click('#new-game');
     await page.click(`[data-pick="${letter}"]`);
     await ready(page);
-    // A and Z begin in the caveman village, C begins in the Roman forum
-    await page.waitForFunction((z) => (window as any).__lw.state().zone === z, letter === 'C' ? 'c_forum' : 'village');
+    // A begins in the caveman village, C in the Roman forum, Z on the plaza of the modern city
+    await page.waitForFunction((z) => (window as any).__lw.state().zone === z, letter === 'C' ? 'c_forum' : letter === 'Z' ? 'z_hall' : 'village');
     const s = await st(page);
     expect(s.visual.belly, letter).toBe(letter);
     expect(s.equipment.owned, letter).toEqual([]);

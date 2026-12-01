@@ -54,3 +54,27 @@ Every automatic item is proved by a browser or unit test. The Land of C is open 
 | C13 | The whole journey with a plain link: new game, win A, gate, Land of C, back | `landc-journey.spec.ts` |
 
 Still needs a human: play the Land of C. Is the quest clear? Are the fights fair (the numbers started gentle)? Is the Colosseum fun? Do the funny lines make you smile? How does it run on the Mac?
+
+
+# Land of Z checklist
+
+Every automatic item is proved by a browser or unit test. The Land of Z is open for everybody (`LAND_Z_LIVE = true`). `?lands=0` in a link switches the new lands off (the Land of C and the Land of Z).
+
+| # | Item | Proved by |
+|---|---|---|
+| Z1 | The start screen says where each letter begins: A in the caveman village, C in the Roman forum, Z on City Hall Plaza (with `?lands=0`, C and Z begin in the Land of A) | `checklist.spec.ts`, `lands-z.spec.ts`, `landc-journey.spec.ts` |
+| Z2 | The east gate of the Land of C is sealed until the letter C is won, then opens; the gate in the Land of Z leads back; no bouncing; with `?lands=0` it stays sealed | `lands-z.spec.ts`, `lands-z-journey.spec.ts` |
+| Z3 | Old saves (no Land of Z quest, no factories) still load; a save made in the Land of Z brings you back there | `lands-z.spec.ts`, `lands-z-quest.spec.ts`, `save-audio.test.ts`, `robotquest.test.ts` |
+| Z4 | The city has skyscrapers, City Hall, fountain, shops, a tower, three factories, a park, a station and cars; streets are free, buildings are solid; light to draw | `lands-z-scenery.spec.ts`, `lands.test.ts` |
+| Z5 | Ten people, all the letter Z with names starting with Z, funny talk, lines for every step of the quest; all can be reached | `people-z.test.ts`, `lands-z-people.spec.ts` |
+| Z6 | Zara sells pistol 80, taser 100, minigun 200 and the modern vest 150; buys circuit chips, drone rotors and robot gears; the vest takes 30% off and stacks with the Roman shield | `people-z.test.ts`, `lands-z-people.spec.ts` |
+| Z7 | Small robots, drones (slow sparks that can be dodged), guard robots hurt and can be beaten; no robot attacks on City Hall Plaza | `robots.test.ts`, `lands-z-combat.spec.ts` |
+| Z8 | The taser stuns (with a rest, no stun-lock); the minigun fires while the button is held | `robots.test.ts`, `lands-z-combat.spec.ts` |
+| Z9 | The factory buttons: the guard must be beaten first; a rebooted factory stays rebooted, also after saving | `robots.test.ts`, `lands-z-combat.spec.ts`, `lands-z-quest.spec.ts` |
+| Z10 | The Mega Robot can be beaten for real (a bot with the pistol, no damage shortcuts) | `lands-z-combat.spec.ts`, `robots.test.ts` |
+| Z11 | The whole Robot rebellion quest in order, rewards 20 + 30 + 40 + 100 once, the letter Z is won and can be worn; out-of-order things do not count; the Control Room stays locked until the factories are done; saved at every step | `lands-z-quest.spec.ts`, `robotquest.test.ts` |
+| Z12 | A new game in the Land of Z starts with Zack's lesson | `lands-z-people.spec.ts` |
+| Z13 | Land of Z scenes stay under 300 draw calls and 250,000 triangles | `lands-z-scenery.spec.ts`, `lands-z-combat.spec.ts` |
+| Z14 | The whole journey with a plain link: new game, gate to C, gate to Z, back | `lands-z-journey.spec.ts` |
+
+Still needs a human: play the Land of Z. Is the quest clear? Are the fights fair (the Mega Robot is slower than you, so a careful player with a pistol wins without a scratch)? Are the robots funny? Do the cars driving through you bother you? How does it run on the Mac (the city has many buildings)?

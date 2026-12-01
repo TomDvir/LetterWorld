@@ -64,7 +64,7 @@ Pistol (damage 12, range 35, swing 0.4 s, fast shot): 80. Taser (damage 8, reach
 - [x] Z3 People, dialogue, shop
 - [x] Z4 Enemies and mechanics
 - [x] Z5 Quest
-- [ ] Z6 Polish and going live
+- [x] Z6 Polish and going live
 
 ## Questions for the owner
 None yet.

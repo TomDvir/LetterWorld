@@ -29,8 +29,8 @@ describe('the robots of the Land of Z: numbers from the plan', () => {
     expect(enemyData.guardrobot).toMatchObject({ hp: 110, damage: 14, speed: 3.5, aggro: 12, windup: 1, part: 'robot_gear' });
   });
   it('Mega Robot 450 HP, 14 damage slam after 1.1 s, stomp wave 8 damage within 7 m, calls small robots', () => {
-    expect(enemyData.megarobot).toMatchObject({ hp: 450, damage: 14, windup: 1.1, speed: 4.5 });
-    expect(MEGA_MOVES).toMatchObject({ stompRadius: 7, stompDamage: 8, stompStun: 1, stompWindup: 1.4, stompCooldown: 10, callType: 'smallrobot' });
+    expect(enemyData.megarobot).toMatchObject({ hp: 450, damage: 14, windup: 1.1, speed: 5.2 });
+    expect(MEGA_MOVES).toMatchObject({ stompRadius: 7, stompDamage: 8, stompStun: 1, stompWindup: 1.4, stompCooldown: 8, callType: 'smallrobot' });
     expect(MEGA_MOVES.callOffsets.length).toBe(2);
   });
 });

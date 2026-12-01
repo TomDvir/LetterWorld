@@ -191,10 +191,10 @@ describe('the Land of Z (modern city) and the third gate', () => {
     expect(Math.abs(heightAt(GATE_C_EAST.x, GATE_C_EAST.z)) + Math.abs(heightAt(ARRIVAL.C_FROM_Z.x, ARRIVAL.C_FROM_Z.z))).toBeLessThan(0.02);
     expect(ARRIVAL.A.x).toBe(226);                                                              // the first two gates did not change
   });
-  it('each land has its own sky, and the Land of Z is switched off until it is finished', () => {
+  it('each land has its own sky, and the Land of Z is open', () => {
     expect(new Set([LAND_LOOK.A.fogColor, LAND_LOOK.C.fogColor, LAND_LOOK.Z.fogColor]).size).toBe(3);
     expect(LAND_LOOK.Z.name).toBe('Land of Z');
-    expect(LAND_Z_LIVE).toBe(false);          // stage Z6 flips this to true (and this line with it)
+    expect(LAND_Z_LIVE).toBe(true);
   });
 });
 

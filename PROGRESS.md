@@ -192,8 +192,8 @@ None yet.
 - The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
 - NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.
 
-## Land of Z (Z1 to Z5 done; Z6 next)
-- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z6 (polish, checklist, README, going live). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
+## Land of Z (all stages Z1 to Z6 done, live)
+- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: the owner plays the Land of Z (a playtest round like round 3). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
 
 ## Built in Z1 (three lands)
 - The Land of Z has its own ground (flat city, hills and mountain wall outside it), places (`CITY_HALL`, `TOWER`, `TOWER_PLAZA`, `FACTORIES`, `CONTROL_ROOM`, `PARK`, `STATION` in `terrain.ts`), zones and safe zone (city hall, radius 75), a light-blue sky and fog, and teleports `z_hall`, `z_tower`, `z_factory1-3`, `z_park`, `z_station`, `z_gate`, `c_gate_east`. Ground and the modern gate are in `src/gfx/landZ.ts`. The city buildings come in Z2.
@@ -238,3 +238,10 @@ None yet.
 - Test API / state: `setQuestStepZ(n)`, state has `questStepZ`, `questZ {...state, completed, objective, controlRoomOpen}`, `keycardVisible`.
 - Tests: `tests/e2e/lands-z-quest.spec.ts` (the whole quest with real talking, out-of-order things, Esc, the locked Control Room, saving at every step) and the Z4 tests set quest step 3 before using buttons. Pictures `screenshots/z5-*.png`. Totals: 209 unit, 95 browser, all passing.
 - Not done: Z6 (checklist for the Land of Z, README, a final look at fight difficulty, turning the Land of Z on for everyone and the docs build).
+
+## Built in Z6 (polish and going live)
+- `LAND_Z_LIVE = true` in `src/world/lands.ts`: the Land of Z is open. The east gate of the Land of C opens after the letter C, and choosing Z on the start screen begins in the Land of Z with Zack's lesson. `?lands=0` switches the Land of C and the Land of Z off (tests), `?z=1` forces the Land of Z on.
+- The Mega Robot is a bit harder (speed 5.2 instead of 4.5, slam every 2.4 s instead of 3, stomp wave every 8 s instead of 10). The test bot (perfect kiting with the pistol) still beats it in about 19 s without a scratch, so a careful human will too. Watch the owner's playtest and tune the numbers in `enemies.json` and `MEGA_MOVES` (`boss.ts`).
+- `CHECKLIST.md` has a Land of Z section (Z1 to Z14 with the tests that prove them). `README.md` describes the three lands, the second gate and the Robot rebellion. `docs/` is built from this version.
+- Tests changed for the switch: the "off" tests use `?lands=0`; the start-screen tests expect Z to begin on City Hall Plaza; `menus.spec.ts` uses `?lands=0` (so Z begins in the village with Alo). New: `tests/e2e/lands-z-journey.spec.ts` (the journey with a plain link).
+- Known rough spots in the Land of Z (for the owner's playtest): the fights may be too easy or too hard, the driving cars are not solid, the speed on the real Mac (about 90 draw calls and 150,000 triangles in the busiest view), name tags can overlap, the Mega Robot fight happens on the ground (the tower plaza) not on a rooftop, and there is no special modern music yet (the village tune is used everywhere).

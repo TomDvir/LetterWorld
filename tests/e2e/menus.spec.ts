@@ -22,7 +22,7 @@ test('title screen: New game is there, Continue is off when nothing is saved', a
 test('new game: pick a letter, wake up by the fire, Alo teaches the lesson, then Continue after a reload', async ({ page }) => {
   test.setTimeout(120000);
   const errors = watch(page);
-  await page.goto('/');
+  await page.goto('/?lands=0');                            // the new lands are switched off: every letter begins in the village with Alo
   await page.click('#new-game');
   await expect(page.locator('#letter-pick')).toBeVisible();
   for (const l of ['A', 'C', 'Z']) await expect(page.locator(`[data-pick="${l}"]`)).toBeVisible();
