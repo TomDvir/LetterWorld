@@ -62,7 +62,7 @@ Power Bull Rush (22 s): a dash of 8 m forward; everything within 2 m of the path
 - [x] B3 People, dialogue, shop
 - [x] B4 Enemies
 - [x] B5 Quest
-- [ ] B6 Polish and going live
+- [x] B6 Polish and going live
 
 ## Questions for the owner
 None yet.

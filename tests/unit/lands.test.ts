@@ -287,11 +287,11 @@ describe('the Land of B (Bronze Age) and the gate on the west edge of the Land o
     expect(TELEPORTS.b_gate).toEqual({ x: GATE_B.x - 8, z: GATE_B.z });
     expect(ARRIVAL.A.x).toBe(369); expect(ARRIVAL.C.x).toBe(1166);                          // the other gates did not change
   });
-  it('has its own sky, wakes the hero in the village, and is switched off until it is finished', () => {
+  it('has its own sky, wakes the hero in the village, and is open', () => {
     expect(new Set([LAND_LOOK.A.fogColor, LAND_LOOK.B.fogColor, LAND_LOOK.C.fogColor, LAND_LOOK.Z.fogColor]).size).toBe(4);
     expect(LAND_LOOK.B.name).toBe('Land of B');
     expect(zoneAt(LAND_WAKE.B.x, LAND_WAKE.B.z)?.id).toBe('b_moot'); expect(inSafeZone(LAND_WAKE.B.x, LAND_WAKE.B.z)).toBe(true);
-    expect(LAND_B_LIVE).toBe(false);          // stage B6 flips this to true (and this line with it)
+    expect(LAND_B_LIVE).toBe(true);
   });
 });
 

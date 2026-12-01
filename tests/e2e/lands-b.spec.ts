@@ -66,9 +66,9 @@ test('the west gate of the Land of A: sealed until the letter A is won, then it 
   expect(errors).toEqual([]);
 });
 
-test('with the new lands switched off (?lands=0) or without ?b=1 the west gate stays sealed even after winning A; starting in B only works when it is open', async ({ page }) => {
+test('with the new lands switched off (?lands=0) the west gate stays sealed even after winning A; starting in B only works when it is open', async ({ page }) => {
   const errors = watch(page);
-  for (const link of ['/?empty=1&start=A', '/?lands=0&b=1&empty=1&start=A']) {
+  for (const link of ['/?lands=0&empty=1&start=A', '/?lands=0&b=1&empty=1&start=A']) {
     await page.goto(link); await ready(page);
     const s = await page.evaluate(() => {
       const l = (window as any).__lw;
@@ -82,13 +82,13 @@ test('with the new lands switched off (?lands=0) or without ?b=1 the west gate s
   await page.evaluate(() => (window as any).__lw.advance(0.3));
   let s = await st(page);
   expect(s.land).toBe('B'); expect(s.zone).toBe('b_moot'); expect(s.visual.belly).toBe('B'); expect(s.equipment.owned).toEqual([]);
-  await page.goto('/?empty=1&start=B&land=b'); await ready(page);
+  await page.goto('/?lands=0&empty=1&start=B&land=b'); await ready(page);
   await page.evaluate(() => (window as any).__lw.advance(0.3));
   expect((await st(page)).land).toBe('A');
   expect(errors).toEqual([]);
 });
 
-test('letter B has its power Bull Rush: a dash that hurts and stuns; the start screen offers B only when the land is open', async ({ page }) => {
+test('letter B has its power Bull Rush: a dash that hurts and stuns; the start screen offers B when the land is open', async ({ page }) => {
   const errors = watch(page);
   await openB(page); await ready(page);
   const r = await page.evaluate(() => {
@@ -105,7 +105,7 @@ test('letter B has its power Bull Rush: a dash that hurts and stuns; the start s
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?b=1'); await page.click('#new-game');
   await expect(page.locator('[data-pick="B"]')).toContainText('Bull Rush');
-  await page.goto('/'); await page.click('#new-game');
+  await page.goto('/?lands=0'); await page.click('#new-game');
   await expect(page.locator('[data-pick="B"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

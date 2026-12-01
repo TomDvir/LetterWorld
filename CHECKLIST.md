@@ -78,3 +78,26 @@ Every automatic item is proved by a browser or unit test. The Land of Z is open 
 | Z14 | The whole journey with a plain link: new game, gate to C, gate to Z, back | `lands-z-journey.spec.ts` |
 
 Still needs a human: play the Land of Z. Is the quest clear? Are the fights fair (the Mega Robot is slower than you, so a careful player with a pistol wins without a scratch)? Are the robots funny? Do the cars driving through you bother you? How does it run on the Mac (the city has many buildings)?
+
+
+# Land of B checklist
+
+Every automatic item is proved by a browser or unit test. The Land of B is open for everybody (`LAND_B_LIVE = true`). `?lands=0` in a link switches the new lands off (the Land of B, the Land of C and the Land of Z).
+
+| # | Item | Proved by |
+|---|---|---|
+| B1 | The start screen offers the letter B (Bull Rush) and B begins on the Moot Circle; with `?lands=0` there is no B card and B is not a start place | `lands-b.spec.ts`, `lands-b-people.spec.ts` |
+| B2 | The west gate of the Land of A is sealed until the letter A is won, then opens and leads to the Land of B; the gate in the Land of B leads back; no bouncing; the east gate of the Land of A still leads to the Land of C | `lands-b.spec.ts`, `lands-b-journey.spec.ts` |
+| B3 | Old saves (no Land of B quest) still load; a save made in the Land of B brings you back there | `lands-b.spec.ts`, `lands-b-quest.spec.ts`, `save-audio.test.ts`, `bronzequest.test.ts` |
+| B4 | The Land of B has a Moot Circle with standing stones, huts, a chief's hall, a market, a forge, farms with wheat, a hillfort with a palisade and a dark woods; roads are free, buildings are solid; light to draw | `lands-b-scenery.spec.ts`, `lands.test.ts` |
+| B5 | Ten people, all the letter B with names starting with B, funny talk, lines for every quest step; all can be reached | `people-b.test.ts`, `lands-b-people.spec.ts` |
+| B6 | Brea sells the bronze sword 30, bronze spear 45, hunting bow 60 and the bronze shield 70; buys bear claws; the shield takes 20% off and stacks with the other armour | `people-b.test.ts`, `lands-b-people.spec.ts` |
+| B7 | Bears and thieves hurt and can be beaten with the starting club; bears drop claws; the animals and thieves stand on the ground, also on the hill | `bronze-enemies.test.ts`, `lands-b-combat.spec.ts` |
+| B8 | The Bandit King can be beaten for real (a bot with the bronze sword, no damage shortcuts) | `lands-b-combat.spec.ts`, `bronze-enemies.test.ts` |
+| B9 | The whole stolen bronze quest in order, rewards 20 + 30 + 40 + 100 once, the letter B is won and can be worn; out-of-order things do not count; the chest is guarded; saved at every step | `lands-b-quest.spec.ts`, `bronzequest.test.ts` |
+| B10 | Bull Rush dashes forward, hurts and stuns everything in the way | `lands-b.spec.ts` |
+| B11 | A new game in the Land of B starts with Brokk's lesson | `lands-b-people.spec.ts` |
+| B12 | Land of B scenes stay under 300 draw calls and 400,000 triangles | `lands-b-scenery.spec.ts`, `lands-b-combat.spec.ts` |
+| B13 | The whole journey with a plain link: new game, win A, west gate, Land of B, back | `lands-b-journey.spec.ts` |
+
+Still needs a human: play the Land of B. Is the quest clear? Are the fights fair (the Bandit King is slower than you, so a careful player wins easily)? Do the funny lines make you smile? How does it run on the Mac (the lands are bigger now and have many trees)?

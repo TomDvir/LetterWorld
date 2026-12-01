@@ -16,10 +16,11 @@ export const LAND_C_LIVE = true;
 export const LAND_Z_LIVE = true;
 
 /**
- * Is the Land of B open to players? Not yet: while it is being built the normal game shows the Land of A, the Land of C and the
- * Land of Z. Put `?b=1` in a link to switch it on for testing (`?lands=0` switches every new land off). Stage B6 sets this to true.
+ * Is the Land of B open to players? Yes: since stage B6 the west gate of the Land of A opens after the letter A is won,
+ * and choosing B on the start screen begins in the Land of B. `?lands=0` in a link switches every new land off (for tests),
+ * `?b=1` forces the Land of B on.
  */
-export const LAND_B_LIVE = false;
+export const LAND_B_LIVE = true;
 
 export const LAND_B_CENTER = { x: -1500, z: 0 };
 export const LAND_B_RADIUS = 387;       // invisible wall

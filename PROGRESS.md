@@ -297,3 +297,10 @@ None yet.
 - Test API / state: `setQuestStepB(n)`, state has `questStepB`, `questB {...state, completed, objective}`, `chestVisible`, `barsVisible`.
 - Tests: `tests/e2e/lands-b-quest.spec.ts` (the whole quest with real talking, out-of-order things, Esc, the guarded chest, saving at every step, nobody stuck at the chest and bars). Pictures `screenshots/b5-*.png`. Totals: 243 unit and the browser tests, all passing.
 - Not done: B6 (checklist, README, final difficulty look, turning the Land of B on for everyone).
+
+## Land of B (stage B6 done: polish and going live)
+- `LAND_B_LIVE = true` in `src/world/lands.ts`: the Land of B is open. The west gate of the Land of A opens when the letter A is won, and choosing B on the start screen begins in the Land of B with Brokk's lesson. `?lands=0` switches the Land of B, the Land of C and the Land of Z off, `?b=1` forces the Land of B on.
+- `CHECKLIST.md` has a Land of B section (B1 to B13 with the tests that prove them). `README.md` describes the four lands and the second gate on the west of the Land of A. `docs/` is built from this version.
+- Tests changed for the switch: the "off" tests use `?lands=0`; new `tests/e2e/lands-b-journey.spec.ts`. Totals: 243 unit, 118 browser, all passing.
+- Known rough spots in the Land of B (for the owner's playtest): the fight numbers (the Bandit King is slower than the hero, so a careful player wins easily; the bot test beats him in about 24 s with 80 HP left), the speed on the real Mac (the lands are bigger and have many trees), name tags can overlap, the village tune is used everywhere, the forge fire and camp fires do not flicker, and the thieves have no special hideout inside (just tents and a fire).
+- NEXT: the owner plays the Land of B (and the bigger lands) and gives feedback; then the next land (Pirate Isles P, Space Land S, D, E, F ...).
