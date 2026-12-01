@@ -1,5 +1,5 @@
 import { heightAt, clampToWorld } from '../world/terrain';
-import { pushOut } from '../world/colliders';
+import { freeSpot, pushOut } from '../world/colliders';
 import { inSafeZone } from '../world/zones';
 
 export const WALK_SPEED = 6;
@@ -50,7 +50,9 @@ export class HeroBody {
     return dealt;
   }
 
+  /** Move the hero to (x, z), or to the nearest free spot if that is inside something solid. */
   teleport(x: number, z: number) {
+    [x, z] = freeSpot(x, z);
     this.x = x; this.z = z; this.y = heightAt(x, z); this.vy = 0; this.grounded = true;
   }
 

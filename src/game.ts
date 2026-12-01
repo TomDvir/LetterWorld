@@ -21,7 +21,7 @@ import { NpcView } from './gfx/npcViews';
 import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
-import { addCollider } from './world/colliders';
+import { addCollider, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { Champion, MegaRobot, Trex } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
@@ -40,7 +40,7 @@ import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, PLACES_Z, SAFE_RADI
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { ARRIVAL, GATE_A, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
-import { heightAt } from './world/terrain';
+import { clampToWorld, heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
 import { Synth } from './audio/synth';
@@ -69,6 +69,8 @@ export interface GameOptions {
 export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
+/** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
+const BODY_RADIUS: Record<string, number> = { megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;
@@ -77,7 +79,7 @@ class Pickup {
 
 export class Game {
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900);
+  camera = new THREE.PerspectiveCamera(60, 1, 0.5, 900);
   input = new Input();
   rng = new Rng(2024);
   events = new Events();
@@ -522,6 +524,30 @@ export class Game {
   }
   closeShop() { this.shopUi.setOpen(false); this.endTalk(true); }
 
+  /** Nobody walks through anybody: people and driving cars push the hero out, and animals and robots are pushed out of the hero. */
+  private separateBodies() {
+    const h = this.hero;
+    let moved = false;
+    const push = (bx: number, bz: number, r: number) => {
+      let dx = h.x - bx, dz = h.z - bz, d = Math.hypot(dx, dz);
+      const min = r + 0.5;
+      if (d >= min) return;
+      if (d < 1e-3) { dx = 1; dz = 0; d = 1; }
+      h.x = bx + (dx / d) * min; h.z = bz + (dz / d) * min; moved = true;
+    };
+    for (const n of this.npcs) if (Math.abs(n.x - h.x) < 3 && Math.abs(n.z - h.z) < 3) push(n.x, n.z, 0.75);
+    if (this.landId === 'Z') for (const c of this.landZ.carCircles()) if (Math.abs(c.x - h.x) < 4 && Math.abs(c.z - h.z) < 4) push(c.x, c.z, c.r);
+    if (moved) { [h.x, h.z] = pushOut(h.x, h.z); [h.x, h.z] = clampToWorld(h.x, h.z); }
+    for (const e of this.enemies) {
+      if (e.dead || e.flyY > 1.2) continue;
+      const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz);
+      const min = (BODY_RADIUS[e.type] ?? 0.6) + 0.5;
+      if (d >= min || d > 6) continue;
+      const k = d < 1e-3 ? 0 : 1 / d;
+      e.x = h.x + (d < 1e-3 ? min : dx * k * min); e.z = h.z + (d < 1e-3 ? 0 : dz * k * min);
+    }
+  }
+
   /** The E key. */
   interact() {
     if (this.shopUi.open) return;
@@ -861,6 +887,7 @@ export class Game {
     const right = (i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0);
     this.wasGrounded = this.hero.grounded;
     this.hero.update(dt, { forward, right, jump: i.isDown('Space') }, this.rig.yaw);
+    this.separateBodies();
     if (this.wasGrounded && !this.hero.grounded && this.hero.vy > 0) this.events.emit('jumped', {});
     if (this.tutorial.active) this.tutorial.onMove(this.hero.x, this.hero.z);
     this.weapons.update(dt);

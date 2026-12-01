@@ -29,6 +29,7 @@ export class NpcView {
   root = new THREE.Group();
   private body: THREE.Group = new THREE.Group();
   private bobSeed: number;
+  private label!: THREE.Sprite;
 
   constructor(font: Font, public npc: Npc) {
     this.bobSeed = npc.x * 0.37 + npc.z * 0.11;
@@ -165,6 +166,7 @@ export class NpcView {
     this.root.add(this.body);
     const label = nameLabel(npc.name);
     label.position.y = 2.9 * S + 0.3;
+    this.label = label;
     this.root.add(label);
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.8 * S, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     shadow.position.y = 0.04;
@@ -182,6 +184,10 @@ export class NpcView {
       this.body.rotation.y += diff * 0.12;
     }
     this.body.position.y = Math.abs(Math.sin(time * 2.2 + this.bobSeed)) * 0.06;
+    // name tags show only when you are near (they used to shine through buildings from far away and overlap in crowds)
+    const fade = Math.min(1, Math.max(0, (26 - d) / 8));
+    this.label.visible = fade > 0;
+    (this.label.material as THREE.SpriteMaterial).opacity = fade;
     this.root.visible = true;
   }
 }

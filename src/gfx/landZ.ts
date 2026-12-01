@@ -44,7 +44,7 @@ function buildTerrain(): THREE.Mesh {
   return new THREE.Mesh(g, new THREE.MeshToonMaterial({ vertexColors: true }));
 }
 
-export interface LandZ { group: THREE.Group; update: (time: number) => void; counts: CityZ['counts']; setFactoryRebooted: CityZ['setFactoryRebooted']; setControlRoomOpen: CityZ['setControlRoomOpen'] }
+export interface LandZ { group: THREE.Group; update: (time: number) => void; counts: CityZ['counts']; carCircles: CityZ['carCircles']; setFactoryRebooted: CityZ['setFactoryRebooted']; setControlRoomOpen: CityZ['setControlRoomOpen'] }
 
 /** The Land of Z: the ground, the gate back to the Land of C and the whole modern city. */
 export function buildLandZ(scene: THREE.Scene): LandZ {
@@ -85,5 +85,5 @@ export function buildLandZ(scene: THREE.Scene): LandZ {
   addCollider(GATE_Z.x + 4.5, GATE_Z.z, 0.5);
 
   scene.add(group);
-  return { group, counts: city.counts, update: city.update, setFactoryRebooted: city.setFactoryRebooted, setControlRoomOpen: city.setControlRoomOpen };
+  return { group, counts: city.counts, carCircles: city.carCircles, update: city.update, setFactoryRebooted: city.setFactoryRebooted, setControlRoomOpen: city.setControlRoomOpen };
 }

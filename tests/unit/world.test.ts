@@ -117,3 +117,14 @@ describe('camera and obstacles', () => {
     clearColliders();
   });
 });
+
+describe('nobody gets stuck inside packed obstacles', () => {
+  it('pushOut finds a free spot even between many overlapping obstacles', async () => {
+    const { addCollider, clearColliders, overlaps, pushOut } = await import('../../src/world/colliders');
+    clearColliders();
+    for (let i = 0; i < 40; i++) addCollider(50 + (i % 8) * 0.9, 50 + Math.floor(i / 8) * 0.9, 1.2);   // a thick clump
+    const [x, z] = pushOut(53.2, 52, 0.5);
+    expect(overlaps(x, z, 0.5)).toBe(false);
+    clearColliders();
+  });
+});

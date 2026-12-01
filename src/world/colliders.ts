@@ -28,7 +28,8 @@ export function removeColliders(tag: string) {
 /** Push a body of radius `body` out of any obstacle it overlaps. */
 export function pushOut(x: number, z: number, body = 0.5): [number, number] {
   const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 5; pass++) {
+    let moved = false;
     for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
       const list = grid.get(key(i, j));
       if (!list) continue;
@@ -38,9 +39,32 @@ export function pushOut(x: number, z: number, body = 0.5): [number, number] {
         const min = c.r + body;
         if (d < min) {
           if (d < 1e-4) { x += min; continue; }
-          x = c.x + (dx / d) * min; z = c.z + (dz / d) * min;
+          x = c.x + (dx / d) * min; z = c.z + (dz / d) * min; moved = true;
         }
       }
+    }
+    if (!moved) return [x, z];
+  }
+  // still inside something after five tries (packed obstacles): step to the nearest free spot
+  return freeSpot(x, z, body);
+}
+
+/** Is a body of radius `body` at (x, z) touching any obstacle? */
+export function overlaps(x: number, z: number, body = 0.5): boolean {
+  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+  for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
+    for (const c of grid.get(key(i, j)) ?? []) if (Math.hypot(x - c.x, z - c.z) < c.r + body - 1e-6) return true;
+  }
+  return false;
+}
+
+/** The nearest spot (looking in growing circles) where a body of radius `body` touches nothing. */
+export function freeSpot(x: number, z: number, body = 0.5): [number, number] {
+  if (!overlaps(x, z, body)) return [x, z];
+  for (let r = 0.5; r <= 12; r += 0.5) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+      if (!overlaps(px, pz, body)) return [px, pz];
     }
   }
   return [x, z];

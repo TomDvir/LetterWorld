@@ -1,5 +1,7 @@
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
+import { TELEPORTS } from '../world/zones';
+import { overlaps } from '../world/colliders';
 
 /** window.__lw: lets automatic tests look at and steer the game. */
 export function installTestApi(game: Game, extra: Record<string, unknown> = {}) {
@@ -41,6 +43,10 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     interact: () => game.interact(),
     /** Which drawn things are in view right now, grouped by what they are (finding what costs drawing time). */
     visibleMeshes: () => { const out: Record<string, number> = {}; game.scene.traverse((o: any) => { if (o.isMesh && o.visible) { let v = true, p = o.parent; while (p) { if (!p.visible) v = false; p = p.parent; } if (v) { const k = (o.isInstancedMesh ? 'inst:' : '') + (o.material?.map ? 'tex' : o.material?.vertexColors ? 'vc' : 'plain'); out[k] = (out[k] ?? 0) + 1; } } }); return out; },
+    teleportNames: () => Object.keys(TELEPORTS),
+    /** Is the hero standing inside a tree, building or other solid thing? */
+    heroStuck: () => overlaps(game.hero.x, game.hero.z, 0.5),
+    carCircles: () => game.landZ.carCircles().map((c) => ({ ...c })),
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },
     pressButton: (i: number) => game.pressFactoryButton(i),

@@ -98,6 +98,8 @@ export function paintVertexColors(root: THREE.Object3D) {
 export interface CityZ {
   /** The skyscraper blocks, one group per 200 m square (merged separately so drawing can skip the far ones). */
   chunks: THREE.Group[];
+  /** Where the driving cars are right now (two circles each), so the hero cannot walk through them. */
+  carCircles: () => { x: number; z: number; r: number }[];
   update: (t: number) => void;
   setFactoryRebooted: (i: number, done: boolean) => void;
   setControlRoomOpen: (open: boolean) => void;
@@ -120,13 +122,13 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   for (let k = -8; k <= 8; k++) for (let a = -300; a <= 300; a += 8) {
     for (const [x, z, ry] of [[C.x + k * PITCH, C.z + a, 0], [C.x + a, C.z + k * PITCH, Math.PI / 2]] as [number, number, number][]) {
       if (Math.hypot(x - C.x, z - C.z) > 308 || inPlaza(x, z)) continue;
-      flat(0.35, 3.4, lineMat, ck(x, z), x, z, 0.06, ry);
+      flat(0.35, 3.4, lineMat, ck(x, z), x, z, 0.12, ry);
     }
   }
   const lampM = matZ(0x59616d), lampL = neon(0xfff2b0);
   for (const b of blocks) {
     const fixed = ck(b.x, b.z);   // the blocks are built in chunks, so far chunks are not drawn
-    flat(SIDEWALK, SIDEWALK, walk, fixed, b.x, b.z, 0.05);
+    flat(SIDEWALK, SIDEWALK, walk, fixed, b.x, b.z, 0.08);
     let top = b.h;
     if (b.kind === 'round') {
       const r = b.w / 2;
@@ -155,6 +157,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
     // a street lamp on the corner of the sidewalk
     const lx = b.x + SIDEWALK / 2 - 1, lz = b.z + SIDEWALK / 2 - 1;
     cyl(0.14, 0.18, 6.5, lampM, fixed, lx, 3.25, lz, 6); box(1.4, 0.3, 0.5, lampL, fixed, lx - 0.6, 6.5, lz);
+    addCollider(lx, lz, 0.35);
     lamps++; buildings++;
   }
 
@@ -216,7 +219,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
     for (const sx of [-6.8, 6.8]) { cyl(0.45, 0.55, 9, steel, ga, sx, 4.5, 0, 8); addCollider(GANTRY_X, GATE_Z.z + sx, 0.6); }
     box(15, 1.6, 0.8, steel, ga, 0, 9.4, 0);
     sign(ga, ['Welcome to the', 'Land of Z!'], 11, 3.6, 0, 9.4, -0.5, '#e8f1fa', '#1f2a3a', '#2f9bdc', Math.PI);   // faces west, toward the gate
-    for (const [cx, cz] of [[-5, -6], [-5, 6], [10, -4], [10, 4]]) { const c = at(new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.1, 8), matZ(0xff7a1a)), fixed, GATE_Z.x + 30 + cx, 0.55, GATE_Z.z + cz); c.name = 'cone'; }
+    for (const [cx, cz] of [[-5, -6], [-5, 6], [10, -4], [10, 4]]) { const c = at(new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.1, 8), matZ(0xff7a1a)), fixed, GATE_Z.x + 30 + cx, 0.55, GATE_Z.z + cz); c.name = 'cone'; addCollider(GATE_Z.x + 30 + cx, GATE_Z.z + cz, 0.5); }
   }
 
   // ---------- Central Tower and its plaza ----------
@@ -382,14 +385,16 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
       cars.push({ lane: li, dir, u: (k * 0.27 + li * 0.11) % 1 * len, speed: rng.range(6, 10), x: 0, z: 0, ry: 0 });
     }
   });
+  const movingCircles: { x: number; z: number; r: number }[] = [];
   const moveCars = (t: number) => {
+    movingCircles.length = 0;
     cars.forEach((c, idx) => {
       const lane = CAR_LANES[c.lane], len = lane.to - lane.from;
       let u = (c.u + t * c.speed) % len; if (c.dir < 0) u = len - u;
       const a = lane.from + u, off = c.dir * 1.1;
       // axis 'z' = driving along z; heading: model front is +x
-      if (lane.axis === 'z') place(idx, lane.fixed + off, a, c.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
-      else place(idx, a, lane.fixed - off, c.dir > 0 ? 0 : Math.PI);
+      if (lane.axis === 'z') { place(idx, lane.fixed + off, a, c.dir > 0 ? Math.PI / 2 : -Math.PI / 2); movingCircles.push({ x: lane.fixed + off, z: a - 1.2, r: 1.3 }, { x: lane.fixed + off, z: a + 1.2, r: 1.3 }); }
+      else { place(idx, a, lane.fixed - off, c.dir > 0 ? 0 : Math.PI); movingCircles.push({ x: a - 1.2, z: lane.fixed - off, r: 1.3 }, { x: a + 1.2, z: lane.fixed - off, r: 1.3 }); }
     });
     carBody.instanceMatrix.needsUpdate = carCabin.instanceMatrix.needsUpdate = carWheel.instanceMatrix.needsUpdate = true;
   };
@@ -441,6 +446,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
 
   return {
     chunks: [...chunkMap.values()],
+    carCircles: () => movingCircles,
     update,
     setFactoryRebooted: (i, done) => {
       factoryOn[i] = !done;
