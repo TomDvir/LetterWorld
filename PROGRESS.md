@@ -192,8 +192,8 @@ None yet.
 - The owner won the letter C. Fights were too easy, so the Land of C fights are a bit harder (numbers in `FEEDBACK.md` round 3 and `LAND_C_SPEC.md`). Speed is smooth, the quest was clear, best parts: the look, the funny talk, the shop and weapons.
 - NEXT: the owner chose the **Land of Z** (modern). Interview first (one question at a time), then a plan like `LAND_C_SPEC.md`, then build in stages.
 
-## Land of Z (Z1, Z2 done; Z3 next)
-- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z3 (people, talk, Z-Mart shop). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
+## Land of Z (Z1, Z2, Z3 done; Z4 next)
+- Interview done (decisions 45 to 51 in `DECISIONS.md`). The build plan and stages Z1 to Z6 are in `LAND_Z_SPEC.md`. NEXT: Z4 (robots, weapons mechanics, reset buttons). Note for the owner: the Mega Robot is fought on the Tower Plaza at the foot of the Central Tower, not on a rooftop (the game has one floor level).
 
 ## Built in Z1 (three lands)
 - The Land of Z has its own ground (flat city, hills and mountain wall outside it), places (`CITY_HALL`, `TOWER`, `TOWER_PLAZA`, `FACTORIES`, `CONTROL_ROOM`, `PARK`, `STATION` in `terrain.ts`), zones and safe zone (city hall, radius 75), a light-blue sky and fog, and teleports `z_hall`, `z_tower`, `z_factory1-3`, `z_park`, `z_station`, `z_gate`, `c_gate_east`. Ground and the modern gate are in `src/gfx/landZ.ts`. The city buildings come in Z2.
@@ -210,3 +210,11 @@ None yet.
 - Solid things use round colliders around the edges (buildings, City Hall, shops, tower, fountain, train, trees, parked cars). Moving cars are not solid (they are only for show, on streets away from the main street).
 - Cost: worst view 92 draw calls and about 150 000 triangles (limit 300 calls). Tests: `tests/e2e/lands-z-scenery.spec.ts` (pictures `screenshots/z2-*.png`, counts, walking), unit tests for the layout in `tests/unit/lands.test.ts`. Totals: 169 unit, 81 browser, all passing.
 - Not done: people and shop (Z3), robots and weapons (Z4), the quest (Z5), checklist and going live (Z6).
+
+## Built in Z3 (people, talk and the Z-Mart)
+- Ten people in `src/data/npcs-z.json` (all the letter Z, names start with Z): Mayor Zed (ruler, in front of City Hall), Zara (shop, at the Z-Mart), Zack (engineer, at the Robot Lab; gives the lesson), Zoe (child), and villagers Zane, Zita, Zeke (park), Zola (station), Zippy (courier), Zorba (cook). Quest lines exist for every step 0 to 6 (Zed has a different line at each step); villagers have two funny lines. `Game.questStepZ` is a placeholder that returns 0 until the quest exists (Z5).
+- Modern look in `src/gfx/npcViews.ts`: hoodie and white sneakers on everybody, plus a top hat and tie (Zed), cap and apron (Zara), yellow hard hat with lamp and wrench (Zack), backpack and bow (Zoe), chef hat (Zorba), courier cap and parcel (Zippy), headphones (the rest).
+- Z-Mart (`shop.json`, shop id `Z`): pistol 80 (12 dmg, range 35, swing 0.4, shoots like the bow), taser 100 (8 dmg, reach 2.2, swing 0.5, has `stun: 1.5` in the data but the stun is built in Z4), minigun 200 (5 dmg, range 28, swing 0.12, hold-to-fire comes in Z4), Modern vest 150 (x0.7 damage, stacks with the Roman shield: 0.525). Zara buys circuit chips 6, drone rotors 4, robot gears 5 (the sell tab shows all parts in every shop, like before). Weapon models for the three guns are in `weaponMesh.ts`; bullets are small yellow balls.
+- Zack's lesson is already switched on for a new game that starts in the Land of Z ("Zack's lesson", the tutorial skips Zack himself for "talk to someone"). The temporary rule in `main.ts` (no lesson in Z) is removed.
+- Tests: `tests/unit/people-z.test.ts` (people, dialogue steps, positions, shop prices, vest stacking, pistol shot), `tests/e2e/lands-z-people.spec.ts` (everybody reachable, talk, buy pistol and vest, lesson, pictures `screenshots/z3-*.png`). Two old unit tests now expect the three new parts and ten new people. Totals: 179 unit, 85 browser, all passing.
+- Not done: robots and weapon mechanics (Z4), quest (Z5), checklist and going live (Z6).

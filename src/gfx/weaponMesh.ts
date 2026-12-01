@@ -37,6 +37,20 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     cord.position.y = 0.5; g.add(cord);
     const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), stone()); pouch.position.y = 0.25; g.add(pouch);
     g.add(stick(0.25, 0.04));
+  } else if (id === 'pistol' || id === 'minigun' || id === 'taser') {
+    const metal = new THREE.MeshToonMaterial({ color: 0x3a4250 }), light = new THREE.MeshToonMaterial({ color: id === 'taser' ? 0xffd23a : 0x2fb4ff });
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.2), metal); grip.position.y = 0.25; g.add(grip);
+    if (id === 'pistol') {
+      const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.2), metal); barrel.position.set(0, 0.75, 0); g.add(barrel);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.22), light); stripe.position.y = 0.95; g.add(stripe);
+    } else if (id === 'taser') {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.6, 0.22), new THREE.MeshToonMaterial({ color: 0xffd23a })); body.position.y = 0.75; g.add(body);
+      for (const s of [-1, 1]) { const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 5), metal); prong.position.set(s * 0.08, 1.2, 0); g.add(prong); }
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), light); spark.position.y = 1.4; g.add(spark);
+    } else {
+      for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 8), metal); b.position.set(Math.cos(k * 2.1) * 0.1, 1.0, Math.sin(k * 2.1) * 0.1); g.add(b); }
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 10), light); drum.position.y = 0.55; g.add(drum);
+    }
   }
   return g;
 }

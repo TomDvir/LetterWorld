@@ -79,7 +79,7 @@ describe('the shop', () => {
     expect(shop.buy('club')).toBe('unknown'); // the first club is free and not sold
   });
   it('buys animal parts: tusk 3, claw 3, tooth 5, wing 2', () => {
-    expect(SELL_PRICES).toEqual({ boar_tusk: 3, raptor_claw: 3, cat_tooth: 5, dragonfly_wing: 2, wolf_pelt: 4 });
+    expect(SELL_PRICES).toEqual({ boar_tusk: 3, raptor_claw: 3, cat_tooth: 5, dragonfly_wing: 2, wolf_pelt: 4, circuit_chip: 6, drone_rotor: 4, robot_gear: 5 });
     const w = wallet(0), shop = new Shop(w);
     w.parts = { boar_tusk: 2, cat_tooth: 1 };
     expect(shop.sell('boar_tusk')).toBe('ok');
@@ -131,7 +131,7 @@ describe('people of the Land of C', () => {
     expect(npcsC.filter((n) => n.role === 'villager').map((n) => n.name).sort()).toEqual(['Cassius', 'Cato the Baker', 'Celia', 'Cleo', 'Cora', 'Cyrus']);
     for (const n of npcsC) { expect(n.land, n.name).toBe('C'); expect(n.letter, n.name).toBe('C'); }
     expect(loadNpcs().every((n) => n.land === 'A' && n.letter === 'A')).toBe(true);
-    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length);
+    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 10);   // plus the ten people of the Land of Z
   });
   it('every name starts with C (owner rule), and nobody shares an id with the Land of A', () => {
     for (const n of npcsC) expect(n.name.replace(/^Caesar /, '')[0] === 'C' && n.name[0] === 'C', n.name).toBe(true);

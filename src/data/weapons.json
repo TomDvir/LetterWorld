@@ -65,5 +65,33 @@
   "swing": 0.7,
   "kind": "ranged",
   "speed": 35
+ },
+ "pistol": {
+  "name": "Pistol",
+  "price": 80,
+  "damage": 12,
+  "range": 35,
+  "swing": 0.4,
+  "kind": "ranged",
+  "speed": 45
+ },
+ "taser": {
+  "name": "Taser",
+  "price": 100,
+  "damage": 8,
+  "reach": 2.2,
+  "swing": 0.5,
+  "kind": "melee",
+  "stun": 1.5
+ },
+ "minigun": {
+  "name": "Minigun",
+  "price": 200,
+  "damage": 5,
+  "range": 28,
+  "swing": 0.12,
+  "kind": "ranged",
+  "speed": 40,
+  "wild": 0.12
  }
 }

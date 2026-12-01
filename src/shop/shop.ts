@@ -2,7 +2,7 @@ import shopData from '../data/shop.json';
 import { weaponInfo, type Weapons, type WeaponId } from '../combat/weapons';
 
 export type BuyResult = 'ok' | 'owned' | 'poor' | 'unknown';
-export type ShopId = 'A' | 'C';
+export type ShopId = 'A' | 'C' | 'Z';
 export type SellResult = 'ok' | 'none' | 'unknown';
 
 export interface Wallet {
@@ -23,7 +23,7 @@ export const damageTakenFactor = (gear: Iterable<string>) => { let f = 1; for (c
 export const SELL_PRICES = shopData.sell as Record<string, number>;
 export const partName = (id: string) => { const s = id.replace(/_/g, ' '); return s[0].toUpperCase() + s.slice(1); };
 
-/** A shop (Anka's in the Land of A, Cassia's in the Land of C). Sells weapons and gear for Lettercoin, buys animal parts. */
+/** A shop (Anka's in the Land of A, Cassia's in the Land of C, Zara's Z-Mart in the Land of Z). Sells weapons and gear for Lettercoin, buys animal parts. */
 export class Shop {
   readonly title: string;
   readonly weapons: WeaponId[];

@@ -20,6 +20,17 @@
    "gear": [
     "shield"
    ]
+  },
+  "Z": {
+   "title": "Z-Mart",
+   "weapons": [
+    "pistol",
+    "taser",
+    "minigun"
+   ],
+   "gear": [
+    "vest"
+   ]
   }
  },
  "gear": {
@@ -28,6 +39,12 @@
    "price": 90,
    "damageTaken": 0.75,
    "text": "Always on. Every hit hurts a quarter less."
+  },
+  "vest": {
+   "name": "Modern vest",
+   "price": 150,
+   "damageTaken": 0.7,
+   "text": "Always on. Every hit hurts 30% less. Works with the Roman shield too."
   }
  },
  "sell": {
@@ -35,6 +52,9 @@
   "raptor_claw": 3,
   "cat_tooth": 5,
   "dragonfly_wing": 2,
-  "wolf_pelt": 4
+  "wolf_pelt": 4,
+  "circuit_chip": 6,
+  "drone_rotor": 4,
+  "robot_gear": 5
  }
 }

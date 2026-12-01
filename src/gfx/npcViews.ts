@@ -35,8 +35,15 @@ export class NpcView {
     const letter = buildLetter(font, npc.letter, { color: npc.color, size: 1.7 });
     letter.position.y = 1.15;
     const fur = mat(0x8a5a3b), furDark = mat(0x5e3b25), bone = mat(0xfff3d6);
-    const roman = npc.land === 'C';
-    if (!roman) {
+    const roman = npc.land === 'C', modern = npc.land === 'Z';
+    if (modern) {
+      // modern clothes: a hoodie in the person's colour, light trousers and white sneakers
+      const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.8, 12), mat(npc.role === 'ruler' ? 0x2b2f4a : npc.color));
+      hood.position.y = 0.85;
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.06), mat(0x1f2433)); pocket.position.set(0, 0.7, 0.58);
+      this.body.add(letter, hood, pocket);
+      [-1, 1].forEach((k) => { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.5), mat(0xffffff)); sh.position.set(k * 0.22, 0.08, 0.1); this.body.add(sh); });
+    } else if (!roman) {
       // fur tunic around the middle, with a ragged edge
       const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 0.55, 10), fur);
       tunic.position.y = 0.78;
@@ -66,7 +73,47 @@ export class NpcView {
       this.body.add(e, p);
     });
     const top = 2.05;
-    if (npc.role === 'chief') {
+    if (modern) {
+      const suit = mat(0x2b2f4a), glow = new THREE.MeshBasicMaterial({ color: 0x2fb4ff });
+      if (npc.role === 'ruler') {
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 12), suit); hat.position.set(-0.05, top + 0.3, 0);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 12), suit); brim.position.set(-0.05, top + 0.03, 0);
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.05), mat(0xe8453c)); tie.position.set(0, 1.15, 0.6);
+        const sash = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.5), mat(0x8a4fe0)); sash.position.set(0, 1.18, 0.0);
+        this.body.add(hat, brim, tie, sash);
+      } else if (npc.role === 'shop') {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x1e8a4c)); cap.position.set(-0.05, top - 0.08, 0);
+        const peak = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.4), mat(0x1e8a4c)); peak.position.set(-0.05, top - 0.02, 0.5);
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.06), mat(0xffffff)); apron.position.set(0, 1.0, 0.6);
+        this.body.add(cap, peak, apron);
+      } else if (npc.role === 'engineer') {
+        const hat = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xffd23a)); hat.position.set(-0.05, top - 0.05, 0);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), glow); lamp.position.set(-0.05, top + 0.2, 0.45);
+        const wrench = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 0.06), mat(0x9aa3b5)); wrench.position.set(0.85, 1.0, 0.3); wrench.rotation.z = -0.4;
+        const head = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.05, 6, 10), mat(0x9aa3b5)); head.position.set(1.05, 1.5, 0.3);
+        this.body.add(hat, lamp, wrench, head);
+      } else if (npc.role === 'child') {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.3), mat(0xffd23a)); pack.position.set(0, 1.0, -0.6);
+        const bow = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), mat(0xff5c8a)); bow.position.set(0.2, top + 0.1, 0);
+        this.body.add(pack, bow);
+      } else if (npc.id === 'zorba') {
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.5, 12), mat(0xffffff)); hat.position.set(-0.05, top + 0.3, 0);
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), mat(0xffffff)); puff.position.set(-0.05, top + 0.65, 0);
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.06), mat(0xffffff)); apron.position.set(0, 0.95, 0.6);
+        this.body.add(hat, puff, apron);
+      } else if (npc.id === 'zippy') {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe8453c)); cap.position.set(-0.05, top - 0.08, 0);
+        const peak = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.4), mat(0xe8453c)); peak.position.set(-0.05, top - 0.02, 0.5);
+        const parcel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.4), mat(0xb98a55)); parcel.position.set(0.85, 0.9, 0.3);
+        const tape = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.08, 0.42), mat(0xf5e6b8)); tape.position.set(0.85, 0.9, 0.3);
+        this.body.add(cap, peak, parcel, tape);
+      } else {
+        // everyone else: headphones
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 6, 14, Math.PI), mat(0x1f2433)); band.position.set(-0.05, top - 0.3, 0);
+        [-1, 1].forEach((k) => { const cup = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xe8453c)); cup.position.set(-0.05 + k * 0.47, top - 0.3, 0); this.body.add(cup); });
+        this.body.add(band);
+      }
+    } else if (npc.role === 'chief') {
       ['0xe8452c', '0xf5b81b', '0x2f6fed', '0x18a374', '0xe8452c'].forEach((c, i) => {
         const f = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.8, 6), mat(Number(c)));
         f.position.set((i - 2) * 0.16, top + 0.35, 0); f.rotation.z = (i - 2) * -0.25;

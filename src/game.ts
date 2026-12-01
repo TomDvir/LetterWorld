@@ -105,12 +105,15 @@ export class Game {
   private helmetHintAt = -99;
   /** Who gives the first lesson: Alo in the Land of A, Cornelius in the Land of C. */
   introGiver = 'alo';
+  /** The quest of the Land of Z is built in stage Z5; until then every person of Z says the "not started" lines. */
+  get questStepZ() { return 0; }
   get questStepC() { return this.questC.step; }
   set questStepC(n: number) { this.questC.jumpTo(n); this.refreshGate(); }
   npcViews: NpcView[] = [];
   dialogue = new DialogueBox();
   shop: Shop;
   shopC!: Shop;
+  shopZ!: Shop;
   shopUi: ShopUI;
   quest!: QuestEngine;
   marker = new QuestMarker();
@@ -191,6 +194,7 @@ export class Game {
     };
     this.shop = new Shop(this.wallet(), onShop, 'A');
     this.shopC = new Shop(this.wallet(), onShop, 'C');
+    this.shopZ = new Shop(this.wallet(), onShop, 'Z');
     this.shopUi = new ShopUI(this.shop, this.weapons, () => this.coins, () => this.parts, () => this.gear, () => this.closeShop());
     for (const n of this.npcs) {
       const v = new NpcView(font, n);
@@ -286,7 +290,7 @@ export class Game {
     this.lastStep = this.quest.step;
     this.tutorialDone = opts.save ? opts.save.tutorialDone : !opts.tutorial;
     this.introPending = !!opts.tutorial && !opts.save;
-    this.introGiver = this.landId === 'C' ? 'cornelius' : 'alo';
+    this.introGiver = this.landId === 'C' ? 'cornelius' : this.landId === 'Z' ? 'zack' : 'alo';
     if (opts.save) this.questC.sync();
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -454,17 +458,17 @@ export class Game {
 
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
-    const d = npc.dialogueFor(npc.land === 'C' ? this.questStepC : this.questStep);
+    const d = npc.dialogueFor(npc.land === 'Z' ? this.questStepZ : npc.land === 'C' ? this.questStepC : this.questStep);
     let lines = this.quest.dialogue(npc.id) ?? this.questC.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
     if (npc.id === this.introGiver && this.introPending) {
       this.introPending = false;
-      lines = [npc.id === 'cornelius' ? 'Wake up, little letter! You fell asleep in the forum.' : 'Wake up, little letter! You fell asleep by the campfire.', ...lines];
+      lines = [npc.id === 'cornelius' ? 'Wake up, little letter! You fell asleep in the forum.' : npc.id === 'zack' ? 'Wake up, little letter! You fell asleep on the plaza.' : 'Wake up, little letter! You fell asleep by the campfire.', ...lines];
     }
     this.talkingTo = npc;
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
     this.dialogue.start(npc.name, lines, choices, (id) => {
       this.dialogue.close();
-      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : this.shop); this.shopUi.setOpen(true); }
+      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : npc.id === 'zara' ? this.shopZ : this.shop); this.shopUi.setOpen(true); }
       else this.endTalk(true);
     });
     this.events.emit('talked', { id: npc.id });
@@ -655,9 +659,10 @@ export class Game {
       x: this.hero.x, z: this.hero.z, aimX, aimZ, targets: this.targets,
       spawnProjectile: (p) => {
         const held = this.weapons.held;
-        const arrow = held === 'bow' || held === 'pilum';
+        const arrow = held === 'bow' || held === 'pilum', bullet = held === 'pistol' || held === 'minigun';
         const mesh = arrow
           ? new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, held === 'pilum' ? 1.6 : 1.1, 5).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: held === 'pilum' ? 0x7a5a3a : 0xc9b48a }))
+          : bullet ? new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffe14a }))
           : new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshToonMaterial({ color: 0x9aa3b5 }));
         if (arrow) mesh.rotation.y = Math.atan2(p.dx, p.dz);
         mesh.position.set(p.x, 1.6, p.z);
@@ -857,7 +862,7 @@ export class Game {
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     this.marker.setTarget(obj.target);
     this.marker.update(this.time, h.x, h.z);
-    this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null, this.introGiver === 'cornelius' ? "Cornelius' lesson" : "Alo's lesson");
+    this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null, this.introGiver === 'cornelius' ? "Cornelius' lesson" : this.introGiver === 'zack' ? "Zack's lesson" : "Alo's lesson");
     this.helmetMesh.visible = this.questC.step === 3 && !this.questC.state.hasHelmet;
     this.helmetMesh.rotation.y = this.time * 1.5;
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;

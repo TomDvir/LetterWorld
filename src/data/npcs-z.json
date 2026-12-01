@@ -1,0 +1,301 @@
+[
+ {
+  "id": "zed",
+  "name": "Mayor Zed",
+  "role": "ruler",
+  "letter": "Z",
+  "x": 3000,
+  "z": -6,
+  "color": 9064416,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Hello, young letter! I am Mayor Zed. Welcome to Zeta City!",
+     "Bad news. The robots that run our city have gone wild. They ran away, the factories are stuck, and the Mega Robot is stomping around the Central Tower.",
+     "Help us and the letter Z will be yours! First, beat three runaway robots in the streets."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three runaway robots, young letter. They run around the streets and the park. Beep boop, they say. Not in a friendly way."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The streets are calmer, hooray! Now the three factories on the edges of town. Beat the guard robot, then press the big red button in the yard.",
+     "When all three are rebooted, tell Zack the engineer."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The Control Room is open now! Fetch the Master Key card from inside. Zack says the door is not even locked. It was just shy."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Only the Mega Robot is left, at the foot of the Central Tower. Be brave, young letter! Remember: it is huge, but it is slow."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of Zeta City! The letter Z is yours. Wear it with pride, and please wave to the drones."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zara",
+  "name": "Zara",
+  "role": "shop",
+  "letter": "Z",
+  "x": 3034.5,
+  "z": 25.5,
+  "color": 3126122,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Z-Mart! Pistols, tasers, miniguns and the best vest in town.",
+     "I also buy robot parts. Do not ask what I do with them. It is a surprise for the mayor."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "zack",
+  "name": "Zack",
+  "role": "engineer",
+  "letter": "Z",
+  "x": 2965.5,
+  "z": 25.5,
+  "color": 16751135,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     2
+    ],
+    "lines": [
+     "Hi! I am Zack, the robot engineer. I built these robots. Please do not tell anyone they are my fault.",
+     "Walk with W A S D, jump with Space, swing or shoot with a click. Keys 1 to 6 use the powers of the letters you wear.",
+     "Robots are tougher than animals, so use your letter power at the right moment. And wear a vest. Robots do not say sorry."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "Rebooting a factory is easy. Beat the guard robot, then press E at the big red button. It turns green when it is done.",
+     "Funny thing: I built the button big on purpose. I press it by accident a lot."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     5
+    ],
+    "lines": [
+     "Three factories rebooted! I am so proud. Also a bit surprised.",
+     "The Control Room is open now. Get the Master Key card. Then the Mega Robot will wake up, and you can beat it!"
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You did it! The robots are calm again. I gave them all a hug. Well, a fist bump. Okay, I waved."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zoe",
+  "name": "Zoe",
+  "role": "child",
+  "letter": "Z",
+  "x": 3010,
+  "z": 32,
+  "color": 15222076,
+  "scale": 0.75,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I named my toy robot Zorro. Then a real robot ran away. Now I only have the name.",
+     "My teddy has a battery. He does not have a brain. Same as my brother.",
+     "I am going to be a robot engineer. Or a dragon. Or both."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zane",
+  "name": "Zane",
+  "role": "villager",
+  "letter": "Z",
+  "x": 2975,
+  "z": -4,
+  "color": 3108845,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I tried to ask a robot for directions. It said: recalculating. Then it ran away.",
+     "I like this town. The only bad thing is the parking. And the robots."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zita",
+  "name": "Zita",
+  "role": "villager",
+  "letter": "Z",
+  "x": 3028,
+  "z": -6,
+  "color": 15222076,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I walk my robot dog every morning. He does not need food. He needs updates.",
+     "My robot dog ran away. Actually, he is sitting right there. Never mind."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zeke",
+  "name": "Zeke",
+  "role": "villager",
+  "letter": "Z",
+  "x": 2900,
+  "z": 46,
+  "color": 1614708,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I come to the park to relax. Today I hid behind a tree. That is not relaxing.",
+     "Birds are the only machines here that nobody built. Well, I hope so."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zola",
+  "name": "Zola",
+  "role": "villager",
+  "letter": "Z",
+  "x": 3100,
+  "z": 91,
+  "color": 11758847,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am waiting for the 9 o'clock train. It left at 9. Hmm. It is 9 tomorrow now.",
+     "The train driver is a robot. He is very polite. He says: please mind the gap. He says it all day."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zippy",
+  "name": "Zippy",
+  "role": "villager",
+  "letter": "Z",
+  "x": 2900,
+  "z": 0,
+  "color": 16103451,
+  "scale": 0.95,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Zippy the courier! I deliver parcels faster than any drone. Well, not faster than the angry drones.",
+     "I have a parcel for Mayor Zed. It says: do not open. So I opened it. It says: ha ha."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zorba",
+  "name": "Zorba",
+  "role": "villager",
+  "letter": "Z",
+  "x": 3000,
+  "z": 56,
+  "color": 15922423,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Zorba the cook! My robot helper makes perfect soup. Last time it made 400 litres.",
+     "Want a sandwich? It is mostly sandwich. A little bit of robot oil. It is fine."
+    ]
+   }
+  ]
+ }
+]
