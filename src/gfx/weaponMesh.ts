@@ -37,6 +37,21 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     cord.position.y = 0.5; g.add(cord);
     const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), stone()); pouch.position.y = 0.25; g.add(pouch);
     g.add(stick(0.25, 0.04));
+  } else if (id === 'bronze_sword') {
+    const bz = new THREE.MeshToonMaterial({ color: 0xd9992f });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.2, 0.05), bz); blade.position.y = 1.0; g.add(blade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), bz); tip.position.y = 1.75; g.add(tip);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.14), new THREE.MeshToonMaterial({ color: 0x8a5a2b })); guard.position.y = 0.4; g.add(guard);
+    g.add(stick(0.4, 0.06));
+  } else if (id === 'bronze_spear') {
+    g.add(stick(2.4, 0.05));
+    const bz = new THREE.MeshToonMaterial({ color: 0xd9992f });
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 5), bz); tip.position.y = 2.7; g.add(tip);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.15, 6), bz); ring.position.y = 2.35; g.add(ring);
+  } else if (id === 'hunting_bow') {
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.06, 6, 16, Math.PI).rotateZ(-Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x7a4a22 })); arc.position.y = 0.8; g.add(arc);
+    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.8, 4), new THREE.MeshToonMaterial({ color: 0xeeeeee })); str.position.y = 0.8; g.add(str);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.35, 6), new THREE.MeshToonMaterial({ color: 0xd9992f })); grip.position.set(0.9, 0.8, 0); g.add(grip);
   } else if (id === 'pistol' || id === 'minigun' || id === 'taser') {
     const metal = new THREE.MeshToonMaterial({ color: 0x3a4250 }), light = new THREE.MeshToonMaterial({ color: id === 'taser' ? 0xffd23a : 0x2fb4ff });
     const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.2), metal); grip.position.y = 0.25; g.add(grip);

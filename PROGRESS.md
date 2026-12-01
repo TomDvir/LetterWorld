@@ -273,3 +273,11 @@ None yet.
 - Cost: worst view 54 draw calls and about 300 000 triangles (most are the instanced trees and wheat, which are drawn even when off screen). Test API: `hutSite()`, `hillfortGate()`.
 - Tests: `tests/e2e/lands-b-scenery.spec.ts` (counts, 10 pictures `screenshots/b2-*.png`, draw calls, walking) and a unit test for the layout in `lands.test.ts`.
 - Not done: people and shop (B3), enemies (B4), quest (B5), polish (B6).
+
+## Land of B (stage B3 done: people, talk and Brea's market)
+- Ten people in `src/data/npcs-b.json` (all the letter B, names start with B): Chief Bran (ruler, in front of the chief's hall), Brea (shop, at the market stall), Brokk (blacksmith, at the forge, gives the lesson), Bibi (child), villagers Bela, Boris, Bo, Bronwen (on the road), Barnaby (farms), Bruna (road to the woods). Lines for every quest step 0 to 6 (Bran has a different line at each step); `Game.questStepB` is a placeholder (0) until the quest in B5.
+- Bronze Age look in `npcViews.ts`: wool tunic in the person's colour, leather belt with a bronze buckle, leather shoes; Bran: bronze neck ring and circlet, cloak, staff; Brea: straw hat, apron, pouch; Brokk: sooty headband, apron, hammer; Bibi: braids and a ribbon; the rest: headband with a feather.
+- Brea's market (`shop.json`, shop id `B`): bronze sword 30 (16 dmg, reach 2.4, swing 0.45), bronze spear 45 (18 dmg, reach 3.8, swing 0.55), hunting bow 60 (11 dmg, range 32, swing 0.65, shoots arrows), bronze shield 70 (x0.8 damage taken, stacks with shield and vest). Brea buys bear claws (6; the sell tab shows all parts in every shop). Models for the three weapons in `weaponMesh.ts`.
+- Brokk's lesson is on for a new game that starts in the Land of B ("Brokk's lesson").
+- Tests: `tests/unit/people-b.test.ts`, `tests/e2e/lands-b-people.spec.ts` (everybody reachable, talk, buy sword and shield, lesson, pictures `screenshots/b3-*.png`). Old tests that count people (40 now) or the sell list (bear claw) were updated.
+- Not done: enemies (B4), quest (B5), polish and going live (B6).

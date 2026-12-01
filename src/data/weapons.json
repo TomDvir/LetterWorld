@@ -93,5 +93,30 @@
   "kind": "ranged",
   "speed": 40,
   "wild": 0.12
+ },
+ "bronze_sword": {
+  "name": "Bronze sword",
+  "price": 30,
+  "damage": 16,
+  "reach": 2.4,
+  "swing": 0.45,
+  "kind": "melee"
+ },
+ "bronze_spear": {
+  "name": "Bronze spear",
+  "price": 45,
+  "damage": 18,
+  "reach": 3.8,
+  "swing": 0.55,
+  "kind": "melee"
+ },
+ "hunting_bow": {
+  "name": "Hunting bow",
+  "price": 60,
+  "damage": 11,
+  "range": 32,
+  "swing": 0.65,
+  "kind": "ranged",
+  "speed": 36
  }
 }

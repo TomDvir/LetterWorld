@@ -31,6 +31,17 @@
    "gear": [
     "vest"
    ]
+  },
+  "B": {
+   "title": "Brea's market",
+   "weapons": [
+    "bronze_sword",
+    "bronze_spear",
+    "hunting_bow"
+   ],
+   "gear": [
+    "bronze_shield"
+   ]
   }
  },
  "gear": {
@@ -45,6 +56,12 @@
    "price": 150,
    "damageTaken": 0.7,
    "text": "Always on. Every hit hurts 30% less. Works with the Roman shield too."
+  },
+  "bronze_shield": {
+   "name": "Bronze shield",
+   "price": 70,
+   "damageTaken": 0.8,
+   "text": "Always on. Every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {
@@ -55,6 +72,7 @@
   "wolf_pelt": 4,
   "circuit_chip": 6,
   "drone_rotor": 4,
-  "robot_gear": 5
+  "robot_gear": 5,
+  "bear_claw": 6
  }
 }

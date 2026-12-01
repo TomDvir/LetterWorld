@@ -1,0 +1,299 @@
+[
+ {
+  "id": "bran",
+  "name": "Chief Bran",
+  "role": "ruler",
+  "letter": "B",
+  "x": -1533.8,
+  "z": -30.6,
+  "color": 3108845,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Greetings, young letter! I am Chief Bran, chief of the farmers and smiths of the Land of B.",
+     "Terrible news! Thieves crept in at night and stole all our bronze: swords, spears, even the spoons. Brokk says it is the worst day of his life, and he once burned his own beard.",
+     "Help us and the letter B will be yours! First, bears are blocking the trail in the Bear Woods. Beat three of them."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three bears, young letter. They roam the Bear Woods in the south-west. They look cuddly. They are not."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The trail is open, hooray! Now the thieves: their hideout is the Hillfort in the north-east. Beat them and bring the Bronze Chest to Brokk."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The chest is empty! The thieves dropped three bronze bars while they ran. Look for them on the farms. They shine, so even a goat could find them."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Only the Bandit King is left, up on the Hillfort. Be brave, young letter! Remember: he is big, and he is cross, but his club is slow."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of the Land of B! The letter B is yours. Wear it with pride, and please never tell the goats about the bronze spoons."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "brea",
+  "name": "Brea",
+  "role": "shop",
+  "letter": "B",
+  "x": -1514.5,
+  "z": 47.2,
+  "color": 15222076,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Brea's market! Bronze swords, bronze spears, hunting bows and the shiniest shield in the valley.",
+     "I also buy bear claws. Do not ask me what the bears say about it."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "brokk",
+  "name": "Brokk",
+  "role": "smith",
+  "letter": "B",
+  "x": -1465.3,
+  "z": 24.8,
+  "color": 16751135,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     2
+    ],
+    "lines": [
+     "Hello! I am Brokk the blacksmith. Wake up, little letter! No wait, you are awake. Good.",
+     "Move with W A S D, hop with Space, and click to swing or shoot. Keys 1 to 6 use the powers of your letters.",
+     "Bears and thieves hit hard, so use your letter power at the right moment. And buy a shield. A bronze one. I made it. It is very shiny."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "Bring me the Bronze Chest from the Hillfort! Without it I can only make wooden spoons. Nobody is scared of a wooden spoon."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     5
+    ],
+    "lines": [
+     "The chest is back! Thank you! It is a bit empty. Now I need my bronze bars. Look for them on the farms.",
+     "When the Bandit King is beaten, I will make you the shiniest bronze medal. Or a spoon. We will see."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You did it! I made everything shiny again. Even the goats. They did not ask for it."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bibi",
+  "name": "Bibi",
+  "role": "child",
+  "letter": "B",
+  "x": -1490,
+  "z": 16,
+  "color": 15232934,
+  "scale": 0.75,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I found a bronze spoon in the mud. Is it the stolen one? I ate soup with it. It is fine.",
+     "My goat can count to two. After that it just says meh.",
+     "When I grow up I will be a blacksmith. Or a bear. Or a blacksmith bear."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bela",
+  "name": "Bela",
+  "role": "villager",
+  "letter": "B",
+  "x": -1518,
+  "z": -10,
+  "color": 1614708,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I tried to sell a wooden sword to a bear. It ate the sword. Not the bear's fault, really.",
+     "The stone circle is where we hold our meetings. We stand in a circle so nobody sits at the end of the table."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "boris",
+  "name": "Boris",
+  "role": "villager",
+  "letter": "B",
+  "x": -1486,
+  "z": -12,
+  "color": 9064416,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Boris the farmer. I grow wheat. Then the wheat grows. Then I cut it. It is a very exciting job.",
+     "My ox is called Steve. He is not very fast, but he is very sure of himself."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bo",
+  "name": "Bo",
+  "role": "villager",
+  "letter": "B",
+  "x": -1508,
+  "z": 24,
+  "color": 16103451,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I lost my sandal. A goat found it. Now the goat has one sandal. He looks very proud.",
+     "Do not play with the fire pit. It is hot. I know because of my other sandal."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bronwen",
+  "name": "Bronwen",
+  "role": "villager",
+  "letter": "B",
+  "x": -1425,
+  "z": 6,
+  "color": 3126122,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Bronwen. My name has bronze in it. I feel very important about that.",
+     "Walk fast on the road past the Hillfort. The thieves throw rocks. Bad aim. Still rude."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "barnaby",
+  "name": "Barnaby",
+  "role": "villager",
+  "letter": "B",
+  "x": -1382,
+  "z": 114,
+  "color": 15242812,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I counted my haystacks. Then I counted them again. Then there were more. Then I fell asleep.",
+     "Wheat does not run away. That is why I like wheat."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bruna",
+  "name": "Bruna",
+  "role": "villager",
+  "letter": "B",
+  "x": -1586,
+  "z": 58,
+  "color": 4892927,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I went into the Bear Woods to pick berries. The bears picked me up. I am back now.",
+     "Bears are only grumpy before breakfast. And after breakfast. And during."
+    ]
+   }
+  ]
+ }
+]

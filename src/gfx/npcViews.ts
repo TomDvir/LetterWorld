@@ -36,7 +36,7 @@ export class NpcView {
     const letter = buildLetter(font, npc.letter, { color: npc.color, size: 1.7 });
     letter.position.y = 1.15;
     const fur = mat(0x8a5a3b), furDark = mat(0x5e3b25), bone = mat(0xfff3d6);
-    const roman = npc.land === 'C', modern = npc.land === 'Z';
+    const roman = npc.land === 'C', modern = npc.land === 'Z', bronzeAge = npc.land === 'B';
     if (modern) {
       // modern clothes: a hoodie in the person's colour, light trousers and white sneakers
       const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.8, 12), mat(npc.role === 'ruler' ? 0x2b2f4a : npc.color));
@@ -44,6 +44,15 @@ export class NpcView {
       const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.06), mat(0x1f2433)); pocket.position.set(0, 0.7, 0.58);
       this.body.add(letter, hood, pocket);
       [-1, 1].forEach((k) => { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.5), mat(0xffffff)); sh.position.set(k * 0.22, 0.08, 0.1); this.body.add(sh); });
+    } else if (bronzeAge) {
+      // Bronze Age clothes: a wool tunic in the person's colour, a leather belt with a bronze buckle, and a hem
+      const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 0.8, 12), mat(npc.color));
+      tunic.position.y = 0.82;
+      const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.695, 0.71, 0.1, 12), mat(0xf4ead0)); hem.position.y = 0.46;
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.53, 0.1, 12), mat(0x6b4a2a)); belt.position.y = 1.08;
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.06), mat(0xd9992f)); buckle.position.set(0, 1.08, 0.53);
+      this.body.add(letter, tunic, hem, belt, buckle);
+      [-1, 1].forEach((k) => { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.14, 0.5), mat(0x6b4a2a)); sh.position.set(k * 0.22, 0.07, 0.1); this.body.add(sh); });   // leather shoes
     } else if (!roman) {
       // fur tunic around the middle, with a ragged edge
       const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 0.55, 10), fur);
@@ -74,7 +83,37 @@ export class NpcView {
       this.body.add(e, p);
     });
     const top = 2.05;
-    if (modern) {
+    if (bronzeAge) {
+      const bz = mat(0xd9992f), leather = mat(0x6b4a2a);
+      if (npc.role === 'ruler') {
+        const torc = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 14).rotateX(Math.PI / 2), bz); torc.position.set(-0.05, 1.5, 0);     // a heavy bronze neck ring
+        const circlet = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 14).rotateX(Math.PI / 2), bz); circlet.position.set(-0.05, top + 0.05, 0);
+        const cloak = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.6, 0.1), mat(0x8a5a3b)); cloak.position.set(0, 1.25, -0.45);
+        const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), leather); staff.position.set(-0.85, 1.2, 0.3);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), bz); orb.position.set(-0.85, 2.45, 0.3);
+        this.body.add(torc, circlet, cloak, staff, orb);
+      } else if (npc.role === 'shop') {
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.5, 12), mat(0xe0c070)); hat.position.set(-0.05, top + 0.05, 0);   // a straw hat
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.05, 14), mat(0xe0c070)); brim.position.set(-0.05, top - 0.18, 0);
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.06), mat(0xf4ead0)); apron.position.set(0, 1.0, 0.56);
+        const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), leather); pouch.position.set(0.55, 0.85, 0.35);
+        this.body.add(hat, brim, apron, pouch);
+      } else if (npc.role === 'smith') {
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 12), mat(0x3a2a1c)); band.position.set(-0.05, top - 0.12, 0);   // a sooty headband
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.06), mat(0x4a3322)); apron.position.set(0, 1.0, 0.58);
+        const hammer = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 6), leather); hammer.position.set(0.85, 1.1, 0.3); hammer.rotation.z = -0.4;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.28, 0.28), mat(0x59616d)); head.position.set(1.08, 1.6, 0.3);
+        this.body.add(band, apron, hammer, head);
+      } else if (npc.role === 'child') {
+        [-1, 1].forEach((k) => { const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.04, 0.6, 6), leather); braid.position.set(-0.05 + k * 0.5, top - 0.35, 0); this.body.add(braid); });
+        const ribbon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), mat(0xe8453c)); ribbon.position.set(0.2, top + 0.1, 0); this.body.add(ribbon);
+      } else {
+        // everyone else: a leather headband with a feather, or a hood
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.1, 12), leather); band.position.set(-0.05, top - 0.1, 0);
+        const feather = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5, 5), mat(npc.color)); feather.position.set(0.2, top + 0.25, 0); feather.rotation.z = -0.4;
+        this.body.add(band, feather);
+      }
+    } else if (modern) {
       const suit = mat(0x2b2f4a), glow = new THREE.MeshBasicMaterial({ color: 0x2fb4ff });
       if (npc.role === 'ruler') {
         const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 12), suit); hat.position.set(-0.05, top + 0.3, 0);
