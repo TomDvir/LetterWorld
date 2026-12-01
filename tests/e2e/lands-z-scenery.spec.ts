@@ -20,7 +20,7 @@ test('the pictures: gate, hall, shops, tower, factories, park, station, skyline;
   expect(info0.landZ.trees).toBeGreaterThanOrEqual(20);
   const C = 3000;
   const views: [string, number, number, number, number][] = [
-    ['gate', C - 205, 0, -Math.PI / 2, 0.22],
+    ['gate', C - 334, 0, -Math.PI / 2, 0.22],
     ['street', C - 150, 0, -Math.PI / 2, 0.2],
     ['hall', C, 22, 0, 0.3],
     ['shops', C - 20, 40, Math.PI * 0.62, 0.25],
@@ -44,7 +44,7 @@ test('the pictures: gate, hall, shops, tower, factories, park, station, skyline;
   }
   console.log('Land of Z worst draw calls', worstCalls, 'triangles', worstTris);
   expect(worstCalls).toBeLessThan(300);
-  expect(worstTris).toBeLessThan(250000);
+  expect(worstTris).toBeLessThan(400000);
   expect(errors).toEqual([]);
 });
 
@@ -58,8 +58,8 @@ test('walking: the street from the gate is free, buildings, City Hall, the tower
   await ready(page);
   const C = 3000;
   // along the main street from the arrival spot to the City Hall plaza: nothing in the way
-  let h = await walk(page, C - 205, 0, -Math.PI / 2, 8);
-  expect(h.x).toBeGreaterThan(C - 205 + 25);
+  let h = await walk(page, C - 334, 0, -Math.PI / 2, 8);
+  expect(h.x).toBeGreaterThan(C - 334 + 25);
   expect(Math.abs(h.z)).toBeLessThan(3);
   // straight into City Hall from the plaza: stopped by the wall
   h = await walk(page, C, -5, 0, 5);

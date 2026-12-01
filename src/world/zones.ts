@@ -1,5 +1,5 @@
 import { ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
@@ -40,7 +40,7 @@ export const ZONES: Zone[] = [
   { id: 'z_factory3', name: 'Factory Three', x: FACTORIES[2].x, z: FACTORIES[2].z, r: 42 },
   { id: 'z_park', name: 'Zeta Park', x: PARK.x, z: PARK.z, r: PARK.r },
   { id: 'z_station', name: 'Train Station', x: STATION.x, z: STATION.z, r: STATION.r },
-  { id: 'z_city', name: 'Zeta City', x: CITY_HALL.x, z: CITY_HALL.z, r: 210 },
+  { id: 'z_city', name: 'Zeta City', x: CITY_HALL.x, z: CITY_HALL.z, r: 400 },
 ];
 
 export function zoneAt(x: number, z: number): Zone | null {
@@ -99,7 +99,7 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   valley: { x: -105, z: -40 },
   arena: { x: -165, z: -40 },
   meadow: { x: MEADOW.x, z: MEADOW.z },
-  gate: { x: 231, z: 29.5 },
+  gate: { x: 374, z: 29.5 },
   c_forum: { x: FORUM.x, z: FORUM.z + 20 },
   c_arena: { x: COLOSSEUM.x, z: COLOSSEUM.z + 50 },
   c_camp: { x: BANDIT_CAMP.x, z: BANDIT_CAMP.z },
@@ -140,3 +140,25 @@ export const SPAWNS_Z: [EnemyType, number, number][] = [
   ['drone', ZC.x - 72, -72], ['drone', ZC.x + 72, 72], ['drone', ZC.x - 140, 0], ['drone', ZC.x + 140, 20],
   ...FACTORIES.map((f, i): [EnemyType, number, number] => { const n = factoryFront(i); return ['guardrobot', f.x + n.x * 8, f.z + n.z * 8]; }),
 ];
+
+/**
+ * The lands grew by half. These animals and robots live in the new outer parts (the old ones are listed above and keep their
+ * place in the list, so old saves still match). Made from a fixed pattern: the same every time.
+ */
+export const SPAWNS_FAR: [EnemyType, number, number][] = (() => {
+  const out: [EnemyType, number, number][] = [];
+  const ring = (cx: number, cz: number, n: number, r0: number, step: number, skip: number[], types: EnemyType[], snap = 0) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i + 0.5) / n * Math.PI * 2;
+      if (skip.some((s) => Math.abs(Math.atan2(Math.sin(a - s), Math.cos(a - s))) < 0.4)) continue;
+      const r = r0 + (i % 3) * step;
+      let x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      if (snap) { x = Math.round((x - cx) / snap) * snap + cx; z = Math.round((z - cz) / snap) * snap + cz; }
+      out.push([types[i % types.length], x, z]);
+    }
+  };
+  ring(0, 0, 14, 300, 35, [0], ['boar', 'raptor', 'cat', 'dragonfly', 'boar', 'raptor']);                                                   // Land of A (the gate is in the east)
+  ring(LAND_C_CENTER.x, LAND_C_CENTER.z, 12, 270, 30, [0, Math.PI], ['wolf', 'bandit', 'wolf', 'wolf', 'bandit']);                           // Land of C (gates in the west and east)
+  ring(LAND_Z_CENTER.x, LAND_Z_CENTER.z, 12, 230, 24, [Math.PI], ['smallrobot', 'smallrobot', 'drone', 'smallrobot'], 36);                   // Land of Z, on street crossings
+  return out;
+})();

@@ -49,12 +49,12 @@ function groundColor(x: number, z: number): number[] {
   c = mix(c, rgb(0xd8cdb4), 1 - smooth(8, 18, dist(x, z, GATE_C)));
   c = mix(c, rgb(0xd8cdb4), 1 - smooth(8, 18, dist(x, z, GATE_C_EAST)));
   const e = Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z);
-  c = mix(c, rgb(0xa89a8a), smooth(225, 255, e));
+  c = mix(c, rgb(0xa89a8a), smooth(354, 384, e));
   return c;
 }
 
 function buildTerrain(): THREE.Mesh {
-  const size = 560, seg = 140;
+  const size = 800, seg = 134;
   const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2).translate(LAND_C_CENTER.x, 0, LAND_C_CENTER.z);
   const pos = g.getAttribute('position');
   const cols = new Float32Array(pos.count * 3);
@@ -392,14 +392,14 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
     if (dist(x, z, GATE_C_EAST) < 32) return false;
     if (roadDistance(x, z) < 6 + margin) return false;
     if (Math.abs(z - (FORUM.z - 85)) < 6 && x > FORUM.x - 215 && x < FORUM.x - 55) return false;   // under the aqueduct
-    if (Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z) > 228) return false;
+    if (Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z) > 357) return false;
     return true;
   };
   const olives: { x: number; z: number; s: number }[] = [];
   const cypress: { x: number; z: number; s: number }[] = [];
   let guard = 0;
-  while (olives.length < 260 && guard++ < 30000) {
-    const x = LAND_C_CENTER.x + rng.range(-225, 225), z = LAND_C_CENTER.z + rng.range(-225, 225);
+  while (olives.length < 560 && guard++ < 60000) {
+    const x = LAND_C_CENTER.x + rng.range(-350, 350), z = LAND_C_CENTER.z + rng.range(-350, 350);
     if (free(x, z)) olives.push({ x, z, s: rng.range(0.8, 1.4) });
   }
   // cypresses line the roads every few metres
@@ -414,8 +414,8 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   lineRoad(PAVED_ROADS[1][0], PAVED_ROADS[1][1], 14, 7.5);
   lineRoad(PAVED_ROADS[2][0], PAVED_ROADS[2][1], 14, 7.5);
   guard = 0;
-  while (cypress.length < 110 && guard++ < 20000) {
-    const x = LAND_C_CENTER.x + rng.range(-225, 225), z = LAND_C_CENTER.z + rng.range(-225, 225);
+  while (cypress.length < 240 && guard++ < 40000) {
+    const x = LAND_C_CENTER.x + rng.range(-350, 350), z = LAND_C_CENTER.z + rng.range(-350, 350);
     if (free(x, z)) cypress.push({ x, z, s: rng.range(0.9, 1.3) });
   }
   const oTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.45, 2.4, 6).translate(0, 1.2, 0), mat(0x7a6a4a), olives.length);
@@ -428,8 +428,8 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   // rocks, mostly in the hills and around the camp
   const rocks: { x: number; z: number; s: number }[] = [];
   guard = 0;
-  while (rocks.length < 90 && guard++ < 20000) {
-    const x = LAND_C_CENTER.x + rng.range(-225, 225), z = LAND_C_CENTER.z + rng.range(-225, 225);
+  while (rocks.length < 200 && guard++ < 40000) {
+    const x = LAND_C_CENTER.x + rng.range(-350, 350), z = LAND_C_CENTER.z + rng.range(-350, 350);
     if (free(x, z, -2) && (dist(x, z, WOLF_HILLS) < 110 || rng.next() < 0.3)) rocks.push({ x, z, s: rng.range(0.7, 2.4) });
   }
   const rockMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), mat(0xb0a590), rocks.length);
@@ -439,7 +439,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   // ----- distant hills and clouds -----
   const mountains = new THREE.Group();
   for (let i = 0; i < 34; i++) {
-    const a = (i / 34) * Math.PI * 2, r = 320 + (i % 3) * 25, h = 50 + ((i * 41) % 45);
+    const a = (i / 34) * Math.PI * 2, r = 449 + (i % 3) * 25, h = 50 + ((i * 41) % 45);
     const m = new THREE.Mesh(new THREE.ConeGeometry(58, h, 6), mat(i % 2 ? 0xb8a898 : 0xa8a0a8));
     m.position.set(LAND_C_CENTER.x + Math.cos(a) * r, h / 2 - 5, LAND_C_CENTER.z + Math.sin(a) * r);
     mountains.add(m);
@@ -450,7 +450,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   for (let i = 0; i < 10; i++) {
     const c = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), cloudM);
     c.scale.set(rng.range(25, 45), rng.range(7, 11), rng.range(12, 20));
-    c.position.set(LAND_C_CENTER.x + rng.range(-380, 380), rng.range(110, 170), LAND_C_CENTER.z + rng.range(-380, 380));
+    c.position.set(LAND_C_CENTER.x + rng.range(-560, 560), rng.range(110, 170), LAND_C_CENTER.z + rng.range(-560, 560));
     clouds.push(c); group.add(c);
   }
 
@@ -463,7 +463,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
     anchors: { colosseumEntrance: { x: gateX, z: gateZ }, campCenter: { x: cx, z: cz }, statue },
     update: (t: number) => {
       if (flameMesh) flameMesh.scale.y = 1 + Math.sin(t * 9) * 0.15;
-      clouds.forEach((c, i) => { c.position.x += 0.01 * (1 + (i % 3)); if (c.position.x > LAND_C_CENTER.x + 400) c.position.x = LAND_C_CENTER.x - 400; });
+      clouds.forEach((c, i) => { c.position.x += 0.01 * (1 + (i % 3)); if (c.position.x > LAND_C_CENTER.x + 580) c.position.x = LAND_C_CENTER.x - 580; });
     },
   };
 }

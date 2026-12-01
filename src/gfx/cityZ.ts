@@ -76,7 +76,28 @@ function rectBody(cx: number, cz: number, w: number, d: number, rot = 0, r = 2.4
 }
 const facing = (from: { x: number; z: number }, to: { x: number; z: number }) => Math.atan2(to.x - from.x, to.z - from.z);
 
+const vcMat = new THREE.MeshToonMaterial({ vertexColors: true }), vcNeon = new THREE.MeshBasicMaterial({ vertexColors: true });
+/**
+ * Gives every plain-coloured mesh under `root` its colour as a vertex colour and one of two shared materials
+ * (lit, or glowing). Then everything plain merges into two draw calls however many colours it had.
+ * Meshes with a picture (windows, signs) and meshes marked `keep` are left alone.
+ */
+export function paintVertexColors(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || m.userData.keep || (m.material as THREE.MeshToonMaterial).map) return;
+    const src = m.material as THREE.MeshToonMaterial, c = src.color;
+    if (!c || (src as THREE.Material).transparent) return;
+    const n = m.geometry.getAttribute('position').count, arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
+    m.geometry.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    m.material = src instanceof THREE.MeshBasicMaterial ? vcNeon : vcMat;
+  });
+}
+
 export interface CityZ {
+  /** The skyscraper blocks, one group per 200 m square (merged separately so drawing can skip the far ones). */
+  chunks: THREE.Group[];
   update: (t: number) => void;
   setFactoryRebooted: (i: number, done: boolean) => void;
   setControlRoomOpen: (open: boolean) => void;
@@ -90,18 +111,21 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   const walk = matZ(0xc9ced4);
   const blocks = cityBlocks();
   let buildings = 0, trees = 0, lamps = 0;
+  const chunkMap = new Map<string, THREE.Group>();
+  const ck = (x: number, z: number) => { const k = Math.floor(x / 200) + ',' + Math.floor(z / 200); let g = chunkMap.get(k); if (!g) { g = new THREE.Group(); chunkMap.set(k, g); } return g; };
 
   // ---------- streets: dashed lines, sidewalks, lamps, skyscrapers ----------
   const lineMat = matZ(0xf2c230);
   const inPlaza = (x: number, z: number) => [CITY_HALL, TOWER_PLAZA, ...FACTORIES, PARK, STATION].some((f) => Math.hypot(x - f.x, z - f.z) < f.r + 3);
-  for (let k = -5; k <= 5; k++) for (let a = -170; a <= 170; a += 8) {
+  for (let k = -8; k <= 8; k++) for (let a = -300; a <= 300; a += 8) {
     for (const [x, z, ry] of [[C.x + k * PITCH, C.z + a, 0], [C.x + a, C.z + k * PITCH, Math.PI / 2]] as [number, number, number][]) {
-      if (Math.hypot(x - C.x, z - C.z) > 178 || inPlaza(x, z)) continue;
-      flat(0.35, 3.4, lineMat, fixed, x, z, 0.06, ry);
+      if (Math.hypot(x - C.x, z - C.z) > 308 || inPlaza(x, z)) continue;
+      flat(0.35, 3.4, lineMat, ck(x, z), x, z, 0.06, ry);
     }
   }
   const lampM = matZ(0x59616d), lampL = neon(0xfff2b0);
   for (const b of blocks) {
+    const fixed = ck(b.x, b.z);   // the blocks are built in chunks, so far chunks are not drawn
     flat(SIDEWALK, SIDEWALK, walk, fixed, b.x, b.z, 0.05);
     let top = b.h;
     if (b.kind === 'round') {
@@ -133,6 +157,8 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
     cyl(0.14, 0.18, 6.5, lampM, fixed, lx, 3.25, lz, 6); box(1.4, 0.3, 0.5, lampL, fixed, lx - 0.6, 6.5, lz);
     lamps++; buildings++;
   }
+
+  for (const g of chunkMap.values()) paintVertexColors(g);   // the plain parts of the blocks share two colour-by-vertex materials
 
   // ---------- City Hall plaza ----------
   {
@@ -334,9 +360,9 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   }
 
   // ---------- cars (little, cartoon, driving on a few streets; others parked) ----------
-  const carBody = new THREE.InstancedMesh(new THREE.BoxGeometry(4.2, 1.1, 1.9), new THREE.MeshToonMaterial({ color: 0xffffff }), 80);
-  const carCabin = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 0.9, 1.7), new THREE.MeshToonMaterial({ color: 0x2e4a6b }), 80);
-  const carWheel = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 10).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x22272e }), 320);
+  const carBody = new THREE.InstancedMesh(new THREE.BoxGeometry(4.2, 1.1, 1.9), new THREE.MeshToonMaterial({ color: 0xffffff }), 220);
+  const carCabin = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 0.9, 1.7), new THREE.MeshToonMaterial({ color: 0x2e4a6b }), 220);
+  const carWheel = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 10).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x22272e }), 880);
   for (const m of [carBody, carCabin, carWheel]) { m.frustumCulled = false; group.add(m); }
   const colors = [0xe8453c, 0xffd23a, 0x2f9bdc, 0x3fbf6a, 0xf2f4f7, 0xff8a2a, 0x8a5cf0, 0x2a2f38];
   interface Car { lane: number; dir: number; u: number; speed: number; x: number; z: number; ry: number }
@@ -371,7 +397,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   const onLane = (x: number, z: number) => CAR_LANES.some((l) => (l.axis === 'z' ? Math.abs(x - l.fixed) < 7 && z > l.from - 8 && z < l.to + 8 : Math.abs(z - l.fixed) < 7 && x > l.from - 8 && x < l.to + 8));
   let parked = 0;
   for (const b of [...blocks, ...blocks]) {
-    if (parked >= 60 || rng.next() > 0.8) continue;
+    if (parked >= 140 || rng.next() > 0.8) continue;
     const side = rng.int(0, 3), t = rng.range(-9, 9), d = SIDEWALK / 2 + 1.3;
     const x = b.x + (side === 0 ? d : side === 1 ? -d : t), z = b.z + (side === 2 ? d : side === 3 ? -d : t);
     if (onLane(x, z)) continue;
@@ -390,7 +416,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   // ---------- smoke, clouds ----------
   const clouds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), 10);
   clouds.frustumCulled = false; group.add(clouds);
-  const cloudPos = Array.from({ length: 10 }, () => ({ x: C.x + rng.range(-380, 380), y: rng.range(190, 260), z: C.z + rng.range(-380, 380), s: [rng.range(25, 45), rng.range(7, 11), rng.range(12, 20)] }));
+  const cloudPos = Array.from({ length: 10 }, () => ({ x: C.x + rng.range(-560, 560), y: rng.range(190, 260), z: C.z + rng.range(-560, 560), s: [rng.range(25, 45), rng.range(7, 11), rng.range(12, 20)] }));
   const mat4 = new THREE.Matrix4(), sc = new THREE.Vector3();
   let last = 0;
   const update = (t: number) => {
@@ -406,7 +432,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
     });
     smoke.instanceMatrix.needsUpdate = true;
     cloudPos.forEach((c, i) => {
-      c.x += dt * (0.5 + (i % 3) * 0.4); if (c.x > C.x + 400) c.x = C.x - 400;
+      c.x += dt * (0.5 + (i % 3) * 0.4); if (c.x > C.x + 580) c.x = C.x - 580;
       clouds.setMatrixAt(i, mat4.compose(p.set(c.x, c.y, c.z), q.identity(), sc.set(c.s[0], c.s[1], c.s[2])));
     });
     clouds.instanceMatrix.needsUpdate = true;
@@ -414,6 +440,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   update(0);
 
   return {
+    chunks: [...chunkMap.values()],
     update,
     setFactoryRebooted: (i, done) => {
       factoryOn[i] = !done;

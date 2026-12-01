@@ -121,8 +121,8 @@ test('the sealed gate: a sign says More lands soon, and you cannot walk through 
   await page.screenshot({ path: 'test-results/gate.png' });
   // walk toward the gate: the wall stops the hero
   const end = await page.evaluate(() => { const l = (window as any).__lw; l.setCamera(-Math.PI / 2, 0.25); l.setKey('KeyW', true); l.advance(6); l.setKey('KeyW', false); return l.state().hero; });
-  expect(end.x).toBeLessThan(238);                     // never reaches the gate line
-  expect(Math.hypot(end.x, end.z)).toBeLessThan(285);
+  expect(end.x).toBeLessThan(381);                     // never reaches the gate line
+  expect(Math.hypot(end.x, end.z)).toBeLessThan(428);
   expect(errors).toEqual([]);
 });
 

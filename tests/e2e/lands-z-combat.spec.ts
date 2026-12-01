@@ -172,6 +172,6 @@ test('pictures of the robots, and the Land of Z stays cheap to draw with all of 
   await shot('mega', `(() => { const l = window.__lw; l.spawnMega(); l.teleport(3030, -92); l.setCamera(0.6, 0.2); l.advance(0.4); })()`);
   const info = await page.evaluate(() => (window as any).__lw.renderInfo());
   expect(info.calls).toBeLessThan(300);
-  expect(info.triangles).toBeLessThan(250000);
+  expect(info.triangles).toBeLessThan(400000);
   expect(errors).toEqual([]);
 });

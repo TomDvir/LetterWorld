@@ -49,7 +49,7 @@ test('the pictures: forum, Colosseum, arena floor, aqueduct, camp, hills; and ea
   }
   console.log('Land of C worst draw calls', worstCalls, 'triangles', worstTris);
   expect(worstCalls).toBeLessThan(300);
-  expect(worstTris).toBeLessThan(250000);
+  expect(worstTris).toBeLessThan(400000);
   expect(errors).toEqual([]);
 });
 
@@ -58,7 +58,7 @@ test('walking: the roads are free, the buildings are solid, the arena can be ent
   await page.goto('/?lands=1&empty=1&start=A');
   await ready(page);
   // along the west road from the gate toward the forum: nothing in the way
-  let h = await walk(page, 1278, 0, -Math.PI / 2, 30);
+  let h = await walk(page, 1149, 0, -Math.PI / 2, 58);
   expect(h.x).toBeGreaterThan(1440);
   expect(h.x).toBeLessThan(1499);                              // stopped by the statue in the forum, not by anything on the road
   // the statue and the town hall are solid

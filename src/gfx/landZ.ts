@@ -3,7 +3,7 @@ import { mergeStatic } from './mergeStatic';
 import { addCollider } from '../world/colliders';
 import { CITY_HALL, FACTORIES, PARK, STATION, TOWER_PLAZA, heightAt, smooth } from '../world/terrain';
 import { GATE_Z, LAND_Z_CENTER } from '../world/lands';
-import { buildCity, type CityZ } from './cityZ';
+import { buildCity, paintVertexColors, type CityZ } from './cityZ';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -16,7 +16,7 @@ const rgb = (c: number) => new THREE.Color(c).toArray().slice(0, 3);
 function groundColor(x: number, z: number): number[] {
   const e = Math.hypot(x - LAND_Z_CENTER.x, z - LAND_Z_CENTER.z);
   let c = rgb(0xa8c88a);                                                           // grass outside the city
-  c = mix(c, rgb(0x8e949c), 1 - smooth(175, 200, e));                              // asphalt inside
+  c = mix(c, rgb(0x8e949c), 1 - smooth(304, 329, e));                              // asphalt inside
   c = mix(c, rgb(0xd9dde2), 1 - smooth(CITY_HALL.r - 8, CITY_HALL.r + 4, dist(x, z, CITY_HALL)));
   c = mix(c, rgb(0xb8bec6), 1 - smooth(TOWER_PLAZA.r - 6, TOWER_PLAZA.r + 4, dist(x, z, TOWER_PLAZA)));
   for (const f of FACTORIES) c = mix(c, rgb(0xa0a6ae), 1 - smooth(f.r - 6, f.r + 4, dist(x, z, f)));
@@ -24,12 +24,12 @@ function groundColor(x: number, z: number): number[] {
   c = mix(c, rgb(0xc4c8cc), 1 - smooth(STATION.r - 8, STATION.r + 2, dist(x, z, STATION)));
   c = mix(c, rgb(0xd9dde2), 1 - smooth(8, 18, dist(x, z, GATE_Z)));
   if (x > GATE_Z.x && x < LAND_Z_CENTER.x - 150) c = mix(c, rgb(0x8e949c), 1 - smooth(2.5, 4, Math.abs(z)));   // the street from the gate into the city
-  c = mix(c, rgb(0x9aa0a6), smooth(225, 255, e));
+  c = mix(c, rgb(0x9aa0a6), smooth(354, 384, e));
   return c;
 }
 
 function buildTerrain(): THREE.Mesh {
-  const size = 560, seg = 140;
+  const size = 800, seg = 134;
   const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2).translate(LAND_Z_CENTER.x, 0, LAND_Z_CENTER.z);
   const pos = g.getAttribute('position');
   const cols = new Float32Array(pos.count * 3);
@@ -52,7 +52,9 @@ export function buildLandZ(scene: THREE.Scene): LandZ {
   group.add(buildTerrain());
   const fixed = new THREE.Group();
   const city = buildCity(group, fixed);
-  group.add(mergeStatic(fixed));   // the whole city: a few dozen draw calls
+  paintVertexColors(fixed);
+  group.add(mergeStatic(fixed));   // the special places of the city
+  for (const c of city.chunks) group.add(mergeStatic(c));   // the skyscraper blocks, in chunks
 
   // the gate back to the Land of C: always open, steel and concrete, with a golden glow between the pillars
   const gate = new THREE.Group();

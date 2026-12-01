@@ -36,7 +36,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { ARRIVAL, GATE_A, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
@@ -725,7 +725,7 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
+    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
   }
 
   private registerTarget(t: Target) {

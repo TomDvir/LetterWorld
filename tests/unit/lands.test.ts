@@ -14,10 +14,10 @@ describe('two lands in one world', () => {
     expect(landAt(-285, 40)).toBe('A');
     expect(landAt(285, -100)).toBe('A');
     expect(landAt(LAND_C_CENTER.x, LAND_C_CENTER.z)).toBe('C');
-    expect(landAt(LAND_C_CENTER.x - 258, 0)).toBe('C');
+    expect(landAt(LAND_C_CENTER.x - 387, 0)).toBe('C');
     expect(landAt(LAND_Z_CENTER.x, 0)).toBe('Z');
-    expect(landAt(LAND_Z_CENTER.x - 258, 0)).toBe('Z');
-    expect(landAt(LAND_C_CENTER.x + 258, 0)).toBe('C');
+    expect(landAt(LAND_Z_CENTER.x - 387, 0)).toBe('Z');
+    expect(landAt(LAND_C_CENTER.x + 387, 0)).toBe('C');
     expect(LAND_Z_CENTER.x - LAND_Z_RADIUS).toBeGreaterThan(LAND_C_CENTER.x + LAND_C_RADIUS + 300);   // far apart
     expect(LAND_C_CENTER.x - LAND_C_RADIUS).toBeGreaterThan(WORLD_RADIUS + 300);   // far apart: nobody sees one land from the other
   });
@@ -43,7 +43,7 @@ describe('two lands in one world', () => {
     }
     expect(steepest).toBeLessThan(0.85);
     expect(highest).toBeLessThan(8); expect(lowest).toBeGreaterThan(-8);
-    expect(heightAt(LAND_C_CENTER.x + 255, LAND_C_CENTER.z)).toBeGreaterThan(8);   // mountain wall at the edge
+    expect(heightAt(LAND_C_CENTER.x + 384, LAND_C_CENTER.z)).toBeGreaterThan(8);   // mountain wall at the edge
   });
   it('each land has its own invisible wall around its own centre', () => {
     const [ax, az] = clampToWorld(900 - 700, 0);   // inside A
@@ -145,7 +145,7 @@ describe('the Land of Z (modern city) and the third gate', () => {
     }
     expect(steepest).toBeLessThan(0.85);
     expect(highest).toBeLessThan(5); expect(lowest).toBeGreaterThan(-5);
-    expect(heightAt(LAND_Z_CENTER.x + 255, LAND_Z_CENTER.z)).toBeGreaterThan(8);
+    expect(heightAt(LAND_Z_CENTER.x + 384, LAND_Z_CENTER.z)).toBeGreaterThan(8);
   });
   it('each land keeps its own wall: the Land of Z has its own, and never throws the hero into the Land of C', () => {
     const [x, z] = clampToWorld(LAND_Z_CENTER.x + 900, 0);
@@ -189,7 +189,7 @@ describe('the Land of Z (modern city) and the third gate', () => {
     expect(Math.hypot(GATE_C_EAST_APPROACH.x - GATE_C_EAST.x, GATE_C_EAST_APPROACH.z - GATE_C_EAST.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS);
     expect(TELEPORTS.c_gate_east).toEqual(GATE_C_EAST_APPROACH);
     expect(Math.abs(heightAt(GATE_C_EAST.x, GATE_C_EAST.z)) + Math.abs(heightAt(ARRIVAL.C_FROM_Z.x, ARRIVAL.C_FROM_Z.z))).toBeLessThan(0.02);
-    expect(ARRIVAL.A.x).toBe(226);                                                              // the first two gates did not change
+    expect(ARRIVAL.A.x).toBe(369);                                                              // the first gate moved out with the bigger land
   });
   it('each land has its own sky, and the Land of Z is open', () => {
     expect(new Set([LAND_LOOK.A.fogColor, LAND_LOOK.C.fogColor, LAND_LOOK.Z.fogColor]).size).toBe(3);

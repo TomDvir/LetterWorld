@@ -8,7 +8,7 @@ import { Rng } from '../core/rng';
  */
 export const PITCH = 36;          // distance between two street centres
 export const SIDEWALK = 30;       // a block's paved square (so streets are 6 m wide)
-export const CITY_RADIUS = 175;   // blocks are placed only where the ground is flat
+export const CITY_RADIUS = 300;   // blocks are placed only where the ground is flat
 
 export const FOUNTAIN = { x: C.x, z: C.z + 38 };
 export const HALL_BUILDING = { x: C.x, z: C.z - 32, w: 46, d: 22, h: 20 };
@@ -42,7 +42,7 @@ export function cityBlocks(): Block[] {
   if (cache) return cache;
   const rng = new Rng(2026);
   const out: Block[] = [];
-  for (let i = -6; i <= 5; i++) for (let j = -6; j <= 5; j++) {
+  for (let i = -9; i <= 8; i++) for (let j = -9; j <= 8; j++) {
     const x = C.x + PITCH / 2 + i * PITCH, z = C.z + PITCH / 2 + j * PITCH;
     if (Math.hypot(x - C.x, z - C.z) > CITY_RADIUS) continue;
     if (touchesFeature(x, z)) continue;

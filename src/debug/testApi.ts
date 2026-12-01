@@ -39,6 +39,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     spawnChampion: () => { game.spawnChampion(); },
     hurtChampion: (n: number) => { game.champion?.takeDamage(n); },
     interact: () => game.interact(),
+    /** Which drawn things are in view right now, grouped by what they are (finding what costs drawing time). */
+    visibleMeshes: () => { const out: Record<string, number> = {}; game.scene.traverse((o: any) => { if (o.isMesh && o.visible) { let v = true, p = o.parent; while (p) { if (!p.visible) v = false; p = p.parent; } if (v) { const k = (o.isInstancedMesh ? 'inst:' : '') + (o.material?.map ? 'tex' : o.material?.vertexColors ? 'vc' : 'plain'); out[k] = (out[k] ?? 0) + 1; } } }); return out; },
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },
     pressButton: (i: number) => game.pressFactoryButton(i),

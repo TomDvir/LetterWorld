@@ -26,12 +26,12 @@ function groundColor(x: number, z: number, h: number): number[] {
   c = mix(c, rgb(0x5a4a48), smooth(14, 36, h) * (1 - smooth(VOLCANO.r - 20, VOLCANO.r, dv)));
   if (dv < VOLCANO.craterR) c = mix(c, rgb(0xff6a1f), 1 - smooth(2, VOLCANO.craterR - 2, dv));
   const e = Math.hypot(x, z);
-  c = mix(c, rgb(0x9a8f86), smooth(240, 275, e));
+  c = mix(c, rgb(0x9a8f86), smooth(383, 418, e));
   return c;
 }
 
 function buildTerrain(): THREE.Mesh {
-  const size = 620, seg = 124;
+  const size = 920, seg = 153;
   const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2);
   const pos = g.getAttribute('position');
   const cols = new Float32Array(pos.count * 3);
@@ -191,7 +191,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
     if (dist(x, z, ARENA) < ARENA.r + 6) return false;
     if (dist(x, z, MEADOW) < MEADOW.r + 4) return false;
     if (dist(x, z, CAVE_MOUND) < 18) return false;
-    if (Math.hypot(x, z) > 262) return false;
+    if (Math.hypot(x, z) > 405) return false;
     if (heightAt(x, z) > 24) return false;
     return true;
   };
@@ -202,14 +202,14 @@ export function buildLandA(scene: THREE.Scene): LandA {
     if (place(x, z)) spots.push({ x, z, s: rng.range(0.8, 1.5), kind: rng.next() < 0.7 ? 0 : 1 });
   }
   guard = 0;
-  const scattered = spots.length + 320;
+  const scattered = spots.length + 520;
   while (spots.length < scattered && guard++ < 20000) { // everywhere else
-    const x = rng.range(-260, 260), z = rng.range(-260, 260);
+    const x = rng.range(-410, 410), z = rng.range(-410, 410);
     if (place(x, z)) spots.push({ x, z, s: rng.range(0.7, 1.3), kind: rng.next() < 0.5 ? 0 : 1 });
   }
   guard = 0;
-  while (rocks.length < 160 && guard++ < 20000) {
-    const x = rng.range(-260, 260), z = rng.range(-260, 260);
+  while (rocks.length < 380 && guard++ < 40000) {
+    const x = rng.range(-410, 410), z = rng.range(-410, 410);
     if (place(x, z)) rocks.push({ x, z, s: rng.range(0.6, 2.2) });
   }
   // boulders around the cave mouth
@@ -349,7 +349,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
   const mountains = new THREE.Group();
   const rockMtn = mat(0x8f8a9c), snow = mat(0xffffff);
   for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2, r = 330 + (i % 3) * 25, h = 60 + (i * 37 % 50);
+    const a = (i / 36) * Math.PI * 2, r = 473 + (i % 3) * 25, h = 60 + (i * 37 % 50);
     const m = new THREE.Mesh(new THREE.ConeGeometry(55, h, 6), rockMtn);
     m.position.set(Math.cos(a) * r, h / 2 - 5, Math.sin(a) * r);
     const cap = new THREE.Mesh(new THREE.ConeGeometry(18, h * 0.3, 6), snow); cap.position.y = h * 0.37; m.add(cap);

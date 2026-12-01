@@ -37,7 +37,7 @@ test('the real journey with a plain link: new game in the Land of A, win the let
   await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStep(6); l.giveLetter('A'); l.advance(0.3); });
   expect((await st(page)).gateOpen).toBe(true);
   // through the gate (the winning of the letter A is a shortcut here, the quest itself is tested elsewhere)
-  s = await walkThrough(page, 226, 27, -Math.PI / 2);
+  s = await walkThrough(page, 369, 27, -Math.PI / 2);
   expect(s.land).toBe('C');
   await expect(page.locator('#toast')).toContainText('Land of C');
   // in the Land of C: talk to Caesar Cato, the quest starts
@@ -56,7 +56,7 @@ test('the real journey with a plain link: new game in the Land of A, win the let
   expect(s.land).toBe('C'); expect(s.questC.step).toBe(2); expect(s.gateOpen).toBe(true);
   // and the way back
   await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('c_gate'); l.advance(0.2); });
-  s = await walkThrough(page, 1278, 0, Math.PI / 2);
+  s = await walkThrough(page, 1149, 0, Math.PI / 2);
   expect(s.land).toBe('A');
   expect(errors).toEqual([]);
 });

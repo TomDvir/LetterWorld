@@ -16,7 +16,7 @@ export function mergeStatic(root: THREE.Object3D): THREE.Group {
     let g = m.geometry.clone();
     if (g.index) g = g.toNonIndexed();
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
-    for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
+    for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(name)) g.deleteAttribute(name);
     if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
     const list = byMat.get(m.material as THREE.Material) ?? [];
     list.push(g);

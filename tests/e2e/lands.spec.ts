@@ -45,15 +45,15 @@ test('the gate in the Land of A: sealed before the letter A is won, then it open
   // sealed: the wall stops the hero
   const stopped = await page.evaluate(() => {
     const l = (window as any).__lw;
-    l.teleport(226, 30); l.setCamera(-Math.PI / 2, 0.25);
+    l.teleport(369, 30); l.setCamera(-Math.PI / 2, 0.25);
     l.setKey('KeyW', true); l.advance(4); l.setKey('KeyW', false);
     return l.state();
   });
   expect(stopped.gateOpen).toBe(false);
   expect(stopped.land).toBe('A');
-  expect(stopped.hero.x).toBeLessThan(238);
+  expect(stopped.hero.x).toBeLessThan(381);
   // the letter A is won (the quest is finished): the gate opens
-  await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStep(6); l.teleport(226, 27); l.setCamera(-Math.PI / 2, 0.25); l.advance(0.3); });
+  await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStep(6); l.teleport(369, 27); l.setCamera(-Math.PI / 2, 0.25); l.advance(0.3); });
   expect((await st(page)).gateOpen).toBe(true);
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/c1-gate-open.png' });
@@ -65,7 +65,7 @@ test('the gate in the Land of A: sealed before the letter A is won, then it open
   expect(inC.land).toBe('C');
   expect(inC.travelling).toBe(false);
   expect(inC.fog).toBe(FOG_C);
-  expect(Math.hypot(inC.hero.x - 1295, inC.hero.z - 0)).toBeLessThan(2);   // arrives inside the Land of C, away from the gate
+  expect(Math.hypot(inC.hero.x - 1166, inC.hero.z - 0)).toBeLessThan(2);   // arrives inside the Land of C, away from the gate
   await expect(page.locator('#toast')).toContainText('Land of C');
   // and it does not bounce straight back
   await page.evaluate(() => (window as any).__lw.advance(2));
@@ -77,7 +77,7 @@ test('the gate in the Land of A: sealed before the letter A is won, then it open
   const back = await page.evaluate(() => { const l = (window as any).__lw; l.setKey('KeyW', true); for (let i = 0; i < 400; i++) { l.advance(0.05); if (l.state().travelling) break; } l.setKey('KeyW', false); l.advance(1); return l.state(); });
   expect(back.land).toBe('A');
   expect(back.fog).toBe(FOG_A);
-  expect(Math.hypot(back.hero.x - 226, back.hero.z - 30)).toBeLessThan(2);
+  expect(Math.hypot(back.hero.x - 369, back.hero.z - 30)).toBeLessThan(2);
   expect(errors).toEqual([]);
 });
 
@@ -87,14 +87,14 @@ test('with the Land of C switched off (?lands=0) the gate stays sealed even afte
   await ready(page);
   const s = await page.evaluate(() => {
     const l = (window as any).__lw;
-    l.setQuestStep(6); l.teleport(226, 27); l.setCamera(-Math.PI / 2, 0.25);
+    l.setQuestStep(6); l.teleport(369, 27); l.setCamera(-Math.PI / 2, 0.25);
     l.setKey('KeyW', true); l.advance(5); l.setKey('KeyW', false);
     return l.state();
   });
   expect(s.landCEnabled).toBe(false);
   expect(s.gateOpen).toBe(false);
   expect(s.land).toBe('A');
-  expect(s.hero.x).toBeLessThan(238);
+  expect(s.hero.x).toBeLessThan(381);
   expect(errors).toEqual([]);
 });
 

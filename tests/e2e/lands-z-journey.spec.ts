@@ -31,9 +31,9 @@ test('the whole journey with a plain link: new game, win A, gate to C, win C, ga
   expect(s.landZEnabled).toBe(true); expect(s.land).toBe('A');
   // the east gate of the Land of C is sealed until C is won
   await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStep(6); l.setQuestStepC(5); l.teleportTo('c_gate_east'); l.setCamera(-Math.PI / 2, 0.25); l.setKey('KeyW', true); l.advance(3); l.setKey('KeyW', false); });
-  s = await st(page); expect(s.gateCOpen).toBe(false); expect(s.hero.x).toBeLessThan(1730);
+  s = await st(page); expect(s.gateCOpen).toBe(false); expect(s.hero.x).toBeLessThan(1859);
   await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStepC(6); l.teleportTo('c_gate_east'); l.advance(0.3); });
-  s = await walkInto(page, 1722, 3, -Math.PI / 2);
+  s = await walkInto(page, 1851, 3, -Math.PI / 2);
   expect(s.land, JSON.stringify({ land: s.land, open: s.gateCOpen, trav: s.travelling, x: s.hero.x, z: s.hero.z, enabled: s.landZEnabled })).toBe('Z'); expect(s.zone).not.toBe('village');
   // the quest from the start, with real talking
   await page.evaluate(() => { const l = (window as any).__lw; l.standNear('zed'); });
@@ -43,7 +43,7 @@ test('the whole journey with a plain link: new game, win A, gate to C, win C, ga
   expect((await st(page)).questZ.step).toBe(2);
   await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStepZ(6); l.save(); });
   // back through the gate of the Land of Z to the Land of C
-  s = await walkInto(page, 2778, 3, Math.PI / 2);
+  s = await walkInto(page, 2649, 3, Math.PI / 2);
   expect(s.land).toBe('C');
   await page.goto('/'); await page.click('#continue'); await ready(page);
   s = await st(page);

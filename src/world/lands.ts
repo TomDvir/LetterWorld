@@ -17,8 +17,8 @@ export const LAND_Z_LIVE = true;
 
 export const LAND_C_CENTER = { x: 1500, z: 0 };
 export const LAND_Z_CENTER = { x: 3000, z: 0 };
-export const LAND_Z_RADIUS = 258;       // invisible wall
-export const LAND_C_RADIUS = 258;       // invisible wall
+export const LAND_Z_RADIUS = 387;       // invisible wall (every land is 1.5 times as wide as it first was)
+export const LAND_C_RADIUS = 387;       // invisible wall
 const BORDER_C = 750;                    // everything east of this belongs to the Land of C ...
 const BORDER_Z = 2250;                   // ... until here: everything east of this is the Land of Z
 
@@ -26,9 +26,9 @@ export function landAt(x: number, _z: number): LandId { return x > BORDER_Z ? 'Z
 
 export interface LandLook { name: string; fogColor: number; fogNear: number; fogFar: number; background: number }
 export const LAND_LOOK: Record<LandId, LandLook> = {
-  A: { name: 'Land of A', fogColor: 0xdff1ff, fogNear: 90, fogFar: 420, background: 0xdff1ff },
-  C: { name: 'Land of C', fogColor: 0xfff0d8, fogNear: 110, fogFar: 480, background: 0xfff0d8 },
-  Z: { name: 'Land of Z', fogColor: 0xd6e6f5, fogNear: 120, fogFar: 520, background: 0xd6e6f5 },
+  A: { name: 'Land of A', fogColor: 0xdff1ff, fogNear: 100, fogFar: 520, background: 0xdff1ff },
+  C: { name: 'Land of C', fogColor: 0xfff0d8, fogNear: 120, fogFar: 580, background: 0xfff0d8 },
+  Z: { name: 'Land of Z', fogColor: 0xd6e6f5, fogNear: 130, fogFar: 620, background: 0xd6e6f5 },
 };
 
 /** Where the hero wakes up (start of a game, after a defeat) in each land. */
@@ -39,15 +39,15 @@ export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
 };
 
 /** The gates. Walking through an open gate takes the hero to the next land. */
-export const GATE_A = { x: 238, z: 30 };                              // east edge of the Land of A (sealed until the letter A is won)
-export const GATE_C = { x: LAND_C_CENTER.x - 230, z: LAND_C_CENTER.z }; // west edge of the Land of C (always open: the way back)
-export const GATE_C_EAST = { x: LAND_C_CENTER.x + 230, z: LAND_C_CENTER.z }; // east edge of the Land of C (sealed until the letter C is won)
-export const GATE_Z = { x: LAND_Z_CENTER.x - 230, z: LAND_Z_CENTER.z };     // west edge of the Land of Z (always open: the way back)
+export const GATE_A = { x: 381, z: 30 };                              // east edge of the Land of A (sealed until the letter A is won)
+export const GATE_C = { x: LAND_C_CENTER.x - 359, z: LAND_C_CENTER.z }; // west edge of the Land of C (always open: the way back)
+export const GATE_C_EAST = { x: LAND_C_CENTER.x + 359, z: LAND_C_CENTER.z }; // east edge of the Land of C (sealed until the letter C is won)
+export const GATE_Z = { x: LAND_Z_CENTER.x - 359, z: LAND_Z_CENTER.z };     // west edge of the Land of Z (always open: the way back)
 export const GATE_TRIGGER_RADIUS = 3.5;
 /** Where the hero stands after arriving through each gate (about 12 m inside, outside the trigger). */
 export interface Arrival { x: number; z: number; yaw: number }
 export const ARRIVAL = {
-  A: { x: 226, z: 30, yaw: Math.PI / 2 } as Arrival,                           // came back from C: looking west into the valley
+  A: { x: 369, z: 30, yaw: Math.PI / 2 } as Arrival,                           // came back from C: looking west into the valley
   C: { x: GATE_C.x + 25, z: GATE_C.z, yaw: -Math.PI / 2 } as Arrival,          // came from A: looking east into the town
   Z: { x: GATE_Z.x + 25, z: GATE_Z.z, yaw: -Math.PI / 2 } as Arrival,          // came from C: looking east into the city
   C_FROM_Z: { x: GATE_C_EAST.x - 25, z: GATE_C_EAST.z, yaw: Math.PI / 2 } as Arrival, // came back from Z: looking west into the town

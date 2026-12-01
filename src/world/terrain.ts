@@ -1,7 +1,7 @@
 import { LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
-export const WORLD_RADIUS = 285; // invisible wall
+export const WORLD_RADIUS = 428; // invisible wall
 
 export const VILLAGE = { x: 0, z: 0 };
 export const FOREST = { x: 125, z: 15, r: 80 };
@@ -46,7 +46,7 @@ function heightC(x: number, z: number): number {
   h *= smooth(32, 58, dist(x, z, GATE_C));                                   // flat in front of the west gate
   h *= smooth(32, 58, dist(x, z, GATE_C_EAST));                              // flat in front of the east gate
   const e = Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z);
-  if (e > 235) h += 30 * Math.pow((e - 235) / 30, 2);                        // mountain wall at the edge
+  if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);                        // mountain wall at the edge
   return h;
 }
 
@@ -68,9 +68,9 @@ function heightZ(x: number, z: number): number {
   const lx = x - LAND_Z_CENTER.x, lz = z - LAND_Z_CENTER.z;
   let h = 1.5 * Math.sin(lx * 0.015) * Math.cos(lz * 0.013) + 0.8 * Math.sin(lx * 0.04 + lz * 0.03);
   const e = Math.hypot(lx, lz);
-  h *= smooth(190, 230, e);
+  h *= smooth(319, 359, e);
   h *= smooth(32, 58, dist(x, z, GATE_Z));                                   // flat in front of the gate
-  if (e > 235) h += 30 * Math.pow((e - 235) / 30, 2);                        // mountain wall at the edge
+  if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);                        // mountain wall at the edge
   return h;
 }
 
@@ -86,7 +86,7 @@ export function heightAt(x: number, z: number): number {
   if (dc < CAVE_MOUND.r) h += CAVE_MOUND.h * (1 - smooth(0, CAVE_MOUND.r, dc));
   h += volcanoHeight(dist(x, z, VOLCANO));
   const e = Math.hypot(x, z);
-  if (e > 250) h += 24 * Math.pow((e - 250) / 35, 2); // mountain wall at the edge
+  if (e > 393) h += 24 * Math.pow((e - 393) / 35, 2); // mountain wall at the edge
   return h;
 }
 
