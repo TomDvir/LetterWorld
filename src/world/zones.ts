@@ -99,6 +99,22 @@ export const PLACES_Z = {
   tower: { x: TOWER.x, z: TOWER.z + 28 },
 };
 
+/** Where the story of the Land of B happens. */
+export const PLACES_B = {
+  bran: { x: LAND_B_CENTER.x - 33.8, z: LAND_B_CENTER.z - 30.6 },
+  brokk: { x: LAND_B_CENTER.x + 34.7, z: LAND_B_CENTER.z + 24.8 },
+  woods: { x: BEAR_WOODS.x, z: BEAR_WOODS.z },
+  hillfort: { x: HILLFORT.x, z: HILLFORT.z },
+  /** The Bronze Chest stands inside the Hillfort, next to the camp fire. */
+  chest: { x: HILLFORT.x + 8, z: HILLFORT.z - 3 },
+  /** The three bronze bars the thieves dropped lie in the wheat. */
+  bars: [
+    { x: FARMS.x + 12, z: FARMS.z - 9 },
+    { x: FARMS.x - 22, z: FARMS.z + 8 },
+    { x: FARMS.x + 4, z: FARMS.z + 33 },
+  ],
+};
+
 /** Test-friendly names for teleporting. */
 export const TELEPORTS: Record<string, { x: number; z: number }> = {
   village: { x: 0, z: 9 },

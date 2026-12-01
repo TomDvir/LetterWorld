@@ -27,7 +27,7 @@ test('the Land of B exists: its places have names, flat ground and its own fog',
     if (spot === 'b_moot' || spot === 'b_farms') expect(s.hero.y - s.ground, spot).toBeCloseTo(0, 1);
     if (spot === 'b_moot' || spot === 'b_hillfort') await page.screenshot({ path: `test-results/b1-${spot}.png` });
   }
-  await expect(page.locator('#quest-text')).toContainText('Bronze Age');
+  await expect(page.locator('#quest-text')).toContainText('Chief Bran');
   expect(errors).toEqual([]);
 });
 
