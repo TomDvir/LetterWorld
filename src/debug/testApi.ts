@@ -51,6 +51,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     carCircles: () => game.landZ.carCircles().map((c) => ({ ...c })),
     hutSite: () => hutSites()[0],
     hillfortGate: () => ({ cx: HILLFORT.x, cz: HILLFORT.z, x: HILLFORT.x + Math.cos(HILLFORT_GAP) * 24, z: HILLFORT.z + Math.sin(HILLFORT_GAP) * 24, dx: -Math.cos(HILLFORT_GAP), dz: -Math.sin(HILLFORT_GAP) }),
+    spawnKing: () => { game.spawnKing(); },
+    hurtKing: (n: number) => { game.king?.takeDamage(n); },
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },
     pressButton: (i: number) => game.pressFactoryButton(i),

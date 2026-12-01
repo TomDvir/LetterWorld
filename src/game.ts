@@ -23,7 +23,7 @@ import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { Champion, MegaRobot, Trex } from './combat/boss';
+import { BanditKing, Champion, MegaRobot, Trex } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
 import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
@@ -36,7 +36,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_C, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_B, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
@@ -72,7 +72,7 @@ export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
 /** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
-const BODY_RADIUS: Record<string, number> = { megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
+const BODY_RADIUS: Record<string, number> = { banditking: 1.2, bear: 0.8, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;
@@ -133,6 +133,7 @@ export class Game {
   trex: Trex | null = null;
   champion: Champion | null = null;
   mega: MegaRobot | null = null;
+  king: BanditKing | null = null;
   /** Sparks shot by drones. */
   sparks: { s: Spark; mesh: THREE.Mesh }[] = [];
   /** The three robot factories of the Land of Z. */
@@ -275,7 +276,7 @@ export class Game {
     this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); });
     this.events.on('arenaWon', () => this.questC.onGamesWon());
     this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.updateFactoryLock(); });
-    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.arena.onHeroDefeated(); });
+    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -682,8 +683,8 @@ export class Game {
   /** Callbacks every boss needs: warning ring, sounds, floating words, helpers that arrive. */
   private setupBoss(t: Trex) {
     t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, t.moves.stompWindup); this.sfx('stomp_warn'); };
-    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : 'STOMP!', '#ff6a50'); };
-    t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, t.moves.callText, '#ffe27a'); this.sfx(t.type === 'crassus' ? 'horn' : 'roar'); };
+    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : t.type === 'banditking' ? 'SMASH!' : 'STOMP!', '#ff6a50'); };
+    t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, t.moves.callText, '#ffe27a'); this.sfx(t.type === 'crassus' || t.type === 'banditking' ? 'horn' : 'roar'); };
     t.onSummon = (type, x, z) => {
       const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; r.temporary = true;
       if (type === 'gladiator') r.leash = 500;
@@ -700,13 +701,25 @@ export class Game {
     this.sfx('spark');
   }
 
+  /** The Bandit King steps out on top of the Hillfort. */
+  spawnKing() {
+    if (this.king) return this.king;
+    const k = this.addEnemy(new BanditKing());
+    this.setupBoss(k);
+    this.king = k;
+    this.poofAt(k.x, heightAt(k.x, k.z), k.z);
+    this.sfx('horn');
+    this.hud.toast('The Bandit King steps out on the Hillfort!');
+    return k;
+  }
+
   /** The Mega Robot wakes up on the Tower Plaza. */
   spawnMega() {
     if (this.mega) return this.mega;
     const m = this.addEnemy(new MegaRobot());
     this.setupBoss(m);
     this.mega = m;
-    this.poofAt(m.x, 0, m.z);
+    this.poofAt(m.x, heightAt(m.x, m.z), m.z);
     this.sfx('roar');
     this.hud.toast('The Mega Robot wakes up on the Tower Plaza!');
     return m;
@@ -768,11 +781,11 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
+    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
   }
 
   private registerTarget(t: Target) {
-    t.onDamage = (n) => { this.effects.damageNumber(t.x, (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff'); this.sfx('hit'); };
+    t.onDamage = (n) => { this.effects.damageNumber(t.x, heightAt(t.x, t.z) + (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff'); this.sfx('hit'); };
     this.targets.push(t);
   }
 
@@ -815,19 +828,19 @@ export class Game {
 
   private handleKill(e: Enemy) {
     e.deathHandled = true;
-    this.effects.poof(e.x, e.flyY, e.z);
+    this.effects.poof(e.x, heightAt(e.x, e.z) + e.flyY, e.z);
     this.sfx('poof');
     const value = e.dropCoins(this.rng);
     if (value > 0) {
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 14).rotateX(Math.PI / 2), new THREE.MeshToonMaterial({ color: 0xf5b81b, emissive: new THREE.Color(0x553d00) }));
-    mesh.position.set(e.x, 0.7, e.z);
+    mesh.position.set(e.x, heightAt(e.x, e.z) + 0.7, e.z);
     this.scene.add(mesh);
     this.pickups.push({ p: new Pickup(e.x, e.z, value), mesh });
     }
     if (e.cfg.part && this.rng.next() < PART_CHANCE) {
       const part = e.cfg.part;
       this.parts[part] = (this.parts[part] ?? 0) + 1;
-      this.effects.damageNumber(e.x, 3.2, e.z, '+' + part.replace('_', ' '), '#ffe27a');
+      this.effects.damageNumber(e.x, heightAt(e.x, e.z) + 3.2, e.z, '+' + part.replace('_', ' '), '#ffe27a');
     }
     this.events.emit('enemyKilled', { type: e.type, id: e.id });
   }
@@ -1014,12 +1027,12 @@ export class Game {
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
-    const bosses = [this.trex, this.champion, this.mega].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
+    const bosses = [this.trex, this.champion, this.mega, this.king].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
     const tx = bosses[0] ?? null;
-    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
+    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
     this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
-    for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = 0.7 + Math.sin(this.time * 3) * 0.1; }
+    for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
     const c = this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
@@ -1117,6 +1130,7 @@ export class Game {
       questStep: this.questStep,
       quest: { ...this.quest.state, completed: this.quest.completed, objective: this.quest.objective().text },
       factories: { rebooted: [...this.factories.rebooted], count: this.factories.count },
+      king: this.king ? { hp: this.king.hp, maxHp: this.king.maxHp, phase: this.king.phase, x: this.king.x, z: this.king.z, dead: this.king.dead, roared: this.king.roared } : null,
       mega: this.mega ? { hp: this.mega.hp, maxHp: this.mega.maxHp, phase: this.mega.phase, x: this.mega.x, z: this.mega.z, dead: this.mega.dead, roared: this.mega.roared } : null,
       sparks: this.sparks.length,
       champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,

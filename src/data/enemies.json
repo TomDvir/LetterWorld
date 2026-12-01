@@ -203,5 +203,50 @@
    0
   ],
   "part": ""
+ },
+ "bear": {
+  "name": "Bear",
+  "hp": 70,
+  "damage": 12,
+  "speed": 5,
+  "aggro": 9,
+  "reach": 2.2,
+  "windup": 0.7,
+  "cooldown": 2.2,
+  "coins": [
+   4,
+   6
+  ],
+  "part": "bear_claw"
+ },
+ "thief": {
+  "name": "Thief",
+  "hp": 55,
+  "damage": 10,
+  "speed": 5.5,
+  "aggro": 10,
+  "reach": 2.0,
+  "windup": 0.5,
+  "cooldown": 1.9,
+  "coins": [
+   3,
+   5
+  ],
+  "part": ""
+ },
+ "banditking": {
+  "name": "Bandit King",
+  "hp": 420,
+  "damage": 13,
+  "speed": 4.8,
+  "aggro": 45,
+  "reach": 2.8,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

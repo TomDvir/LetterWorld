@@ -1,7 +1,7 @@
 import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
-import { ARENA, COLOSSEUM, TOWER } from '../world/terrain';
+import { ARENA, COLOSSEUM, HILLFORT, TOWER } from '../world/terrain';
 import { inSafeZone } from '../world/zones';
 
 export interface BossHero extends HeroLike { y: number; airHeight: number; stun(seconds: number): void }
@@ -27,6 +27,12 @@ export const TREX_MOVES: BossMoves = {
 export const CHAMPION_MOVES: BossMoves = {
   stompRadius: 6, stompWindup: 1.2, stompDamage: 8, stompStun: 1, stompCooldown: 9,
   callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, -3], [-6, 3]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8,
+};
+
+/** The Bandit King: a club slam (the normal attack), a ground smash you jump over, and two thieves at half health. */
+export const KING_MOVES: BossMoves = {
+  stompRadius: 6.5, stompWindup: 1.3, stompDamage: 8, stompStun: 1, stompCooldown: 9,
+  callTime: 1.2, callType: 'thief', callOffsets: [[-6, -3], [-6, 3]], callText: 'THIEVES, TO ME!', leash: 20, firstStompIn: 8,
 };
 
 /** The Mega Robot: a fist slam (the normal attack), a stomp wave you jump over, and two small robots at half health. */
@@ -149,4 +155,9 @@ export class Champion extends Trex {
 /** The Mega Robot, boss of the Land of Z. Works like the T-Rex with its own numbers; it stands on the Tower Plaza south of the Central Tower. */
 export class MegaRobot extends Trex {
   constructor(x: number = TOWER.x, z: number = TOWER.z + 28) { super(x, z, MEGA_MOVES, 'megarobot'); }
+}
+
+/** The Bandit King, boss of the Land of B. Works like the T-Rex with his own numbers; he stands on top of the Hillfort. */
+export class BanditKing extends Trex {
+  constructor(x: number = HILLFORT.x, z: number = HILLFORT.z) { super(x, z, KING_MOVES, 'banditking'); }
 }

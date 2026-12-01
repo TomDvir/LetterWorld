@@ -178,3 +178,25 @@ export const SPAWNS_FAR: [EnemyType, number, number][] = (() => {
   ring(LAND_Z_CENTER.x, LAND_Z_CENTER.z, 12, 230, 24, [Math.PI], ['smallrobot', 'smallrobot', 'drone', 'smallrobot'], 36);                   // Land of Z, on street crossings
   return out;
 })();
+
+/**
+ * The animals and thieves of the Land of B. Bears in the dark woods, boars on the farms, thieves in the hillfort and on the road to it,
+ * and more of them in the outer parts of the land. Appended last so old saves still match.
+ */
+export const SPAWNS_B: [EnemyType, number, number][] = (() => {
+  const out: [EnemyType, number, number][] = [
+    ['bear', BEAR_WOODS.x - 20, BEAR_WOODS.z - 10], ['bear', BEAR_WOODS.x + 25, BEAR_WOODS.z + 20], ['bear', BEAR_WOODS.x - 35, BEAR_WOODS.z + 40],
+    ['bear', BEAR_WOODS.x + 10, BEAR_WOODS.z - 45], ['bear', BEAR_WOODS.x + 50, BEAR_WOODS.z - 20], ['bear', BEAR_WOODS.x - 60, BEAR_WOODS.z - 30],
+    ['boar', FARMS.x + 20, FARMS.z + 20], ['boar', FARMS.x - 25, FARMS.z - 15], ['boar', FARMS.x + 5, FARMS.z + 40], ['boar', FARMS.x - 35, FARMS.z + 25],
+    ['thief', HILLFORT.x + 6, HILLFORT.z + 5], ['thief', HILLFORT.x - 8, HILLFORT.z + 7], ['thief', HILLFORT.x + 3, HILLFORT.z - 9], ['thief', HILLFORT.x - 5, HILLFORT.z - 5],
+    ['thief', HILLFORT.x - 40, HILLFORT.z + 60], ['thief', HILLFORT.x - 70, HILLFORT.z + 90],
+  ];
+  const n = 12;
+  for (let i = 0; i < n; i++) {                                    // the outer parts of the land
+    const a = (i + 0.5) / n * Math.PI * 2;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;      // the gate is in the east
+    const r = 270 + (i % 3) * 30;
+    out.push([(['bear', 'thief', 'boar', 'bear', 'thief'] as EnemyType[])[i % 5], LAND_B_CENTER.x + Math.cos(a) * r, LAND_B_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();

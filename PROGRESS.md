@@ -281,3 +281,11 @@ None yet.
 - Brokk's lesson is on for a new game that starts in the Land of B ("Brokk's lesson").
 - Tests: `tests/unit/people-b.test.ts`, `tests/e2e/lands-b-people.spec.ts` (everybody reachable, talk, buy sword and shield, lesson, pictures `screenshots/b3-*.png`). Old tests that count people (40 now) or the sell list (bear claw) were updated.
 - Not done: enemies (B4), quest (B5), polish and going live (B6).
+
+## Land of B (stage B4 done: enemies)
+- New enemies in `enemies.json`: bear (70 HP, 12 dmg, speed 5, notices 9 m, wind-up 0.7 s, drops a bear claw, coins 4 to 6), thief (55 HP, 10 dmg, speed 5.5, notices 10 m, coins 3 to 5), Bandit King (420 HP). Models in `enemyViews.ts` (bear: brown, big; thief: masked hooded letter B with a dagger and a loot sack; king: a big letter B with a horned bronze helmet, bronze breastplate and shield, red cape and a club).
+- Bandit King: `BanditKing` and `KING_MOVES` in `combat/boss.ts` (club slam 13 after 1.2 s, ground smash 8 dmg + 1 s stun within 6.5 m after a 1.3 s warning every 9 s, two thieves at half health, stays within 20 m of the top of the Hillfort, never respawns, heals if the hero falls, cannot be taser-locked). `Game.spawnKing()` (the quest in B5 will call it), boss bar "Bandit King". Test API: `spawnKing`, `hurtKing`; state has `king`.
+- Where they live: `SPAWNS_B` in `zones.ts` (6 bears in the woods, 4 boars on the farms, thieves in the hillfort and on the road, and more in the outer parts), appended last so old saves still match.
+- Fixed a glitch for all lands: animals, robots, coins and floating numbers were drawn at height 0 even on hills (the Hillfort is 12 m high, so its thieves stood under the ground). They now follow the ground (`heightAt`).
+- Tests: `tests/unit/bronze-enemies.test.ts`, `tests/e2e/lands-b-combat.spec.ts` (each enemy, the land is lived in, a bot that beats the Bandit King with the bronze sword in about 24 s of game time with 80 HP left, pictures `screenshots/b4-*.png`, draw calls).
+- Not done: the quest (B5), checklist, README and going live (B6).
