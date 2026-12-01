@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ARRIVAL, GATE_A, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_C_CENTER, LAND_C_RADIUS, LAND_LOOK, LAND_WAKE, LAND_Z_CENTER, LAND_Z_RADIUS, LAND_Z_LIVE, landAt } from '../../src/world/lands';
-import { BANDIT_CAMP, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, FORUM, PARK, STATION, TOWER, TOWER_PLAZA, WOLF_HILLS, WORLD_RADIUS, clampToWorld, heightAt } from '../../src/world/terrain';
+import { ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, LAND_B_CENTER, LAND_B_RADIUS, LAND_B_LIVE, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_C_CENTER, LAND_C_RADIUS, LAND_LOOK, LAND_WAKE, LAND_Z_CENTER, LAND_Z_RADIUS, LAND_Z_LIVE, landAt } from '../../src/world/lands';
+import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, BANDIT_CAMP, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, FORUM, PARK, STATION, TOWER, TOWER_PLAZA, WOLF_HILLS, WORLD_RADIUS, clampToWorld, heightAt } from '../../src/world/terrain';
 import { GATE_C_APPROACH, GATE_C_EAST_APPROACH, TELEPORTS, inSafeZone, zoneAt } from '../../src/world/zones';
 import { addCollider, clearColliders, pushOut, removeColliders } from '../../src/world/colliders';
 import { HeroBody } from '../../src/hero/heroBody';
@@ -234,5 +234,63 @@ describe('the city of the Land of Z', () => {
         for (const s of [CITY_HALL, TOWER_PLAZA, ...FACTORIES, PARK, STATION]) expect(Math.hypot(x - s.x, z - s.z)).toBeGreaterThan(s.r - 1);
       }
     }
+  });
+});
+
+describe('the Land of B (Bronze Age) and the gate on the west edge of the Land of A', () => {
+  it('knows the Land of B: far to the west, with its own wall', () => {
+    expect(landAt(LAND_B_CENTER.x, 0)).toBe('B');
+    expect(landAt(LAND_B_CENTER.x + 387, 0)).toBe('B');
+    expect(landAt(-428, 0)).toBe('A');
+    expect(landAt(0, 0)).toBe('A'); expect(landAt(1500, 0)).toBe('C'); expect(landAt(3000, 0)).toBe('Z');
+    expect(LAND_B_CENTER.x + LAND_B_RADIUS).toBeLessThan(-WORLD_RADIUS - 300);             // far from the Land of A
+    const [x, z] = clampToWorld(LAND_B_CENTER.x - 900, 0);
+    expect(Math.hypot(x - LAND_B_CENTER.x, z)).toBeCloseTo(LAND_B_RADIUS, 3);
+  });
+  it('the village, the farms and the hillfort have the right ground: flat village and farms, a flat hilltop', () => {
+    for (const p of [MOOT, FARMS]) for (let a = 0; a < 6; a++) {
+      const x = p.x + Math.cos(a) * 15, z = p.z + Math.sin(a) * 15;
+      expect(Math.abs(heightAt(x, z))).toBeLessThan(0.3);
+    }
+    expect(heightAt(HILLFORT.x, HILLFORT.z)).toBeGreaterThan(10);
+    expect(Math.abs(heightAt(HILLFORT.x, HILLFORT.z) - heightAt(HILLFORT.x + 15, HILLFORT.z))).toBeLessThan(1);
+    expect(heightAt(LAND_B_CENTER.x + 384, LAND_B_CENTER.z)).toBeGreaterThan(8);              // mountain wall at the edge
+  });
+  it('every slope in the Land of B is walkable', () => {
+    for (let x = LAND_B_CENTER.x - 380; x <= LAND_B_CENTER.x + 380; x += 7) for (let z = -380; z <= 380; z += 7) {
+      if (Math.hypot(x - LAND_B_CENTER.x, z) > 360) continue;
+      const s = Math.max(Math.abs(heightAt(x + 1, z) - heightAt(x, z)), Math.abs(heightAt(x, z + 1) - heightAt(x, z)));
+      expect(s, `${x},${z}`).toBeLessThan(0.75);
+    }
+  });
+  it('has its zones and safe zone, and the places do not overlap', () => {
+    expect(zoneAt(MOOT.x, MOOT.z)?.id).toBe('b_moot'); expect(zoneAt(FORGE.x, FORGE.z)?.id).toBe('b_forge');
+    expect(zoneAt(HILLFORT.x, HILLFORT.z)?.id).toBe('b_hillfort'); expect(zoneAt(BEAR_WOODS.x, BEAR_WOODS.z)?.id).toBe('b_woods'); expect(zoneAt(FARMS.x, FARMS.z)?.id).toBe('b_farms');
+    expect(zoneAt(LAND_B_CENTER.x - 300, 150)?.id).toBe('b_land');
+    expect(inSafeZone(MOOT.x + 60, MOOT.z)).toBe(true); expect(inSafeZone(HILLFORT.x, HILLFORT.z)).toBe(false); expect(inSafeZone(BEAR_WOODS.x, BEAR_WOODS.z)).toBe(false);
+    const ps = [MOOT, FORGE, FARMS, BEAR_WOODS, HILLFORT];
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      if (ps[i] === MOOT && ps[j] === FORGE) continue;   // the forge stands next to the circle
+      expect(Math.hypot(ps[i].x - ps[j].x, ps[i].z - ps[j].z), `${i} ${j}`).toBeGreaterThan(ps[i].r + ps[j].r - 10);
+    }
+  });
+  it('the gates: the west gate of the Land of A and the gate of the Land of B, with arrival spots far from the triggers', () => {
+    expect(landAt(GATE_A_WEST.x, GATE_A_WEST.z)).toBe('A'); expect(landAt(GATE_B.x, GATE_B.z)).toBe('B');
+    expect(Math.hypot(GATE_A_WEST.x, GATE_A_WEST.z)).toBeLessThan(WORLD_RADIUS);
+    expect(Math.hypot(GATE_B.x - LAND_B_CENTER.x, GATE_B.z)).toBeLessThan(LAND_B_RADIUS);
+    for (const [arrival, gate] of [[ARRIVAL.B, GATE_B], [ARRIVAL.A_FROM_B, GATE_A_WEST]] as const) {
+      expect(Math.hypot(arrival.x - gate.x, arrival.z - gate.z)).toBeGreaterThan(GATE_TRIGGER_RADIUS + 10);
+      expect(Math.abs(heightAt(arrival.x, arrival.z))).toBeLessThan(0.6);
+    }
+    expect(landAt(ARRIVAL.B.x, ARRIVAL.B.z)).toBe('B'); expect(landAt(ARRIVAL.A_FROM_B.x, ARRIVAL.A_FROM_B.z)).toBe('A');
+    expect(Math.abs(heightAt(GATE_A_WEST.x, GATE_A_WEST.z))).toBeLessThan(0.3);
+    expect(TELEPORTS.b_gate).toEqual({ x: GATE_B.x - 8, z: GATE_B.z });
+    expect(ARRIVAL.A.x).toBe(369); expect(ARRIVAL.C.x).toBe(1166);                          // the other gates did not change
+  });
+  it('has its own sky, wakes the hero in the village, and is switched off until it is finished', () => {
+    expect(new Set([LAND_LOOK.A.fogColor, LAND_LOOK.B.fogColor, LAND_LOOK.C.fogColor, LAND_LOOK.Z.fogColor]).size).toBe(4);
+    expect(LAND_LOOK.B.name).toBe('Land of B');
+    expect(zoneAt(LAND_WAKE.B.x, LAND_WAKE.B.z)?.id).toBe('b_moot'); expect(inSafeZone(LAND_WAKE.B.x, LAND_WAKE.B.z)).toBe(true);
+    expect(LAND_B_LIVE).toBe(false);          // stage B6 flips this to true (and this line with it)
   });
 });

@@ -3,12 +3,15 @@ import params from '../data/abilities.json';
 import { SLOTS, type Equipment, type Slot } from '../hero/equipment';
 import type { HeroBody } from '../hero/heroBody';
 import type { Target } from '../combat/target';
+import { clampToWorld, heightAt } from '../world/terrain';
+import { pushOut } from '../world/colliders';
 
 export type FxEvent =
   | { type: 'smash'; x: number; z: number; radius: number }
   | { type: 'horn' }
   | { type: 'shield_start'; duration: number }
   | { type: 'drone_start'; duration: number }
+  | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
   | { type: 'zap'; fromX: number; fromZ: number; toX: number; toZ: number };
 
 export interface AbilityContext {
@@ -75,6 +78,26 @@ export class AbilityManager {
       const p = params.zap_drone;
       this.drone = { left: p.duration, zapIn: 0 }; // first zap right away
       this.ctx.fx({ type: 'drone_start', duration: p.duration });
+      return true;
+    }
+    if (id === 'bull_rush') {
+      // charge forward like a bull: hurts and stuns everything within 2 m of the path; walls and trees stop it
+      const p = params.bull_rush;
+      const dx = -Math.sin(hero.yaw), dz = -Math.cos(hero.yaw), startX = hero.x, startZ = hero.z;
+      const hit = new Set<Target>();
+      const steps = 16;
+      for (let i = 0; i < steps; i++) {
+        const nx = hero.x + dx * (p.distance / steps), nz = hero.z + dz * (p.distance / steps);
+        let [x, z] = pushOut(nx, nz);
+        [x, z] = clampToWorld(x, z);
+        hero.x = x; hero.z = z;
+        for (const t of this.ctx.targets()) {
+          if (t.dead || hit.has(t) || t.distanceTo(x, z) > p.radius) continue;
+          hit.add(t); t.takeDamage(p.damage); t.stun(p.stun); t.knock(startX, startZ, 8);
+        }
+      }
+      hero.y = Math.max(heightAt(hero.x, hero.z), hero.y);
+      this.ctx.fx({ type: 'dash', fromX: startX, fromZ: startZ, toX: hero.x, toZ: hero.z });
       return true;
     }
     return false; // "space" is data only in version 1

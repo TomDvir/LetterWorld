@@ -1,4 +1,4 @@
-import { LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -50,6 +50,31 @@ function heightC(x: number, z: number): number {
   return h;
 }
 
+// ----- Land of B (Bronze Age farmland) -----
+const BC = LAND_B_CENTER;
+export const MOOT = { x: BC.x, z: BC.z, r: 55 };                              // the stone circle in the middle of the village
+export const FORGE = { x: BC.x + 42, z: BC.z + 30, r: 16 };                   // Brokk the blacksmith
+export const FARMS = { x: BC.x + 130, z: BC.z + 110, r: 70 };                 // wheat fields and haystacks
+export const BEAR_WOODS = { x: BC.x - 170, z: BC.z + 100, r: 100 };           // dark woods
+export const HILLFORT = { x: BC.x + 150, z: BC.z - 130, r: 30, h: 12 };       // a raised hill with a wooden palisade: the thieves
+
+function rollingB(x: number, z: number) {
+  const lx = x - BC.x, lz = z - BC.z;
+  return 2.6 * Math.sin(lx * 0.013 + 1.2) * Math.cos(lz * 0.011) + 1.4 * Math.sin(lx * 0.032 + lz * 0.027) + 0.7 * Math.cos(lx * 0.065 - lz * 0.05);
+}
+
+function heightB(x: number, z: number): number {
+  let h = rollingB(x, z);
+  h *= smooth(MOOT.r, MOOT.r + 40, dist(x, z, MOOT));                        // flat village
+  h *= smooth(FARMS.r - 20, FARMS.r + 10, dist(x, z, FARMS));                // flat farm fields
+  h *= smooth(32, 58, dist(x, z, GATE_B));                                    // flat in front of the gate
+  const dh = dist(x, z, HILLFORT);
+  h += HILLFORT.h * (1 - smooth(HILLFORT.r, HILLFORT.r + 34, dh));            // the hillfort hill: flat top, gentle slope
+  const e = Math.hypot(x - BC.x, z - BC.z);
+  if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);                        // mountain wall at the edge
+  return h;
+}
+
 // ----- Land of Z (modern city) -----
 export const CITY_HALL = { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z, r: 60 };
 export const TOWER = { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z - 150, r: 14 };          // the giant Central Tower
@@ -77,8 +102,10 @@ function heightZ(x: number, z: number): number {
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'Z') return heightZ(x, z);
+  if (land === 'B') return heightB(x, z);
   if (land === 'C') return heightC(x, z);
   let h = rolling(x, z);
+  h *= smooth(20, 46, dist(x, z, GATE_A_WEST));   // flat in front of the west gate
   h *= smooth(28, 58, dist(x, z, VILLAGE));        // flat village
   h *= smooth(ARENA.r, ARENA.r + 22, dist(x, z, ARENA)); // flat T-Rex arena
   h *= smooth(MEADOW.r - 4, MEADOW.r + 10, dist(x, z, MEADOW)); // flat meadow
@@ -93,8 +120,8 @@ export function heightAt(x: number, z: number): number {
 /** Keep a point inside the valley. */
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
-  const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : { x: 0, z: 0 };
-  const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : WORLD_RADIUS;
+  const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : { x: 0, z: 0 };
+  const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : WORLD_RADIUS;
   const dx = x - c.x, dz = z - c.z;
   const d = Math.hypot(dx, dz);
   if (d <= radius) return [x, z];

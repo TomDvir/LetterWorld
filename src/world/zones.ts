@@ -1,5 +1,5 @@
-import { ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_A, GATE_C, GATE_C_EAST, GATE_Z, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
+import { GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
@@ -27,6 +27,13 @@ export const ZONES: Zone[] = [
   { id: 'forest', name: 'Fern Forest', x: FOREST.x, z: FOREST.z, r: FOREST.r },
   { id: 'valley', name: 'Dinosaur Valley', x: -160, z: -40, r: 90 },
   { id: 'meadow', name: 'Quiet Meadow', x: MEADOW.x, z: MEADOW.z, r: 40 },
+  // Land of B
+  { id: 'b_forge', name: 'The Forge', x: FORGE.x, z: FORGE.z, r: 24 },
+  { id: 'b_moot', name: 'The Moot Circle', x: MOOT.x, z: MOOT.z, r: 75 },
+  { id: 'b_hillfort', name: 'The Hillfort', x: HILLFORT.x, z: HILLFORT.z, r: 55 },
+  { id: 'b_woods', name: 'Bear Woods', x: BEAR_WOODS.x, z: BEAR_WOODS.z, r: BEAR_WOODS.r },
+  { id: 'b_farms', name: 'The Farms', x: FARMS.x, z: FARMS.z, r: FARMS.r },
+  { id: 'b_land', name: 'Land of B', x: MOOT.x, z: MOOT.z, r: 400 },
   // Land of C
   { id: 'c_forum', name: 'The Forum', x: FORUM.x, z: FORUM.z, r: 70 },
   { id: 'c_arena', name: 'The Colosseum', x: COLOSSEUM.x, z: COLOSSEUM.z, r: COLOSSEUM.r + 20 },
@@ -49,10 +56,12 @@ export function zoneAt(x: number, z: number): Zone | null {
 }
 export const SAFE_RADIUS_C = 70;
 export const SAFE_RADIUS_Z = 75;
+export const SAFE_RADIUS_B = 70;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
+  if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
   if (land === 'C') return Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C;
   return Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
 };
@@ -114,6 +123,13 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  b_moot: { x: MOOT.x, z: MOOT.z + 20 },
+  b_forge: { x: FORGE.x - 8, z: FORGE.z },
+  b_farms: { x: FARMS.x, z: FARMS.z },
+  b_woods: { x: BEAR_WOODS.x, z: BEAR_WOODS.z },
+  b_hillfort: { x: HILLFORT.x, z: HILLFORT.z + 40 },
+  b_gate: { x: GATE_B.x - 8, z: GATE_B.z },
+  a_gate_west: { x: GATE_A_WEST.x + 8, z: GATE_A_WEST.z },
 };
 
 /** Where the animals live (none in the village). */

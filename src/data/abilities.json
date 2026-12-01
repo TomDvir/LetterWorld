@@ -17,5 +17,11 @@
  "space": {
   "radius": 10,
   "implemented": false
+ },
+ "bull_rush": {
+  "distance": 8,
+  "radius": 2,
+  "damage": 12,
+  "stun": 1.5
  }
 }

@@ -2,6 +2,7 @@ import letters from '../data/letters.json';
 
 const LETTER_INFO: Record<string, { name: string; text: string; cd: number; start: string }> = {
   A: { name: 'Stone Smash', text: 'Slam the ground. Enemies close to you are stunned and hurt.', cd: 20, start: 'You begin in the caveman Land of A.' },
+  B: { name: 'Bull Rush', text: 'Charge forward like a bull! Everything in your way is hurt and stunned.', cd: 22, start: 'You begin in the Land of A (the Bronze Age land is coming later).' },
   C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25, start: 'You begin in the Roman Land of C.' },
   Z: { name: 'Zap Drone', text: 'A little drone zaps the nearest enemies with lightning for 8 seconds.', cd: 30, start: 'You begin in the Land of A (the modern land is coming later).' },
 };
@@ -71,9 +72,10 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void) {
-    const cards = ['A', 'C', 'Z'].map((l) => {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false) {
+    const cards = (landB ? ['A', 'B', 'C', 'Z'] : ['A', 'C', 'Z']).map((l) => {
       const i = { ...LETTER_INFO[l] };
+      if (l === 'B') i.start = 'You begin in the Bronze Age Land of B.';
       if (l === 'Z' && landZ) i.start = 'You begin in the modern Land of Z.';
       return `<button class="pick" data-pick="${l}" type="button"><span class="big" style="color:${hex((letters as any)[l].color)}">${l}</span><b>${i.name}</b><small>${i.text}</small><small>Ready again after ${i.cd} seconds</small><small style="color:#18a374">${i.start}</small></button>`;
     }).join('');

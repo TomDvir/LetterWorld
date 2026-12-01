@@ -10,7 +10,12 @@
  },
  "B": {
   "color": 3108845,
-  "ability": null
+  "ability": {
+   "name": "Bull Rush",
+   "cooldown": 22,
+   "id": "bull_rush"
+  },
+  "startable": true
  },
  "C": {
   "color": 1614708,

@@ -132,6 +132,8 @@ export class Effects {
     } else if (e.type === 'drone_start') {
       this.droneLeft = e.duration;
       this.drone.visible = true;
+    } else if (e.type === 'dash') {
+      for (let i = 0; i <= 5; i++) { const k = i / 5; this.poof(e.fromX + (e.toX - e.fromX) * k, 0, e.fromZ + (e.toZ - e.fromZ) * k); }
     } else if (e.type === 'zap') {
       const pts = [new THREE.Vector3(e.fromX, 3.2, e.fromZ), new THREE.Vector3(e.toX, 1.2, e.toZ)];
       const mid = pts[0].clone().lerp(pts[1], 0.5); mid.x += 0.3; mid.y += 0.3;

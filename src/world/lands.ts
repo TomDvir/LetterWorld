@@ -1,5 +1,5 @@
 /** The lands of the game. They sit far apart in one world, so every position is a plain world position. */
-export type LandId = 'A' | 'C' | 'Z';
+export type LandId = 'A' | 'B' | 'C' | 'Z';
 
 /**
  * Is the Land of C open to players? Yes: since stage C6 the gate in the Land of A opens after the letter A is won,
@@ -15,18 +15,28 @@ export const LAND_C_LIVE = true;
  */
 export const LAND_Z_LIVE = true;
 
+/**
+ * Is the Land of B open to players? Not yet: while it is being built the normal game shows the Land of A, the Land of C and the
+ * Land of Z. Put `?b=1` in a link to switch it on for testing (`?lands=0` switches every new land off). Stage B6 sets this to true.
+ */
+export const LAND_B_LIVE = false;
+
+export const LAND_B_CENTER = { x: -1500, z: 0 };
+export const LAND_B_RADIUS = 387;       // invisible wall
 export const LAND_C_CENTER = { x: 1500, z: 0 };
 export const LAND_Z_CENTER = { x: 3000, z: 0 };
 export const LAND_Z_RADIUS = 387;       // invisible wall (every land is 1.5 times as wide as it first was)
 export const LAND_C_RADIUS = 387;       // invisible wall
+const BORDER_B = -750;                   // everything west of this belongs to the Land of B
 const BORDER_C = 750;                    // everything east of this belongs to the Land of C ...
 const BORDER_Z = 2250;                   // ... until here: everything east of this is the Land of Z
 
-export function landAt(x: number, _z: number): LandId { return x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : 'A'; }
+export function landAt(x: number, _z: number): LandId { return x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_B ? 'B' : 'A'; }
 
 export interface LandLook { name: string; fogColor: number; fogNear: number; fogFar: number; background: number }
 export const LAND_LOOK: Record<LandId, LandLook> = {
   A: { name: 'Land of A', fogColor: 0xdff1ff, fogNear: 100, fogFar: 520, background: 0xdff1ff },
+  B: { name: 'Land of B', fogColor: 0xf3ecd2, fogNear: 110, fogFar: 560, background: 0xf3ecd2 },
   C: { name: 'Land of C', fogColor: 0xfff0d8, fogNear: 120, fogFar: 580, background: 0xfff0d8 },
   Z: { name: 'Land of Z', fogColor: 0xd6e6f5, fogNear: 130, fogFar: 620, background: 0xd6e6f5 },
 };
@@ -34,12 +44,15 @@ export const LAND_LOOK: Record<LandId, LandLook> = {
 /** Where the hero wakes up (start of a game, after a defeat) in each land. */
 export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
   A: { x: 0, z: 4.5 },
+  B: { x: LAND_B_CENTER.x, z: LAND_B_CENTER.z + 9 },
   C: { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z + 9 },
   Z: { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z + 9 },
 };
 
 /** The gates. Walking through an open gate takes the hero to the next land. */
 export const GATE_A = { x: 381, z: 30 };                              // east edge of the Land of A (sealed until the letter A is won)
+export const GATE_A_WEST = { x: -381, z: -30 };                      // west edge of the Land of A (sealed until the letter A is won): leads to the Land of B
+export const GATE_B = { x: LAND_B_CENTER.x + 359, z: LAND_B_CENTER.z };  // east edge of the Land of B (always open: the way back)
 export const GATE_C = { x: LAND_C_CENTER.x - 359, z: LAND_C_CENTER.z }; // west edge of the Land of C (always open: the way back)
 export const GATE_C_EAST = { x: LAND_C_CENTER.x + 359, z: LAND_C_CENTER.z }; // east edge of the Land of C (sealed until the letter C is won)
 export const GATE_Z = { x: LAND_Z_CENTER.x - 359, z: LAND_Z_CENTER.z };     // west edge of the Land of Z (always open: the way back)
@@ -47,6 +60,8 @@ export const GATE_TRIGGER_RADIUS = 3.5;
 /** Where the hero stands after arriving through each gate (about 12 m inside, outside the trigger). */
 export interface Arrival { x: number; z: number; yaw: number }
 export const ARRIVAL = {
+  B: { x: GATE_B.x - 25, z: GATE_B.z, yaw: Math.PI / 2 } as Arrival,           // came from A: looking west into the Bronze Age land
+  A_FROM_B: { x: GATE_A_WEST.x + 25, z: GATE_A_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from B: looking east into the valley
   A: { x: 369, z: 30, yaw: Math.PI / 2 } as Arrival,                           // came back from C: looking west into the valley
   C: { x: GATE_C.x + 25, z: GATE_C.z, yaw: -Math.PI / 2 } as Arrival,          // came from A: looking east into the town
   Z: { x: GATE_Z.x + 25, z: GATE_Z.z, yaw: -Math.PI / 2 } as Arrival,          // came from C: looking east into the city

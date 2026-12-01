@@ -57,7 +57,7 @@ Power Bull Rush (22 s): a dash of 8 m forward; everything within 2 m of the path
 - **B6 Polish.** Checklist, README, a bot that beats the Bandit King, turn the Land of B on, docs build.
 
 ## Status
-- [ ] B1 Four lands
+- [x] B1 Four lands
 - [ ] B2 Scenery
 - [ ] B3 People, dialogue, shop
 - [ ] B4 Enemies
