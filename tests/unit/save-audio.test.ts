@@ -9,7 +9,7 @@ const good: SaveData = {
   slots: { belly: 'Z', head: 'A', leftArm: null, rightArm: 'C', leftLeg: null, rightLeg: null },
   weapons: { owned: ['club', 'spear'], held: 'spear' }, coins: 42, parts: { boar_tusk: 2 },
   quest: { step: 3, meat: 3, catsKilled: 1, abaRescued: false, abaHome: false, hasSpark: false, trexDead: false, fireLit: false },
-  questCompleted: false, questC: { step: 0, wolves: 0, bandits: 0, hasHelmet: false, gamesWon: false, championDead: false }, questCCompleted: false, questZ: { step: 3, robots: 3, factories: [true, false, false], hasKey: false, megaDead: false }, questZCompleted: false, questB: { step: 4, bears: 3, thieves: 3, hasChest: true, bars: [true, false, false], kingDead: false }, questBCompleted: false, hero: { x: 10.5, z: -3, hp: 80 }, aba: { x: -45, z: 146 }, defeated: [{ i: 2, respawnIn: 31.5 }],
+  questCompleted: false, questC: { step: 0, wolves: 0, bandits: 0, hasHelmet: false, gamesWon: false, championDead: false }, questCCompleted: false, questZ: { step: 3, robots: 3, factories: [true, false, false], hasKey: false, megaDead: false }, questZCompleted: false, questB: { step: 4, bears: 3, thieves: 3, hasChest: true, bars: [true, false, false], kingDead: false }, questBCompleted: false, sideQuests: { mammoth: { step: 0, progress: 0, visited: [false, false, false], done: false }, bull: { step: 0, progress: 0, visited: [false, false, false], done: false }, race: { step: 0, progress: 0, visited: [false, false, false], done: false }, train: { step: 0, progress: 0, visited: [false, false, false], done: false } }, hero: { x: 10.5, z: -3, hp: 80 }, aba: { x: -45, z: 146 }, defeated: [{ i: 2, respawnIn: 31.5 }],
   tutorialDone: true, muted: true, playTime: 300, defeats: 1,
 };
 

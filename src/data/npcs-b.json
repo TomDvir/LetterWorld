@@ -295,5 +295,27 @@
     ]
    }
   ]
+ },
+ {
+  "id": "bertha",
+  "name": "Bertha",
+  "role": "villager",
+  "letter": "B",
+  "x": -1430,
+  "z": 124,
+  "color": 15254106,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Bertha the cowherd. My cows are very nice. My bull is very not nice.",
+     "Cows give milk. The golden bull gives headaches."
+    ]
+   }
+  ]
  }
 ]

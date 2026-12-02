@@ -6,6 +6,7 @@ import { CHIEF_HALL, HILLFORT_GAP, MARKET, STONE_RING, hutSites, roadDistanceB }
 import { Rng } from '../core/rng';
 import { matB } from './landB';
 import { chunkInstanced } from './chunkInstanced';
+import { HAMLETS } from '../world/hamlets';
 
 const dist = (x: number, z: number, p: { x: number; z: number }) => Math.hypot(x - p.x, z - p.z);
 const at = <T extends THREE.Object3D>(o: T, parent: THREE.Object3D, x: number, y: number, z: number, ry = 0): T => { o.position.set(x, y, z); o.rotation.y = ry; parent.add(o); return o; };
@@ -224,6 +225,7 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
     if (dist(x, z, FARMS) < 52 + margin) return false;
     if (dist(x, z, HILLFORT) < 40 + margin) return false;
     if (dist(x, z, GATE_B) < 34) return false;
+    for (const hm of HAMLETS) if (hm.land === 'B' && dist(x, z, hm) < hm.r + 6) return false;   // the second villages
     if (roadDistanceB(x, z) < 7 + margin) return false;
     if (Math.hypot(x - BC.x, z - BC.z) > 357) return false;
     return true;

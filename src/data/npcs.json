@@ -275,5 +275,27 @@
     ]
    }
   ]
+ },
+ {
+  "id": "atlas",
+  "name": "Atlas",
+  "role": "villager",
+  "x": 16,
+  "z": 28,
+  "color": 10115627,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Atlas the tracker. I can find a footprint in a snowstorm. I cannot find my own socks.",
+     "Mammoths are big. Very big. Do not stand under one.",
+     "My grandfather tracked a mammoth once. It sat on him. He says it was not so bad."
+    ]
+   }
+  ]
  }
 ]

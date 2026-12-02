@@ -7,7 +7,7 @@ import { CHIEF_HALL, MARKET, roadDistanceB } from '../../src/world/placesB';
 import { FORGE } from '../../src/world/terrain';
 import { landAt } from '../../src/world/lands';
 
-const people = loadNpcsB();
+const people = loadNpcsB().filter((n) => n.id !== 'bertha');   // Bertha gives the extra story (sidequest.test.ts)
 const wallet = (coins = 0) => ({ coins, parts: {} as Record<string, number>, weapons: new Weapons(), gear: new Set<string>() });
 
 describe('the people of the Land of B', () => {
@@ -15,7 +15,7 @@ describe('the people of the Land of B', () => {
     expect(people.length).toBe(10);
     for (const p of people) { expect(p.letter).toBe('B'); expect(p.name.replace('Chief ', '')[0]).toBe('B'); expect(p.land).toBe('B'); expect(landAt(p.x, p.z)).toBe('B'); }
     expect(new Set(people.map((p) => p.id)).size).toBe(10);
-    expect(loadAllNpcs().length).toBe(40);
+    expect(loadAllNpcs().length).toBe(44);
   });
   it('has the four main people with the right jobs and six villagers', () => {
     const by = (id: string) => people.find((p) => p.id === id)!;

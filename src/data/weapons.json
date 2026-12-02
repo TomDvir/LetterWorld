@@ -118,5 +118,38 @@
   "swing": 0.65,
   "kind": "ranged",
   "speed": 36
+ },
+ "tusk_spear": {
+  "name": "Mammoth Tusk Spear",
+  "price": 999,
+  "damage": 22,
+  "reach": 4.2,
+  "swing": 0.6,
+  "kind": "melee"
+ },
+ "bull_axe": {
+  "name": "Golden Bull Axe",
+  "price": 999,
+  "damage": 20,
+  "reach": 2.4,
+  "swing": 0.5,
+  "kind": "melee"
+ },
+ "whip": {
+  "name": "Charioteer's Whip",
+  "price": 999,
+  "damage": 11,
+  "reach": 3.4,
+  "swing": 0.3,
+  "kind": "melee"
+ },
+ "stun_baton": {
+  "name": "Stun Baton",
+  "price": 999,
+  "damage": 10,
+  "reach": 2.4,
+  "swing": 0.4,
+  "kind": "melee",
+  "stun": 1.0
  }
 }

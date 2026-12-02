@@ -314,5 +314,27 @@
     ]
    }
   ]
+ },
+ {
+  "id": "cassian",
+  "name": "Cassian",
+  "role": "trainer",
+  "letter": "C",
+  "x": 1627,
+  "z": -60,
+  "color": 3108845,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Cassian the charioteer. I have won twelve races and lost one. The one was a snail. It was a close race.",
+     "Horses are smart. They know exactly where the finish line is. They just do not care."
+    ]
+   }
+  ]
  }
 ]

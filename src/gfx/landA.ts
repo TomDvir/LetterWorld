@@ -7,6 +7,7 @@ import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
 import { GATE } from '../world/zones';
 import { GATE_A_WEST } from '../world/lands';
 import { chunkInstanced } from './chunkInstanced';
+import { HAMLETS } from '../world/hamlets';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -193,6 +194,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
     if (dist(x, z, ARENA) < ARENA.r + 6) return false;
     if (dist(x, z, MEADOW) < MEADOW.r + 4) return false;
     if (dist(x, z, GATE_A_WEST) < 36) return false;   // keep the way through the west gate clear
+    for (const hm of HAMLETS) if (hm.land === 'A' && dist(x, z, hm) < hm.r + 6) return false;   // the second villages
     if (dist(x, z, CAVE_MOUND) < 18) return false;
     if (Math.hypot(x, z) > 405) return false;
     if (heightAt(x, z) > 24) return false;

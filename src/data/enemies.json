@@ -248,5 +248,36 @@
    0
   ],
   "part": ""
+ },
+ "mammoth": {
+  "name": "Mammoth",
+  "hp": 360,
+  "damage": 12,
+  "speed": 4.2,
+  "aggro": 40,
+  "reach": 3.6,
+  "windup": 1.2,
+  "cooldown": 3.2,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
+ },
+ "goldbull": {
+  "name": "Golden Bull",
+  "hp": 240,
+  "damage": 10,
+  "speed": 6.5,
+  "aggro": 30,
+  "reach": 2.4,
+  "windup": 0.6,
+  "cooldown": 2.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": "",
+  "circle": true
  }
 }

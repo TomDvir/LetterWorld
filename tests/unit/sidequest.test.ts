@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import { SideQuest, freshSide } from '../../src/quests/sideQuest';
+import { SIDE_QUESTS } from '../../src/quests/sideQuestDefs';
+import { SIDE } from '../../src/world/sidePlaces';
+import { zoneAt, inSafeZone } from '../../src/world/zones';
+import { landAt } from '../../src/world/lands';
+import { loadAllNpcs } from '../../src/npc/npc';
+import { weaponInfo, WEAPON_IDS } from '../../src/combat/weapons';
+import { parseSave } from '../../src/core/save';
+import enemyData from '../../src/data/enemies.json';
+
+function make(id: string) {
+  const log = { coins: 0, weapons: [] as string[], bosses: [] as string[], races: 0, trains: 0, celebrations: [] as string[], messages: [] as string[] };
+  const def = SIDE_QUESTS.find((d) => d.id === id)!;
+  const q = new SideQuest(def, {
+    giveCoins: (n) => { log.coins += n; }, giveWeapon: (w) => log.weapons.push(w), message: (t) => log.messages.push(t), celebrate: (t) => log.celebrations.push(t),
+    spawnBoss: (t) => log.bosses.push(t), startRace: () => { log.races++; }, startTrain: () => { log.trains++; },
+  });
+  return { q, log, def };
+}
+const talk = (q: SideQuest, giver: string) => { q.dialogue(giver); q.onTalkEnded(giver); };
+
+describe('the extra storylines: each land has one', () => {
+  it('there is one for each of A, B, C and Z with a giver, steps, 60 coins and a special weapon you cannot buy', () => {
+    expect(SIDE_QUESTS.map((d) => d.land).sort()).toEqual(['A', 'B', 'C', 'Z']);
+    const npcs = loadAllNpcs();
+    for (const d of SIDE_QUESTS) {
+      const giver = npcs.find((n) => n.id === d.giver)!;
+      expect(giver, d.id).toBeTruthy(); expect(giver.land).toBe(d.land); expect(giver.name).toBe(d.giverName);
+      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBe(60);
+      expect((WEAPON_IDS as string[]).includes(d.reward.weapon)).toBe(true);
+      expect(weaponInfo(d.reward.weapon as any).price).toBeGreaterThanOrEqual(999);          // not for sale
+      expect(Math.hypot(giver.x - d.place.x, giver.z - d.place.z)).toBeLessThan(1);
+      expect(zoneAt(giver.x, giver.z)).not.toBeNull();
+      for (const s of d.steps) for (const p of s.points ?? []) expect(landAt(p.x, p.z)).toBe(d.land);
+    }
+  });
+  it('the giver of each starts with the first letter of his land', () => {
+    expect(SIDE_QUESTS.map((d) => d.giverName[0]).join('')).toBe('ABCZ');
+  });
+});
+
+describe('The great mammoth hunt (A)', () => {
+  it('goes footprints, boars, bait, mammoth; pays 60 coins; gives the spear after the talk', () => {
+    const { q, log } = make('mammoth');
+    talk(q, 'atlas'); expect(q.step).toBe(1);
+    q.onPosition(SIDE.footprints[2].x, SIDE.footprints[2].z); q.onPosition(SIDE.footprints[0].x, SIDE.footprints[0].z);
+    expect(q.step).toBe(1); expect(log.coins).toBe(0);
+    q.onPosition(SIDE.footprints[1].x, SIDE.footprints[1].z); expect(q.step).toBe(2); expect(log.coins).toBe(15);
+    for (let i = 0; i < 5; i++) q.onEnemyKilled('boar'); expect(q.step).toBe(3); expect(log.coins).toBe(30);
+    q.onPosition(SIDE.bait.x, SIDE.bait.z); expect(q.step).toBe(4); expect(log.bosses).toEqual(['mammoth']);
+    q.onEnemyKilled('mammoth'); expect(q.ready).toBe(true); expect(log.coins).toBe(60); expect(log.weapons).toEqual([]);
+    talk(q, 'atlas'); expect(q.state.done).toBe(true); expect(log.weapons).toEqual(['tusk_spear']); expect(log.celebrations.length).toBe(1);
+    talk(q, 'atlas'); expect(log.weapons.length).toBe(1);                                  // paid once
+  });
+  it('things out of order do not count; Esc does not count as listening', () => {
+    const { q, log } = make('mammoth');
+    q.onPosition(SIDE.footprints[0].x, SIDE.footprints[0].z); q.onEnemyKilled('boar'); q.onEnemyKilled('mammoth');
+    expect(q.step).toBe(0);
+    q.dialogue('atlas');                                                                    // started but not finished (Esc)
+    expect(q.step).toBe(0);
+    talk(q, 'brokk'); expect(q.step).toBe(0);                                               // wrong person
+    talk(q, 'atlas');
+    q.onEnemyKilled('boar'); expect(q.state.progress).toBe(0);                              // boars before the boar step
+    q.onPosition(SIDE.bait.x, SIDE.bait.z); expect(q.step).toBe(1);
+    expect(log.coins).toBe(0);
+  });
+});
+
+describe('The runaway golden bull (B)', () => {
+  it('goes hoof prints, sheaves, calm the bull; the weapon comes after the talk', () => {
+    const { q, log } = make('bull');
+    talk(q, 'bertha');
+    for (const p of SIDE.hoofprints) q.onPosition(p.x, p.z);
+    expect(q.step).toBe(2);
+    for (const p of SIDE.sheaves) q.onPosition(p.x, p.z);
+    expect(q.step).toBe(3); expect(log.bosses).toEqual(['goldbull']); expect(log.coins).toBe(30);
+    q.onBossCalmed('mammoth'); expect(q.step).toBe(3);                                      // not that boss
+    q.onBossCalmed('goldbull'); expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    talk(q, 'bertha'); expect(log.weapons).toEqual(['bull_axe']);
+  });
+});
+
+describe('The great chariot race (C) and the train station rescue (Z)', () => {
+  it('the race starts when Cassian has finished talking; a lost race can be run again; the win pays 60', () => {
+    const { q, log } = make('race');
+    talk(q, 'cassian'); expect(q.step).toBe(1); expect(log.races).toBe(0);
+    talk(q, 'cassian'); expect(log.races).toBe(1); expect(q.running).toBe(true);
+    talk(q, 'cassian'); expect(log.races).toBe(1);                                          // not twice while it runs
+    q.onRaceResult(false); expect(q.step).toBe(1); expect(q.running).toBe(false);
+    talk(q, 'cassian'); expect(log.races).toBe(2);
+    q.onRaceResult(true); expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    talk(q, 'cassian'); expect(log.weapons).toEqual(['whip']);
+  });
+  it('the train starts after the talk; three buttons stop it; a crash starts over', () => {
+    const { q, log } = make('train');
+    talk(q, 'zelda'); talk(q, 'zelda'); expect(log.trains).toBe(1);
+    q.onButton(); q.onButton(); expect(q.step).toBe(1);
+    q.onTrainCrashed(); expect(q.state.progress).toBe(0); expect(q.running).toBe(false);
+    q.onButton(); expect(q.state.progress).toBe(0);                                         // the train is not running
+    talk(q, 'zelda'); expect(log.trains).toBe(2);
+    q.onButton(); q.onButton(); q.onButton(); expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    talk(q, 'zelda'); expect(log.weapons).toEqual(['stun_baton']);
+  });
+});
+
+describe('the quest log, the places and saving', () => {
+  it('has a log text for every step and a place for the marker', () => {
+    for (const d of SIDE_QUESTS) {
+      const { q } = make(d.id);
+      for (let s = 0; s <= d.steps.length + 2; s++) { q.jumpTo(s); const o = q.objective(); expect(o.title).toBe(d.title); expect(o.text.length).toBeGreaterThan(5); if (s <= d.steps.length + 1) expect(o.target).not.toBeNull(); }
+    }
+  });
+  it('the places are in the right lands, not in the safe zones', () => {
+    for (const p of [...SIDE.footprints, SIDE.bait, SIDE.mammoth, ...SIDE.hoofprints, ...SIDE.sheaves, SIDE.bull]) expect(inSafeZone(p.x, p.z)).toBe(false);
+    expect(landAt(SIDE.race.x, SIDE.race.z)).toBe('C'); expect(landAt(SIDE.buttons[0].x, SIDE.buttons[0].z)).toBe('Z');
+  });
+  it('the new enemies have numbers', () => {
+    expect(enemyData.mammoth).toMatchObject({ hp: 360, damage: 12 }); expect(enemyData.goldbull).toMatchObject({ hp: 240, circle: true });
+  });
+  it('are saved; old saves start them fresh; bad data is cleaned', () => {
+    const base = { version: 1, savedAt: 1, startLetter: 'A', land: 'A', owned: ['A'], slots: { belly: 'A', head: null, leftArm: null, rightArm: null, leftLeg: null, rightLeg: null }, weapons: { owned: ['club'], held: 'club' }, coins: 0, parts: {}, quest: { step: 0, meat: 0, catsKilled: 0, abaRescued: false, abaHome: false, hasSpark: false, trexDead: false, fireLit: false }, questCompleted: false, hero: { x: 0, z: 0, hp: 100 }, aba: { x: 0, z: 0 }, defeated: [], tutorialDone: true, muted: false };
+    const side = { mammoth: { step: 3, progress: 2, visited: [true, false, false], done: false } };
+    const a = parseSave(JSON.stringify({ ...base, sideQuests: side }))!;
+    expect(a.sideQuests!.mammoth).toEqual(side.mammoth); expect(a.sideQuests!.bull).toEqual(freshSide());
+    expect(parseSave(JSON.stringify(base))!.sideQuests!.train).toEqual(freshSide());
+    expect(parseSave(JSON.stringify({ ...base, sideQuests: { race: { step: 99 } } }))!.sideQuests!.race).toEqual(freshSide());
+  });
+});

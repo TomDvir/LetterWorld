@@ -2,6 +2,7 @@ import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
 import { ARENA, COLOSSEUM, HILLFORT, TOWER } from '../world/terrain';
+import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
 export interface BossHero extends HeroLike { y: number; airHeight: number; stun(seconds: number): void }
@@ -33,6 +34,12 @@ export const CHAMPION_MOVES: BossMoves = {
 export const KING_MOVES: BossMoves = {
   stompRadius: 6.5, stompWindup: 1.3, stompDamage: 8, stompStun: 1, stompCooldown: 9,
   callTime: 1.2, callType: 'thief', callOffsets: [[-6, -3], [-6, 3]], callText: 'THIEVES, TO ME!', leash: 20, firstStompIn: 8,
+};
+
+/** The Mammoth: a trunk slam (the normal attack), a stomp you jump over, and two boars at half health. */
+export const MAMMOTH_MOVES: BossMoves = {
+  stompRadius: 7, stompWindup: 1.4, stompDamage: 7, stompStun: 1, stompCooldown: 11,
+  callTime: 1.2, callType: 'boar', callOffsets: [[-6, -3], [-6, 3]], callText: 'WILD BOARS!', leash: 25, firstStompIn: 8,
 };
 
 /** The Mega Robot: a fist slam (the normal attack), a stomp wave you jump over, and two small robots at half health. */
@@ -160,4 +167,9 @@ export class MegaRobot extends Trex {
 /** The Bandit King, boss of the Land of B. Works like the T-Rex with his own numbers; he stands on top of the Hillfort. */
 export class BanditKing extends Trex {
   constructor(x: number = HILLFORT.x, z: number = HILLFORT.z) { super(x, z, KING_MOVES, 'banditking'); }
+}
+
+/** The Mammoth of the great mammoth hunt (Land of A). Works like the T-Rex with its own numbers; it stands at the Quiet Meadow. */
+export class Mammoth extends Trex {
+  constructor(x: number = SIDE.mammoth.x, z: number = SIDE.mammoth.z) { super(x, z, MAMMOTH_MOVES, 'mammoth'); }
 }

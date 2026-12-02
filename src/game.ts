@@ -23,7 +23,7 @@ import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider, freeSpot, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { BanditKing, Champion, MegaRobot, Trex } from './combat/boss';
+import { BanditKing, Champion, Mammoth, MegaRobot, Trex } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
 import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
@@ -42,6 +42,9 @@ import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
 import { buildExtras, type Extras } from './gfx/extras';
+import { SideQuest, freshSide } from './quests/sideQuest';
+import { SIDE_QUESTS } from './quests/sideQuestDefs';
+import { SIDE } from './world/sidePlaces';
 import { ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
 import { clampToWorld, heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
@@ -74,7 +77,7 @@ export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
 /** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
-const BODY_RADIUS: Record<string, number> = { banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
+const BODY_RADIUS: Record<string, number> = { mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;
@@ -140,6 +143,11 @@ export class Game {
   champion: Champion | null = null;
   mega: MegaRobot | null = null;
   king: BanditKing | null = null;
+  mammoth: Mammoth | null = null;
+  bull: Enemy | null = null;
+  /** The extra storylines (side quests), by id. */
+  side: Record<string, SideQuest> = {};
+  sideMarks: THREE.Mesh[] = [];
   /** Sparks shot by drones. */
   sparks: { s: Spark; mesh: THREE.Mesh }[] = [];
   /** The three robot factories of the Land of Z. */
@@ -279,6 +287,18 @@ export class Game {
       cheer: () => { this.sfx('fanfare'); this.effects.confetti(PLACES_B.hillfort.x, heightAt(PLACES_B.hillfort.x, PLACES_B.hillfort.z) + 8, PLACES_B.hillfort.z); this.hud.toast('The whole village cheers!'); },
       message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
+    const sideLetter: Record<string, [string, string]> = { A: ['A', '#e8452c'], B: ['B', '#c98a2e'], C: ['C', '#18a374'], Z: ['Z', '#2f9bdc'] };
+    for (const def of SIDE_QUESTS) {
+      this.side[def.id] = new SideQuest(def, {
+        giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
+        giveWeapon: (id) => { this.giveWeapon(id as WeaponId); this.holdWeapon(id as WeaponId); },
+        message: (t) => { this.hud.toast(t); this.sfx('quest'); },
+        celebrate: (t) => { this.hud.celebrate(t, sideLetter[def.land][0], sideLetter[def.land][1]); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.sfx('fanfare'); this.saveGame(); },
+        spawnBoss: (type) => this.spawnSideBoss(type),
+        startRace: () => this.startRace(),
+        startTrain: () => this.startTrain(),
+      });
+    }
     setEnemyFont(font);
     this.arena = new ArenaRounds({
       spawn: (types, mult) => this.spawnGladiators(types, mult),
@@ -289,10 +309,10 @@ export class Game {
       horn: () => this.sfx('horn'),
       won: () => { this.sfx('fanfare'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('arenaWon', {}); },
     });
-    this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); this.questB.onEnemyKilled(e.type); });
+    this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); this.questB.onEnemyKilled(e.type); for (const q of Object.values(this.side)) q.onEnemyKilled(e.type); });
     this.events.on('arenaWon', () => this.questC.onGamesWon());
-    this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.questB.onTalkEnded(e.id); this.updateFactoryLock(); });
-    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.arena.onHeroDefeated(); });
+    this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.questB.onTalkEnded(e.id); for (const q of Object.values(this.side)) q.onTalkEnded(e.id); this.updateFactoryLock(); });
+    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -378,7 +398,7 @@ export class Game {
     this.tutorialDone = opts.save ? opts.save.tutorialDone : !opts.tutorial;
     this.introPending = !!opts.tutorial && !opts.save;
     this.introGiver = this.landId === 'C' ? 'cornelius' : this.landId === 'Z' ? 'zack' : this.landId === 'B' ? 'brokk' : 'alo';
-    if (opts.save) { this.questC.sync(); this.questZ.sync(); this.questB.sync(); }
+    if (opts.save) { this.questC.sync(); this.questZ.sync(); this.questB.sync(); for (const q of Object.values(this.side)) q.sync(); }
     this.updateFactoryLock();
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -506,6 +526,7 @@ export class Game {
       questC: { ...this.questC.state }, questCCompleted: this.questC.completed,
       questZ: { ...this.questZ.state, factories: [...this.questZ.state.factories] }, questZCompleted: this.questZ.completed,
       questB: { ...this.questB.state, bars: [...this.questB.state.bars] }, questBCompleted: this.questB.completed,
+      sideQuests: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, visited: [...q.state.visited] }])),
       hero: { x: h.x, z: h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
@@ -542,6 +563,7 @@ export class Game {
     this.questZ.completed = !!s.questZCompleted;
     if (s.questB) Object.assign(this.questB.state, s.questB);
     this.questB.completed = !!s.questBCompleted;
+    for (const [id, st] of Object.entries(s.sideQuests ?? {})) if (this.side[id]) this.side[id].state = { ...freshSide(), ...st };
     if (s.quest.step === 5 && !s.quest.trexDead) { this.spawnTrex(); }
     this.land.setFireLit(s.quest.fireLit);
     this.hero.teleport(s.hero.x, s.hero.z);
@@ -560,7 +582,7 @@ export class Game {
   // ---------- talking and shopping ----------
   talk(npc: Npc) {
     const d = npc.dialogueFor(npc.land === 'Z' ? this.questStepZ : npc.land === 'B' ? this.questStepB : npc.land === 'C' ? this.questStepC : this.questStep);
-    let lines = this.quest.dialogue(npc.id) ?? this.questC.dialogue(npc.id) ?? this.questZ.dialogue(npc.id) ?? this.questB.dialogue(npc.id) ?? d.lines; // the quest may have something special to say
+    let lines = this.quest.dialogue(npc.id) ?? this.questC.dialogue(npc.id) ?? this.questZ.dialogue(npc.id) ?? this.questB.dialogue(npc.id) ?? Object.values(this.side).map((q) => q.dialogue(npc.id)).find((l) => l) ?? d.lines; // the quest may have something special to say
     if (npc.id === this.introGiver && this.introPending) {
       this.introPending = false;
       lines = [npc.id === 'cornelius' ? 'Wake up, little letter! You fell asleep in the forum.' : npc.id === 'zack' ? 'Wake up, little letter! You fell asleep on the plaza.' : npc.id === 'brokk' ? 'Wake up, little letter! You fell asleep by the stone circle.' : 'Wake up, little letter! You fell asleep by the campfire.', ...lines];
@@ -729,7 +751,7 @@ export class Game {
   /** Callbacks every boss needs: warning ring, sounds, floating words, helpers that arrive. */
   private setupBoss(t: Trex) {
     t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, t.moves.stompWindup); this.sfx('stomp_warn'); };
-    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : t.type === 'banditking' ? 'SMASH!' : 'STOMP!', '#ff6a50'); };
+    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : t.type === 'banditking' ? 'SMASH!' : t.type === 'mammoth' ? 'THUD!' : 'STOMP!', '#ff6a50'); };
     t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, t.moves.callText, '#ffe27a'); this.sfx(t.type === 'crassus' || t.type === 'banditking' ? 'horn' : 'roar'); };
     t.onSummon = (type, x, z) => {
       const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; r.temporary = true;
@@ -746,6 +768,21 @@ export class Game {
     this.sparks.push({ s: new Spark(x, z, dx, dz, damage, speed), mesh });
     this.sfx('spark');
   }
+
+  /** The boss of an extra storyline appears. */
+  spawnSideBoss(type: string) {
+    if (type === 'mammoth' && !this.mammoth) {
+      const m = this.addEnemy(new Mammoth()); this.setupBoss(m); this.mammoth = m;
+      this.poofAt(m.x, heightAt(m.x, m.z), m.z); this.sfx('roar');
+    } else if (type === 'goldbull' && !this.bull) {
+      const b = this.addEnemy(new Enemy('goldbull', SIDE.bull.x, SIDE.bull.z)); b.respawns = false; b.leash = 70; this.bull = b;
+      this.poofAt(b.x, heightAt(b.x, b.z), b.z); this.sfx('horn');
+    }
+  }
+  private sideBullCalmed() { this.side.bull.onBossCalmed('goldbull'); }
+  /** The race and the train are built in their own stages. */
+  startRace() { this.hud.toast('The race is not ready yet.'); }
+  startTrain() { this.hud.toast('The train is not ready yet.'); }
 
   /** The Bandit King steps out on top of the Hillfort. */
   spawnKing() {
@@ -1000,6 +1037,12 @@ export class Game {
       if (e.dead || e.flyY > 1.2) continue;
       [e.x, e.z] = pushOut(e.x, e.z, 0.5);
     }
+    // the extra storylines: walking into places; the golden bull calms down when it is beaten to a quarter
+    for (const q of Object.values(this.side)) q.onPosition(this.hero.x, this.hero.z);
+    if (this.bull && !this.bull.dead && this.bull.hp <= this.bull.maxHp * 0.25) {
+      const b = this.bull; this.effects.poof(b.x, heightAt(b.x, b.z) + 1, b.z); this.effects.damageNumber(b.x, heightAt(b.x, b.z) + 4, b.z, 'MOO! Calm now.', '#ffe27a');
+      b.hp = 0; b.dead = true; b.deathHandled = true; b.respawns = false; this.bull = null; this.sideBullCalmed();
+    }
     // sparks from drones
     for (const sp of this.sparks) { sp.s.update(dt, this.hero); sp.mesh.position.set(sp.s.x, 1.5, sp.s.z); }
     this.sparks = this.sparks.filter((sp) => { if (sp.s.done) { this.scene.remove(sp.mesh); return false; } return true; });
@@ -1078,7 +1121,12 @@ export class Game {
     const hereLand = landAt(h.x, h.z);
     const obj = hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
-    this.marker.setTarget(obj.target);
+    const sq = Object.values(this.side).find((q) => q.def.land === hereLand);
+    const so = sq ? sq.objective() : null;
+    const mainDone = hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
+    this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);
+    this.marker.setTarget(mainDone && so ? so.target : obj.target);
+    this.updateSideMarks(sq);
     this.marker.update(this.time, h.x, h.z);
     this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null, this.introGiver === 'cornelius' ? "Cornelius' lesson" : this.introGiver === 'zack' ? "Zack's lesson" : this.introGiver === 'brokk' ? "Brokk's lesson" : "Alo's lesson");
     this.chestMesh.visible = this.questB.step === 3 && !this.questB.state.hasChest;
@@ -1092,9 +1140,9 @@ export class Game {
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
-    const bosses = [this.trex, this.champion, this.mega, this.king].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
+    const bosses = [this.trex, this.champion, this.mega, this.king, this.mammoth].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
     const tx = bosses[0] ?? null;
-    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
+    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : tx.type === 'mammoth' ? 'Mammoth' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
     this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }
@@ -1103,6 +1151,22 @@ export class Game {
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
     this.land.sky.position.set(c.pos[0], 0, c.pos[2]);   // the sky always surrounds the camera, in every land
+  }
+
+  /** Glowing rings on the places of a "visit" step of the extra storyline. */
+  private updateSideMarks(sq: SideQuest | undefined) {
+    const s = sq?.current;
+    const pts = s && s.kind === 'visit' && s.points ? s.points : [];
+    while (this.sideMarks.length < 3) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.12, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.8 }));
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3, 6), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.45 })); post.position.y = 1.5; ring.add(post);
+      ring.visible = false; this.scene.add(ring); this.sideMarks.push(ring);
+    }
+    this.sideMarks.forEach((m, i) => {
+      const p = pts[i], show = !!sq && !!p && !sq.state.visited[i];
+      m.visible = show;
+      if (show) { m.position.set(p.x, heightAt(p.x, p.z) + 0.3 + Math.sin(this.time * 3 + i) * 0.1, p.z); m.rotation.y = this.time; }
+    });
   }
 
   renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts, extras: this.extras.counts }; }
@@ -1216,6 +1280,9 @@ export class Game {
       armor: this.hero.armor,
       questStepC: this.questStepC,
       questStepZ: this.questStepZ,
+      side: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, running: q.running, objective: q.objective().text }])),
+      mammoth: this.mammoth ? { hp: this.mammoth.hp, maxHp: this.mammoth.maxHp, dead: this.mammoth.dead, x: this.mammoth.x, z: this.mammoth.z, phase: this.mammoth.phase } : null,
+      bull: this.bull ? { hp: this.bull.hp, maxHp: this.bull.maxHp, x: this.bull.x, z: this.bull.z } : null,
       questStepB: this.questStepB,
       questB: { ...this.questB.state, completed: this.questB.completed, objective: this.questB.objective().text },
       chestVisible: this.chestMesh.visible,

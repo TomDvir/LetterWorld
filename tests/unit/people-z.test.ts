@@ -6,7 +6,7 @@ import { inSafeZone, zoneAt } from '../../src/world/zones';
 import { cityBlocks, SIDEWALK, Z_MART, ROBOT_LAB } from '../../src/world/cityZ';
 import { landAt } from '../../src/world/lands';
 
-const people = loadNpcsZ();
+const people = loadNpcsZ().filter((n) => n.id !== 'zelda');   // Zelda gives the extra story (sidequest.test.ts)
 const wallet = (coins = 0) => ({ coins, parts: {} as Record<string, number>, weapons: new Weapons(), gear: new Set<string>() });
 
 describe('the people of the Land of Z', () => {
@@ -14,7 +14,7 @@ describe('the people of the Land of Z', () => {
     expect(people.length).toBe(10);
     for (const p of people) { expect(p.letter).toBe('Z'); expect(p.name.replace('Mayor ', '')[0]).toBe('Z'); expect(p.land).toBe('Z'); expect(landAt(p.x, p.z)).toBe('Z'); }
     expect(new Set(people.map((p) => p.id)).size).toBe(10);
-    expect(loadAllNpcs().length).toBe(40);
+    expect(loadAllNpcs().length).toBe(44);
   });
   it('has the four main people with the right jobs', () => {
     const by = (id: string) => people.find((p) => p.id === id)!;

@@ -13,6 +13,7 @@ export class Hud {
   zoneEl = document.createElement('div');
   promptEl = document.createElement('div');
   questEl = document.createElement('div');
+  sideEl = document.createElement('div');
   toastEl = document.createElement('div');
   bossEl = document.createElement('div');
   roundEl = document.createElement('div');
@@ -50,6 +51,8 @@ export class Hud {
     this.zoneEl.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #1f2433;paint-order:stroke fill;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s;text-align:center;letter-spacing:.02em';
     this.promptEl.id = 'prompt';
     this.promptEl.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:18px;font-weight:800;color:#1f2433;background:#fffdf6ee;border:3px solid #1f2433;border-radius:999px;padding:4px 18px;pointer-events:none;z-index:6;display:none';
+    this.sideEl.id = 'side-quest';
+    this.sideEl.style.cssText = 'position:fixed;left:12px;top:160px;max-width:300px;font-family:system-ui,sans-serif;pointer-events:none;z-index:5;background:#fff4d6dd;border:3px solid #7a5a1c;border-radius:14px;padding:5px 12px;color:#1f2433;display:none';
     this.questEl.id = 'quest';
     this.questEl.style.cssText = 'position:fixed;left:12px;top:44px;max-width:300px;font-family:system-ui,sans-serif;pointer-events:none;z-index:5;background:#fffdf6dd;border:3px solid #1f2433;border-radius:14px;padding:6px 12px;color:#1f2433';
     this.toastEl.id = 'toast';
@@ -61,10 +64,17 @@ export class Hud {
     this.roundEl.style.cssText = 'position:fixed;left:50%;top:222px;transform:translateX(-50%);font-family:system-ui,sans-serif;font-size:20px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #1f2433;paint-order:stroke fill;pointer-events:none;z-index:5;display:none;text-align:center';
     this.celebrateEl.id = 'celebrate';
     this.celebrateEl.style.cssText = 'position:fixed;inset:0;display:none;place-items:center;pointer-events:none;z-index:9;text-align:center;font-family:system-ui,sans-serif';
-    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl, this.questEl, this.toastEl, this.bossEl, this.roundEl, this.celebrateEl);
+    document.body.append(this.el, this.hpBar, this.info, this.zoneEl, this.promptEl, this.questEl, this.sideEl, this.toastEl, this.bossEl, this.roundEl, this.celebrateEl);
   }
 
   /** Quest log: what to do next and how far away it is. */
+  /** The extra storyline of the land (shown under the main quest). */
+  setSide(title: string | null, text = '', dist: number | null = null) {
+    if (!title) { this.sideEl.style.display = 'none'; return; }
+    this.sideEl.style.display = 'block';
+    this.sideEl.innerHTML = `<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a5a1c">Extra story: ${title}</div><div id="side-text" style="font-size:14px;font-weight:700;line-height:1.3">${text}</div>${dist !== null ? `<div style="font-size:12px;color:#5b6275;margin-top:2px">${Math.round(dist)} m</div>` : ''}`;
+  }
+
   setQuest(title: string, text: string, label: string | null, dist: number | null) {
     this.questEl.innerHTML = `<div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#c23a2b">${title}</div><div id="quest-text" style="font-size:15px;font-weight:700;line-height:1.3">${text}</div>${label && dist !== null ? `<div style="font-size:12px;color:#5b6275;margin-top:2px">${label} · ${Math.round(dist)} m</div>` : ''}`;
   }

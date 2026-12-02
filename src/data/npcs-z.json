@@ -297,5 +297,27 @@
     ]
    }
   ]
+ },
+ {
+  "id": "zelda",
+  "name": "Zelda",
+  "role": "villager",
+  "letter": "Z",
+  "x": 3100,
+  "z": 93,
+  "color": 16738877,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Zelda the station master. I wear a very serious hat. It has a little whistle in it.",
+     "The trains run on time. If you ask them nicely. And press the right buttons."
+    ]
+   }
+  ]
  }
 ]

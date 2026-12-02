@@ -4,6 +4,8 @@ import { buildLetter, type Font } from './letterMesh';
 import { Rng } from '../core/rng';
 import { addCollider, addCrown, removeColliders } from '../world/colliders';
 import { chunkInstanced } from './chunkInstanced';
+import { HAMLETS } from '../world/hamlets';
+import { SIDE } from '../world/sidePlaces';
 import { BANDIT_CAMP, COLOSSEUM, FORUM, WOLF_HILLS, heightAt, smooth } from '../world/terrain';
 import { GATE_C, GATE_C_EAST, LAND_C_CENTER } from '../world/lands';
 
@@ -391,6 +393,8 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
     if (dist(x, z, BANDIT_CAMP) < 34 + margin) return false;
     if (dist(x, z, GATE_C) < 32) return false;
     if (dist(x, z, GATE_C_EAST) < 32) return false;
+    for (const hm of HAMLETS) if (hm.land === 'C' && dist(x, z, hm) < hm.r + 6) return false;   // the second villages
+    if (dist(x, z, SIDE.race) < SIDE.race.r + 16) return false;      // the chariot track
     if (roadDistance(x, z) < 6 + margin) return false;
     if (Math.abs(z - (FORUM.z - 85)) < 6 && x > FORUM.x - 215 && x < FORUM.x - 55) return false;   // under the aqueduct
     if (Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z) > 357) return false;

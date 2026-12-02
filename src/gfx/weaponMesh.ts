@@ -52,6 +52,23 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     const arc = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.06, 6, 16, Math.PI).rotateZ(-Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x7a4a22 })); arc.position.y = 0.8; g.add(arc);
     const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.8, 4), new THREE.MeshToonMaterial({ color: 0xeeeeee })); str.position.y = 0.8; g.add(str);
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.35, 6), new THREE.MeshToonMaterial({ color: 0xd9992f })); grip.position.set(0.9, 0.8, 0); g.add(grip);
+  } else if (id === 'tusk_spear') {
+    g.add(stick(2.4, 0.05));
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3, 7), new THREE.MeshToonMaterial({ color: 0xfff3d6 })); t.position.y = 3.0; g.add(t);
+    const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 6), new THREE.MeshToonMaterial({ color: 0x8a5a3b })); wrap.position.y = 2.4; g.add(wrap);
+  } else if (id === 'bull_axe') {
+    g.add(stick(1.3, 0.06));
+    const gold = new THREE.MeshToonMaterial({ color: 0xe2b23a });
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.12), gold); head.position.set(0.28, 1.2, 0); g.add(head);
+    [-1, 1].forEach((k) => { const h = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.5, 6), new THREE.MeshToonMaterial({ color: 0xfff3d6 })); h.position.set(0.05 + k * 0.2, 1.55, 0); h.rotation.z = -k * 0.7; g.add(h); });
+  } else if (id === 'whip') {
+    g.add(stick(0.6, 0.05));
+    const cord = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 6, 20, Math.PI * 1.4), new THREE.MeshToonMaterial({ color: 0x5a3a22 })); cord.position.set(0.3, 1.1, 0); g.add(cord);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), new THREE.MeshToonMaterial({ color: 0xe2b23a })); tip.position.set(0.8, 0.9, 0); g.add(tip);
+  } else if (id === 'stun_baton') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 8), new THREE.MeshToonMaterial({ color: 0x2e3744 })); body.position.y = 0.9; g.add(body);
+    const tipg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.35, 8), new THREE.MeshBasicMaterial({ color: 0x4fe0ff })); tipg.position.y = 1.7; g.add(tipg);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.4, 8), new THREE.MeshToonMaterial({ color: 0xffd23a })); grip.position.y = 0.3; g.add(grip);
   } else if (id === 'pistol' || id === 'minigun' || id === 'taser') {
     const metal = new THREE.MeshToonMaterial({ color: 0x3a4250 }), light = new THREE.MeshToonMaterial({ color: id === 'taser' ? 0xffd23a : 0x2fb4ff });
     const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.2), metal); grip.position.y = 0.25; g.add(grip);

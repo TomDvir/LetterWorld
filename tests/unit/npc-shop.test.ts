@@ -9,7 +9,7 @@ import { HeroBody } from '../../src/hero/heroBody';
 import { landAt } from '../../src/world/lands';
 import { Weapons } from '../../src/combat/weapons';
 
-const npcs = loadNpcs();
+const npcs = loadNpcs().filter((n) => n.id !== 'atlas');        // Atlas gives the extra story and is tested in sidequest.test.ts
 const byId = (id: string) => npcs.find((n) => n.id === id)!;
 
 describe('people of the Land of A', () => {
@@ -122,7 +122,7 @@ describe('funny talk (the owner liked what Aba said)', () => {
 });
 
 
-const npcsC = loadNpcsC();
+const npcsC = loadNpcsC().filter((n) => n.id !== 'cassian');
 const c = (id: string) => npcsC.find((n) => n.id === id)!;
 
 describe('people of the Land of C', () => {
@@ -131,7 +131,7 @@ describe('people of the Land of C', () => {
     expect(npcsC.filter((n) => n.role === 'villager').map((n) => n.name).sort()).toEqual(['Cassius', 'Cato the Baker', 'Celia', 'Cleo', 'Cora', 'Cyrus']);
     for (const n of npcsC) { expect(n.land, n.name).toBe('C'); expect(n.letter, n.name).toBe('C'); }
     expect(loadNpcs().every((n) => n.land === 'A' && n.letter === 'A')).toBe(true);
-    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 20);   // plus the ten people of the Land of Z and the ten of the Land of B
+    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 20 + 3);   // plus the ten people of the Land of Z and the ten of the Land of B
   });
   it('every name starts with C (owner rule), and nobody shares an id with the Land of A', () => {
     for (const n of npcsC) expect(n.name.replace(/^Caesar /, '')[0] === 'C' && n.name[0] === 'C', n.name).toBe(true);

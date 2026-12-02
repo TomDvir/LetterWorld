@@ -17,7 +17,7 @@ test('the people of the Land of C: the cast is there, everyone is a letter C wit
   await open(page); await ready(page);
   const s = await st(page);
   const c = s.npcs.filter((n: any) => n.land === 'C');
-  expect(c.map((n: any) => n.name).sort()).toEqual(['Caesar Cato', 'Cassia', 'Cassius', 'Cato the Baker', 'Celia', 'Cleo', 'Clio', 'Cora', 'Cornelius', 'Cyrus']);
+  expect(c.map((n: any) => n.name).sort()).toEqual(['Caesar Cato', 'Cassia', 'Cassian', 'Cassius', 'Cato the Baker', 'Celia', 'Cleo', 'Clio', 'Cora', 'Cornelius', 'Cyrus']);
   for (const n of c) { expect(n.name[0], n.name).toBe('C'); expect(n.letter).toBe('C'); }
   for (const n of s.npcs.filter((n: any) => n.land === 'A')) { expect(n.name.replace(/^Chief /, '')[0]).toBe('A'); expect(n.letter).toBe('A'); }
   expect(errors).toEqual([]);

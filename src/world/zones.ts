@@ -1,4 +1,5 @@
 import { HAMLETS } from './hamlets';
+import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
 import { GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
@@ -38,6 +39,7 @@ export const ZONES: Zone[] = [
   { id: 'b_farms', name: 'The Farms', x: FARMS.x, z: FARMS.z, r: FARMS.r },
   { id: 'b_land', name: 'Land of B', x: MOOT.x, z: MOOT.z, r: 400 },
   // Land of C
+  { id: 'c_track', name: 'The Chariot Track', x: SIDE.race.x, z: SIDE.race.z, r: 52 },
   { id: 'c_forum', name: 'The Forum', x: FORUM.x, z: FORUM.z, r: 70 },
   { id: 'c_arena', name: 'The Colosseum', x: COLOSSEUM.x, z: COLOSSEUM.z, r: COLOSSEUM.r + 20 },
   { id: 'c_camp', name: 'Bandit Camp', x: BANDIT_CAMP.x, z: BANDIT_CAMP.z, r: 45 },
