@@ -304,3 +304,9 @@ None yet.
 - Tests changed for the switch: the "off" tests use `?lands=0`; new `tests/e2e/lands-b-journey.spec.ts`. Totals: 243 unit, 118 browser, all passing.
 - Known rough spots in the Land of B (for the owner's playtest): the fight numbers (the Bandit King is slower than the hero, so a careful player wins easily; the bot test beats him in about 24 s with 80 HP left), the speed on the real Mac (the lands are bigger and have many trees), name tags can overlap, the village tune is used everywhere, the forge fire and camp fires do not flicker, and the thieves have no special hideout inside (just tents and a fire).
 - NEXT: the owner plays the Land of B (and the bigger lands) and gives feedback; then the next land (Pirate Isles P, Space Land S, D, E, F ...).
+
+## Round 4b: glitches in the Wolf Hills (owner report)
+- Found and fixed: (1) the hero's round shadow stayed at height 0.03 and shrank with the absolute height, so on hills (the Wolf Hills and every hilly land) it was buried under the ground or showed up in the wrong place; it now lies on the ground (`heightAt + 0.04`) and shrinks only with the height above the ground. (2) Animals, robots and thieves walked through trees, rocks and buildings (1 in 100 samples was inside something solid); now ground animals are pushed out of solid things every step, and are born on a free spot (`freeSpot` in `addEnemy`). Flying ones (dragonflies, drones) still fly over.
+- Checked and fine: the Wolf Hills have no pockets the hero cannot reach (flood fill over 44 000 spots), and walking through them in 40 directions has no jumps.
+- Test: the last test of `tests/e2e/glitches.spec.ts` (shadow on the ground; animals inside solid things under 0.2%). Test API: `blockedAt(x, z)`; state has `shadowY`.
+- Still unknown: if the owner meant something else in the Wolf Hills, ask for what and where.

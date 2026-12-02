@@ -67,3 +67,27 @@ test('driving cars are solid, and animals and robots cannot stand inside the her
   expect(d).toBeGreaterThan(1.4);
   expect(errors).toEqual([]);
 });
+
+test('on hills the hero shadow lies on the ground, and animals walk around trees and rocks instead of through them', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watch(page);
+  await page.goto('/?lands=1&start=A'); await ready(page);
+  const r = await page.evaluate(() => {
+    const l = (window as any).__lw;
+    const off: number[] = [];
+    for (const [x, z] of [[1330, 100], [1380, 60], [1290, 150], [1400, 110], [1250, 90]]) { l.teleport(x, z); l.advance(0.3); const s = l.state(); off.push(Math.abs(s.shadowY - s.ground - 0.04)); }
+    // wolves chase the hero around the Wolf Hills for a minute: how often is one inside a tree or rock?
+    l.teleport(1330, 100); l.advance(0.2);
+    let inside = 0, samples = 0;
+    for (let i = 0; i < 1200; i++) {
+      l.setCamera(i * 0.02, 0.3); l.setKey('KeyW', i % 60 < 40);
+      l.advance(1 / 20);
+      for (const t of l.state().targets) { if (t.kind !== 'wolf' || t.dead) continue; samples++; if (l.blockedAt(t.x, t.z)) inside++; }
+    }
+    l.setKey('KeyW', false);
+    return { off: Math.max(...off), inside, samples };
+  });
+  expect(r.off).toBeLessThan(0.01);                    // the shadow is on the ground (it used to stay at height 0 and vanish on hills)
+  expect(r.inside / r.samples).toBeLessThan(0.002);    // animals are not inside solid things (it was 1 in 100)
+  expect(errors).toEqual([]);
+});

@@ -21,7 +21,7 @@ import { NpcView } from './gfx/npcViews';
 import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
-import { addCollider, pushOut } from './world/colliders';
+import { addCollider, freeSpot, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { BanditKing, Champion, MegaRobot, Trex } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
@@ -710,6 +710,10 @@ export class Game {
   spawnEnemy(type: EnemyType, x: number, z: number) { return this.addEnemy(new Enemy(type, x, z)).id; }
 
   private addEnemy<T extends Enemy>(e: T): T {
+    if (!((e.cfg as any).flying)) {   // nobody is born inside a tree, a rock or a building
+      const [fx, fz] = freeSpot(e.x, e.z, 0.5);
+      if (fx !== e.x || fz !== e.z) { e.x = fx; e.z = fz; e.homeX = fx; e.homeZ = fz; }
+    }
     const v = new EnemyView(e);
     v.addTo(this.scene);
     this.enemyViews.push(v);
@@ -988,6 +992,11 @@ export class Game {
       pr.mesh.position.set(pr.p.x, 1.6, pr.p.z);
     }
     this.projectiles = this.projectiles.filter((pr) => { if (pr.p.done) { this.scene.remove(pr.mesh); return false; } return true; });
+    // animals and robots walk around trees, rocks and buildings instead of through them (flying ones fly over)
+    for (const e of this.enemies) {
+      if (e.dead || e.flyY > 1.2) continue;
+      [e.x, e.z] = pushOut(e.x, e.z, 0.5);
+    }
     // sparks from drones
     for (const sp of this.sparks) { sp.s.update(dt, this.hero); sp.mesh.position.set(sp.s.x, 1.5, sp.s.z); }
     this.sparks = this.sparks.filter((sp) => { if (sp.s.done) { this.scene.remove(sp.mesh); return false; } return true; });
@@ -1051,8 +1060,9 @@ export class Game {
     else this.weaponPivot.rotation.x = 0.35;
     // blink while safe after a hit
     this.heroMesh.visible = !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
-    this.shadow.position.set(h.x, 0.03, h.z);
-    const s = Math.max(0.4, 1 - h.y * 0.25);
+    const ground = heightAt(h.x, h.z);   // the shadow lies on the ground, also on a hill (it used to stay at height 0)
+    this.shadow.position.set(h.x, ground + 0.04, h.z);
+    const s = Math.max(0.4, 1 - (h.y - ground) * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
     this.npcViews.forEach((v) => v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)));
@@ -1215,6 +1225,7 @@ export class Game {
       dialogue: { open: this.dialogue.open, speaker: this.dialogue.speaker, line: this.dialogue.currentLine },
       shopOpen: this.shopUi.open,
       ground: heightAt(h.x, h.z),
+      shadowY: this.shadow.position.y,
       pickups: this.pickups.map((pk) => ({ x: pk.p.x, z: pk.p.z, value: pk.p.value })),
       targets: this.targets.map((t) => ({
         id: t.id, kind: t.kind, x: t.x, z: t.z, hp: t.hp, stunned: t.stunned, stun: t.stunTimer, dead: t.dead,
