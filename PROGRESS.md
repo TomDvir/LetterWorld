@@ -358,3 +358,7 @@ None yet.
 - The west gate of the Land of B opens after winning the letter B; the east gate of the Land of D leads back. Card D on the start screen. Save files stay compatible (old saves load, `questD` is optional).
 - New tests: `dragon-quest.test.ts`, `lands.test.ts` (D blocks), `lands-d.spec.ts`, `lands-d-scenery.spec.ts`, `lands-d-quest.spec.ts`.
 - Questions for the owner: none new. Please play the Land of D: is it clear and fair? Dragon is slower than you; goblins are fast but weak.
+
+## Round 7: very different music per land, and the right name on the loading screen (owner request)
+- Music: five very different tunes (A soft flute and toms; B fast folk fiddle with drone and tambourine; C Roman march with lyre, marching drum and horn bass; D slow dark organ with long drone and war drums; Z fast techno with kick, claps, hi-hats and pumping bass). Test: `save-audio.test.ts`.
+- The loading screen says "Loading the Land of X…" for the land you are really starting in (also for Continue).

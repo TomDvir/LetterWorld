@@ -48,7 +48,8 @@ async function start() {
     const landB = params.get('lands') === '0' ? false : params.get('b') === '1' || LAND_B_LIVE;
     const landZ = params.get('lands') === '0' ? false : params.get('z') === '1' || LAND_Z_LIVE;
     const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'Z' = 'A') => {
-      menus.showLoading();
+      const names: Record<string, string> = { A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z' };
+      menus.showLoading(`Loading ${names[save ? save.land : startLand] ?? 'the world'}…`);
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
       const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD });
       menus.hideTitle();

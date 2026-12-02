@@ -154,7 +154,7 @@ describe('saves and the quest of the Land of C', () => {
 });
 
 describe('every land has its own music', () => {
-  it('four tunes: different notes, different speed, all loop', async () => {
+  it('five very different tunes: own notes, speed, instrument and drums, all loop', async () => {
     const { stepEvents: ev, LAND_MUSIC, stepSecondsOf, LOOP_STEPS: L } = await import('../../src/audio/music');
     const lands = ['A', 'B', 'C', 'D', 'Z'] as const;
     expect(new Set(lands.map((l) => LAND_MUSIC[l].bpm)).size).toBe(5);
@@ -163,5 +163,11 @@ describe('every land has its own music', () => {
     for (const l of lands) { expect(ev(7, l)).toEqual(ev(7 + L, l)); expect(stepSecondsOf(l)).toBeGreaterThan(0.2); expect(tunes[lands.indexOf(l)].split(',').filter((x) => x !== '0').length).toBeGreaterThan(10); }
     expect(ev(5)).toEqual(ev(5, 'A'));                                                     // the old tune is the Land of A
     expect(ev(3, 'Z').shaker).toBe(true);
+    expect(new Set(lands.map((l) => LAND_MUSIC[l].drums)).size).toBe(5);                    // five different drum styles
+    expect(new Set(lands.map((l) => LAND_MUSIC[l].wave + LAND_MUSIC[l].oct)).size).toBeGreaterThanOrEqual(4);
+    const kicks = (l: 'A' | 'B' | 'C' | 'D' | 'Z') => Array.from({ length: 8 }, (_, i) => ev(i, l).kick).filter(Boolean).length;
+    expect(kicks('Z')).toBe(4); expect(kicks('A')).toBe(0);                                   // techno: four on the floor
+    expect(Array.from({ length: 8 }, (_, i) => ev(i, 'Z').bass).filter((b) => b !== null).length).toBeGreaterThan(2);
+    expect(ev(0, 'D').bass).not.toBeNull();                                                    // a long low drone
   });
 });

@@ -22,32 +22,74 @@ const MELODY: number[] = [
 
 /** Every land has its own tune: its own notes, speed and instrument, so you can hear where you are. */
 export type MusicLand = 'A' | 'B' | 'C' | 'D' | 'Z';
-export const LAND_MUSIC: Record<MusicLand, { bpm: number; scale: number[]; wave: OscillatorType; pluck: boolean }> = {
-  A: { bpm: 100, scale: SCALE, wave: 'sine', pluck: false },                                                                       // cavemen: slow flute and drum
-  B: { bpm: 112, scale: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25], wave: 'triangle', pluck: false },            // Bronze Age: a brighter, major tune
-  C: { bpm: 92, scale: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 523.25, 587.33], wave: 'triangle', pluck: true },               // Romans: a plucked lyre
-  D: { bpm: 104, scale: [293.66, 329.63, 349.23, 440.0, 493.88, 587.33, 659.25, 698.46], wave: 'triangle', pluck: true },                  // the dragon kingdom: a lute in D minor
-  Z: { bpm: 124, scale: [220.0, 261.63, 329.63, 392.0, 440.0, 523.25, 659.25, 784.0], wave: 'square', pluck: true },                  // the modern city: a quick synth arpeggio
+export type Drums = 'toms' | 'folk' | 'march' | 'war' | 'techno';
+export interface LandSound { bpm: number; scale: number[]; wave: OscillatorType; pluck: boolean; oct: number; drums: Drums; bass: boolean; vibrato: number }
+/**
+ * Five very different tunes (the owner asked for it):
+ *  A cavemen: slow, soft flute and deep tom drums.
+ *  B Bronze Age: a fast, bright folk dance on a fiddle over a droning bass, with a hand drum and tambourine.
+ *  C Romans: a stately march: a plucked lyre, a steady march drum and a low horn bass.
+ *  D dragon kingdom: slow and dark: a low organ, a long drone and heavy war drums.
+ *  Z modern city: fast techno: a bright square synth, a kick on every beat, hi-hats and a pumping bass.
+ */
+export const LAND_MUSIC: Record<MusicLand, LandSound> = {
+  A: { bpm: 100, scale: SCALE, wave: 'sine', pluck: false, oct: 2, drums: 'toms', bass: false, vibrato: 5 },
+  B: { bpm: 126, scale: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25], wave: 'sawtooth', pluck: false, oct: 2, drums: 'folk', bass: true, vibrato: 7 },
+  C: { bpm: 88, scale: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 523.25, 587.33], wave: 'triangle', pluck: true, oct: 2, drums: 'march', bass: true, vibrato: 3 },
+  D: { bpm: 76, scale: [146.83, 164.81, 174.61, 220.0, 246.94, 293.66, 329.63, 349.23], wave: 'sawtooth', pluck: false, oct: 1, drums: 'war', bass: true, vibrato: 4 },
+  Z: { bpm: 136, scale: [220.0, 261.63, 329.63, 392.0, 440.0, 523.25, 659.25, 784.0], wave: 'square', pluck: true, oct: 1, drums: 'techno', bass: true, vibrato: 0 },
 };
 export const stepSecondsOf = (land: MusicLand) => 60 / LAND_MUSIC[land].bpm / 2;
-const ARPEGGIO = [0, 2, 4, 7, 4, 2, 5, 3];
+const ARPEGGIO = [0, 2, 4, 7, 4, 2, 5, 3, 0, 3, 5, 7, 6, 4, 2, 1];
+// One melody of 64 steps per land (degrees into the land's scale, -1 = rest).
+const MELODIES: Record<'B' | 'C' | 'D', number[]> = {
+  B: [4, 5, 6, 5, 4, 2, 4, -1, 3, 4, 5, 4, 3, 1, 3, -1, 4, 5, 6, 7, 6, 5, 6, -1, 5, 4, 3, 4, 2, 1, 2, -1,
+      4, 4, 5, 6, 6, 7, 6, 5, 5, 4, 3, 4, 3, 2, 1, -1, 4, 5, 6, 5, 6, 7, 7, 6, 5, 4, 2, 3, 1, 2, 0, -1],
+  C: [4, -1, -1, 4, 5, -1, 6, -1, 7, -1, 6, -1, 5, -1, 4, -1, 3, -1, -1, 3, 4, -1, 5, -1, 4, -1, 2, -1, 3, -1, -1, -1,
+      4, -1, -1, 4, 6, -1, 7, -1, 6, -1, 5, 5, 4, -1, 3, -1, 2, -1, 3, -1, 4, -1, 5, -1, 4, -1, 3, -1, 2, -1, -1, -1],
+  D: [0, -1, -1, -1, 3, -1, 2, -1, 0, -1, -1, -1, 4, -1, 3, -1, 5, -1, -1, -1, 4, -1, 3, -1, 2, -1, 1, -1, 0, -1, -1, -1,
+      3, -1, -1, -1, 6, -1, 5, -1, 3, -1, -1, -1, 7, -1, 6, -1, 5, -1, 6, -1, 7, -1, 5, -1, 4, -1, 2, -1, 0, -1, -1, -1],
+};
 const melodyOf = (land: MusicLand, i: number): number => {
-  if (land === 'B') return MELODY[LOOP_STEPS - 1 - i];
-  if (land === 'C') return MELODY[(i + 16) % LOOP_STEPS];
-  if (land === 'D') return MELODY[(i * 3) % LOOP_STEPS] >= 0 && i % 4 !== 3 ? MELODY[(i * 3) % LOOP_STEPS] : -1;
-  if (land === 'Z') return i % 2 === 0 ? ARPEGGIO[(i / 2 + Math.floor(i / 16)) % 8] : -1;
-  return MELODY[i];
+  if (land === 'Z') return i % 2 === 0 || i % 16 === 15 ? ARPEGGIO[(i / 2 + Math.floor(i / 16) * 3) % 16 | 0] : -1;
+  if (land === 'A') return MELODY[i];
+  return MELODIES[land][i];
+};
+/** The bass note (degree into the scale, one or two octaves down) at a step. */
+const bassOf = (land: MusicLand, i: number, inBar: number): number | null => {
+  if (land === 'B') return inBar === 0 ? 0 : inBar === 4 ? 3 : null;                       // a droning root and fifth
+  if (land === 'C') return inBar === 0 ? 0 : inBar === 4 ? 4 : null;                       // horn on beats one and three
+  if (land === 'D') return inBar === 0 ? (Math.floor(i / 8) % 2 ? 2 : 0) : null;            // one long low note every bar
+  if (land === 'Z') return inBar % 2 === 1 ? ((Math.floor(i / 8) % 2) ? 3 : 0) : null;       // pumping off-beat bass
+  return null;
 };
 
-export interface StepEvents { flute: number | null; tom: 'low' | 'high' | null; shaker: boolean }
+export interface StepEvents { flute: number | null; tom: 'low' | 'high' | null; shaker: boolean; bass: number | null; kick: boolean; snare: boolean; hat: boolean }
 
 export function stepEvents(step: number, land: MusicLand = 'A'): StepEvents {
   const i = ((step % LOOP_STEPS) + LOOP_STEPS) % LOOP_STEPS;
   const inBar = i % STEPS_PER_BAR;
   const deg = melodyOf(land, i);
-  return {
-    flute: deg >= 0 ? LAND_MUSIC[land].scale[deg] : null,
-    tom: inBar === 0 ? 'low' : inBar === 4 ? 'high' : (i % STEPS_PER_BAR === 6 && Math.floor(i / STEPS_PER_BAR) % 2 === 1 ? 'high' : null),
-    shaker: land === 'Z' ? true : inBar % 2 === 1,
+  const L = LAND_MUSIC[land];
+  const bd = bassOf(land, i, inBar);
+  const e: StepEvents = {
+    flute: deg >= 0 ? L.scale[deg] : null,
+    tom: null, shaker: false, bass: bd === null ? null : L.scale[bd] / (land === 'B' || land === 'C' ? 2 : 1) / (land === 'D' ? 2 : 1),
+    kick: false, snare: false, hat: false,
   };
+  if (L.drums === 'toms') {
+    e.tom = inBar === 0 ? 'low' : inBar === 4 ? 'high' : (inBar === 6 && Math.floor(i / STEPS_PER_BAR) % 2 === 1 ? 'high' : null);
+    e.shaker = inBar % 2 === 1;
+  } else if (L.drums === 'folk') {                       // a hand drum on 1 and 4 (a "jig" feel), tambourine on every other step
+    e.tom = inBar === 0 ? 'low' : inBar === 3 || inBar === 6 ? 'high' : null;
+    e.shaker = inBar % 2 === 0;
+  } else if (L.drums === 'march') {                      // steady marching drum: low on the beat, snare on 2 and 4
+    e.kick = inBar === 0 || inBar === 4; e.snare = inBar === 2 || inBar === 6; e.hat = false;
+  } else if (L.drums === 'war') {                        // slow heavy war drums
+    e.tom = inBar === 0 ? 'low' : inBar === 3 || inBar === 6 ? 'low' : null;
+    e.kick = inBar === 0;
+  } else {                                               // techno: four on the floor, clap on 2 and 4, hi-hat between
+    e.kick = inBar % 2 === 0; e.snare = inBar === 2 || inBar === 6; e.hat = inBar % 2 === 1; e.shaker = true;
+  }
+  return e;
 }

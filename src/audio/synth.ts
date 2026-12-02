@@ -124,9 +124,28 @@ export class Synth {
 
   private playStep(step: number, delay: number) {
     const e = stepEvents(step, this.land);
-    if (e.tom) this.tone(e.tom === 'low' ? 130 : 190, 0.22, 'sine', e.tom === 'low' ? 0.3 : 0.2, { slideTo: e.tom === 'low' ? 60 : 90, delay });
+    const L = LAND_MUSIC[this.land], sec = stepSecondsOf(this.land);
+    if (e.tom) this.tone(e.tom === 'low' ? 130 : 190, 0.22, 'sine', e.tom === 'low' ? (L.drums === 'war' ? 0.42 : 0.3) : 0.2, { slideTo: e.tom === 'low' ? 60 : 90, delay });
+    if (e.kick) this.tone(L.drums === 'techno' ? 150 : 110, L.drums === 'techno' ? 0.16 : 0.2, 'sine', L.drums === 'techno' ? 0.4 : 0.3, { slideTo: 42, delay });
+    if (e.snare) this.noise(L.drums === 'techno' ? 0.09 : 0.07, L.drums === 'techno' ? 0.1 : 0.12, 'bandpass', L.drums === 'techno' ? 2500 : 1800, undefined, delay);
+    if (e.hat) this.noise(0.03, 0.05, 'highpass', 8000, undefined, delay);
     if (e.shaker) this.noise(0.05, 0.05, 'highpass', 6000, undefined, delay);
-    if (e.flute) this.flute(e.flute, stepSecondsOf(this.land) * (LAND_MUSIC[this.land].pluck ? 1.1 : 1.7), delay);
+    if (e.bass) this.bassNote(e.bass, sec * (L.drums === 'war' ? 7 : L.drums === 'techno' ? 0.9 : L.drums === 'march' ? 3.2 : 3.8), delay);
+    if (e.flute) this.flute(e.flute, sec * (L.pluck ? 1.1 : L.drums === 'war' ? 3.2 : L.drums === 'folk' ? 1.1 : 1.7), delay);
+  }
+
+  private bassNote(freq: number, dur: number, delay: number) {
+    const c = this.ensure(); if (!c || !this.master) return;
+    const t0 = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    const L = LAND_MUSIC[this.land];
+    o.type = L.drums === 'techno' ? 'sawtooth' : L.drums === 'war' ? 'sawtooth' : 'triangle'; o.frequency.value = freq;
+    const vol = L.drums === 'techno' ? 0.12 : L.drums === 'war' ? 0.08 : 0.1;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
   }
 
   private flute(freq: number, dur: number, delay: number) {
@@ -134,11 +153,11 @@ export class Synth {
     const t0 = c.currentTime + delay;
     const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
     const L = LAND_MUSIC[this.land];
-    o.type = L.wave; o.frequency.value = freq * (this.land === 'Z' ? 1 : 2);
-    lfo.frequency.value = 5; lg.gain.value = 5; lfo.connect(lg); lg.connect(o.frequency);
+    o.type = L.wave; o.frequency.value = freq * L.oct;
+    lfo.frequency.value = L.vibrato ? 5.5 : 0.01; lg.gain.value = L.vibrato; lfo.connect(lg); lg.connect(o.frequency);
     g.gain.setValueAtTime(0.0001, t0);
-    const vol = L.wave === 'square' ? 0.035 : 0.09;
-    g.gain.exponentialRampToValueAtTime(vol, t0 + (L.pluck ? 0.01 : 0.05));
+    const vol = L.wave === 'square' ? 0.035 : L.wave === 'sawtooth' ? 0.04 : 0.09;
+    g.gain.exponentialRampToValueAtTime(vol, t0 + (L.pluck ? 0.01 : L.drums === 'war' ? 0.25 : 0.05));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + (L.pluck ? dur * 0.8 : dur));
     o.connect(g); g.connect(this.master);
     o.start(t0); lfo.start(t0); o.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
