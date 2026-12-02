@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeStatic } from './mergeStatic';
 import { addCollider, removeColliders } from '../world/colliders';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt, smooth } from '../world/terrain';
-import { GATE_A_WEST, GATE_B, LAND_B_CENTER } from '../world/lands';
+import { GATE_A_WEST, GATE_B, GATE_B_WEST, LAND_B_CENTER } from '../world/lands';
+import { buildGate } from './gates';
 import { roadDistanceB } from '../world/placesB';
 import { buildSceneryB } from './sceneryB';
 import { paintVertexColors } from './cityZ';
@@ -61,6 +62,8 @@ function signTexture(lines: string[], bg: string, border: string, ink: string, a
 export interface LandB {
   group: THREE.Group;
   update: (time: number) => void;
+  /** The west gate of the Land of B (it stands in the Land of B): opens when the letter B is won. */
+  setBGateOpen: (open: boolean) => void;
   /** The west gate of the Land of A (it stands in the Land of A's valley): opens when the letter A is won. */
   setAGateOpen: (open: boolean) => void;
   counts: { buildings: number; trees: number; fields: number; stones: number; huts: number };
@@ -137,6 +140,8 @@ export function buildLandB(scene: THREE.Scene): LandB {
 
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));   // the village and everything standing in the land: a few draw calls
+  const west = buildGate({ x: GATE_B_WEST.x, z: GATE_B_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter B', 'The Land of D is behind it!'], open: ['Land of D', 'this way!', 'walk through the gate'], tag: 'gateWallBW' });
+  group.add(west.group);
   scene.add(group);
-  return { group, update: scenery.update, setAGateOpen, counts: { buildings: scenery.counts.buildings, trees: scenery.counts.trees, fields: scenery.counts.fields, stones: scenery.counts.stones, huts: scenery.counts.huts } };
+  return { group, update: scenery.update, setAGateOpen, setBGateOpen: west.setOpen, counts: { buildings: scenery.counts.buildings, trees: scenery.counts.trees, fields: scenery.counts.fields, stones: scenery.counts.stones, huts: scenery.counts.huts } };
 }

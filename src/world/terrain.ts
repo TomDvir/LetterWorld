@@ -1,5 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
-import { LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { GATE_B_WEST, GATE_D, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -54,6 +54,37 @@ function heightC(x: number, z: number): number {
   return h;
 }
 
+// ----- Land of D (the dragon kingdom: a castle town, a dark forest, Dragon's Peak) -----
+const DC = LAND_D_CENTER;
+export const TOWN_D = { x: DC.x, z: DC.z, r: 60 };                                   // the market square at the foot of the castle hill
+export const CASTLE = { x: DC.x, z: DC.z - 75, r: 34, h: 9 };                         // the castle stands on a hill with a flat top
+export const DARK_FOREST = { x: DC.x - 170, z: DC.z + 110, r: 100 };
+export const KNIGHT_CAMP = { x: DC.x - 150, z: DC.z - 160, r: 30 };                   // the dark knights
+export const LAIR = { x: DC.x + 135, z: DC.z - 115, r: 38 };                          // flat ground at the foot of Dragon's Peak
+export const PEAK = { x: DC.x + 135, z: DC.z - 255, r: 125, h: 55 };                  // Dragon's Peak: a mountain with the dragon's cave
+export const FARMLAND = { x: DC.x + 140, z: DC.z + 120, r: 60 };
+
+function rollingD(x: number, z: number) {
+  const lx = x - DC.x, lz = z - DC.z;
+  return 2.8 * Math.sin(lx * 0.012 + 2.1) * Math.cos(lz * 0.012) + 1.5 * Math.sin(lx * 0.03 + lz * 0.025) + 0.7 * Math.cos(lx * 0.06 - lz * 0.05);
+}
+
+function heightD(x: number, z: number): number {
+  let h = rollingD(x, z);
+  h *= smooth(TOWN_D.r + 20, TOWN_D.r + 62, dist(x, z, TOWN_D));
+  h *= smooth(KNIGHT_CAMP.r, KNIGHT_CAMP.r + 24, dist(x, z, KNIGHT_CAMP));
+  h *= smooth(LAIR.r - 8, LAIR.r + 22, dist(x, z, LAIR));
+  h *= smooth(FARMLAND.r - 20, FARMLAND.r + 10, dist(x, z, FARMLAND));
+  h *= smooth(32, 58, dist(x, z, GATE_D));
+  h *= smooth(CASTLE.r, CASTLE.r + 30, dist(x, z, CASTLE));
+  const dc = dist(x, z, CASTLE);
+  h += CASTLE.h * (1 - smooth(CASTLE.r * 0.85, CASTLE.r + 30, dc));                    // the castle hill: flat top, gentle slope
+  h += PEAK.h * (1 - smooth(8, PEAK.r, dist(x, z, PEAK)));                             // Dragon's Peak
+  const e = Math.hypot(x - DC.x, z - DC.z);
+  if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);
+  return h;
+}
+
 // ----- Land of B (Bronze Age farmland) -----
 const BC = LAND_B_CENTER;
 export const MOOT = { x: BC.x, z: BC.z, r: 55 };                              // the stone circle in the middle of the village
@@ -72,6 +103,7 @@ function heightB(x: number, z: number): number {
   h *= smooth(MOOT.r, MOOT.r + 40, dist(x, z, MOOT));                        // flat village
   h *= smooth(FARMS.r - 20, FARMS.r + 10, dist(x, z, FARMS));                // flat farm fields
   h *= smooth(32, 58, dist(x, z, GATE_B));                                    // flat in front of the gate
+  h *= smooth(32, 58, dist(x, z, GATE_B_WEST));                               // flat in front of the west gate
   const dh = dist(x, z, HILLFORT);
   h += HILLFORT.h * (1 - smooth(HILLFORT.r, HILLFORT.r + 34, dh));            // the hillfort hill: flat top, gentle slope
   const e = Math.hypot(x - BC.x, z - BC.z);
@@ -121,6 +153,7 @@ function flatHamlets(land: 'A' | 'B' | 'C', x: number, z: number, h: number): nu
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'Z') return heightZ(x, z);
+  if (land === 'D') return heightD(x, z);
   if (land === 'B') return flatHamlets('B', x, z, heightB(x, z));
   if (land === 'C') return flatHamlets('C', x, z, heightC(x, z));
   let h = rolling(x, z);
@@ -140,8 +173,8 @@ export function heightAt(x: number, z: number): number {
 /** Keep a point inside the valley. */
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
-  const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : { x: 0, z: 0 };
-  const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : WORLD_RADIUS;
+  const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };
+  const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : land === 'D' ? LAND_D_RADIUS : WORLD_RADIUS;
   const dx = x - c.x, dz = z - c.z;
   const d = Math.hypot(dx, dz);
   if (d <= radius) return [x, z];

@@ -11,6 +11,7 @@ export type FxEvent =
   | { type: 'horn' }
   | { type: 'shield_start'; duration: number }
   | { type: 'drone_start'; duration: number }
+  | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
   | { type: 'zap'; fromX: number; fromZ: number; toX: number; toZ: number };
 
@@ -78,6 +79,20 @@ export class AbilityManager {
       const p = params.zap_drone;
       this.drone = { left: p.duration, zapIn: 0 }; // first zap right away
       this.ctx.fx({ type: 'drone_start', duration: p.duration });
+      return true;
+    }
+    if (id === 'dragon_breath') {
+      // a cone of fire in front of the hero: burns and stuns everything in it
+      const p = params.dragon_breath;
+      const dx = -Math.sin(hero.yaw), dz = -Math.cos(hero.yaw);
+      this.ctx.fx({ type: 'breath', x: hero.x, z: hero.z, dx, dz, range: p.range });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const tx = t.x - hero.x, tz = t.z - hero.z, d = Math.hypot(tx, tz);
+        if (d > p.range || d < 0.01) continue;
+        if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, 5);
+      }
       return true;
     }
     if (id === 'bull_rush') {

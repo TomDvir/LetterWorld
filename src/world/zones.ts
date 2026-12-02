@@ -1,7 +1,8 @@
 import { HAMLETS, PONDS } from './hamlets';
+import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D } from './terrain';
 import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
@@ -33,6 +34,14 @@ export const ZONES: Zone[] = [
   ...PONDS.map((p) => ({ id: p.id, name: p.id === 'a_pond' ? 'Mirror Pond' : p.id === 'b_pond' ? 'Reed Pond' : 'Lily Pond', x: p.x, z: p.z, r: p.r + 6 })),
   // second villages
   ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
+  // Land of D
+  { id: 'd_castle', name: 'Dragonhold Castle', x: CASTLE.x, z: CASTLE.z, r: CASTLE.r + 14 },
+  { id: 'd_town', name: 'Market Square', x: TOWN_D.x, z: TOWN_D.z, r: 75 },
+  { id: 'd_camp', name: 'Dark Knight Camp', x: KNIGHT_CAMP.x, z: KNIGHT_CAMP.z, r: 45 },
+  { id: 'd_lair', name: "Dragon's Peak", x: PEAK.x, z: (PEAK.z + LAIR.z) / 2, r: 90 },
+  { id: 'd_forest', name: 'Dark Forest', x: DARK_FOREST.x, z: DARK_FOREST.z, r: DARK_FOREST.r },
+  { id: 'd_farm', name: 'Millfields', x: FARMLAND.x, z: FARMLAND.z, r: FARMLAND.r },
+  { id: 'd_land', name: 'Land of D', x: TOWN_D.x, z: TOWN_D.z, r: 400 },
   // Land of B
   { id: 'b_forge', name: 'The Forge', x: FORGE.x, z: FORGE.z, r: 24 },
   { id: 'b_moot', name: 'The Moot Circle', x: MOOT.x, z: MOOT.z, r: 75 },
@@ -64,11 +73,13 @@ export function zoneAt(x: number, z: number): Zone | null {
 export const SAFE_RADIUS_C = 70;
 export const SAFE_RADIUS_Z = 75;
 export const SAFE_RADIUS_B = 70;
+export const SAFE_RADIUS_D = 90;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
+  if (land === 'D') return Math.hypot(x - TOWN_D.x, z - TOWN_D.z) <= SAFE_RADIUS_D;
   if (land === 'C') return Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C;
   return Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
 };
@@ -146,6 +157,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  d_town: { x: TOWN_D.x, z: TOWN_D.z + 20 },
+  d_castle: { x: CASTLE.x, z: CASTLE.z + 45 },
+  d_camp: { x: KNIGHT_CAMP.x, z: KNIGHT_CAMP.z + 35 },
+  d_lair: { x: LAIR.x, z: LAIR.z },
+  d_forest: { x: DARK_FOREST.x, z: DARK_FOREST.z },
+  d_farm: { x: FARMLAND.x, z: FARMLAND.z },
+  d_gate: { x: GATE_D.x - 8, z: GATE_D.z },
+  b_gate_west: { x: GATE_B_WEST.x + 8, z: GATE_B_WEST.z },
   b_moot: { x: MOOT.x, z: MOOT.z + 20 },
   b_forge: { x: FORGE.x - 8, z: FORGE.z },
   b_farms: { x: FARMS.x, z: FARMS.z },

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { addCollider, addCrown } from '../world/colliders';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt } from '../world/terrain';
-import { GATE_B, LAND_B_CENTER as BC } from '../world/lands';
+import { GATE_B, GATE_B_WEST, LAND_B_CENTER as BC } from '../world/lands';
 import { CHIEF_HALL, HILLFORT_GAP, MARKET, STONE_RING, hutSites, roadDistanceB } from '../world/placesB';
 import { Rng } from '../core/rng';
 import { matB } from './landB';
@@ -224,7 +224,7 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
     if (dist(x, z, MOOT) < 118 + margin) return false;
     if (dist(x, z, FARMS) < 52 + margin) return false;
     if (dist(x, z, HILLFORT) < 40 + margin) return false;
-    if (dist(x, z, GATE_B) < 34) return false;
+    if (dist(x, z, GATE_B) < 34 || dist(x, z, GATE_B_WEST) < 34) return false;
     for (const hm of HAMLETS) if (hm.land === 'B' && dist(x, z, hm) < hm.r + 6) return false;   // the second villages
     if (roadDistanceB(x, z) < 7 + margin) return false;
     if (Math.hypot(x - BC.x, z - BC.z) > 357) return false;

@@ -41,6 +41,7 @@ import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_Z,
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
+import { buildLandD, type LandD } from './gfx/landD';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
 import { buildLife, type Life } from './gfx/life';
 import { SideQuest, freshSide } from './quests/sideQuest';
@@ -48,7 +49,7 @@ import { poseWeapon, SHOULDER } from './gfx/weaponHold';
 import { SIDE_QUESTS } from './quests/sideQuestDefs';
 import { SIDE } from './world/sidePlaces';
 import { RaceEngine, RACE_DEFAULT, CHARIOT_SPEED } from './quests/race';
-import { ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
+import { GATE_B_WEST, GATE_D, ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
 import { clampToWorld, heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
@@ -74,6 +75,7 @@ export interface GameOptions {
   /** Is the Land of Z open (the east gate of the Land of C can open, starting in Z works)? */
   landZ?: boolean;
   landB?: boolean;
+  landD?: boolean;
 }
 
 export const STEP = 1 / 60;
@@ -128,7 +130,7 @@ export class Game {
   /** Who gives the first lesson: Alo in the Land of A, Cornelius in the Land of C. */
   introGiver = 'alo';
   get questStepB() { return this.questB.step; }
-  set questStepB(n: number) { this.questB.jumpTo(n); }
+  set questStepB(n: number) { this.questB.jumpTo(n); this.refreshGate(); }
   get questStepZ() { return this.questZ.step; }
   set questStepZ(n: number) { this.questZ.jumpTo(n); if (n >= 4) { this.factories.rebooted = [true, true, true]; this.applyAllFactories(); } this.updateFactoryLock(); }
   get questStepC() { return this.questC.step; }
@@ -180,6 +182,9 @@ export class Game {
   life!: Life;
   landBEnabled = false;
   gateWestOpen = false;
+  landD!: LandD;
+  landDEnabled = false;
+  gateBWestOpen = false;
   gateCOpen = false;
   landCEnabled = false;
   gateOpen = false;
@@ -231,11 +236,13 @@ export class Game {
     this.landC = buildLandC(this.scene, font);
     this.landZ = buildLandZ(this.scene);
     this.landB = buildLandB(this.scene);
+    this.landD = buildLandD(this.scene);
     this.extras = buildExtras(this.scene);
     this.life = buildLife(this.scene);
     this.landCEnabled = !!opts.landC;
     this.landZEnabled = !!opts.landZ;
     this.landBEnabled = !!opts.landB;
+    this.landDEnabled = !!opts.landD;
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
     this.heroMesh = this.visual.root;
@@ -266,7 +273,7 @@ export class Game {
       targets: () => this.targets,
       fx: (e) => {
         this.effects.handle(e, this.hero);
-        const snd: Partial<Record<string, SfxName>> = { smash: 'smash', horn: 'horn', drone_start: 'drone', zap: 'zap', dash: 'smash' };
+        const snd: Partial<Record<string, SfxName>> = { smash: 'smash', horn: 'horn', drone_start: 'drone', zap: 'zap', dash: 'smash', breath: 'fire' };
         if (snd[e.type]) this.sfx(snd[e.type]!);
       },
     });
@@ -411,6 +418,7 @@ export class Game {
     window.addEventListener('beforeunload', () => this.saveGame());
     if (opts.enemies !== false) this.spawnDefaultEnemies();
     if (opts.startLand === 'C' && this.landCEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.C.x, LAND_WAKE.C.z); this.rig.yaw = -Math.PI / 2; }
+    if (opts.startLand === 'D' && this.landDEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.D.x, LAND_WAKE.D.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.startLand === 'B' && this.landBEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.B.x, LAND_WAKE.B.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.startLand === 'Z' && this.landZEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.Z.x, LAND_WAKE.Z.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.save) this.applySave(opts.save);
@@ -463,7 +471,7 @@ export class Game {
     const look = LAND_LOOK[land];
     this.scene.background = new THREE.Color(look.background);
     this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, look.fogFar);
-    this.synth.setLand(land as 'A' | 'B' | 'C' | 'Z');
+    this.synth.setLand(land);
   }
 
   /** The gate in the Land of A opens when the letter A is won (and the Land of C is open to players). */
@@ -471,6 +479,8 @@ export class Game {
     this.gateOpen = this.landCEnabled && this.quest.completed;
     this.land.setGateOpen(this.gateOpen);
     // the east gate of the Land of C opens when the letter C is won (and the Land of Z is open to players)
+    this.gateBWestOpen = this.landDEnabled && this.questB.completed;
+    this.landB.setBGateOpen(this.gateBWestOpen);
     this.gateWestOpen = this.landBEnabled && this.quest.completed;
     this.landB.setAGateOpen(this.gateWestOpen);
     this.gateCOpen = this.landZEnabled && this.questC.completed;
@@ -511,6 +521,8 @@ export class Game {
     else if (this.landId === 'Z' && near(GATE_Z)) this.startTravel(ARRIVAL.C_FROM_Z);
     else if (this.landId === 'A' && this.gateWestOpen && near(GATE_A_WEST)) this.startTravel(ARRIVAL.B);
     else if (this.landId === 'B' && near(GATE_B)) this.startTravel(ARRIVAL.A_FROM_B);
+    else if (this.landId === 'B' && this.gateBWestOpen && near(GATE_B_WEST)) this.startTravel(ARRIVAL.D);
+    else if (this.landId === 'D' && near(GATE_D)) this.startTravel(ARRIVAL.B_FROM_D);
   }
 
   // ---------- pause menu ----------
@@ -1198,6 +1210,7 @@ export class Game {
     this.landC.update(this.time);
     this.landZ.update(this.time);
     this.landB.update(this.time);
+    this.landD.update(this.time);
     this.life.update(this.time, this.hero.x, this.hero.z);
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
@@ -1244,7 +1257,7 @@ export class Game {
     this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : tbi >= 0 ? (this.trainOn ? (this.trainPressed[tbi] ? 'Button pressed!' : 'E  Press the emergency button!') : 'Emergency button') : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
-    const obj = hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
+    const obj = hereLand === 'D' ? { title: 'Land of D', text: 'Look around the dragon kingdom. The adventure is coming soon!', target: null } : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     const sq = Object.values(this.side).find((q) => q.def.land === hereLand);
     const so = sq ? sq.objective() : null;
@@ -1299,7 +1312,7 @@ export class Game {
     });
   }
 
-  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts, extras: this.extras.counts, life: this.life.counts }; }
+  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts, landD: this.landD.counts, extras: this.extras.counts, life: this.life.counts }; }
 
   /** Picture sharpness (1 = full). The game lowers it by itself when the computer is slow and raises it again when there is room. */
   quality = 1;
@@ -1384,6 +1397,8 @@ export class Game {
       landCEnabled: this.landCEnabled,
       landZEnabled: this.landZEnabled,
       landBEnabled: this.landBEnabled,
+      landDEnabled: this.landDEnabled,
+      gateBWestOpen: this.gateBWestOpen,
       gateWestOpen: this.gateWestOpen,
       gateCOpen: this.gateCOpen,
       questStep: this.questStep,

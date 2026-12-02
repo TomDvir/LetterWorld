@@ -244,7 +244,7 @@ describe('the Land of B (Bronze Age) and the gate on the west edge of the Land o
     expect(landAt(-428, 0)).toBe('A');
     expect(landAt(0, 0)).toBe('A'); expect(landAt(1500, 0)).toBe('C'); expect(landAt(3000, 0)).toBe('Z');
     expect(LAND_B_CENTER.x + LAND_B_RADIUS).toBeLessThan(-WORLD_RADIUS - 300);             // far from the Land of A
-    const [x, z] = clampToWorld(LAND_B_CENTER.x - 900, 0);
+    const [x, z] = clampToWorld(LAND_B_CENTER.x - 430, 0);
     expect(Math.hypot(x - LAND_B_CENTER.x, z)).toBeCloseTo(LAND_B_RADIUS, 3);
   });
   it('the village, the farms and the hillfort have the right ground: flat village and farms, a flat hilltop', () => {
@@ -368,5 +368,70 @@ describe('the ponds', () => {
       expect(zoneAt(p.x, p.z)?.id).toBe(p.id);
       for (let a = 0; a < 12; a++) for (let r = 0; r < p.r + 16; r += 2) { const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, s = Math.abs(heightAt(x + 1, z) - heightAt(x, z)); expect(s).toBeLessThan(0.45); }
     }
+  });
+});
+
+describe('the Land of D (the dragon kingdom) and the gate on the west edge of the Land of B', () => {
+  it('is far to the west of the Land of B, with its own wall, sky and wake-up place', async () => {
+    const L = await import('../../src/world/lands');
+    const T = await import('../../src/world/terrain');
+    expect(L.landAt(L.LAND_D_CENTER.x, 0)).toBe('D'); expect(L.landAt(L.LAND_D_CENTER.x + 387, 0)).toBe('D');
+    expect(L.landAt(-1500, 0)).toBe('B'); expect(L.landAt(-2200, 0)).toBe('B'); expect(L.landAt(0, 0)).toBe('A');
+    expect(L.LAND_D_CENTER.x + L.LAND_D_RADIUS).toBeLessThan(L.LAND_B_CENTER.x - L.LAND_B_RADIUS - 200);       // far from the Land of B
+    const [x, z] = T.clampToWorld(L.LAND_D_CENTER.x - 900, 0);
+    expect(Math.hypot(x - L.LAND_D_CENTER.x, z)).toBeCloseTo(L.LAND_D_RADIUS, 3);
+    expect(new Set(['A', 'B', 'C', 'D', 'Z'].map((l) => (L.LAND_LOOK as any)[l].fogColor)).size).toBe(5);
+    expect(zoneAt(L.LAND_WAKE.D.x, L.LAND_WAKE.D.z)?.id).toBe('d_town'); expect(inSafeZone(L.LAND_WAKE.D.x, L.LAND_WAKE.D.z)).toBe(true);
+    expect(L.LAND_D_LIVE).toBe(false);          // stage D6 flips this to true (and this line with it)
+  });
+  it('has a flat town, a castle on a hill, a flat camp, a flat lair under a high peak, and every slope is walkable', async () => {
+    const L = await import('../../src/world/lands'); const T = await import('../../src/world/terrain');
+    for (const p of [T.TOWN_D, T.KNIGHT_CAMP, T.LAIR, T.FARMLAND]) for (let a = 0; a < 6; a++) expect(Math.abs(heightAt(p.x + Math.cos(a) * 14, p.z + Math.sin(a) * 14)), JSON.stringify(p)).toBeLessThan(0.35);
+    expect(heightAt(T.CASTLE.x, T.CASTLE.z)).toBeGreaterThan(8); expect(Math.abs(heightAt(T.CASTLE.x, T.CASTLE.z) - heightAt(T.CASTLE.x + 15, T.CASTLE.z))).toBeLessThan(1);
+    expect(heightAt(T.PEAK.x, T.PEAK.z)).toBeGreaterThan(45); expect(heightAt(L.LAND_D_CENTER.x + 384, 0)).toBeGreaterThan(8);
+    for (let x = L.LAND_D_CENTER.x - 380; x <= L.LAND_D_CENTER.x + 380; x += 7) for (let z = -380; z <= 380; z += 7) {
+      if (Math.hypot(x - L.LAND_D_CENTER.x, z) > 360) continue;
+      const s = Math.max(Math.abs(heightAt(x + 1, z) - heightAt(x, z)), Math.abs(heightAt(x, z + 1) - heightAt(x, z)));
+      expect(s, `${x},${z}`).toBeLessThan(0.8);
+    }
+  });
+  it('has its zones and safe zone; the places do not overlap', async () => {
+    const T = await import('../../src/world/terrain');
+    expect(zoneAt(T.CASTLE.x, T.CASTLE.z)?.id).toBe('d_castle'); expect(zoneAt(T.TOWN_D.x, T.TOWN_D.z)?.id).toBe('d_town'); expect(zoneAt(T.KNIGHT_CAMP.x, T.KNIGHT_CAMP.z)?.id).toBe('d_camp');
+    expect(zoneAt(T.LAIR.x, T.LAIR.z)?.id).toBe('d_lair'); expect(zoneAt(T.DARK_FOREST.x, T.DARK_FOREST.z)?.id).toBe('d_forest'); expect(zoneAt(T.FARMLAND.x, T.FARMLAND.z)?.id).toBe('d_farm');
+    expect(inSafeZone(T.TOWN_D.x + 60, T.TOWN_D.z)).toBe(true); for (const p of [T.KNIGHT_CAMP, T.LAIR, T.DARK_FOREST, T.FARMLAND]) expect(inSafeZone(p.x, p.z)).toBe(false);
+    const ps = [T.CASTLE, T.KNIGHT_CAMP, T.LAIR, T.DARK_FOREST, T.FARMLAND];
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) expect(Math.hypot(ps[i].x - ps[j].x, ps[i].z - ps[j].z), `${i} ${j}`).toBeGreaterThan(ps[i].r + ps[j].r - 15);
+  });
+  it('the gates: the west gate of the Land of B and the east gate of the Land of D, with arrival spots far from the triggers', async () => {
+    const L = await import('../../src/world/lands');
+    expect(L.landAt(L.GATE_B_WEST.x, L.GATE_B_WEST.z)).toBe('B'); expect(L.landAt(L.GATE_D.x, L.GATE_D.z)).toBe('D');
+    for (const [arrival, gate, land] of [[L.ARRIVAL.D, L.GATE_D, 'D'], [L.ARRIVAL.B_FROM_D, L.GATE_B_WEST, 'B']] as const) {
+      expect(Math.hypot(arrival.x - gate.x, arrival.z - gate.z)).toBeGreaterThan(L.GATE_TRIGGER_RADIUS + 10);
+      expect(Math.abs(heightAt(arrival.x, arrival.z))).toBeLessThan(0.6); expect(Math.abs(heightAt(gate.x, gate.z))).toBeLessThan(0.3);
+      expect(L.landAt(arrival.x, arrival.z)).toBe(land);
+    }
+    expect(Math.hypot(L.GATE_B_WEST.x - L.LAND_B_CENTER.x, L.GATE_B_WEST.z)).toBeLessThan(L.LAND_B_RADIUS);
+    expect(TELEPORTS.d_gate).toEqual({ x: L.GATE_D.x - 8, z: L.GATE_D.z });
+  });
+});
+
+describe('the castle town of the Land of D', () => {
+  it('has timber houses that keep off the roads and the special buildings, a castle with four towers, and roads that join the places', async () => {
+    const P = await import('../../src/world/placesD'); const T = await import('../../src/world/terrain'); const L = await import('../../src/world/lands');
+    const houses = P.houseSitesD();
+    expect(houses.length).toBeGreaterThanOrEqual(12);
+    for (const h of houses) {
+      expect(P.roadDistanceD(h.x, h.z)).toBeGreaterThan(10);
+      expect(Math.hypot(h.x - P.SMITHY.x, h.z - P.SMITHY.z)).toBeGreaterThan(18);
+      expect(Math.hypot(h.x - T.CASTLE.x, h.z - T.CASTLE.z)).toBeGreaterThan(T.CASTLE.r + 20);
+      expect(Math.abs(heightAt(h.x, h.z))).toBeLessThan(1.0);                              // houses stand on deep foundations
+    }
+    for (let i = 0; i < houses.length; i++) for (let j = i + 1; j < houses.length; j++) expect(Math.hypot(houses[i].x - houses[j].x, houses[i].z - houses[j].z)).toBeGreaterThan(10);
+    expect(P.TOWERS.length).toBe(4); for (const t of P.TOWERS) expect(heightAt(t.x, t.z)).toBeGreaterThan(5);
+    expect(P.roadDistanceD(L.GATE_D.x - 100, L.GATE_D.z)).toBeLessThan(1); expect(P.roadDistanceD(T.FARMLAND.x, T.FARMLAND.z)).toBeLessThan(1);
+    expect(zoneAt(P.MARKET_D.x, P.MARKET_D.z)?.id).toBe('d_town'); expect(zoneAt(P.SMITHY.x, P.SMITHY.z)?.id).toBe('d_town');
+    expect(zoneAt(P.CAVE.x, P.CAVE.z)?.id).toBe('d_lair');
+    expect(heightAt(P.KEEP.x, P.KEEP.z)).toBeGreaterThan(8);
   });
 });

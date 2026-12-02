@@ -23,5 +23,11 @@
   "radius": 2,
   "damage": 12,
   "stun": 1.5
+ },
+ "dragon_breath": {
+  "range": 8,
+  "halfAngle": 0.7,
+  "damage": 18,
+  "stun": 0.9
  }
 }

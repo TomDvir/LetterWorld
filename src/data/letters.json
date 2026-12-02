@@ -28,7 +28,12 @@
  },
  "D": {
   "color": 9064416,
-  "ability": null
+  "ability": {
+   "name": "Dragon Breath",
+   "cooldown": 24,
+   "id": "dragon_breath"
+  },
+  "startable": true
  },
  "E": {
   "color": 15232934,
