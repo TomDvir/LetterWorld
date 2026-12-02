@@ -91,3 +91,22 @@ test('on hills the hero shadow lies on the ground, and animals walk around trees
   expect(r.inside / r.samples).toBeLessThan(0.002);    // animals are not inside solid things (it was 1 in 100)
   expect(errors).toEqual([]);
 });
+
+test('the camera never sits inside the leaves of a tree, also in the dense Bear Woods and the Wolf Hills', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = watch(page);
+  await page.goto('/?lands=1&b=1&empty=1&start=A'); await ready(page);
+  const bad = await page.evaluate(() => {
+    const l = (window as any).__lw; let n = 0, total = 0;
+    for (const [cx, cz] of [[-1670, 100], [-1700, 60], [1330, 100], [100, 15]]) {
+      for (let k = 0; k < 60; k++) {
+        const a = k * 2.399, r = 5 + (k * 7) % 60;
+        l.teleport(cx + Math.cos(a) * r, cz + Math.sin(a) * r);
+        for (const yaw of [0, 1.6, 3.1, 4.7]) { l.setCamera(yaw + k * 0.1, 0.3); l.advance(0.05); total++; if (l.cameraInLeaves()) n++; }
+      }
+    }
+    return { n, total };
+  });
+  expect(bad.n).toBe(0);
+  expect(errors).toEqual([]);
+});

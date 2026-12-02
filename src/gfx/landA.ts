@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { mergeStatic } from './mergeStatic';
-import { addCollider, clearColliders, removeColliders } from '../world/colliders';
+import { addCollider, addCrown, clearColliders, removeColliders } from '../world/colliders';
 import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO, heightAt, smooth, volcanoHeight } from '../world/terrain';
 import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
 import { GATE } from '../world/zones';
@@ -226,6 +226,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
     trunks.setMatrixAt(i, tmp.matrix);
     if (p.kind === 0) cones.setMatrixAt(nc++, tmp.matrix); else balls.setMatrixAt(nb++, tmp.matrix);
     addCollider(p.x, p.z, 0.55 * p.s);
+    addCrown(p.x, p.z, 1.9 * p.s, 1.6 * p.s, 5.8 * p.s);
   });
   cones.count = nc; balls.count = nb;
   const rockMesh = new THREE.InstancedMesh(rockG, mat(0x9aa3b5), rocks.length);

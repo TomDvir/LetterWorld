@@ -73,7 +73,7 @@ export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
 /** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
-const BODY_RADIUS: Record<string, number> = { banditking: 1.2, bear: 0.8, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
+const BODY_RADIUS: Record<string, number> = { banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;

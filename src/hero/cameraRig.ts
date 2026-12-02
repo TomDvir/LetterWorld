@@ -1,5 +1,5 @@
 import { heightAt } from '../world/terrain';
-import { pushOut } from '../world/colliders';
+import { inCrown, overlaps, pushOut, pushOutCrowns } from '../world/colliders';
 
 export const CAM_DISTANCE = 7.5;
 export const CAM_MIN_PITCH = -0.2;
@@ -18,10 +18,20 @@ export class CameraRig {
   compute(hx: number, hy: number, hz: number) {
     const tx = hx, ty = hy + 1.6, tz = hz;
     const cp = Math.cos(this.pitch);
-    let cx = tx + Math.sin(this.yaw) * cp * CAM_DISTANCE;
-    let cy = ty + Math.sin(this.pitch) * CAM_DISTANCE;
-    let cz = tz + Math.cos(this.yaw) * cp * CAM_DISTANCE;
-    [cx, cz] = pushOut(cx, cz, 1.0); // never inside a tree trunk, hut or rock
+    let cx = 0, cy = 0, cz = 0;
+    // Try the usual distance first. If trees or rocks leave no clean spot, move the camera closer to the hero (never inside leaves).
+    for (const k of [1, 0.75, 0.5, 0.3]) {
+      const dist = CAM_DISTANCE * k;
+      cx = tx + Math.sin(this.yaw) * cp * dist;
+      cy = ty + Math.sin(this.pitch) * dist;
+      cz = tz + Math.cos(this.yaw) * cp * dist;
+      for (let i = 0; i < 3; i++) {
+        [cx, cz] = pushOutCrowns(cx, cz, cy - heightAt(cx, cz), 1.6);   // not inside the leaves of a tree
+        [cx, cz] = pushOut(cx, cz, 1.0);                           // never inside a tree trunk, hut or rock
+      }
+      if (!inCrown(cx, cz, cy - heightAt(cx, cz), 1.4) && !overlaps(cx, cz, 0.9)) break;
+    }
+    if (inCrown(cx, cz, cy - heightAt(cx, cz), 1.4)) cy = heightAt(cx, cz) + 0.5;   // standing under a tree: the camera goes below the leaves
     const minY = heightAt(cx, cz) + 0.4; // stay above the ground
     if (cy < minY) cy = minY;
     return { pos: [cx, cy, cz] as const, target: [tx, ty, tz] as const };

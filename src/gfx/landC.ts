@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeStatic } from './mergeStatic';
 import { buildLetter, type Font } from './letterMesh';
 import { Rng } from '../core/rng';
-import { addCollider, removeColliders } from '../world/colliders';
+import { addCollider, addCrown, removeColliders } from '../world/colliders';
 import { BANDIT_CAMP, COLOSSEUM, FORUM, WOLF_HILLS, heightAt, smooth } from '../world/terrain';
 import { GATE_C, GATE_C_EAST, LAND_C_CENTER } from '../world/lands';
 
@@ -420,7 +420,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   }
   const oTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.45, 2.4, 6).translate(0, 1.2, 0), mat(0x7a6a4a), olives.length);
   const oCrown = new THREE.InstancedMesh(new THREE.SphereGeometry(2.1, 8, 6).scale(1.2, 0.8, 1.2).translate(0, 3.2, 0), mat(0x9bb07a), olives.length);
-  olives.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(p.s); tmp.updateMatrix(); oTrunk.setMatrixAt(i, tmp.matrix); oCrown.setMatrixAt(i, tmp.matrix); addCollider(p.x, p.z, 0.5 * p.s); });
+  olives.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(p.s); tmp.updateMatrix(); oTrunk.setMatrixAt(i, tmp.matrix); oCrown.setMatrixAt(i, tmp.matrix); addCollider(p.x, p.z, 0.5 * p.s); addCrown(p.x, p.z, 2.5 * p.s, 2.4 * p.s, 4.2 * p.s); });
   const cTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.3, 1.4, 5).translate(0, 0.7, 0), mat(0x6a5a3a), cypress.length);
   const cCone = new THREE.InstancedMesh(new THREE.ConeGeometry(1.1, 8, 6).translate(0, 5, 0), mat(0x2f6b3a), cypress.length);
   cypress.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(p.s); tmp.updateMatrix(); cTrunk.setMatrixAt(i, tmp.matrix); cCone.setMatrixAt(i, tmp.matrix); addCollider(p.x, p.z, 0.45 * p.s); });

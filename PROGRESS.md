@@ -310,3 +310,9 @@ None yet.
 - Checked and fine: the Wolf Hills have no pockets the hero cannot reach (flood fill over 44 000 spots), and walking through them in 40 directions has no jumps.
 - Test: the last test of `tests/e2e/glitches.spec.ts` (shadow on the ground; animals inside solid things under 0.2%). Test API: `blockedAt(x, z)`; state has `shadowY`.
 - Still unknown: if the owner meant something else in the Wolf Hills, ask for what and where.
+
+## Round 4c: glitches with the bears (owner report)
+- Checked and fine: the Bear Woods have no pockets the hero cannot reach (flood fill over 32 000 spots), bears chase through the trees without freezing, jumping or standing inside trees, and the bear keeps its size after respawning.
+- Fixed: (1) the camera sat inside the leaves of trees in the dense woods (a tree crown filled the screen). Trees now have crowns for the camera (`addCrown`, `inCrown`, `pushOutCrowns` in `colliders.ts`, used by `CameraRig`): the camera keeps 1.4 m from the leaves, moves closer to the hero when the woods are too dense, and goes under the leaves when the hero stands under a tree. Crowns exist for the trees of the Land of A, B and C olives (not the thin cypresses, not the Land of Z park). (2) The bear is a big animal (model scale 1.25) but was pushed out of the hero only to 1.3 m, so its body overlapped the hero; bears now keep 1.9 m (still inside the reach of every weapon).
+- Test: the last test of `tests/e2e/glitches.spec.ts` (240 camera spots in four places: never inside leaves). Test API: `cameraInLeaves()`.
+- Still unknown: if the owner meant something else with the bears (for example how they move or look), ask.

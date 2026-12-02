@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { addCollider } from '../world/colliders';
+import { addCollider, addCrown } from '../world/colliders';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt } from '../world/terrain';
 import { GATE_B, LAND_B_CENTER as BC } from '../world/lands';
 import { CHIEF_HALL, HILLFORT_GAP, MARKET, STONE_RING, hutSites, roadDistanceB } from '../world/placesB';
@@ -253,6 +253,7 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
     trunks.setMatrixAt(i, tmp.matrix); crowns.setMatrixAt(i, tmp.matrix); crowns2.setMatrixAt(i, tmp.matrix);
     crowns.setColorAt(i, new THREE.Color(p.dark ? 0x3d6b2f : 0x6a9a3a));
     addCollider(p.x, p.z, 0.6 * p.s);
+    addCrown(p.x, p.z, 2.4 * p.s, 2.2 * p.s, 7.6 * p.s);
   });
   const rockMesh = new THREE.InstancedMesh(rockG, matB(0x9a948a), rocks.length);
   rocks.forEach((p, i) => {

@@ -75,3 +75,42 @@ export function colliderCount(): number {
   grid.forEach((l) => l.forEach((c) => set.add(c)));
   return set.size;
 }
+
+// ----- tree crowns: only the camera cares (the hero walks under them, but the camera must not sit inside the leaves) -----
+interface Crown { x: number; z: number; r: number; y0: number; y1: number }
+const crowns = new Map<string, Crown[]>();
+export function clearCrowns() { crowns.clear(); }
+/** A leafy crown of radius `r` at the heights `y0` to `y1` above the ground. */
+export function addCrown(x: number, z: number, r: number, y0: number, y1: number) {
+  const c: Crown = { x, z, r, y0, y1 };
+  const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL);
+  for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = key(i, j); (crowns.get(k) ?? crowns.set(k, []).get(k)!).push(c); }
+}
+/** Push a camera at height `above` (over the ground) out of any crown it would sit inside. */
+export function pushOutCrowns(x: number, z: number, above: number, body = 0.6): [number, number] {
+  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
+      for (const c of crowns.get(key(i, j)) ?? []) {
+        if (above < c.y0 - body || above > c.y1 + body) continue;
+        const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), min = c.r + body;
+        if (d < min) { if (d < 1e-4) { x += min; } else { x = c.x + (dx / d) * min; z = c.z + (dz / d) * min; } moved = true; }
+      }
+    }
+    if (!moved) break;
+  }
+  return [x, z];
+}
+
+/** Is a camera at (x, z), `above` metres over the ground, inside the leaves of any tree? */
+export function inCrown(x: number, z: number, above: number, body = 0.3): boolean {
+  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+  for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
+    for (const c of crowns.get(key(i, j)) ?? []) {
+      if (above < c.y0 - body || above > c.y1 + body) continue;
+      if (Math.hypot(x - c.x, z - c.z) < c.r + body - 1e-3) return true;
+    }
+  }
+  return false;
+}

@@ -1,7 +1,8 @@
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
 import { TELEPORTS } from '../world/zones';
-import { overlaps } from '../world/colliders';
+import { inCrown, overlaps } from '../world/colliders';
+import { heightAt as groundAt } from '../world/terrain';
 import { HILLFORT_GAP, hutSites } from '../world/placesB';
 import { HILLFORT } from '../world/terrain';
 
@@ -55,6 +56,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     spawnKing: () => { game.spawnKing(); },
     hurtKing: (n: number) => { game.king?.takeDamage(n); },
     blockedAt: (x: number, z: number) => overlaps(x, z, 0.5),
+    /** Is the camera sitting inside the leaves of a tree right now? */
+    cameraInLeaves: () => { const c = game.camera.position; return inCrown(c.x, c.z, c.y - groundAt(c.x, c.z), 0.3); },
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },
     pressButton: (i: number) => game.pressFactoryButton(i),
