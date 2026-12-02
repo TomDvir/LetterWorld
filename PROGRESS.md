@@ -362,3 +362,9 @@ None yet.
 ## Round 7: very different music per land, and the right name on the loading screen (owner request)
 - Music: five very different tunes (A soft flute and toms; B fast folk fiddle with drone and tambourine; C Roman march with lyre, marching drum and horn bass; D slow dark organ with long drone and war drums; Z fast techno with kick, claps, hi-hats and pumping bass). Test: `save-audio.test.ts`.
 - The loading screen says "Loading the Land of X…" for the land you are really starting in (also for Continue).
+
+## Round 8a: glitchy weapons, roofs and houses; sometimes hard (owner request)
+- Weapons: arrows and stones now follow the ground height and stop at walls, rocks and tree trunks; sword blows cannot go through a wall. (`weapons.ts`, `game.ts`.)
+- Roofs: loose tilted slabs (gaps at the ridge, see-through gable ends) are replaced by one closed gable prism (`src/gfx/roofs.ts`) on the Land D houses and smithy, the Land B hall and the Land Z suburb. Houses in D and Z get box-shaped colliders (`addRectCollider`) instead of one big circle.
+- Sometimes hard: about 1 in 7 far-away animals is a "tough one" (red glow, a bit bigger, 2.2x health, 1.5x damage, 3x coins). Not near the villages.
+- Tests: `round8.test.ts`.

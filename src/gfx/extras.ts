@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeStatic } from './mergeStatic';
 import { paintVertexColors } from './cityZ';
-import { addCollider } from '../world/colliders';
+import { addCollider, addRectCollider } from '../world/colliders';
+import { gableRoof } from './roofs';
 import { HAMLETS, hamletHouses, suburbHouses, type Hamlet } from '../world/hamlets';
 import { cityBlocks, SIDEWALK } from '../world/cityZ';
 import { heightAt } from '../world/terrain';
@@ -94,10 +95,10 @@ export function buildExtras(scene: THREE.Scene): Extras {
   for (const s of sub) {
     const y = heightAt(s.x, s.z), g = new THREE.Group(); g.position.set(s.x, y - 1, s.z); g.rotation.y = s.yaw; fixed.add(g);
     box(9, 5.5, 8, m(s.color), g, 0, 2.75, 0); box(9.6, 0.5, 8.6, m(0xffffff), g, 0, 5.7, 0);
-    for (const sd of [-1, 1]) { const r = box(9.8, 0.4, 5.2, m(s.roof), g, 0, 7.0, sd * 2.0); r.rotation.x = sd * -0.5; }
+    { const r = gableRoof(9, 8, 2.8, 0.5, m(s.roof)); r.position.set(0, 5.95, 0); g.add(r); }
     box(2.4, 3.0, 0.2, m(0x5a3a22), g, 2.2, 1.7, 4.05); box(2.6, 1.6, 0.2, m(0x2e4a6b), g, -2.6, 3.2, 4.05); box(3.2, 2.6, 0.2, m(0xcfd3d8), g, -2.6, 1.4, 4.05);
     cyl(0.9, 0.9, 0.12, m(0x78b86a), g, 0, 1.05, 8.5, 14);
-    addCollider(s.x, s.z, 4.6); addCollider(s.x + Math.sin(s.yaw) * 2.5, s.z + Math.cos(s.yaw) * 2.5, 3.2);
+    addRectCollider(s.x, s.z, 9.4, 8.4, s.yaw, 1.8);
   }
   // street trees in the city: one at the corner of most blocks (instanced, thin collider)
   const blocks = cityBlocks(), trees: { x: number; z: number; s: number }[] = [];

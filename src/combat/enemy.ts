@@ -36,6 +36,8 @@ export class Enemy extends Target {
   /** How far from home it still chases. Fighters made for one fight (arena gladiators) never give up. */
   leash = LEASH;
   deathHandled = false;
+  /** A tough one (red glow): more health, hits harder, a bit faster, pays more. Now and then one is hidden among the normal ones. */
+  elite = false;
   /** Height above the ground (dragonflies and drones fly). */
   flyY = 0;
   /** Set for shooters (drones): called when the shot leaves. */
@@ -47,6 +49,15 @@ export class Enemy extends Target {
     this.cfg = enemyData[type];
     this.homeX = x; this.homeZ = z;
     if ((this.cfg as any).flying) this.flyY = (this.cfg as any).hover ?? 1.4;
+  }
+
+  makeElite() {
+    if (this.elite) return this;
+    this.elite = true;
+    const c = this.cfg as any, [a, b] = c.coins as [number, number];
+    this.cfg = { ...c, damage: Math.round(c.damage * 1.5), speed: c.speed * 1.12, coins: [a * 3, b * 3] };
+    this.maxHp = Math.round(this.maxHp * 2.2); this.hp = this.maxHp;
+    return this;
   }
 
   respawn() {

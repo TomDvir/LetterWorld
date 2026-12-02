@@ -114,3 +114,14 @@ export function inCrown(x: number, z: number, above: number, body = 0.3): boolea
   }
   return false;
 }
+
+/** A solid box (a house wall): circles along its edge, so there is no invisible wall at the sides and no gap at the corners. `rot` turns it like a THREE rotation.y. */
+export function addRectCollider(cx: number, cz: number, w: number, d: number, rot = 0, r = 1.6, tag?: string) {
+  const hx = Math.max(0, w / 2 - r * 0.5), hz = Math.max(0, d / 2 - r * 0.5), step = r * 1.4;
+  const nx = Math.max(1, Math.ceil(2 * hx / step)), nz = Math.max(1, Math.ceil(2 * hz / step));
+  const cs = Math.cos(rot), sn = Math.sin(rot);
+  const put = (lx: number, lz: number) => addCollider(cx + lx * cs + lz * sn, cz - lx * sn + lz * cs, r, tag);
+  for (let i = 0; i <= nx; i++) { const lx = -hx + 2 * hx * i / nx; put(lx, -hz); put(lx, hz); }
+  for (let j = 1; j < nz; j++) { const lz = -hz + 2 * hz * j / nz; put(-hx, lz); put(hx, lz); }
+  put(0, 0);
+}

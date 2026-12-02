@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { addCollider, addCrown } from '../world/colliders';
+import { gableRoof } from './roofs';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt } from '../world/terrain';
 import { GATE_B, GATE_B_WEST, LAND_B_CENTER as BC } from '../world/lands';
 import { CHIEF_HALL, HILLFORT_GAP, MARKET, STONE_RING, hutSites, roadDistanceB } from '../world/placesB';
@@ -74,8 +75,8 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
   {
     const g = new THREE.Group(); g.position.set(CHIEF_HALL.x, 0, CHIEF_HALL.z); g.rotation.y = facing(CHIEF_HALL, MOOT); fixed.add(g);
     box(18, 3.4, 8, clay, g, 0, 1.7, 0);
-    for (const s of [-1, 1]) { const r = box(18.6, 0.5, 5.6, straw, g, 0, 5.2, s * 2.5); r.rotation.x = s * -0.62; }     // a roof of straw: two slopes
-    box(18.8, 0.6, 0.7, strawDk, g, 0, 6.35, 0);
+    { const r = gableRoof(18, 8, 3, 0.7, straw); r.position.set(0, 3.4, 0); g.add(r); }     // a roof of straw: two slopes
+    box(19.4, 0.5, 0.6, strawDk, g, 0, 6.45, 0);
     box(3, 3.2, 0.3, dark, g, 0, 1.6, 4.1);                                                  // door
     for (const x of [-7, -3.5, 3.5, 7]) { cyl(0.3, 0.35, 3.8, timber, g, x, 1.9, 4.3, 8); }  // porch posts
     box(18.4, 0.4, 1.4, timber, g, 0, 3.8, 4.7);

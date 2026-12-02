@@ -14,6 +14,8 @@ export interface AttackContext {
   onHit?: (t: Target, damage: number) => void;
   /** Random numbers from 0 to 1 (the minigun is a bit wild). Tests give their own. */
   rand?: () => number;
+  /** Is there a wall, house or rock between two points? A blow cannot go through it. */
+  blocked?: (x1: number, z1: number, x2: number, z2: number) => boolean;
 }
 
 const ENEMY_RADIUS = 0.7;
@@ -25,7 +27,7 @@ export class Projectile {
   done = false;
   constructor(public x: number, public z: number, public dx: number, public dz: number, public damage: number, public range: number, public speed: number) {}
 
-  update(dt: number, targets: Target[], onHit?: (t: Target, d: number) => void) {
+  update(dt: number, targets: Target[], onHit?: (t: Target, d: number) => void, solid?: (x: number, z: number) => boolean) {
     if (this.done) return;
     // move in small steps so fast stones cannot skip over a target
     const steps = Math.max(1, Math.ceil((this.speed * dt) / 0.4));
@@ -40,6 +42,7 @@ export class Projectile {
           this.done = true; break;
         }
       }
+      if (!this.done && solid?.(this.x, this.z)) this.done = true;       // stopped by a wall, a rock or a tree trunk
       if (this.travelled >= this.range) this.done = true;
     }
   }
@@ -79,6 +82,7 @@ export class Weapons {
       const d = Math.hypot(dx, dz);
       if (d > w.reach! + ENEMY_RADIUS) continue;
       if (d > 0.01 && (dx * c.aimX + dz * c.aimZ) / d < CONE) continue; // behind or to the side
+      if (c.blocked?.(c.x, c.z, t.x, t.z)) continue;                      // a wall is in the way
       t.takeDamage(w.damage); t.knock(c.x, c.z, 6);
       if (w.stun) t.tase(w.stun);
       c.onHit?.(t, w.damage);

@@ -21,7 +21,7 @@ import { NpcView } from './gfx/npcViews';
 import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
-import { addCollider, freeSpot, pushOut } from './world/colliders';
+import { addCollider, freeSpot, overlaps, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { BanditKing, Champion, Dragon, Mammoth, MegaRobot, Trex } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
@@ -50,7 +50,7 @@ import { poseWeapon, SHOULDER } from './gfx/weaponHold';
 import { SIDE_QUESTS } from './quests/sideQuestDefs';
 import { SIDE } from './world/sidePlaces';
 import { RaceEngine, RACE_DEFAULT, CHARIOT_SPEED } from './quests/race';
-import { GATE_B_WEST, GATE_D, ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
+import { GATE_B_WEST, GATE_D, ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_D_CENTER, LAND_Z_CENTER, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
 import { clampToWorld, heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
@@ -1050,7 +1050,12 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B, ...SPAWNS_D].forEach(([t, x, z]) => { const e = this.addEnemy(new Enemy(t, x, z)); this.defaultEnemies.push(e); });
+    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B, ...SPAWNS_D].forEach(([t, x, z], i) => {
+      const e = new Enemy(t, x, z);
+      const far = [LAND_B_CENTER, LAND_C_CENTER, LAND_Z_CENTER, LAND_D_CENTER, { x: 0, z: 0 }].every((c) => Math.hypot(x - c.x, z - c.z) > 110);
+      if (far && e.maxHp <= 200 && ((i * 2654435761) >>> 0) % 100 < 14) e.makeElite();   // now and then a tough one (red glow)
+      this.defaultEnemies.push(this.addEnemy(e));
+    });
   }
 
   private registerTarget(t: Target) {
@@ -1072,6 +1077,7 @@ export class Game {
     this.hero.yaw = this.rig.yaw;
     const r = this.weapons.attack({
       x: this.hero.x, z: this.hero.z, aimX, aimZ, targets: this.targets,
+      blocked: (x1, z1, x2, z2) => { const n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.6)); for (let i = 1; i < n; i++) { const f = i / n; if (overlaps(x1 + (x2 - x1) * f, z1 + (z2 - z1) * f, 0.05)) return true; } return false; },
       spawnProjectile: (p) => {
         const held = this.weapons.held;
         const arrow = held === 'bow' || held === 'pilum' || held === 'hunting_bow' || held === 'crossbow', bullet = held === 'pistol' || held === 'minigun';
@@ -1080,7 +1086,7 @@ export class Game {
           : bullet ? new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffe14a }))
           : new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshToonMaterial({ color: 0x9aa3b5 }));
         if (arrow) mesh.rotation.y = Math.atan2(p.dx, p.dz);
-        mesh.position.set(p.x, 1.6, p.z);
+        mesh.position.set(p.x, heightAt(p.x, p.z) + 1.6, p.z);
         this.scene.add(mesh);
         this.projectiles.push({ p, mesh });
       },
@@ -1224,8 +1230,8 @@ export class Game {
     }
     // stones from the sling
     for (const pr of this.projectiles) {
-      pr.p.update(dt, this.targets);
-      pr.mesh.position.set(pr.p.x, 1.6, pr.p.z);
+      pr.p.update(dt, this.targets, undefined, (x, z) => overlaps(x, z, 0.05));
+      pr.mesh.position.set(pr.p.x, heightAt(pr.p.x, pr.p.z) + 1.6, pr.p.z);
     }
     this.projectiles = this.projectiles.filter((pr) => { if (pr.p.done) { this.scene.remove(pr.mesh); return false; } return true; });
     // animals and robots walk around trees, rocks and buildings instead of through them (flying ones fly over)

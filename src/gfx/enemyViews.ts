@@ -293,6 +293,7 @@ export class EnemyView {
     if (enemy.type === 'bear') this.shadow.scale.setScalar(1.4);
     if (enemy.type === 'guardrobot') this.shadow.scale.setScalar(1.4);
     this.root.add(this.stars);
+    if (enemy.elite) this.root.scale.setScalar(1.25);
   }
 
   /** The shadow is a separate object so it stays on the ground when the animal flies. */
@@ -332,6 +333,6 @@ export class EnemyView {
     this.stars.visible = e.stunned && !e.dead;
     this.stars.rotation.y = time * 8;
     const flash = e.hitFlash > 0 ? 0.6 : 0;
-    this.mats.forEach((m) => m.emissive.setScalar(flash));
+    if (flash) this.mats.forEach((m) => m.emissive.setScalar(flash)); else if (e.elite) this.mats.forEach((m) => m.emissive.setRGB(0.4, 0.04, 0.04)); else this.mats.forEach((m) => m.emissive.setScalar(0));
   }
 }

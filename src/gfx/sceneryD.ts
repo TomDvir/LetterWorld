@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { addCollider, addCrown } from '../world/colliders';
+import { addCollider, addCrown, addRectCollider } from '../world/colliders';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D, heightAt } from '../world/terrain';
 import { GATE_D, LAND_D_CENTER as DC } from '../world/lands';
 import { CAVE, KEEP, MARKET_D, SMITHY, TOWERS, WELL, houseSitesD, roadDistanceD } from '../world/placesD';
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
+import { gableRoof } from './roofs';
 
 const cache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material (so they can be merged). */
@@ -106,7 +107,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     sign(mk, "Dara's market", 6, 1.3, 0, 5.3, 2.5, '#efe3c4', '#2b1d14', '#2f4fb0');
     rectBody(MARKET_D.x, MARKET_D.z, 9.4, 3.6, mk.rotation.y, 1.4); buildings++;
     const sm = new THREE.Group(); sm.position.set(SMITHY.x, 0, SMITHY.z); sm.rotation.y = facing(SMITHY, TOWN_D); fixed.add(sm);
-    box(11, 5, 8, stoneDk, sm, 0, 2.5, -1); for (const s of [-1, 1]) { const r = box(12, 0.5, 5, slate, sm, 0, 6.3, -1 + s * 2.1); r.rotation.x = s * -0.5; }
+    box(11, 5, 8, stoneDk, sm, 0, 2.5, -1); at(gableRoof(11, 8, 2.3, 0.6, slate), sm, 0, 5, -1);
     cyl(0.9, 1.2, 4, stone, sm, 3.5, 7, -3, 8);
     const glow = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xff7a1f })); glow.userData.keep = true; at(glow, sm, 0, 1.7, 3.05);
     box(2.6, 0.9, 1.2, matD(0x3a3f4a), sm, -3.8, 0.75, 4.6); box(2.2, 0.5, 0.8, matD(0x4a505c), sm, -3.8, 1.4, 4.6);
@@ -122,10 +123,10 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     box(w, hh, d, plaster, g, 0, hh / 2, 0);
     for (let k = 0; k <= 3; k++) { box(0.35, hh, d + 0.1, woodDk, g, -w / 2 + (w * k) / 3, hh / 2, 0); }                       // dark timber beams
     for (const e of [0, hh * 0.55, hh]) box(w + 0.1, 0.3, d + 0.1, woodDk, g, 0, e, 0);
-    for (const s of [-1, 1]) { const r = box(w + 1.2, 0.5, d * 0.62, i % 3 ? slate : matD(0x8a3b2b), g, 0, hh + 1.8, s * d * 0.22); r.rotation.x = s * -0.62; }
+    at(gableRoof(w, d, 2.6, 0.55, i % 3 ? slate : matD(0x8a3b2b)), g, 0, hh, 0);
     box(1.7, 3, 0.25, dark, g, 0, 1.5 + 1, d / 2 + 0.05); box(1.5, 1.2, 0.2, matD(0xffe9a0), g, w * 0.3, hh * 0.62, d / 2 + 0.05);
     cyl(0.6, 0.7, 3.5, stone, g, w * 0.32, hh + 2.6, -d * 0.2, 6);
-    addCollider(h.x, h.z, Math.max(w, d) * 0.55 + 0.5); addCollider(h.x + Math.sin(h.yaw) * 0.0, h.z, 2); buildings++;
+    addRectCollider(h.x, h.z, w + 0.4, d + 0.4, h.yaw, 1.7); buildings++;
   }
 
   // ---------- the farmland: windmills, haystacks, fences ----------
