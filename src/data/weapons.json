@@ -151,5 +151,39 @@
   "swing": 0.4,
   "kind": "melee",
   "stun": 1.0
+ },
+ "longsword": {
+  "name": "Knight longsword",
+  "price": 55,
+  "damage": 21,
+  "reach": 2.7,
+  "swing": 0.5,
+  "kind": "melee"
+ },
+ "mace": {
+  "name": "Iron mace",
+  "price": 75,
+  "damage": 26,
+  "reach": 2.4,
+  "swing": 0.7,
+  "kind": "melee",
+  "stun": 0.5
+ },
+ "crossbow": {
+  "name": "Crossbow",
+  "price": 95,
+  "damage": 20,
+  "range": 36,
+  "swing": 0.8,
+  "kind": "ranged",
+  "speed": 42
+ },
+ "dragon_blade": {
+  "name": "Dragon-slayer blade",
+  "price": 999,
+  "damage": 28,
+  "reach": 2.8,
+  "swing": 0.5,
+  "kind": "melee"
  }
 }

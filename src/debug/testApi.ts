@@ -42,6 +42,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hurtMammoth: (n: number) => { game.mammoth?.takeDamage(n); },
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },
+    setQuestStepD: (n: number) => { game.questStepD = n; },
+    hurtDragon: (n: number) => { game.dragon?.takeDamage(n); },
     setQuestStepZ: (n: number) => { game.questStepZ = n; },
     setArenaEnabled: (b: boolean) => { game.arena.enabled = b; },
     resetArena: () => game.arena.reset(),

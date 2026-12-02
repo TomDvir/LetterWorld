@@ -1,5 +1,5 @@
 import { LAND_B_CENTER as BC, LAND_C_CENTER as CC } from './lands';
-import { FARMS, MEADOW, RACE, STATION } from './terrain';
+import { FARMLAND, FARMS, KNIGHT_CAMP, MEADOW, RACE, STATION } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
 export const SIDE = {
@@ -16,6 +16,9 @@ export const SIDE = {
   // Land of C: the great chariot race (a round track east of the forum)
   race: { x: RACE.x, z: RACE.z, r: RACE.r, laps: 3, checkpoints: 8 },
   cassian: { x: RACE.x + 37, z: RACE.z },
+  // Land of D: the knight's lost sword (three pieces of the Dragon-slayer Blade are scattered over the land)
+  duncan: { x: FARMLAND.x - 8, z: FARMLAND.z + 6 },
+  shards: [{ x: KNIGHT_CAMP.x + 20, z: KNIGHT_CAMP.z + 20 }, { x: FARMLAND.x + 30, z: FARMLAND.z - 30 }, { x: -2905, z: -170 }],
   // Land of Z: the train station rescue
   zelda: { x: STATION.x - 10, z: STATION.z - 2 },
   buttons: [{ x: STATION.x - 30, z: STATION.z - 0.5 }, { x: STATION.x, z: STATION.z - 0.5 }, { x: STATION.x + 30, z: STATION.z - 0.5 }],

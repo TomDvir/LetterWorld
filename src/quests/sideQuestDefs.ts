@@ -1,4 +1,5 @@
 import { SIDE } from '../world/sidePlaces';
+import { PLACES_D } from '../world/zones';
 import type { SideQuestDef } from './sideQuest';
 
 /** The four extra storylines (decisions 62 to 65). */
@@ -40,6 +41,19 @@ export const SIDE_QUESTS: SideQuestDef[] = [
       { kind: 'race', text: 'Win the chariot race: three laps round the track.', label: 'The race track', coins: 60, place: SIDE.race },
     ],
     reward: { weapon: 'whip', text: 'Charioteer\'s Whip and the golden laurel' },
+  },
+  {
+    id: 'sword', land: 'D', title: "The knight's lost sword", giver: 'duncan', giverName: 'Duncan', place: SIDE.duncan,
+    intro: ['Ahoy, young letter! I am Duncan, the oldest knight in the land. Years ago I broke my Dragon-slayer Blade in three pieces. Do not ask how. It involved a sneeze.', 'The pieces are lying around the kingdom, and the dark knights want them. Find all three, beat four dark knights, and bring everything to Dunstan the blacksmith.', 'First find the three shiny pieces. Walk into each one.'],
+    reminder: ['Three pieces, four dark knights, then Dunstan. I would help, but my knees are older than the castle.'],
+    ready: ['Dunstan put the blade back together! It is better than new.', 'Take the Dragon-slayer Blade. It glows when a dragon is near. It also glows when I am hungry. Mostly the second one.'],
+    thanks: ['That blade looks wonderful on you! The dragon has been very quiet. I wonder why.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three pieces of the broken blade.', label: 'Blade piece', coins: 15, points: SIDE.shards, radius: 3.2, start: 'Shiny pieces of a broken blade lie around the kingdom!' },
+      { kind: 'kill', text: 'Beat four dark knights who want the pieces.', label: 'Dark knights', coins: 20, type: 'darkknight', count: 4, place: SIDE.duncan },
+      { kind: 'visit', text: 'Bring the pieces to Dunstan the blacksmith.', label: 'Dunstan', coins: 25, points: [PLACES_D.dunstan], radius: 4 },
+    ],
+    reward: { weapon: 'dragon_blade', text: 'Dragon-slayer Blade' },
   },
   {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,

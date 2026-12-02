@@ -115,3 +115,17 @@ Still needs a human: play the Land of B. Is the quest clear? Are the fights fair
 | X6 | The train station rescue (Z): a crash can be tried again, three buttons stop it, baton | `side-quests.spec.ts` |
 
 Still needs a human: play the four extra stories. Are they clear and fun? Is the race fair (rivals are 6.2 to 7.2 m/s, the chariot 8.4 m/s)? Is the train fun with 75 seconds? Does the game still run well with all the new trees and houses?
+
+
+# Land of D checklist
+
+| # | Item | Proved by |
+|---|---|---|
+| D1 | The Land of D exists far to the west of B with its own fog, music, places and gates (B west gate opens after letter B, D gate leads back) | `lands.test.ts`, `lands-d.spec.ts` |
+| D2 | Castle town scenery: castle with 4 towers, houses, market, smithy, windmills, forest; under 300 draw calls; solid | `lands-d-scenery.spec.ts` |
+| D3 | Nine people plus Duncan, all the letter D; Dara's market (longsword, mace, crossbow, knight armour) | `dragon-quest.test.ts` |
+| D4 | Goblins, dark knights and the Dragon boss | `dragon-quest.test.ts`, `lands-d-quest.spec.ts` |
+| D5 | "Dragon trouble" from the king to the letter D; saved at every step | `dragon-quest.test.ts`, `lands-d-quest.spec.ts` |
+| D6 | Dragon Breath cone attack; the extra story "The knight's lost sword" with the Dragon-slayer Blade | `lands-d.spec.ts`, `lands-d-quest.spec.ts` |
+
+Still needs a human: play the Land of D. Is the Dragon fight fair? Are the funny lines funny? How does it run on the Mac?

@@ -23,10 +23,10 @@ export const LAND_Z_LIVE = true;
 export const LAND_B_LIVE = true;
 
 /**
- * Is the Land of D (the dragon kingdom) open to players? Not yet: while it is being built the normal game shows the other four lands.
- * Put `?d=1` in a link to switch it on for testing (`?lands=0` switches every new land off). Stage D6 sets this to true.
+ * Is the Land of D (the dragon kingdom) open to players? Yes: it opens when the letter B is won (the west gate of the Land of B).
+ * Put `?d=1` in a link to switch it on for testing (`?lands=0` switches every new land off)..
  */
-export const LAND_D_LIVE = false;
+export const LAND_D_LIVE = true;
 export const LAND_D_CENTER = { x: -3000, z: 0 };
 export const LAND_D_RADIUS = 387;       // invisible wall
 export const LAND_B_CENTER = { x: -1500, z: 0 };

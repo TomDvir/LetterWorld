@@ -2,7 +2,7 @@ import shopData from '../data/shop.json';
 import { weaponInfo, type Weapons, type WeaponId } from '../combat/weapons';
 
 export type BuyResult = 'ok' | 'owned' | 'poor' | 'unknown';
-export type ShopId = 'A' | 'B' | 'C' | 'Z';
+export type ShopId = 'A' | 'B' | 'C' | 'D' | 'Z';
 export type SellResult = 'ok' | 'none' | 'unknown';
 
 export interface Wallet {

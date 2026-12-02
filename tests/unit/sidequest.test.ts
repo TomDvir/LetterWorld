@@ -21,8 +21,8 @@ function make(id: string) {
 const talk = (q: SideQuest, giver: string) => { q.dialogue(giver); q.onTalkEnded(giver); };
 
 describe('the extra storylines: each land has one', () => {
-  it('there is one for each of A, B, C and Z with a giver, steps, 60 coins and a special weapon you cannot buy', () => {
-    expect(SIDE_QUESTS.map((d) => d.land).sort()).toEqual(['A', 'B', 'C', 'Z']);
+  it('there is one for each of A, B, C, D and Z with a giver, steps, 60 coins and a special weapon you cannot buy', () => {
+    expect(SIDE_QUESTS.map((d) => d.land).sort()).toEqual(['A', 'B', 'C', 'D', 'Z']);
     const npcs = loadAllNpcs();
     for (const d of SIDE_QUESTS) {
       const giver = npcs.find((n) => n.id === d.giver)!;
@@ -36,7 +36,7 @@ describe('the extra storylines: each land has one', () => {
     }
   });
   it('the giver of each starts with the first letter of his land', () => {
-    expect(SIDE_QUESTS.map((d) => d.giverName[0]).join('')).toBe('ABCZ');
+    expect(SIDE_QUESTS.map((d) => d.giverName[0]).join('')).toBe('ABCDZ');
   });
 });
 

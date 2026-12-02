@@ -13,9 +13,9 @@ import type { WeaponId } from '../combat/weapons';
  */
 export type HoldStyle = 'swing' | 'thrust' | 'bow' | 'throw' | 'sling' | 'gun' | 'whip';
 export const HOLD_STYLE: Record<WeaponId, HoldStyle> = {
-  club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing',
+  club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing', longsword: 'swing', mace: 'swing', dragon_blade: 'swing',
   spear: 'thrust', bronze_spear: 'thrust', tusk_spear: 'thrust', taser: 'thrust', stun_baton: 'thrust',
-  bow: 'bow', hunting_bow: 'bow', pilum: 'throw', sling: 'sling', pistol: 'gun', minigun: 'gun', whip: 'whip',
+  bow: 'bow', hunting_bow: 'bow', crossbow: 'bow', pilum: 'throw', sling: 'sling', pistol: 'gun', minigun: 'gun', whip: 'whip',
 };
 export const HAND = { x: -0.8, y: 1.2, z: 0.4 };
 /** Where the arm leaves the body (the right shoulder). */

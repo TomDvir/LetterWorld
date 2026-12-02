@@ -382,7 +382,7 @@ describe('the Land of D (the dragon kingdom) and the gate on the west edge of th
     expect(Math.hypot(x - L.LAND_D_CENTER.x, z)).toBeCloseTo(L.LAND_D_RADIUS, 3);
     expect(new Set(['A', 'B', 'C', 'D', 'Z'].map((l) => (L.LAND_LOOK as any)[l].fogColor)).size).toBe(5);
     expect(zoneAt(L.LAND_WAKE.D.x, L.LAND_WAKE.D.z)?.id).toBe('d_town'); expect(inSafeZone(L.LAND_WAKE.D.x, L.LAND_WAKE.D.z)).toBe(true);
-    expect(L.LAND_D_LIVE).toBe(false);          // stage D6 flips this to true (and this line with it)
+    expect(L.LAND_D_LIVE).toBe(true);
   });
   it('has a flat town, a castle on a hill, a flat camp, a flat lair under a high peak, and every slope is walkable', async () => {
     const L = await import('../../src/world/lands'); const T = await import('../../src/world/terrain');

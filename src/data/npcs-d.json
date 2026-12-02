@@ -1,0 +1,299 @@
+[
+ {
+  "id": "dorian",
+  "name": "King Dorian",
+  "role": "ruler",
+  "letter": "D",
+  "x": -3000.0,
+  "z": -68.0,
+  "color": 6963120,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Greetings, young letter! I am King Dorian, king of Dragonhold and of the whole Land of D.",
+     "Terrible news! A dragon has moved into the cave on Dragon's Peak. Goblins swarm in the Dark Forest. Dark knights stole my Royal Crown. And my cook says the dragon ate the soup.",
+     "Help us and the letter D will be yours! First, goblins are hiding in the Dark Forest. Beat three of them."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three goblins, young letter. They hide in the Dark Forest in the west. They are small, green and very rude."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The forest is calm, hooray! Now the dark knights: their camp is in the north-west. Beat them and bring the Royal Crown to Dunstan."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The crown is bent! Dunstan needs three glowing rune stones from the Dark Forest. They shine, so even a sleepy knight could find them."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Only the Dragon is left, up at Dragon's Peak. Be brave, young letter! He is big, and he is cross, but he cannot catch you if you keep moving."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of the Land of D! The letter D is yours. Wear it with pride, and please never tell the dragon about the soup."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dara",
+  "name": "Dara",
+  "role": "shop",
+  "letter": "D",
+  "x": -3027.0,
+  "z": 30.6,
+  "color": 3108784,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Dara's market! Longswords, iron maces, crossbows and the shiniest armour in the kingdom.",
+     "I also buy goblin ears. Do not ask me what I do with them."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "dunstan",
+  "name": "Dunstan",
+  "role": "smith",
+  "letter": "D",
+  "x": -2965.1,
+  "z": 23.3,
+  "color": 15245354,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     2
+    ],
+    "lines": [
+     "Hello! I am Dunstan the blacksmith. Wake up, little letter! No wait, you are awake. Good.",
+     "Use W A S D to walk, Space to hop, and the mouse to fight. The number keys 1 to 6 are your letter powers.",
+     "Goblins and dark knights hit hard, so use your letter power at the right moment. And buy knight armour. Dara sells it. I made it. It is very shiny."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "Bring me the Royal Crown from the knights' camp! Without it the king wears a cooking pot. It does not suit him."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     5
+    ],
+    "lines": [
+     "The crown is back! It is a bit bent. Now I need three rune stones from the Dark Forest to make it shine.",
+     "When the Dragon is beaten, I will make you the shiniest medal in the kingdom. Or a spoon. We will see."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You did it! The crown shines again. The king wears it to bed. Nobody asked him to."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dilly",
+  "name": "Dilly",
+  "role": "child",
+  "letter": "D",
+  "x": -2993.8,
+  "z": 9.9,
+  "color": 15229594,
+  "scale": 0.75,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I found a dragon scale in the mud. Is it real? It is warm. It also smells of soup.",
+     "My cat can count to two. After that it just says meow.",
+     "When I grow up I will be a knight. Or a dragon. Or a knight dragon."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dale",
+  "name": "Dale",
+  "role": "villager",
+  "letter": "D",
+  "x": -2998.6,
+  "z": 14.3,
+  "color": 1731210,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I tried to sell a wooden sword to a goblin. He ate the sword. Not the goblin's fault, really.",
+     "The castle has four towers. Three of them are for knights. The fourth is for the king's socks."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "doris",
+  "name": "Doris",
+  "role": "villager",
+  "letter": "D",
+  "x": -3004.8,
+  "z": 12.4,
+  "color": 9058906,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Doris the baker. I bake bread. Then the bread cools. Then I eat it. It is a very exciting job.",
+     "The dragon smells my bread from the mountain. That is why I keep the windows shut."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "doug",
+  "name": "Doug",
+  "role": "villager",
+  "letter": "D",
+  "x": -3006.2,
+  "z": 6.0,
+  "color": 3828282,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I lost my helmet. A goat found it. Now the goat is a knight. He is very good at it.",
+     "Do not play near the well. It is deep. I know because of my other helmet."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dena",
+  "name": "Dena",
+  "role": "villager",
+  "letter": "D",
+  "x": -3001.4,
+  "z": 1.6,
+  "color": 8014496,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Dena. My name starts with D. So does Dragon. I feel a little bit worried about that.",
+     "Walk fast on the road past the knights' camp. They throw their boots. Bad aim. Still rude."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dexter",
+  "name": "Dexter",
+  "role": "villager",
+  "letter": "D",
+  "x": -2995.2,
+  "z": 3.6,
+  "color": 12745258,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Dexter the shepherd. I counted my sheep. Then the dragon counted them too. Now there are fewer.",
+     "Windmills turn all day. I like to watch them. It is cheaper than a theatre."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "duncan",
+  "name": "Duncan",
+  "role": "villager",
+  "letter": "D",
+  "x": -2868,
+  "z": 126,
+  "color": 5925514,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Duncan, the oldest knight in the land. I fought a hundred goblins. Well, ninety nine. One was a bush.",
+     "My armour is so old that it squeaks. The dragon can hear me coming from the mountain."
+    ]
+   }
+  ]
+ }
+]

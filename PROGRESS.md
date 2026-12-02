@@ -352,3 +352,9 @@ None yet.
 - Ponds: a shallow pond with reeds in each of A (Mirror Pond), B (Reed Pond) and C (Lily Pond), `PONDS` and `WATER_Y` in `hamlets.ts`: a bowl 0.9 m deep with a dry rim, water that gently moves, a zone name; you can wade through them.
 - Birds: a flock of 18 birds circles over the land you are in, flapping.
 - Tests: music test in `save-audio.test.ts`, pond test in `lands.test.ts`, `tests/e2e/life.spec.ts` (fires, birds, wading, the tune follows the land, pictures).
+
+## Land of D (owner: "Make length D, no questions") - done and live
+- Built in stages like B and Z: D1 world (terrain, gates, Dragon Breath), D2 castle town scenery, D3 people and Dara's market, D4 goblins, dark knights and the Dragon, D5 the quest "Dragon trouble" and the extra story "The knight's lost sword", D6 going live (`LAND_D_LIVE = true`). All design choices are my own suggestions: decisions 66 to 75.
+- The west gate of the Land of B opens after winning the letter B; the east gate of the Land of D leads back. Card D on the start screen. Save files stay compatible (old saves load, `questD` is optional).
+- New tests: `dragon-quest.test.ts`, `lands.test.ts` (D blocks), `lands-d.spec.ts`, `lands-d-scenery.spec.ts`, `lands-d-quest.spec.ts`.
+- Questions for the owner: none new. Please play the Land of D: is it clear and fair? Dragon is slower than you; goblins are fast but weak.

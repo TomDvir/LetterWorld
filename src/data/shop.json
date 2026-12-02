@@ -42,6 +42,17 @@
    "gear": [
     "bronze_shield"
    ]
+  },
+  "D": {
+   "title": "Dara's market",
+   "weapons": [
+    "longsword",
+    "mace",
+    "crossbow"
+   ],
+   "gear": [
+    "knight_armor"
+   ]
   }
  },
  "gear": {
@@ -62,6 +73,12 @@
    "price": 70,
    "damageTaken": 0.8,
    "text": "Always on. Every hit hurts 20% less. Works with the other armour too."
+  },
+  "knight_armor": {
+   "name": "Knight armour",
+   "price": 110,
+   "damageTaken": 0.75,
+   "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
   }
  },
  "sell": {
@@ -73,6 +90,7 @@
   "circuit_chip": 6,
   "drone_rotor": 4,
   "robot_gear": 5,
-  "bear_claw": 6
+  "bear_claw": 6,
+  "goblin_ear": 4
  }
 }

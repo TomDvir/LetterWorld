@@ -1,5 +1,6 @@
 import type { RobotState } from '../quests/robotQuest';
 import type { BronzeState } from '../quests/bronzeQuest';
+import type { DragonState } from '../quests/dragonQuest';
 import { freshSide, type SideState } from '../quests/sideQuest';
 import type { QuestState } from '../quests/questEngine';
 import type { GladiatorState } from '../quests/gladiatorQuest';
@@ -32,6 +33,9 @@ export interface SaveData {
   /** The quest of the Land of B. Old saves have none: not started. */
   questB?: BronzeState;
   questBCompleted?: boolean;
+  /** The quest of the Land of D. Old saves have none: not started. */
+  questD?: DragonState;
+  questDCompleted?: boolean;
   /** The extra storylines, by id (`mammoth`, `bull`, `race`, `train`). Old saves have none: not started. */
   sideQuests?: Record<string, SideState>;
   hero: { x: number; z: number; hp: number };
@@ -68,13 +72,19 @@ function parseQuestB(q: any): BronzeState {
   return { step: q.step, bears: Math.min(3, Math.max(0, Math.floor(q.bears))), thieves: Math.min(3, Math.max(0, Math.floor(q.thieves))), hasChest: q.hasChest === true, bars: [0, 1, 2].map((i) => Array.isArray(q.bars) && q.bars[i] === true), kingDead: q.kingDead === true };
 }
 
+function parseQuestD(q: any): DragonState {
+  const none: DragonState = { step: 0, goblins: 0, knights: 0, hasCrown: false, runes: [false, false, false], dragonDead: false };
+  if (!q || typeof q !== 'object' || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.goblins) || !isNum(q.knights)) return none;
+  return { step: q.step, goblins: Math.min(3, Math.max(0, Math.floor(q.goblins))), knights: Math.min(3, Math.max(0, Math.floor(q.knights))), hasCrown: q.hasCrown === true, runes: [0, 1, 2].map((i) => Array.isArray(q.runes) && q.runes[i] === true), dragonDead: q.dragonDead === true };
+}
+
 function parseSide(q: any): Record<string, SideState> {
   const out: Record<string, SideState> = {};
-  if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'race', 'train']) {
+  if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'sword', 'race', 'train']) {
     const s = q[id]; if (!s || typeof s !== 'object' || !Number.isInteger(s.step) || s.step < 0 || s.step > 6) { out[id] = freshSide(); continue; }
     out[id] = { step: s.step, progress: isNum(s.progress) ? Math.max(0, Math.min(9, Math.floor(s.progress))) : 0, visited: [0, 1, 2].map((i) => Array.isArray(s.visited) && s.visited[i] === true), done: s.done === true };
   }
-  for (const id of ['mammoth', 'bull', 'race', 'train']) out[id] ??= freshSide();
+  for (const id of ['mammoth', 'bull', 'sword', 'race', 'train']) out[id] ??= freshSide();
   return out;
 }
 
@@ -105,7 +115,7 @@ export function parseSave(text: string | null): SaveData | null {
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,
-    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, sideQuests: parseSide(d.sideQuests),
+    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, sideQuests: parseSide(d.sideQuests),
     hero: { x: d.hero.x, z: d.hero.z, hp: d.hero.hp },
     aba: isNum(d.aba?.x) && isNum(d.aba?.z) ? { x: d.aba.x, z: d.aba.z } : { x: -45, z: 146 },
     defeated, tutorialDone: !!d.tutorialDone, muted: !!d.muted, playTime: isNum(d.playTime) ? d.playTime : 0, defeats: isNum(d.defeats) ? d.defeats : 0,

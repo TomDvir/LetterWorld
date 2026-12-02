@@ -1,4 +1,5 @@
 import { HAMLETS, PONDS } from './hamlets';
+import { KEEP, SMITHY, CAVE } from './placesD';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D } from './terrain';
 import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
@@ -239,6 +240,45 @@ export const SPAWNS_B: [EnemyType, number, number][] = (() => {
     if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;      // the gate is in the east
     const r = 270 + (i % 3) * 30;
     out.push([(['bear', 'thief', 'boar', 'bear', 'thief'] as EnemyType[])[i % 5], LAND_B_CENTER.x + Math.cos(a) * r, LAND_B_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** Where the story of the Land of D happens. */
+export const PLACES_D = {
+  dorian: { x: KEEP.x, z: KEEP.z + 13 },
+  dunstan: { x: SMITHY.x - 7.1, z: SMITHY.z - 4.7 },
+  forest: { x: DARK_FOREST.x, z: DARK_FOREST.z },
+  camp: { x: KNIGHT_CAMP.x, z: KNIGHT_CAMP.z },
+  /** The Royal Crown lies on a stump next to the knights' camp fire. */
+  crown: { x: KNIGHT_CAMP.x - 4, z: KNIGHT_CAMP.z + 3 },
+  /** The three glowing rune stones in the Dark Forest. */
+  runes: [
+    { x: DARK_FOREST.x + 40, z: DARK_FOREST.z - 55 },
+    { x: DARK_FOREST.x - 55, z: DARK_FOREST.z + 10 },
+    { x: DARK_FOREST.x + 15, z: DARK_FOREST.z + 62 },
+  ],
+  lair: { x: CAVE.x, z: CAVE.z + 14 },
+};
+
+/**
+ * The creatures of the Land of D: goblins in the Dark Forest and the farmland, dark knights at their camp and on the roads, wolves and boars
+ * in the outer parts. Appended last so old saves still match.
+ */
+export const SPAWNS_D: [EnemyType, number, number][] = (() => {
+  const F = DARK_FOREST, K = KNIGHT_CAMP;
+  const out: [EnemyType, number, number][] = [
+    ['goblin', F.x - 20, F.z - 10], ['goblin', F.x + 25, F.z + 20], ['goblin', F.x - 35, F.z + 40], ['goblin', F.x + 10, F.z - 45], ['goblin', F.x + 50, F.z - 20], ['goblin', F.x - 60, F.z - 30],
+    ['darkknight', K.x + 6, K.z + 5], ['darkknight', K.x - 8, K.z + 7], ['darkknight', K.x + 3, K.z - 9], ['darkknight', K.x - 5, K.z - 5],
+    ['darkknight', K.x + 40, K.z + 60], ['darkknight', K.x + 70, K.z + 90],
+    ['boar', FARMLAND.x + 20, FARMLAND.z + 20], ['boar', FARMLAND.x - 25, FARMLAND.z - 15], ['wolf', FARMLAND.x + 5, FARMLAND.z + 45],
+  ];
+  const n = 12;
+  for (let i = 0; i < n; i++) {                                    // the outer parts of the land
+    const a = (i + 0.5) / n * Math.PI * 2;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;      // the gate is in the east
+    const r = 270 + (i % 3) * 30;
+    out.push([(['goblin', 'darkknight', 'wolf', 'goblin', 'boar'] as EnemyType[])[i % 5], LAND_D_CENTER.x + Math.cos(a) * r, LAND_D_CENTER.z + Math.sin(a) * r]);
   }
   return out;
 })();

@@ -279,5 +279,50 @@
   ],
   "part": "",
   "circle": true
+ },
+ "goblin": {
+  "name": "Goblin",
+  "hp": 45,
+  "damage": 9,
+  "speed": 6,
+  "aggro": 11,
+  "reach": 1.9,
+  "windup": 0.45,
+  "cooldown": 1.7,
+  "coins": [
+   3,
+   5
+  ],
+  "part": "goblin_ear"
+ },
+ "darkknight": {
+  "name": "Dark knight",
+  "hp": 95,
+  "damage": 14,
+  "speed": 4.8,
+  "aggro": 11,
+  "reach": 2.4,
+  "windup": 0.7,
+  "cooldown": 2.2,
+  "coins": [
+   5,
+   8
+  ],
+  "part": ""
+ },
+ "dragon": {
+  "name": "Dragon",
+  "hp": 520,
+  "damage": 14,
+  "speed": 4.6,
+  "aggro": 50,
+  "reach": 3.4,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }
