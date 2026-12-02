@@ -42,6 +42,7 @@ import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
+import { buildLife, type Life } from './gfx/life';
 import { SideQuest, freshSide } from './quests/sideQuest';
 import { poseWeapon, SHOULDER } from './gfx/weaponHold';
 import { SIDE_QUESTS } from './quests/sideQuestDefs';
@@ -176,6 +177,7 @@ export class Game {
   landZEnabled = false;
   landB!: LandB;
   extras!: Extras;
+  life!: Life;
   landBEnabled = false;
   gateWestOpen = false;
   gateCOpen = false;
@@ -230,6 +232,7 @@ export class Game {
     this.landZ = buildLandZ(this.scene);
     this.landB = buildLandB(this.scene);
     this.extras = buildExtras(this.scene);
+    this.life = buildLife(this.scene);
     this.landCEnabled = !!opts.landC;
     this.landZEnabled = !!opts.landZ;
     this.landBEnabled = !!opts.landB;
@@ -460,6 +463,7 @@ export class Game {
     const look = LAND_LOOK[land];
     this.scene.background = new THREE.Color(look.background);
     this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, look.fogFar);
+    this.synth.setLand(land as 'A' | 'B' | 'C' | 'Z');
   }
 
   /** The gate in the Land of A opens when the letter A is won (and the Land of C is open to players). */
@@ -1194,6 +1198,7 @@ export class Game {
     this.landC.update(this.time);
     this.landZ.update(this.time);
     this.landB.update(this.time);
+    this.life.update(this.time, this.hero.x, this.hero.z);
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
     this.stepGates();
@@ -1294,7 +1299,7 @@ export class Game {
     });
   }
 
-  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts, extras: this.extras.counts }; }
+  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts, extras: this.extras.counts, life: this.life.counts }; }
 
   /** Picture sharpness (1 = full). The game lowers it by itself when the computer is slow and raises it again when there is room. */
   quality = 1;

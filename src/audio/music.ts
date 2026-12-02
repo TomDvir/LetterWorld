@@ -20,15 +20,32 @@ const MELODY: number[] = [
   3, -1, 2, -1, 1, -1, 0, -1,
 ];
 
+/** Every land has its own tune: its own notes, speed and instrument, so you can hear where you are. */
+export type MusicLand = 'A' | 'B' | 'C' | 'Z';
+export const LAND_MUSIC: Record<MusicLand, { bpm: number; scale: number[]; wave: OscillatorType; pluck: boolean }> = {
+  A: { bpm: 100, scale: SCALE, wave: 'sine', pluck: false },                                                                       // cavemen: slow flute and drum
+  B: { bpm: 112, scale: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25], wave: 'triangle', pluck: false },            // Bronze Age: a brighter, major tune
+  C: { bpm: 92, scale: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 523.25, 587.33], wave: 'triangle', pluck: true },               // Romans: a plucked lyre
+  Z: { bpm: 124, scale: [220.0, 261.63, 329.63, 392.0, 440.0, 523.25, 659.25, 784.0], wave: 'square', pluck: true },                  // the modern city: a quick synth arpeggio
+};
+export const stepSecondsOf = (land: MusicLand) => 60 / LAND_MUSIC[land].bpm / 2;
+const ARPEGGIO = [0, 2, 4, 7, 4, 2, 5, 3];
+const melodyOf = (land: MusicLand, i: number): number => {
+  if (land === 'B') return MELODY[LOOP_STEPS - 1 - i];
+  if (land === 'C') return MELODY[(i + 16) % LOOP_STEPS];
+  if (land === 'Z') return i % 2 === 0 ? ARPEGGIO[(i / 2 + Math.floor(i / 16)) % 8] : -1;
+  return MELODY[i];
+};
+
 export interface StepEvents { flute: number | null; tom: 'low' | 'high' | null; shaker: boolean }
 
-export function stepEvents(step: number): StepEvents {
+export function stepEvents(step: number, land: MusicLand = 'A'): StepEvents {
   const i = ((step % LOOP_STEPS) + LOOP_STEPS) % LOOP_STEPS;
   const inBar = i % STEPS_PER_BAR;
-  const deg = MELODY[i];
+  const deg = melodyOf(land, i);
   return {
-    flute: deg >= 0 ? SCALE[deg] : null,
+    flute: deg >= 0 ? LAND_MUSIC[land].scale[deg] : null,
     tom: inBar === 0 ? 'low' : inBar === 4 ? 'high' : (i % STEPS_PER_BAR === 6 && Math.floor(i / STEPS_PER_BAR) % 2 === 1 ? 'high' : null),
-    shaker: inBar % 2 === 1,
+    shaker: land === 'Z' ? true : inBar % 2 === 1,
   };
 }

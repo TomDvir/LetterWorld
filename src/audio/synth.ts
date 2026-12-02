@@ -1,5 +1,5 @@
 import type { SfxName } from './soundboard';
-import { LOOP_STEPS, STEP_SECONDS, stepEvents } from './music';
+import { LAND_MUSIC, LOOP_STEPS, stepEvents, stepSecondsOf, type MusicLand } from './music';
 
 /** Makes every sound and the music with Web Audio. No sound files. */
 export class Synth {
@@ -96,6 +96,10 @@ export class Synth {
   }
 
   // ----- music: a hand drum and a flute -----
+  private land: MusicLand = 'A';
+  /** Change the tune to the one of the land you are in. */
+  setLand(land: MusicLand) { this.land = land; }
+
   startMusic() {
     this.wantMusic = true;
     const c = this.ensure(); if (!c || this.musicTimer) return;
@@ -113,27 +117,29 @@ export class Synth {
     if (this.nextTime < c.currentTime - 1) this.nextTime = c.currentTime + 0.05; // tab was in the background
     while (this.nextTime < c.currentTime + 0.3) {
       this.playStep(this.step, this.nextTime - c.currentTime);
-      this.nextTime += STEP_SECONDS;
+      this.nextTime += stepSecondsOf(this.land);
       this.step = (this.step + 1) % LOOP_STEPS;
     }
   }
 
   private playStep(step: number, delay: number) {
-    const e = stepEvents(step);
+    const e = stepEvents(step, this.land);
     if (e.tom) this.tone(e.tom === 'low' ? 130 : 190, 0.22, 'sine', e.tom === 'low' ? 0.3 : 0.2, { slideTo: e.tom === 'low' ? 60 : 90, delay });
     if (e.shaker) this.noise(0.05, 0.05, 'highpass', 6000, undefined, delay);
-    if (e.flute) this.flute(e.flute, STEP_SECONDS * 1.7, delay);
+    if (e.flute) this.flute(e.flute, stepSecondsOf(this.land) * (LAND_MUSIC[this.land].pluck ? 1.1 : 1.7), delay);
   }
 
   private flute(freq: number, dur: number, delay: number) {
     const c = this.ensure(); if (!c || !this.master) return;
     const t0 = c.currentTime + delay;
     const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
-    o.type = 'sine'; o.frequency.value = freq * 2;
+    const L = LAND_MUSIC[this.land];
+    o.type = L.wave; o.frequency.value = freq * (this.land === 'Z' ? 1 : 2);
     lfo.frequency.value = 5; lg.gain.value = 5; lfo.connect(lg); lg.connect(o.frequency);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    const vol = L.wave === 'square' ? 0.035 : 0.09;
+    g.gain.exponentialRampToValueAtTime(vol, t0 + (L.pluck ? 0.01 : 0.05));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (L.pluck ? dur * 0.8 : dur));
     o.connect(g); g.connect(this.master);
     o.start(t0); lfo.start(t0); o.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05);
   }

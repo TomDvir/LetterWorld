@@ -152,3 +152,16 @@ describe('saves and the quest of the Land of C', () => {
     expect(parseSave(JSON.stringify({ ...good, questC: { ...c, wolves: 99 } }))!.questC.wolves).toBe(3);
   });
 });
+
+describe('every land has its own music', () => {
+  it('four tunes: different notes, different speed, all loop', async () => {
+    const { stepEvents: ev, LAND_MUSIC, stepSecondsOf, LOOP_STEPS: L } = await import('../../src/audio/music');
+    const lands = ['A', 'B', 'C', 'Z'] as const;
+    expect(new Set(lands.map((l) => LAND_MUSIC[l].bpm)).size).toBe(4);
+    const tunes = lands.map((l) => Array.from({ length: L }, (_, i) => ev(i, l).flute ?? 0).join(','));
+    expect(new Set(tunes).size).toBe(4);
+    for (const l of lands) { expect(ev(7, l)).toEqual(ev(7 + L, l)); expect(stepSecondsOf(l)).toBeGreaterThan(0.2); expect(tunes[lands.indexOf(l)].split(',').filter((x) => x !== '0').length).toBeGreaterThan(10); }
+    expect(ev(5)).toEqual(ev(5, 'A'));                                                     // the old tune is the Land of A
+    expect(ev(3, 'Z').shaker).toBe(true);
+  });
+});

@@ -1,4 +1,4 @@
-import { HAMLETS } from './hamlets';
+import { HAMLETS, PONDS } from './hamlets';
 import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
 import { GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
@@ -29,6 +29,8 @@ export const ZONES: Zone[] = [
   { id: 'forest', name: 'Fern Forest', x: FOREST.x, z: FOREST.z, r: FOREST.r },
   { id: 'valley', name: 'Dinosaur Valley', x: -160, z: -40, r: 90 },
   { id: 'meadow', name: 'Quiet Meadow', x: MEADOW.x, z: MEADOW.z, r: 40 },
+  // ponds
+  ...PONDS.map((p) => ({ id: p.id, name: p.id === 'a_pond' ? 'Mirror Pond' : p.id === 'b_pond' ? 'Reed Pond' : 'Lily Pond', x: p.x, z: p.z, r: p.r + 6 })),
   // second villages
   ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
   // Land of B

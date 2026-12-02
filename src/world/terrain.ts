@@ -1,4 +1,4 @@
-import { hamletsOf } from './hamlets';
+import { hamletsOf, PONDS } from './hamlets';
 import { LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
@@ -106,6 +106,15 @@ function heightZ(x: number, z: number): number {
 /** Each hamlet stands on a flat clearing. */
 function flatHamlets(land: 'A' | 'B' | 'C', x: number, z: number, h: number): number {
   for (const m of hamletsOf(land)) { const d = Math.hypot(x - m.x, z - m.z); if (d < m.r + 30) h *= smooth(m.r - 4, m.r + 30, d); }
+  for (const p of PONDS) {            // a shallow hollow: flat ground, sinking to a floor 0.9 m below
+    if (p.land !== land) continue;
+    const d = Math.hypot(x - p.x, z - p.z);
+    if (d < p.r + 14) {
+      const g = smooth(p.r, p.r + 14, d);                                    // outside the pond the land is as it was
+      const bowl = -0.9 + 1.25 * smooth(p.r * 0.2, p.r, d);                  // a bowl: 0.9 m deep in the middle, a flat dry rim at 0.35 m
+      h = bowl * (1 - g) + h * g;
+    }
+  }
   return h;
 }
 

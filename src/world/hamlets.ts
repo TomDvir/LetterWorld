@@ -49,3 +49,11 @@ export function suburbHouses(): { x: number; z: number; yaw: number; color: numb
 
 /** Hamlets of one land. */
 export const hamletsOf = (land: LandId) => HAMLETS.filter((h) => h.land === land);
+
+/** Ponds: shallow hollows with water. The water surface is at `WATER_Y`; you can wade through them. */
+export const WATER_Y = -0.25;
+export const PONDS: { id: string; land: LandId; x: number; z: number; r: number }[] = [
+  { id: 'a_pond', land: 'A', x: -95, z: -150, r: 18 },
+  { id: 'b_pond', land: 'B', x: LAND_B_CENTER.x - 30, z: LAND_B_CENTER.z - 250, r: 18 },
+  { id: 'c_pond', land: 'C', x: LAND_C_CENTER.x + 250, z: LAND_C_CENTER.z - 20, r: 18 },
+];

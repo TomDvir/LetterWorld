@@ -351,3 +351,22 @@ describe('the second villages and the suburb', () => {
     for (let i = 0; i < sub.length; i++) for (let j = i + 1; j < Math.min(sub.length, i + 4); j++) expect(Math.hypot(sub[i].x - sub[j].x, sub[i].z - sub[j].z)).toBeGreaterThan(9);
   });
 });
+
+describe('the ponds', () => {
+  it('are shallow hollows away from the other places, with water above the floor and walkable edges', async () => {
+    const { PONDS, WATER_Y, HAMLETS } = await import('../../src/world/hamlets');
+    const { VILLAGE, VOLCANO, ARENA, FOREST, MEADOW, CAVE_MOUND, BANDIT_CAMP, FORUM, COLOSSEUM, WOLF_HILLS } = await import('../../src/world/terrain');
+    expect(PONDS.length).toBe(3);
+    const others: Record<string, { x: number; z: number; r: number }[]> = { A: [VILLAGE as any, VOLCANO, ARENA, FOREST, MEADOW, CAVE_MOUND], B: [MOOT, FARMS, BEAR_WOODS, HILLFORT], C: [FORUM, COLOSSEUM, BANDIT_CAMP, WOLF_HILLS] };
+    for (const p of PONDS) {
+      expect(landAt(p.x, p.z)).toBe(p.land);
+      expect(heightAt(p.x, p.z)).toBeLessThan(WATER_Y - 0.4);                                // the middle is under water
+      expect(heightAt(p.x + p.r + 1, p.z)).toBeGreaterThan(WATER_Y + 0.1);                   // the rim is dry
+      expect(heightAt(p.x + p.r * 0.64 + 2, p.z)).toBeGreaterThan(WATER_Y);                  // beyond the water the ground is above it
+      for (const o of others[p.land]) expect(Math.hypot(p.x - o.x, p.z - o.z), p.id).toBeGreaterThan((o.r ?? 30) + p.r + 5);
+      for (const h of HAMLETS.filter((q) => q.land === p.land)) expect(Math.hypot(p.x - h.x, p.z - h.z)).toBeGreaterThan(h.r + p.r + 10);
+      expect(zoneAt(p.x, p.z)?.id).toBe(p.id);
+      for (let a = 0; a < 12; a++) for (let r = 0; r < p.r + 16; r += 2) { const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, s = Math.abs(heightAt(x + 1, z) - heightAt(x, z)); expect(s).toBeLessThan(0.45); }
+    }
+  });
+});

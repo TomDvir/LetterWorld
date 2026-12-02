@@ -345,3 +345,10 @@ None yet.
 - The hand: a white arm reaches from the shoulder to the weapon (and to the shield) and a white glove holds it, so nothing floats in the air any more. The weapon and the shield sit closer to the body.
 - Shields: the Roman shield, bronze shield and the vest (see the earlier round) now have an arm and glove too.
 - Pictures: `screenshots/weapons-1.png`, `weapons-2.png` (every weapon at rest and in use).
+
+## Round 6: all the lands better (owner: "make all the lands better, no questions")
+- Each land has its own music (`LAND_MUSIC` in `src/audio/music.ts`, `Synth.setLand`): A slow flute and drum in A minor; B a brighter major tune with a triangle flute (112 bpm); C a plucked lyre (92 bpm); Z a quick square-wave arpeggio with a hi-hat on every step (124 bpm). The tune changes when you cross a gate.
+- Fires flicker: the stone circle, the forge glow, the hillfort camp fire and the fire pits of the villages (`src/gfx/life.ts`: it finds every glowing kept flame and animates it).
+- Ponds: a shallow pond with reeds in each of A (Mirror Pond), B (Reed Pond) and C (Lily Pond), `PONDS` and `WATER_Y` in `hamlets.ts`: a bowl 0.9 m deep with a dry rim, water that gently moves, a zone name; you can wade through them.
+- Birds: a flock of 18 birds circles over the land you are in, flapping.
+- Tests: music test in `save-audio.test.ts`, pond test in `lands.test.ts`, `tests/e2e/life.spec.ts` (fires, birds, wading, the tune follows the land, pictures).
