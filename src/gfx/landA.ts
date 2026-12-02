@@ -6,6 +6,7 @@ import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO, heightAt, smooth, 
 import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
 import { GATE } from '../world/zones';
 import { GATE_A_WEST } from '../world/lands';
+import { chunkInstanced } from './chunkInstanced';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -198,13 +199,13 @@ export function buildLandA(scene: THREE.Scene): LandA {
     return true;
   };
   let guard = 0;
-  while (spots.length < 600 && guard++ < 20000) { // forest
+  while (spots.length < 1000 && guard++ < 40000) { // forest
     const a = rng.range(0, Math.PI * 2), r = Math.sqrt(rng.next()) * FOREST.r;
     const x = FOREST.x + Math.cos(a) * r, z = FOREST.z + Math.sin(a) * r;
     if (place(x, z)) spots.push({ x, z, s: rng.range(0.8, 1.5), kind: rng.next() < 0.7 ? 0 : 1 });
   }
   guard = 0;
-  const scattered = spots.length + 520;
+  const scattered = spots.length + 1100;
   while (spots.length < scattered && guard++ < 20000) { // everywhere else
     const x = rng.range(-410, 410), z = rng.range(-410, 410);
     if (place(x, z)) spots.push({ x, z, s: rng.range(0.7, 1.3), kind: rng.next() < 0.5 ? 0 : 1 });
@@ -235,7 +236,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
     rockMesh.setMatrixAt(i, tmp.matrix);
     if (p.s > 1.1) addCollider(p.x, p.z, p.s * 0.85);
   });
-  group.add(trunks, cones, balls, rockMesh);
+  for (const im of [trunks, cones, balls, rockMesh]) group.add(chunkInstanced(im));
 
   // ----- cave: rock dome with a dark mouth, facing north -----
   const cave = new THREE.Group();

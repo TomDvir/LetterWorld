@@ -15,7 +15,7 @@ A generic pure engine `src/quests/sideQuest.ts`: a list of steps of a few kinds 
 - **Z The train station rescue** (Zelda the station master): runaway train, three emergency buttons in 75 s. Reward 60 coins + Stun Baton.
 
 ## Status
-- [ ] M1 More things
+- [x] M1 More things
 - [ ] M2 Side quest framework
 - [ ] M3 Mammoth hunt (A)
 - [ ] M4 Golden bull (B)

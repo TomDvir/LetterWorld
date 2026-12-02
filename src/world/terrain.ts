@@ -1,3 +1,4 @@
+import { hamletsOf } from './hamlets';
 import { LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
@@ -99,11 +100,17 @@ function heightZ(x: number, z: number): number {
   return h;
 }
 
+/** Each hamlet stands on a flat clearing. */
+function flatHamlets(land: 'A' | 'B' | 'C', x: number, z: number, h: number): number {
+  for (const m of hamletsOf(land)) { const d = Math.hypot(x - m.x, z - m.z); if (d < m.r + 30) h *= smooth(m.r - 4, m.r + 30, d); }
+  return h;
+}
+
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'Z') return heightZ(x, z);
-  if (land === 'B') return heightB(x, z);
-  if (land === 'C') return heightC(x, z);
+  if (land === 'B') return flatHamlets('B', x, z, heightB(x, z));
+  if (land === 'C') return flatHamlets('C', x, z, heightC(x, z));
   let h = rolling(x, z);
   h *= smooth(20, 46, dist(x, z, GATE_A_WEST));   // flat in front of the west gate
   h *= smooth(28, 58, dist(x, z, VILLAGE));        // flat village
@@ -113,6 +120,7 @@ export function heightAt(x: number, z: number): number {
   if (dc < CAVE_MOUND.r) h += CAVE_MOUND.h * (1 - smooth(0, CAVE_MOUND.r, dc));
   h += volcanoHeight(dist(x, z, VOLCANO));
   const e = Math.hypot(x, z);
+  h = flatHamlets('A', x, z, h);
   if (e > 393) h += 24 * Math.pow((e - 393) / 35, 2); // mountain wall at the edge
   return h;
 }

@@ -3,6 +3,7 @@ import { mergeStatic } from './mergeStatic';
 import { buildLetter, type Font } from './letterMesh';
 import { Rng } from '../core/rng';
 import { addCollider, addCrown, removeColliders } from '../world/colliders';
+import { chunkInstanced } from './chunkInstanced';
 import { BANDIT_CAMP, COLOSSEUM, FORUM, WOLF_HILLS, heightAt, smooth } from '../world/terrain';
 import { GATE_C, GATE_C_EAST, LAND_C_CENTER } from '../world/lands';
 
@@ -398,7 +399,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   const olives: { x: number; z: number; s: number }[] = [];
   const cypress: { x: number; z: number; s: number }[] = [];
   let guard = 0;
-  while (olives.length < 560 && guard++ < 60000) {
+  while (olives.length < 1100 && guard++ < 120000) {
     const x = LAND_C_CENTER.x + rng.range(-350, 350), z = LAND_C_CENTER.z + rng.range(-350, 350);
     if (free(x, z)) olives.push({ x, z, s: rng.range(0.8, 1.4) });
   }
@@ -414,7 +415,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   lineRoad(PAVED_ROADS[1][0], PAVED_ROADS[1][1], 14, 7.5);
   lineRoad(PAVED_ROADS[2][0], PAVED_ROADS[2][1], 14, 7.5);
   guard = 0;
-  while (cypress.length < 240 && guard++ < 40000) {
+  while (cypress.length < 480 && guard++ < 80000) {
     const x = LAND_C_CENTER.x + rng.range(-350, 350), z = LAND_C_CENTER.z + rng.range(-350, 350);
     if (free(x, z)) cypress.push({ x, z, s: rng.range(0.9, 1.3) });
   }
@@ -424,7 +425,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   const cTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.3, 1.4, 5).translate(0, 0.7, 0), mat(0x6a5a3a), cypress.length);
   const cCone = new THREE.InstancedMesh(new THREE.ConeGeometry(1.1, 8, 6).translate(0, 5, 0), mat(0x2f6b3a), cypress.length);
   cypress.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(p.s); tmp.updateMatrix(); cTrunk.setMatrixAt(i, tmp.matrix); cCone.setMatrixAt(i, tmp.matrix); addCollider(p.x, p.z, 0.45 * p.s); });
-  group.add(oTrunk, oCrown, cTrunk, cCone);
+  for (const im of [oTrunk, oCrown, cTrunk, cCone]) group.add(chunkInstanced(im));
   // rocks, mostly in the hills and around the camp
   const rocks: { x: number; z: number; s: number }[] = [];
   guard = 0;
@@ -434,7 +435,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   }
   const rockMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), mat(0xb0a590), rocks.length);
   rocks.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z) + p.s * 0.4, p.z); tmp.rotation.set(i, i * 2, 0); tmp.scale.set(p.s, p.s * 0.75, p.s); tmp.updateMatrix(); rockMesh.setMatrixAt(i, tmp.matrix); if (p.s > 1.2) addCollider(p.x, p.z, p.s * 0.85); });
-  group.add(rockMesh);
+  group.add(chunkInstanced(rockMesh));
 
   // ----- distant hills and clouds -----
   const mountains = new THREE.Group();

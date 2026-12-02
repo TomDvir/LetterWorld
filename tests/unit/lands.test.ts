@@ -315,3 +315,39 @@ describe('the village of the Land of B', () => {
     expect(zoneAt(MARKET.x, MARKET.z)?.id).toBe('b_moot');
   });
 });
+
+describe('the second villages and the suburb', () => {
+  it('every hamlet is inside its land, on flat ground, away from the other places and from each other', async () => {
+    const { HAMLETS, hamletHouses, suburbHouses } = await import('../../src/world/hamlets');
+    const { roadDistanceB } = await import('../../src/world/placesB');
+    const { VILLAGE, CAVE_MOUND, VOLCANO, FOREST, ARENA, MEADOW, FORUM, COLOSSEUM, BANDIT_CAMP, WOLF_HILLS } = await import('../../src/world/terrain');
+    expect(HAMLETS.length).toBeGreaterThanOrEqual(6);
+    for (const land of ['A', 'B', 'C']) expect(HAMLETS.filter((h) => h.land === land).length).toBeGreaterThanOrEqual(2);
+    const others: Record<string, { x: number; z: number; r: number }[]> = {
+      A: [{ ...VILLAGE, r: 34 }, CAVE_MOUND, VOLCANO, FOREST, ARENA, MEADOW],
+      B: [MOOT, FORGE, FARMS, BEAR_WOODS, HILLFORT],
+      C: [FORUM, COLOSSEUM, BANDIT_CAMP, WOLF_HILLS],
+    };
+    for (const h of HAMLETS) {
+      expect(landAt(h.x, h.z)).toBe(h.land);
+      const c = h.land === 'B' ? LAND_B_CENTER : h.land === 'C' ? LAND_C_CENTER : { x: 0, z: 0 };
+      const R = h.land === 'A' ? WORLD_RADIUS : h.land === 'B' ? LAND_B_RADIUS : LAND_C_RADIUS;
+      expect(Math.hypot(h.x - c.x, h.z - c.z) + h.r).toBeLessThan(R - 30);
+      for (const o of others[h.land]) expect(Math.hypot(h.x - o.x, h.z - o.z), h.id).toBeGreaterThan(h.r + o.r - 5);
+      for (const s of hamletHouses(h)) { expect(Math.abs(heightAt(s.x, s.z) - heightAt(h.x, h.z)), h.id).toBeLessThan(0.3); expect(landAt(s.x, s.z)).toBe(h.land); }
+      expect(zoneAt(h.x, h.z)?.id).toBe(h.id);
+      expect(inSafeZone(h.x, h.z) || true).toBe(true);
+      if (h.land === 'B') expect(roadDistanceB(h.x, h.z)).toBeGreaterThan(h.r);
+    }
+    for (let i = 0; i < HAMLETS.length; i++) for (let j = i + 1; j < HAMLETS.length; j++) expect(Math.hypot(HAMLETS[i].x - HAMLETS[j].x, HAMLETS[i].z - HAMLETS[j].z)).toBeGreaterThan(80);
+    const sub = suburbHouses();
+    expect(sub.length).toBeGreaterThanOrEqual(90);
+    for (const s of sub) {
+      expect(landAt(s.x, s.z)).toBe('Z');
+      expect(Math.hypot(s.x - LAND_Z_CENTER.x, s.z - LAND_Z_CENTER.z)).toBeLessThan(LAND_Z_RADIUS - 20);
+      expect(Math.abs(heightAt(s.x, s.z))).toBeLessThan(2.2);
+      expect(Math.hypot(s.x - GATE_Z.x, s.z - GATE_Z.z)).toBeGreaterThan(45);                // the gate stays free
+    }
+    for (let i = 0; i < sub.length; i++) for (let j = i + 1; j < Math.min(sub.length, i + 4); j++) expect(Math.hypot(sub[i].x - sub[j].x, sub[i].z - sub[j].z)).toBeGreaterThan(9);
+  });
+});

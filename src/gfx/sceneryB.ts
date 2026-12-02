@@ -5,6 +5,7 @@ import { GATE_B, LAND_B_CENTER as BC } from '../world/lands';
 import { CHIEF_HALL, HILLFORT_GAP, MARKET, STONE_RING, hutSites, roadDistanceB } from '../world/placesB';
 import { Rng } from '../core/rng';
 import { matB } from './landB';
+import { chunkInstanced } from './chunkInstanced';
 
 const dist = (x: number, z: number, p: { x: number; z: number }) => Math.hypot(x - p.x, z - p.z);
 const at = <T extends THREE.Object3D>(o: T, parent: THREE.Object3D, x: number, y: number, z: number, ry = 0): T => { o.position.set(x, y, z); o.rotation.y = ry; parent.add(o); return o; };
@@ -228,13 +229,13 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
     return true;
   };
   let guard = 0;
-  while (spots.length < 270 && guard++ < 40000) {                   // the dark Bear Woods
+  while (spots.length < 560 && guard++ < 40000) {                   // the dark Bear Woods
     const a = rng.range(0, Math.PI * 2), r = Math.sqrt(rng.next()) * BEAR_WOODS.r;
     const x = BEAR_WOODS.x + Math.cos(a) * r, z = BEAR_WOODS.z + Math.sin(a) * r;
     if (free(x, z, -2) || (dist(x, z, MOOT) >= 118 && roadDistanceB(x, z) >= 5 && Math.hypot(x - BC.x, z - BC.z) <= 357 && dist(x, z, GATE_B) >= 34)) spots.push({ x, z, s: rng.range(0.9, 1.7), dark: true });
   }
   guard = 0;
-  const scattered = spots.length + 300;
+  const scattered = spots.length + 620;
   while (spots.length < scattered && guard++ < 40000) {
     const x = BC.x + rng.range(-355, 355), z = BC.z + rng.range(-355, 355);
     if (free(x, z)) spots.push({ x, z, s: rng.range(0.8, 1.4), dark: false });
@@ -272,7 +273,7 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
   }
   const wheat = new THREE.InstancedMesh(new THREE.ConeGeometry(0.35, 1.4, 4).translate(0, 0.7, 0), matB(0xe0b43c), wheatSpots.length);
   wheatSpots.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(0.55 + (i % 5) * 0.07); tmp.updateMatrix(); wheat.setMatrixAt(i, tmp.matrix); });
-  for (const m of [trunks, crowns, crowns2, rockMesh, wheat]) group.add(m);
+  for (const im of [trunks, crowns, crowns2, rockMesh, wheat]) group.add(chunkInstanced(im));
 
   // far hills and clouds
   const hills = new THREE.Group();

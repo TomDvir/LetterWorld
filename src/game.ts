@@ -41,6 +41,7 @@ import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_Z,
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
+import { buildExtras, type Extras } from './gfx/extras';
 import { ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
 import { clampToWorld, heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
@@ -157,6 +158,7 @@ export class Game {
   landZ!: LandZ;
   landZEnabled = false;
   landB!: LandB;
+  extras!: Extras;
   landBEnabled = false;
   gateWestOpen = false;
   gateCOpen = false;
@@ -206,6 +208,7 @@ export class Game {
     this.landC = buildLandC(this.scene, font);
     this.landZ = buildLandZ(this.scene);
     this.landB = buildLandB(this.scene);
+    this.extras = buildExtras(this.scene);
     this.landCEnabled = !!opts.landC;
     this.landZEnabled = !!opts.landZ;
     this.landBEnabled = !!opts.landB;
@@ -1102,7 +1105,7 @@ export class Game {
     this.land.sky.position.set(c.pos[0], 0, c.pos[2]);   // the sky always surrounds the camera, in every land
   }
 
-  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts }; }
+  renderInfo() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, trees: this.land.counts.trees, huts: this.land.counts.huts, landC: this.landC.counts, landZ: this.landZ.counts, landB: this.landB.counts, extras: this.extras.counts }; }
 
   /** Picture sharpness (1 = full). The game lowers it by itself when the computer is slow and raises it again when there is room. */
   quality = 1;

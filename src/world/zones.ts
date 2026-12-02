@@ -1,3 +1,4 @@
+import { HAMLETS } from './hamlets';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
 import { GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
@@ -27,6 +28,8 @@ export const ZONES: Zone[] = [
   { id: 'forest', name: 'Fern Forest', x: FOREST.x, z: FOREST.z, r: FOREST.r },
   { id: 'valley', name: 'Dinosaur Valley', x: -160, z: -40, r: 90 },
   { id: 'meadow', name: 'Quiet Meadow', x: MEADOW.x, z: MEADOW.z, r: 40 },
+  // second villages
+  ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
   // Land of B
   { id: 'b_forge', name: 'The Forge', x: FORGE.x, z: FORGE.z, r: 24 },
   { id: 'b_moot', name: 'The Moot Circle', x: MOOT.x, z: MOOT.z, r: 75 },
