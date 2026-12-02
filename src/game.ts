@@ -43,6 +43,7 @@ import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
 import { SideQuest, freshSide } from './quests/sideQuest';
+import { poseWeapon, SHOULDER } from './gfx/weaponHold';
 import { SIDE_QUESTS } from './quests/sideQuestDefs';
 import { SIDE } from './world/sidePlaces';
 import { RaceEngine, RACE_DEFAULT, CHARIOT_SPEED } from './quests/race';
@@ -185,6 +186,8 @@ export class Game {
   weaponPivot = new THREE.Group();
   /** The armour you can see on the hero: shields on the arm and back, the vest on the chest. */
   armorGroup = new THREE.Group();
+  /** The arm that holds the weapon: stretches from the shoulder to the hand while the weapon moves. */
+  heroArm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1, 7), new THREE.MeshToonMaterial({ color: 0xf4f4f4 }));
   weaponMesh: THREE.Group | null = null;
   shadow = blobShadow();
   private acc = 0;
@@ -235,7 +238,8 @@ export class Game {
     this.heroMesh = this.visual.root;
     this.weaponPivot.position.set(-0.95, 1.2, 0.4);
     this.heroMesh.add(this.weaponPivot);
-    this.heroMesh.add(this.armorGroup);
+    this.heroMesh.add(this.armorGroup, this.heroArm);
+    { const glove = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshToonMaterial({ color: 0xffffff })); this.weaponPivot.add(glove); }
     this.refreshWeaponMesh();
     this.inventory = new InventoryUI(this.equipment, this.weapons, () => this.visual.rebuild(), () => this.refreshWeaponMesh());
     this.effects = new Effects(this.scene);
@@ -751,14 +755,20 @@ export class Game {
     };
     const hasRoman = this.gear.has('shield'), hasBronze = this.gear.has('bronze_shield');
     const arm = hasRoman ? roman() : hasBronze ? bronze() : null;
-    if (arm) { arm.position.set(0.95, 1.2, 0.35); arm.rotation.y = 0; arm.scale.setScalar(0.95); g.add(arm); }
-    if (hasRoman && hasBronze) { const back = bronze(); back.scale.setScalar(0.8); back.rotation.y = Math.PI / 2; back.position.set(0, 1.3, -0.55); g.add(back); }
+    if (arm) {
+      arm.userData.piece = true; arm.position.set(0.85, 1.2, 0.35); arm.rotation.y = 0; arm.scale.setScalar(0.95); g.add(arm);
+      const white = mat(0xffffff);                                      // an arm and a glove hold the shield
+      const a = new THREE.Vector3(0.4, 1.05, 0.1), b = new THREE.Vector3(0.78, 1.2, 0.35), d = new THREE.Vector3().subVectors(b, a);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, d.length(), 7), white); tube.position.copy(a).addScaledVector(d, 0.5); tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); g.add(tube);
+      const glove = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), white); glove.position.copy(b); g.add(glove);
+    }
+    if (hasRoman && hasBronze) { const back = bronze(); back.userData.piece = true; back.scale.setScalar(0.8); back.rotation.y = Math.PI / 2; back.position.set(0, 1.3, -0.55); g.add(back); }
     if (this.gear.has('vest')) {                                        // the modern vest: a dark blue plate with a light stripe on the chest
       const v = new THREE.Group();
       v.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.14), mat(0x2b3a5a)));
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.16), mat(0xffd23a)); stripe.position.y = -0.1; v.add(stripe);
       const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.16), mat(0x1f2a40)); pocket.position.set(0.18, 0.2, 0); v.add(pocket);
-      v.position.set(0, 1.05, 0.5); g.add(v);
+      v.userData.piece = true; v.position.set(0, 1.05, 0.5); g.add(v);
     }
   }
 
@@ -1207,8 +1217,12 @@ export class Game {
     if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.1;
     // weapon swing
     const w = this.weapons;
-    if (w.swingT > 0) { const p = 1 - w.swingT / w.info.swing; this.weaponPivot.rotation.x = -1.0 + p * 2.6; }
-    else this.weaponPivot.rotation.x = 0.35;
+    poseWeapon(this.weaponPivot, w.held, w.swingT > 0 ? 1 - w.swingT / w.info.swing : null, this.time);
+    { // the arm reaches from the shoulder to the hand
+      const a = new THREE.Vector3(SHOULDER.x, SHOULDER.y, SHOULDER.z), b = this.weaponPivot.position, d = new THREE.Vector3().subVectors(b, a), len = d.length();
+      this.heroArm.position.copy(a).addScaledVector(d, 0.5); this.heroArm.scale.set(1, Math.max(0.01, len), 1);
+      this.heroArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    }
     // blink while safe after a hit
     this.heroMesh.visible = !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
     const ground = heightAt(h.x, h.z);   // the shadow lies on the ground, also on a hill (it used to stay at height 0)

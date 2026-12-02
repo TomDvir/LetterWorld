@@ -62,7 +62,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     /** Is the camera sitting inside the leaves of a tree right now? */
     cameraInLeaves: () => { const c = game.camera.position; return inCrown(c.x, c.z, c.y - groundAt(c.x, c.z), 0.3); },
     giveGear: (id: string) => { game.gear.add(id); game.refreshArmor(); },
-    armorPieces: () => game.armorGroup.children.length,
+    armorPieces: () => game.armorGroup.children.filter((c) => c.userData.piece).length,
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },
     pressButton: (i: number) => game.pressFactoryButton(i),
