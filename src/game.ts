@@ -183,6 +183,8 @@ export class Game {
   private travel: { arrival: Arrival; t: number } | null = null;
   heroMesh: THREE.Group;
   weaponPivot = new THREE.Group();
+  /** The armour you can see on the hero: shields on the arm and back, the vest on the chest. */
+  armorGroup = new THREE.Group();
   weaponMesh: THREE.Group | null = null;
   shadow = blobShadow();
   private acc = 0;
@@ -233,6 +235,7 @@ export class Game {
     this.heroMesh = this.visual.root;
     this.weaponPivot.position.set(-0.95, 1.2, 0.4);
     this.heroMesh.add(this.weaponPivot);
+    this.heroMesh.add(this.armorGroup);
     this.refreshWeaponMesh();
     this.inventory = new InventoryUI(this.equipment, this.weapons, () => this.visual.rebuild(), () => this.refreshWeaponMesh());
     this.effects = new Effects(this.scene);
@@ -726,7 +729,38 @@ export class Game {
   giveCoins(n: number) { this.coins += n; }
 
   /** The big Roman shield takes a quarter off every hit. */
-  refreshArmor() { this.hero.armor = damageTakenFactor(this.gear); }
+  refreshArmor() {
+    this.hero.armor = damageTakenFactor(this.gear);
+    // show what you wear
+    const g = this.armorGroup; g.clear();
+    const mat = (c: number) => new THREE.MeshToonMaterial({ color: c });
+    const roman = () => {                                               // the big Roman shield: a red rectangle with a gold boss and gold edge
+      const s = new THREE.Group();
+      s.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.5, 1.0), mat(0xb02a2a)));
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.6, 1.1), mat(0xe2b23a)); edge.scale.set(0.8, 1, 1); s.add(edge);
+      s.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.5, 1.0), mat(0xb02a2a)));
+      const boss = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat(0xffd23a)); boss.position.x = -0.12; s.add(boss);
+      return s;
+    };
+    const bronze = () => {                                              // the bronze shield: a round disc with rings and a boss
+      const s = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.12, 20).rotateZ(Math.PI / 2), mat(0xd9992f)); s.add(disc);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 6, 20).rotateY(Math.PI / 2), mat(0x8a5a1c)); ring.position.x = -0.07; s.add(ring);
+      const boss = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), mat(0xf2c25a)); boss.position.x = -0.1; s.add(boss);
+      return s;
+    };
+    const hasRoman = this.gear.has('shield'), hasBronze = this.gear.has('bronze_shield');
+    const arm = hasRoman ? roman() : hasBronze ? bronze() : null;
+    if (arm) { arm.position.set(0.95, 1.2, 0.35); arm.rotation.y = 0; arm.scale.setScalar(0.95); g.add(arm); }
+    if (hasRoman && hasBronze) { const back = bronze(); back.scale.setScalar(0.8); back.rotation.y = Math.PI / 2; back.position.set(0, 1.3, -0.55); g.add(back); }
+    if (this.gear.has('vest')) {                                        // the modern vest: a dark blue plate with a light stripe on the chest
+      const v = new THREE.Group();
+      v.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.14), mat(0x2b3a5a)));
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.16), mat(0xffd23a)); stripe.position.y = -0.1; v.add(stripe);
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.16), mat(0x1f2a40)); pocket.position.set(0.18, 0.2, 0); v.add(pocket);
+      v.position.set(0, 1.05, 0.5); g.add(v);
+    }
+  }
 
   teleportTo(name: string) {
     const p = TELEPORTS[name];

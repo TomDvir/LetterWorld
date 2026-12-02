@@ -110,3 +110,30 @@ test('the camera never sits inside the leaves of a tree, also in the dense Bear 
   expect(bad.n).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('you can see your shields and your vest on the letter (and they show up after loading a game)', async ({ page }) => {
+  test.setTimeout(100000);
+  const errors = watch(page);
+  await page.goto('/?lands=1&b=1&z=1&empty=1&start=A'); await ready(page);
+  expect(await page.evaluate(() => (window as any).__lw.armorPieces())).toBe(0);
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('village'); l.setCamera(2.6, 0.2); l.advance(0.3); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/shield-none.png' });
+  await page.evaluate(() => (window as any).__lw.giveGear('shield'));
+  expect(await page.evaluate(() => (window as any).__lw.armorPieces())).toBe(1);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/shield-roman.png' });
+  await page.evaluate(() => (window as any).__lw.giveGear('bronze_shield'));
+  await page.evaluate(() => (window as any).__lw.giveGear('vest'));
+  expect(await page.evaluate(() => (window as any).__lw.armorPieces())).toBe(3);
+  await page.evaluate(() => { const l = (window as any).__lw; l.setCamera(0.5, 0.2); l.advance(0.3); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/shield-all-back.png' });
+  await page.evaluate(() => { const l = (window as any).__lw; l.setCamera(Math.PI + 0.5, 0.2); l.advance(0.3); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/shield-all-front.png' });
+  await page.evaluate(() => (window as any).__lw.save());
+  await page.goto('/'); await page.click('#continue'); await ready(page);
+  expect(await page.evaluate(() => (window as any).__lw.armorPieces())).toBe(3);
+  expect(errors).toEqual([]);
+});
