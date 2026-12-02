@@ -324,5 +324,50 @@
    0
   ],
   "part": ""
+ },
+ "pirate": {
+  "name": "Pirate",
+  "hp": 60,
+  "damage": 10,
+  "speed": 5.4,
+  "aggro": 11,
+  "reach": 2.1,
+  "windup": 0.5,
+  "cooldown": 1.9,
+  "coins": [
+   4,
+   6
+  ],
+  "part": "pirate_coin"
+ },
+ "crab": {
+  "name": "Giant crab",
+  "hp": 40,
+  "damage": 8,
+  "speed": 6.2,
+  "aggro": 8,
+  "reach": 1.8,
+  "windup": 0.4,
+  "cooldown": 1.6,
+  "coins": [
+   2,
+   4
+  ],
+  "part": "crab_claw"
+ },
+ "piratecaptain": {
+  "name": "Captain Ebon",
+  "hp": 500,
+  "damage": 14,
+  "speed": 4.8,
+  "aggro": 50,
+  "reach": 3.0,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

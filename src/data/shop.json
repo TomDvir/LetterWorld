@@ -53,6 +53,17 @@
    "gear": [
     "knight_armor"
    ]
+  },
+  "E": {
+   "title": "Eva's ship supplies",
+   "weapons": [
+    "cutlass",
+    "harpoon",
+    "musket"
+   ],
+   "gear": [
+    "explorer_coat"
+   ]
   }
  },
  "gear": {
@@ -79,6 +90,12 @@
    "price": 110,
    "damageTaken": 0.75,
    "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
+  },
+  "explorer_coat": {
+   "name": "Explorer coat",
+   "price": 120,
+   "damageTaken": 0.75,
+   "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
   }
  },
  "sell": {
@@ -91,6 +108,8 @@
   "drone_rotor": 4,
   "robot_gear": 5,
   "bear_claw": 6,
-  "goblin_ear": 4
+  "goblin_ear": 4,
+  "pirate_coin": 5,
+  "crab_claw": 3
  }
 }

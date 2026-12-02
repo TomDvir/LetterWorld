@@ -36,8 +36,13 @@
   "startable": true
  },
  "E": {
-  "color": 15232934,
-  "ability": null
+  "color": 15245354,
+  "ability": {
+   "name": "Echo Wave",
+   "cooldown": 26,
+   "id": "echo_wave"
+  },
+  "startable": true
  },
  "F": {
   "color": 15232934,

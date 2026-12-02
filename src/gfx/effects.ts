@@ -132,6 +132,12 @@ export class Effects {
     } else if (e.type === 'drone_start') {
       this.droneLeft = e.duration;
       this.drone.visible = true;
+    } else if (e.type === 'echo') {
+      for (let i = 0; i < 3; i++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd23a : 0xfff3d6, transparent: true, depthWrite: false }));
+        ring.position.set(e.x, 0.6 + i * 0.25, e.z);
+        this.add(ring, 0.55 + i * 0.12, (f, k) => { f.obj.scale.setScalar(Math.max(0.1, e.radius * Math.min(1, k * 1.15 + i * 0.0))); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.9 * (1 - k); });
+      }
     } else if (e.type === 'breath') {
       for (let i = 0; i < 22; i++) {
         const ang = Math.atan2(e.dx, e.dz) + (((i * 37) % 11) / 10 - 0.5) * 1.3, sp = e.range * (0.55 + ((i * 13) % 7) / 14);

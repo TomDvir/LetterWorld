@@ -1,7 +1,7 @@
 import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
-import { ARENA, COLOSSEUM, HILLFORT, LAIR, TOWER } from '../world/terrain';
+import { ARENA, COLOSSEUM, COVE, HILLFORT, LAIR, TOWER } from '../world/terrain';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -40,6 +40,12 @@ export const KING_MOVES: BossMoves = {
 export const DRAGON_MOVES: BossMoves = {
   stompRadius: 7.5, stompWindup: 1.4, stompDamage: 9, stompStun: 1, stompCooldown: 9,
   callTime: 1.3, callType: 'goblin', callOffsets: [[-7, -3], [-7, 3]], callText: 'GOBLINS, TO ME!', leash: 28, firstStompIn: 8,
+};
+
+/** Captain Ebon: a cutlass slash (the normal attack), a cannon broadside you jump over, and two pirates at half health. */
+export const CAPTAIN_MOVES: BossMoves = {
+  stompRadius: 7, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
+  callTime: 1.2, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3]], callText: 'PIRATES, TO ME!', leash: 26, firstStompIn: 8,
 };
 
 /** The Mammoth: a trunk slam (the normal attack), a stomp you jump over, and two boars at half health. */
@@ -178,6 +184,11 @@ export class BanditKing extends Trex {
 /** The Dragon, boss of the Land of D. Works like the T-Rex with his own numbers; he waits in front of his cave at Dragon's Peak. */
 export class Dragon extends Trex {
   constructor(x: number = LAIR.x, z: number = LAIR.z) { super(x, z, DRAGON_MOVES, 'dragon'); }
+}
+
+/** Captain Ebon, the pirate boss of the Land of E. Works like the T-Rex with his own numbers; he waits at the Pirate Cove. */
+export class PirateCaptain extends Trex {
+  constructor(x: number = COVE.x, z: number = COVE.z) { super(x, z, CAPTAIN_MOVES, 'piratecaptain'); }
 }
 
 /** The Mammoth of the great mammoth hunt (Land of A). Works like the T-Rex with its own numbers; it stands at the Quiet Meadow. */

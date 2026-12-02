@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { addCollider, addCrown, addRectCollider } from '../world/colliders';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D, heightAt } from '../world/terrain';
-import { GATE_D, LAND_D_CENTER as DC } from '../world/lands';
+import { GATE_D, GATE_D_WEST, LAND_D_CENTER as DC } from '../world/lands';
 import { CAVE, KEEP, MARKET_D, SMITHY, TOWERS, WELL, houseSitesD, roadDistanceD } from '../world/placesD';
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
@@ -189,7 +189,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     if (dist(x, z, TOWN_D) < 118 + margin) return false;
     if (dist(x, z, CASTLE) < CASTLE.r + 22) return false;
     if (dist(x, z, FARMLAND) < 62 + margin || dist(x, z, KNIGHT_CAMP) < 40 + margin || dist(x, z, LAIR) < 48 + margin) return false;
-    if (dist(x, z, GATE_D) < 34 || roadDistanceD(x, z) < 7 + margin) return false;
+    if (dist(x, z, GATE_D) < 34 || dist(x, z, GATE_D_WEST) < 34 || roadDistanceD(x, z) < 7 + margin) return false;
     if (Math.hypot(x - DC.x, z - DC.z) > 357) return false;
     return heightAt(x, z) < 20;
   };

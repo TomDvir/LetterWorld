@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D, heightAt, smooth } from '../world/terrain';
-import { GATE_D, LAND_D_CENTER } from '../world/lands';
+import { GATE_D, GATE_D_WEST, LAND_D_CENTER } from '../world/lands';
 import { buildGate } from './gates';
 import { buildSceneryD } from './sceneryD';
 import { paintVertexColors } from './cityZ';
@@ -46,6 +46,7 @@ function buildTerrain(): THREE.Mesh {
 export interface LandD {
   group: THREE.Group;
   update: (time: number) => void;
+  setDGateOpen: (open: boolean) => void;
   counts: { buildings: number; trees: number; towers: number };
 }
 
@@ -57,8 +58,10 @@ export function buildLandD(scene: THREE.Scene): LandD {
   const scenery = buildSceneryD(group, fixed);
   const east = buildGate({ x: GATE_D.x, z: GATE_D.z, yaw: -Math.PI / 2, open: ['Back to the', 'Land of B', 'walk through the gate'], tag: 'gateWallDE' });
   group.add(east.group);
+  const west = buildGate({ x: GATE_D_WEST.x, z: GATE_D_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter D', 'The Land of E is behind it!'], open: ['Land of E', 'this way!', 'walk through the gate'], tag: 'gateWallDW' });
+  group.add(west.group);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
   scene.add(group);
-  return { group, update: scenery.update, counts: scenery.counts };
+  return { group, update: scenery.update, setDGateOpen: west.setOpen, counts: scenery.counts };
 }

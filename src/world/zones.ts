@@ -1,9 +1,11 @@
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
+import { MARKET_E } from './placesE';
+import { COVE, HARBOUR, JUNGLE, LIGHTHOUSE, NEW_SHORE, PALACE, PIER, TOWN_E, HILL_E } from './terrain';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D } from './terrain';
 import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { LAND_E_CENTER, GATE_D_WEST, GATE_E, GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
@@ -35,6 +37,16 @@ export const ZONES: Zone[] = [
   ...PONDS.map((p) => ({ id: p.id, name: p.id === 'a_pond' ? 'Mirror Pond' : p.id === 'b_pond' ? 'Reed Pond' : 'Lily Pond', x: p.x, z: p.z, r: p.r + 6 })),
   // second villages
   ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
+  // Land of E
+  { id: 'e_palace', name: "Queen Elena's Palace", x: PALACE.x, z: PALACE.z, r: PALACE.r + 16 },
+  { id: 'e_town', name: 'Port Estrella', x: TOWN_E.x, z: TOWN_E.z, r: 75 },
+  { id: 'e_harbour', name: 'The Harbour', x: HARBOUR.x, z: HARBOUR.z + 20, r: 55 },
+  { id: 'e_light', name: 'Lighthouse Point', x: LIGHTHOUSE.x, z: LIGHTHOUSE.z, r: 40 },
+  { id: 'e_jungle', name: 'Palm Jungle', x: JUNGLE.x, z: JUNGLE.z, r: JUNGLE.r },
+  { id: 'e_shore', name: 'The New Shore', x: NEW_SHORE.x, z: NEW_SHORE.z, r: NEW_SHORE.r + 25 },
+  { id: 'e_cove', name: 'Pirate Cove', x: COVE.x, z: COVE.z, r: COVE.r + 15 },
+  { id: 'e_hills', name: 'Green Hills', x: HILL_E.x, z: HILL_E.z, r: HILL_E.r },
+  { id: 'e_land', name: 'Land of E', x: TOWN_E.x, z: TOWN_E.z, r: 400 },
   // Land of D
   { id: 'd_castle', name: 'Dragonhold Castle', x: CASTLE.x, z: CASTLE.z, r: CASTLE.r + 14 },
   { id: 'd_town', name: 'Market Square', x: TOWN_D.x, z: TOWN_D.z, r: 75 },
@@ -75,11 +87,13 @@ export const SAFE_RADIUS_C = 70;
 export const SAFE_RADIUS_Z = 75;
 export const SAFE_RADIUS_B = 70;
 export const SAFE_RADIUS_D = 90;
+export const SAFE_RADIUS_E = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
+  if (land === 'E') return Math.hypot(x - TOWN_E.x, z - TOWN_E.z) <= SAFE_RADIUS_E;
   if (land === 'D') return Math.hypot(x - TOWN_D.x, z - TOWN_D.z) <= SAFE_RADIUS_D;
   if (land === 'C') return Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C;
   return Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) <= SAFE_RADIUS;
@@ -158,6 +172,16 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  e_town: { x: TOWN_E.x, z: TOWN_E.z + 20 },
+  e_palace: { x: PALACE.x, z: PALACE.z + 40 },
+  e_harbour: { x: HARBOUR.x, z: HARBOUR.z },
+  e_pier: { x: PIER.x, z: PIER.z },
+  e_jungle: { x: JUNGLE.x, z: JUNGLE.z },
+  e_shore: { x: NEW_SHORE.x, z: NEW_SHORE.z + 20 },
+  e_cove: { x: COVE.x, z: COVE.z - 20 },
+  e_light: { x: LIGHTHOUSE.x, z: LIGHTHOUSE.z + 20 },
+  e_gate: { x: GATE_E.x - 8, z: GATE_E.z },
+  d_gate_west: { x: GATE_D_WEST.x + 8, z: GATE_D_WEST.z },
   d_town: { x: TOWN_D.x, z: TOWN_D.z + 20 },
   d_castle: { x: CASTLE.x, z: CASTLE.z + 45 },
   d_camp: { x: KNIGHT_CAMP.x, z: KNIGHT_CAMP.z + 35 },
@@ -240,6 +264,44 @@ export const SPAWNS_B: [EnemyType, number, number][] = (() => {
     if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;      // the gate is in the east
     const r = 270 + (i % 3) * 30;
     out.push([(['bear', 'thief', 'boar', 'bear', 'thief'] as EnemyType[])[i % 5], LAND_B_CENTER.x + Math.cos(a) * r, LAND_B_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** Where the story of the Land of E happens. */
+export const PLACES_E = {
+  elena: { x: PALACE.x, z: PALACE.z + 14 },
+  esteban: { x: PIER.x, z: PIER.z + 12 },
+  elan: { x: NEW_SHORE.x, z: NEW_SHORE.z + 12 },
+  harbour: { x: HARBOUR.x, z: HARBOUR.z },
+  captain: { x: COVE.x, z: COVE.z },
+  /** The three sailors who got lost before the voyage. */
+  sailors: [
+    { x: TOWN_E.x - 125, z: TOWN_E.z + 95 },
+    { x: LIGHTHOUSE.x + 12, z: LIGHTHOUSE.z - 8 },
+    { x: JUNGLE.x + 90, z: JUNGLE.z - 40 },
+  ],
+};
+
+/**
+ * The creatures of the Land of E: pirates at the harbour and in their cove, giant crabs on the beaches, boars and wolves in the jungle and the hills.
+ * Appended last so old saves still match.
+ */
+export const SPAWNS_E: [EnemyType, number, number][] = (() => {
+  const H = HARBOUR, C = COVE, J = JUNGLE;
+  const out: [EnemyType, number, number][] = [
+    ['pirate', H.x - 26, H.z - 14], ['pirate', H.x + 24, H.z - 10], ['pirate', H.x - 10, H.z + 6], ['pirate', H.x + 12, H.z + 8], ['pirate', H.x + 34, H.z - 22], ['pirate', H.x - 36, H.z - 24],
+    ['pirate', C.x + 6, C.z + 5], ['pirate', C.x - 8, C.z + 7], ['pirate', C.x + 3, C.z - 9], ['pirate', C.x - 5, C.z - 5], ['pirate', C.x + 30, C.z - 30],
+    ['crab', C.x - 40, C.z + 20], ['crab', C.x + 40, C.z + 25], ['crab', H.x + 90, H.z - 5], ['crab', H.x - 90, H.z - 15], ['crab', LIGHTHOUSE.x - 30, LIGHTHOUSE.z - 5],
+    ['boar', J.x - 20, J.z - 10], ['boar', J.x + 25, J.z + 20], ['boar', J.x - 35, J.z + 40], ['wolf', J.x + 10, J.z - 45], ['wolf', J.x + 50, J.z - 20], ['boar', J.x - 60, J.z - 30],
+  ];
+  const n = 12;
+  for (let i = 0; i < n; i++) {                                    // the outer parts of the land (the sea is in the south, the gate in the east)
+    const a = -Math.PI + 0.35 + (i / (n - 1)) * (Math.PI - 0.7);              // along the north half of the land
+    const r = 250 + (i % 3) * 25;
+    const x = LAND_E_CENTER.x + Math.cos(a) * r, z = LAND_E_CENTER.z + Math.sin(a) * r;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;
+    out.push([(['pirate', 'crab', 'boar', 'wolf', 'pirate'] as EnemyType[])[i % 5], x, z]);
   }
   return out;
 })();

@@ -1,0 +1,326 @@
+[
+ {
+  "id": "elena",
+  "name": "Queen Elena",
+  "role": "ruler",
+  "letter": "E",
+  "x": -4500.0,
+  "z": -56.0,
+  "color": 11545194,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Greetings, young letter! I am Queen Elena, queen of Port Estrella and of the Land of E.",
+     "Big news! My admirals say the world is round. If we sail west, we may find a whole new world! But my sailors have wandered off, pirates lurk in the harbour, and my best navigator is very, very nervous.",
+     "Help me and the letter E will be yours! First, three sailors are lost around the town. Find them and send them to the ships."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three lost sailors, young letter. One is somewhere west of the town, one is near the lighthouse and one is at the edge of the jungle. They get lost very easily. Even on a ship."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The sailors are back, hooray! But pirates are crowding the harbour. Beat five of them and the ships can leave."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The harbour is safe! Esteban the navigator waits on the pier by the Santa Maria. Talk to him, and the great voyage begins!"
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "You found the new world! But Captain Ebon and his pirates followed us and hide in their cove. Beat him, and tell Chief Elan. He is the one who gives out the letter."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of the Land of E! The letter E is yours. Wear it with pride, and please never tell the pirates that the world is round."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eva",
+  "name": "Eva",
+  "role": "shop",
+  "letter": "E",
+  "x": -4528.7,
+  "z": 26.9,
+  "color": 3108784,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Eva's ship supplies! Cutlasses, harpoons, muskets and the shiniest coat in the harbour.",
+     "I also buy pirate coins and crab claws. Do not ask me what I do with them."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "esteban",
+  "name": "Esteban",
+  "role": "sailor",
+  "letter": "E",
+  "x": -4500.0,
+  "z": 226.0,
+  "color": 15245354,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     2
+    ],
+    "lines": [
+     "Ahoy! I am Esteban the navigator. Wake up, little letter! No wait, you are awake. Good.",
+     "Walk with W A S D, hop with Space, and fight with the mouse. Your letter powers sit on the keys 1 to 6.",
+     "Pirates and crabs pinch hard, so use your letter power at the right moment. And buy an explorer coat. Eva sells it. It has a lot of buttons."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The pirates are all over the harbour! Beat five of them and I will gladly sail. Until then I am staying right here, holding this rope very bravely."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "At last! The sailors are on board and the harbour is clear. All aboard the Santa Maria! Hold on to your hat. And your belly. It is a long way to the west."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Land ahoy! I told you the world was round. Well, I hoped. I did not tell anyone I was scared. Now go and meet Chief Elan, he is waving at us."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You did it! The new world is found, and we only got lost twice. That is a record. I made a chart of it. Every island has your name on it."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elan",
+  "name": "Chief Elan",
+  "role": "chief",
+  "letter": "E",
+  "x": -4340.0,
+  "z": -108.0,
+  "color": 3844218,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     4
+    ],
+    "lines": [
+     "Welcome, traveller! I am Chief Elan. Our shore is a quiet place. Come back when your ships arrive.",
+     "The sea is wide and the sky is wider. Sit by our fire when you have time. The fish is excellent."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Welcome to our shore, brave letter! We saw your ships on the sea. We are glad you came as friends.",
+     "But Captain Ebon and his pirates scare our fishermen. Please beat him at the Pirate Cove, east of our shore, and the sea will be calm again."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You beat Captain Ebon! Our fishermen are singing your name. The letter E is yours, brave friend. May the winds always be on your side."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elio",
+  "name": "Elio",
+  "role": "child",
+  "letter": "E",
+  "x": -4493.8,
+  "z": 9.9,
+  "color": 15229594,
+  "scale": 0.75,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I found a seashell. I can hear the sea in it. Or maybe it is just my tummy.",
+     "My parrot can say two words. One of them is Esteban. The other one is cracker.",
+     "When I grow up I will be a captain. Or a seagull. Or a captain seagull."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ezra",
+  "name": "Ezra",
+  "role": "villager",
+  "letter": "E",
+  "x": -4498.6,
+  "z": 14.3,
+  "color": 1731210,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I tried to sell a map to a pirate. He ate the map. Not the pirate's fault, really.",
+     "Some people say the world has an edge. I say that is silly. Where would the edge be? Behind the soup?"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "emilia",
+  "name": "Emilia",
+  "role": "villager",
+  "letter": "E",
+  "x": -4504.8,
+  "z": 12.4,
+  "color": 9058906,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Emilia the baker. I bake bread. Then the bread gets hard. Then it is ship food. It is a very exciting job.",
+     "The sailors say the hard bread lasts a whole voyage. I say that is not a compliment."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "enzo",
+  "name": "Enzo",
+  "role": "villager",
+  "letter": "E",
+  "x": -4506.2,
+  "z": 6.0,
+  "color": 3828282,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I lost my hat. A seagull found it. Now the seagull is a captain. He is very good at it.",
+     "Do not lean over the fountain. It is deep. I know because of my other hat."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ewa",
+  "name": "Ewa",
+  "role": "villager",
+  "letter": "E",
+  "x": -4501.4,
+  "z": 1.6,
+  "color": 8014496,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Ewa. My name starts with E. So does Explorer. I feel a little bit nervous about that.",
+     "Walk fast past the pirate cove. They throw their boots. Bad aim. Still rude."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eduardo",
+  "name": "Eduardo",
+  "role": "villager",
+  "letter": "E",
+  "x": -4495.2,
+  "z": 3.6,
+  "color": 12745258,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Eduardo the map maker. I draw every coast I know. The rest I draw very bravely.",
+     "A map is just a promise that the world is round. Please do not tell the pirates I said that."
+    ]
+   }
+  ]
+ }
+]

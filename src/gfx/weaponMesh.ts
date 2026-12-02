@@ -69,6 +69,24 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     const arc = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 6, 14, Math.PI).rotateZ(-Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x3a3a46 })); arc.position.y = 0.8; g.add(arc);
     const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.2, 4), new THREE.MeshToonMaterial({ color: 0xeeeeee })); str.position.y = 0.8; g.add(str);
     const stock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 0.12), wood()); stock.position.set(0.1, 0.5, 0); g.add(stock);
+  } else if (id === 'cutlass' || id === 'golden_cutlass') {
+    const gd = id === 'golden_cutlass';
+    const steel = new THREE.MeshToonMaterial({ color: gd ? 0xf2c230 : 0xdfe5f0 });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.3, 0.05), steel); blade.position.set(0.04, 1.05, 0); blade.rotation.z = -0.08; g.add(blade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), steel); tip.position.set(0.15, 1.8, 0); tip.rotation.z = -0.35; g.add(tip);
+    const guard = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 6, 14, Math.PI).rotateZ(Math.PI), new THREE.MeshToonMaterial({ color: 0xe2b23a })); guard.position.y = 0.4; g.add(guard);
+    g.add(stick(0.4, 0.06));
+  } else if (id === 'harpoon') {
+    g.add(stick(2.5, 0.05));
+    const iron = new THREE.MeshToonMaterial({ color: 0x8a909c });
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.6, 5), iron); tip.position.y = 2.8; g.add(tip);
+    [-1, 1].forEach((k) => { const b = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.35, 4), iron); b.position.set(k * 0.14, 2.55, 0); b.rotation.z = k * 2.5; g.add(b); });
+    const rope = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 5, 12), new THREE.MeshToonMaterial({ color: 0xc9a46a })); rope.position.y = 1.2; rope.rotation.x = Math.PI / 2; g.add(rope);
+  } else if (id === 'musket') {
+    const metal = new THREE.MeshToonMaterial({ color: 0x3a4250 });
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.7, 8), metal); barrel.position.y = 1.2; g.add(barrel);
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.2), wood()); stock.position.y = 0.35; g.add(stock);
+    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.22), new THREE.MeshToonMaterial({ color: 0xe2b23a })); lock.position.y = 0.75; g.add(lock);
   } else if (id === 'tusk_spear') {
     g.add(stick(2.4, 0.05));
     const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3, 7), new THREE.MeshToonMaterial({ color: 0xfff3d6 })); t.position.y = 3.0; g.add(t);

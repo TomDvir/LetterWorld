@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { PONDS, WATER_Y } from '../world/hamlets';
-import { landAt, LAND_B_CENTER, LAND_C_CENTER, LAND_D_CENTER, LAND_Z_CENTER } from '../world/lands';
+import { landAt, LAND_B_CENTER, LAND_C_CENTER, LAND_D_CENTER, LAND_E_CENTER, LAND_Z_CENTER } from '../world/lands';
 import { heightAt } from '../world/terrain';
 
 const FLAME_COLORS = new Set([0xff8a2e, 0xff7a1f]);
-const CENTER = { A: { x: 0, z: 0 }, B: LAND_B_CENTER, C: LAND_C_CENTER, D: LAND_D_CENTER, Z: LAND_Z_CENTER };
+const CENTER = { A: { x: 0, z: 0 }, B: LAND_B_CENTER, C: LAND_C_CENTER, D: LAND_D_CENTER, E: LAND_E_CENTER, Z: LAND_Z_CENTER };
 
 export interface Life { update: (t: number, hx: number, hz: number) => void; counts: { flames: number; birds: number; ponds: number } }
 

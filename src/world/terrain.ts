@@ -1,5 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
-import { GATE_B_WEST, GATE_D, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -69,6 +69,9 @@ function rollingD(x: number, z: number) {
   return 2.8 * Math.sin(lx * 0.012 + 2.1) * Math.cos(lz * 0.012) + 1.5 * Math.sin(lx * 0.03 + lz * 0.025) + 0.7 * Math.cos(lx * 0.06 - lz * 0.05);
 }
 
+/** The west gate of the Land of D needs flat ground in front of it. */
+function flatGateD(x: number, z: number, h: number): number { return h * smooth(32, 58, dist(x, z, GATE_D_WEST)); }
+
 function heightD(x: number, z: number): number {
   let h = rollingD(x, z);
   h *= smooth(TOWN_D.r + 20, TOWN_D.r + 62, dist(x, z, TOWN_D));
@@ -83,6 +86,51 @@ function heightD(x: number, z: number): number {
   const e = Math.hypot(x - DC.x, z - DC.z);
   if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);
   return h;
+}
+
+// ----- Land of E (the age of the great sea voyages: a harbour town, ships, a jungle, a pirate cove, the sea in the south) -----
+const EC = LAND_E_CENTER;
+export const TOWN_E = { x: EC.x, z: EC.z, r: 60 };                                   // Port Estrella: the market square
+export const PALACE = { x: EC.x, z: EC.z - 70, r: 30 };                             // Queen Elena's palace
+export const JUNGLE = { x: EC.x - 170, z: EC.z - 70, r: 105 };                      // palm jungle
+export const NEW_SHORE = { x: EC.x + 160, z: EC.z - 120, r: 45 };                   // the "new world" shore with the island village
+export const COVE = { x: EC.x + 150, z: EC.z + 125, r: 40 };                        // the pirates' cove (on the beach)
+export const LIGHTHOUSE = { x: EC.x - 130, z: EC.z + 165, r: 14 };
+export const HARBOUR = { x: EC.x, z: EC.z + 165, r: 38 };                           // the quay, where the pier starts
+export const PIER = { x: EC.x, z: EC.z + 214, w: 9, len: 78 };                      // a wooden pier (centre z, from the quay z+175 to z+253) into the sea; ships lie next to it
+export const PIER_DECK = 0.55;
+export const HILL_E = { x: EC.x + 20, z: EC.z - 255, r: 120, h: 40 };               // the green hills in the north
+/** The shore: the sea begins south of this line (z grows to the south). */
+export const coastE = (x: number) => EC.z + 215 + 14 * Math.sin((x - EC.x) * 0.014 + 1);
+export const SEA_LEVEL_E = -0.45;
+
+function rollingE(x: number, z: number) {
+  const lx = x - EC.x, lz = z - EC.z;
+  return 2.2 * Math.sin(lx * 0.012 + 0.4) * Math.cos(lz * 0.012) + 1.2 * Math.sin(lx * 0.03 + lz * 0.025) + 0.6 * Math.cos(lx * 0.06 - lz * 0.05);
+}
+
+export function heightEGround(x: number, z: number): number {
+  let h = rollingE(x, z);
+  h *= smooth(TOWN_E.r + 20, TOWN_E.r + 62, dist(x, z, TOWN_E));
+  h *= smooth(PALACE.r, PALACE.r + 26, dist(x, z, PALACE));
+  h *= smooth(NEW_SHORE.r - 10, NEW_SHORE.r + 14, dist(x, z, NEW_SHORE));
+  h *= smooth(COVE.r - 10, COVE.r + 14, dist(x, z, COVE));
+  h *= smooth(HARBOUR.r - 6, HARBOUR.r + 30, dist(x, z, HARBOUR));
+  h *= smooth(32, 58, dist(x, z, GATE_E));
+  h *= smooth(32, 58, dist(x, z, GATE_D_WEST));
+  h += HILL_E.h * (1 - smooth(10, HILL_E.r, dist(x, z, HILL_E)));
+  const c = coastE(x);
+  if (z > c - 22) h = h * (1 - smooth(c - 22, c, z)) + (-3.2) * smooth(c - 22, c + 14, z);        // the beach slopes down into the sea
+  const e = Math.hypot(x - EC.x, z - EC.z);
+  if (e > 364 && z < c) h += 30 * Math.pow((e - 364) / 30, 2);
+  return h;
+}
+
+/** The ground of the Land of E for the hero: the same, but the pier is a walkable deck over the water. */
+function heightE(x: number, z: number): number {
+  const h = heightEGround(x, z);
+  const onPier = Math.abs(x - PIER.x) < PIER.w / 2 + 0.5 && z > PIER.z - PIER.len / 2 && z < PIER.z + PIER.len / 2;
+  return onPier ? Math.max(h, PIER_DECK) : h;
 }
 
 // ----- Land of B (Bronze Age farmland) -----
@@ -153,7 +201,8 @@ function flatHamlets(land: 'A' | 'B' | 'C', x: number, z: number, h: number): nu
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'Z') return heightZ(x, z);
-  if (land === 'D') return heightD(x, z);
+  if (land === 'D') return flatGateD(x, z, heightD(x, z));
+  if (land === 'E') return heightE(x, z);
   if (land === 'B') return flatHamlets('B', x, z, heightB(x, z));
   if (land === 'C') return flatHamlets('C', x, z, heightC(x, z));
   let h = rolling(x, z);
@@ -173,6 +222,14 @@ export function heightAt(x: number, z: number): number {
 /** Keep a point inside the valley. */
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
+  if (land === 'E') {
+    const dx = x - LAND_E_CENTER.x, dz = z - LAND_E_CENTER.z;
+    const d = Math.hypot(dx, dz);
+    if (d > LAND_E_RADIUS) { const k = LAND_E_RADIUS / d; x = LAND_E_CENTER.x + dx * k; z = LAND_E_CENTER.z + dz * k; }
+    const onPier = Math.abs(x - PIER.x) < PIER.w / 2 - 0.6 && z < PIER.z + PIER.len / 2 && z > PIER.z - PIER.len / 2 - 10;
+    const limit = onPier ? PIER.z + PIER.len / 2 - 1 : coastE(x) - 3;            // the sea is for ships: walk on the pier, not into the water
+    return [x, Math.min(z, limit)];
+  }
   const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };
   const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : land === 'D' ? LAND_D_RADIUS : WORLD_RADIUS;
   const dx = x - c.x, dz = z - c.z;

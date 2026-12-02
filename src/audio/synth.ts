@@ -127,7 +127,7 @@ export class Synth {
     const L = LAND_MUSIC[this.land], sec = stepSecondsOf(this.land);
     if (e.tom) this.tone(e.tom === 'low' ? 130 : 190, 0.22, 'sine', e.tom === 'low' ? (L.drums === 'war' ? 0.42 : 0.3) : 0.2, { slideTo: e.tom === 'low' ? 60 : 90, delay });
     if (e.kick) this.tone(L.drums === 'techno' ? 150 : 110, L.drums === 'techno' ? 0.16 : 0.2, 'sine', L.drums === 'techno' ? 0.4 : 0.3, { slideTo: 42, delay });
-    if (e.snare) this.noise(L.drums === 'techno' ? 0.09 : 0.07, L.drums === 'techno' ? 0.1 : 0.12, 'bandpass', L.drums === 'techno' ? 2500 : 1800, undefined, delay);
+    if (e.snare) this.noise(L.drums === 'techno' ? 0.09 : 0.07, L.drums === 'techno' ? 0.1 : L.drums === 'flamenco' ? 0.16 : 0.12, 'bandpass', L.drums === 'techno' ? 2500 : 1800, undefined, delay);
     if (e.hat) this.noise(0.03, 0.05, 'highpass', 8000, undefined, delay);
     if (e.shaker) this.noise(0.05, 0.05, 'highpass', 6000, undefined, delay);
     if (e.bass) this.bassNote(e.bass, sec * (L.drums === 'war' ? 7 : L.drums === 'techno' ? 0.9 : L.drums === 'march' ? 3.2 : 3.8), delay);

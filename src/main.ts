@@ -5,7 +5,7 @@ import { LETTERS, buildLetter, parseFont } from './gfx/letterMesh';
 import { Game } from './game';
 import { installTestApi } from './debug/testApi';
 import { Menus } from './ui/menus';
-import { LAND_B_LIVE, LAND_C_LIVE, LAND_D_LIVE, LAND_Z_LIVE } from './world/lands';
+import { LAND_B_LIVE, LAND_C_LIVE, LAND_D_LIVE, LAND_E_LIVE, LAND_Z_LIVE } from './world/lands';
 import { clearSave, readSave, type SaveData } from './core/save';
 
 const PALETTE = [0xe8452c, 0x2f6fed, 0x18a374, 0x8a4fe0, 0xf5b81b, 0xe86fa6, 0x4aa8ff, 0xc9583a];
@@ -45,13 +45,14 @@ async function start() {
 
     const landC = params.get('lands') === '0' ? false : params.get('lands') === '1' || LAND_C_LIVE;
     const landD = params.get('lands') === '0' ? false : params.get('d') === '1' || LAND_D_LIVE;
+    const landE = params.get('lands') === '0' ? false : params.get('e') === '1' || LAND_E_LIVE;
     const landB = params.get('lands') === '0' ? false : params.get('b') === '1' || LAND_B_LIVE;
     const landZ = params.get('lands') === '0' ? false : params.get('z') === '1' || LAND_Z_LIVE;
-    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'Z' = 'A') => {
-      const names: Record<string, string> = { A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z' };
+    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'E' | 'Z' = 'A') => {
+      const names: Record<string, string> = { E: 'the Land of E', A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z' };
       menus.showLoading(`Loading ${names[save ? save.land : startLand] ?? 'the world'}…`);
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
-      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD });
+      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD, landE });
       menus.hideTitle();
       installTestApi(game);
       renderer.setAnimationLoop(() => game.frame());
@@ -67,14 +68,14 @@ async function start() {
     // Test and debug links (?start=A, ?empty=1) go straight into the game. Everyone else sees the title screen.
     if (params.has('start') || params.has('empty')) {
       const start = (params.get('start') ?? 'A').toUpperCase();
-      await begin(['A', 'B', 'C', 'D', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1', params.get('land') === 'c' ? 'C' : params.get('land') === 'z' ? 'Z' : params.get('land') === 'b' ? 'B' : params.get('land') === 'd' ? 'D' : 'A');
+      await begin(['A', 'B', 'C', 'D', 'E', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1', params.get('land') === 'c' ? 'C' : params.get('land') === 'z' ? 'Z' : params.get('land') === 'b' ? 'B' : params.get('land') === 'd' ? 'D' : params.get('land') === 'e' ? 'E' : 'A');
       return;
     }
     const showTitle = () => {
       const saved = readSave();
       menus.hidePick();
       menus.showTitle(saved !== null, {
-        onNew: () => menus.showLetterPick(landZ, (letter) => { clearSave(); void begin(letter, true, null, true, letter === 'Z' && landZ ? 'Z' : letter === 'C' && landC ? 'C' : letter === 'B' && landB ? 'B' : letter === 'D' && landD ? 'D' : 'A'); }, () => { menus.hidePick(); showTitle(); }, landB, landD),
+        onNew: () => menus.showLetterPick(landZ, (letter) => { clearSave(); void begin(letter, true, null, true, letter === 'Z' && landZ ? 'Z' : letter === 'C' && landC ? 'C' : letter === 'B' && landB ? 'B' : letter === 'D' && landD ? 'D' : letter === 'E' && landE ? 'E' : 'A'); }, () => { menus.hidePick(); showTitle(); }, landB, landD, landE),
         onContinue: () => { const s = readSave(); if (s) void begin(s.startLetter, false, s, true); },
       });
     };

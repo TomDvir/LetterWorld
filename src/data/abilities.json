@@ -29,5 +29,11 @@
   "halfAngle": 0.7,
   "damage": 18,
   "stun": 0.9
+ },
+ "echo_wave": {
+  "radius": 9,
+  "damage": 12,
+  "stun": 1.5,
+  "push": 12
  }
 }

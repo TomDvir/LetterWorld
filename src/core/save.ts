@@ -1,6 +1,7 @@
 import type { RobotState } from '../quests/robotQuest';
 import type { BronzeState } from '../quests/bronzeQuest';
 import type { DragonState } from '../quests/dragonQuest';
+import type { VoyageState } from '../quests/voyageQuest';
 import { freshSide, type SideState } from '../quests/sideQuest';
 import type { QuestState } from '../quests/questEngine';
 import type { GladiatorState } from '../quests/gladiatorQuest';
@@ -14,7 +15,7 @@ export interface SaveData {
   savedAt: number;
   startLetter: string;
   /** Which land the hero is in. Old saves have none: that means the Land of A. */
-  land: 'A' | 'B' | 'C' | 'D' | 'Z';
+  land: 'A' | 'B' | 'C' | 'D' | 'E' | 'Z';
   /** Armour worn all the time (the big Roman shield). Old saves have none. */
   gear: string[];
   owned: string[];
@@ -36,6 +37,9 @@ export interface SaveData {
   /** The quest of the Land of D. Old saves have none: not started. */
   questD?: DragonState;
   questDCompleted?: boolean;
+  /** The quest of the Land of E. Old saves have none: not started. */
+  questE?: VoyageState;
+  questECompleted?: boolean;
   /** The extra storylines, by id (`mammoth`, `bull`, `race`, `train`). Old saves have none: not started. */
   sideQuests?: Record<string, SideState>;
   hero: { x: number; z: number; hp: number };
@@ -78,6 +82,12 @@ function parseQuestD(q: any): DragonState {
   return { step: q.step, goblins: Math.min(3, Math.max(0, Math.floor(q.goblins))), knights: Math.min(3, Math.max(0, Math.floor(q.knights))), hasCrown: q.hasCrown === true, runes: [0, 1, 2].map((i) => Array.isArray(q.runes) && q.runes[i] === true), dragonDead: q.dragonDead === true };
 }
 
+function parseQuestE(q: any): VoyageState {
+  const none: VoyageState = { step: 0, sailors: [false, false, false], pirates: 0, captainDead: false };
+  if (!q || typeof q !== 'object' || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.pirates)) return none;
+  return { step: q.step, sailors: [0, 1, 2].map((i) => Array.isArray(q.sailors) && q.sailors[i] === true), pirates: Math.min(5, Math.max(0, Math.floor(q.pirates))), captainDead: q.captainDead === true };
+}
+
 function parseSide(q: any): Record<string, SideState> {
   const out: Record<string, SideState> = {};
   if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'sword', 'race', 'train']) {
@@ -111,11 +121,11 @@ export function parseSave(text: string | null): SaveData | null {
   if (d.parts && typeof d.parts === 'object') for (const [k, v] of Object.entries(d.parts)) if (isNum(v) && v > 0) parts[k] = Math.floor(v as number);
   const defeated = Array.isArray(d.defeated) ? d.defeated.filter((e: any) => Number.isInteger(e?.i) && isNum(e?.respawnIn)) : [];
   return {
-    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
+    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,
-    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, sideQuests: parseSide(d.sideQuests),
+    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, questE: parseQuestE(d.questE), questECompleted: !!d.questECompleted, sideQuests: parseSide(d.sideQuests),
     hero: { x: d.hero.x, z: d.hero.z, hp: d.hero.hp },
     aba: isNum(d.aba?.x) && isNum(d.aba?.z) ? { x: d.aba.x, z: d.aba.z } : { x: -45, z: 146 },
     defeated, tutorialDone: !!d.tutorialDone, muted: !!d.muted, playTime: isNum(d.playTime) ? d.playTime : 0, defeats: isNum(d.defeats) ? d.defeats : 0,

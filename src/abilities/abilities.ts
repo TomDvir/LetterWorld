@@ -11,6 +11,7 @@ export type FxEvent =
   | { type: 'horn' }
   | { type: 'shield_start'; duration: number }
   | { type: 'drone_start'; duration: number }
+  | { type: 'echo'; x: number; z: number; radius: number }
   | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
   | { type: 'zap'; fromX: number; fromZ: number; toX: number; toZ: number };
@@ -79,6 +80,16 @@ export class AbilityManager {
       const p = params.zap_drone;
       this.drone = { left: p.duration, zapIn: 0 }; // first zap right away
       this.ctx.fx({ type: 'drone_start', duration: p.duration });
+      return true;
+    }
+    if (id === 'echo_wave') {
+      // a ring of sound rolls out from the hero: hurts, stuns and pushes away everything within the radius
+      const p = params.echo_wave;
+      this.ctx.fx({ type: 'echo', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead || t.distanceTo(hero.x, hero.z) > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
       return true;
     }
     if (id === 'dragon_breath') {

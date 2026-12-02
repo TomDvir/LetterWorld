@@ -36,7 +36,7 @@ export class NpcView {
     const letter = buildLetter(font, npc.letter, { color: npc.color, size: 1.7 });
     letter.position.y = 1.15;
     const fur = mat(0x8a5a3b), furDark = mat(0x5e3b25), bone = mat(0xfff3d6);
-    const roman = npc.land === 'C', modern = npc.land === 'Z', bronzeAge = npc.land === 'B' || npc.land === 'D', medieval = npc.land === 'D';
+    const roman = npc.land === 'C', modern = npc.land === 'Z', bronzeAge = npc.land === 'B' || npc.land === 'D' || npc.land === 'E', medieval = npc.land === 'D' || npc.land === 'E';
     if (modern) {
       // modern clothes: a hoodie in the person's colour, light trousers and white sneakers
       const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.8, 12), mat(npc.role === 'ruler' ? 0x2b2f4a : npc.color));
@@ -113,6 +113,12 @@ export class NpcView {
         const apron = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.06), mat(0xf4ead0)); apron.position.set(0, 1.0, 0.56);
         const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), leather); pouch.position.set(0.55, 0.85, 0.35);
         this.body.add(hat, brim, apron, pouch);
+      } else if (npc.role === 'sailor') {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.3, 12), mat(0xf4ead0)); cap.position.set(-0.05, top - 0.02, 0);          // a sailor's cap, a striped shirt and a coil of rope
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.08, 12), mat(0x2f4fb0)); band.position.set(-0.05, top - 0.12, 0);
+        for (let k = 0; k < 3; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.06), mat(0x2f4fb0)); s.position.set(0, 0.85 + k * 0.2, 0.58); this.body.add(s); }
+        const rope = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 6, 12), mat(0xc9a46a)); rope.position.set(0.7, 0.9, 0.35);
+        this.body.add(cap, band, rope);
       } else if (npc.role === 'smith') {
         const band = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 12), mat(0x3a2a1c)); band.position.set(-0.05, top - 0.12, 0);   // a sooty headband
         const apron = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.06), mat(0x4a3322)); apron.position.set(0, 1.0, 0.58);
