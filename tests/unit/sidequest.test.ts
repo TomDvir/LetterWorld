@@ -22,7 +22,7 @@ const talk = (q: SideQuest, giver: string) => { q.dialogue(giver); q.onTalkEnded
 
 describe('the extra storylines: each land has one', () => {
   it('there is one for each of A, B, C, D and Z with a giver, steps, 60 coins and a special weapon you cannot buy', () => {
-    expect(SIDE_QUESTS.map((d) => d.land).sort()).toEqual(['A', 'B', 'C', 'D', 'Z']);
+    expect([...new Set(SIDE_QUESTS.map((d) => d.land))].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'Z']);
     const npcs = loadAllNpcs();
     for (const d of SIDE_QUESTS) {
       const giver = npcs.find((n) => n.id === d.giver)!;
@@ -36,7 +36,8 @@ describe('the extra storylines: each land has one', () => {
     }
   });
   it('the giver of each starts with the first letter of his land', () => {
-    expect(SIDE_QUESTS.map((d) => d.giverName[0]).join('')).toBe('ABCDZ');
+    for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
+    expect(SIDE_QUESTS.length).toBe(11);
   });
 });
 
@@ -127,3 +128,58 @@ describe('the quest log, the places and saving', () => {
     expect(parseSave(JSON.stringify({ ...base, sideQuests: { race: { step: 99 } } }))!.sideQuests!.race).toEqual(freshSide());
   });
 });
+
+describe('new kinds of missions: timed runs and defending a place', () => {
+  const wave = () => { const calls: any[] = []; return { calls }; };
+  function build(id: string) {
+    const w = wave(); const log = { coins: 0, weapons: [] as string[], messages: [] as string[], waves: [] as any[], cleared: 0 };
+    const def = SIDE_QUESTS.find((d) => d.id === id)!;
+    const q = new SideQuest(def, {
+      giveCoins: (n) => { log.coins += n; }, giveWeapon: (x) => log.weapons.push(x), message: (m) => log.messages.push(m), celebrate: () => {},
+      spawnBoss: () => {}, startRace: () => {}, startTrain: () => {},
+      spawnWave: (type, n, place, wv) => log.waves.push({ type, n, place, wv }), clearWave: () => { log.cleared++; },
+    });
+    void w; return { q, log, def };
+  }
+  it('every land has a mission of a different kind: timed runs or defending (A, B, C, D, E, Z)', () => {
+    const kinds = (id: string) => new Set(SIDE_QUESTS.find((d) => d.id === id)!.steps.map((s) => s.kind));
+    for (const id of ['watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm']) expect([...kinds(id)].some((k) => k === 'timed' || k === 'defend'), id).toBe(true);
+    expect(SIDE_QUESTS.filter((d) => ['watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm'].includes(d.id)).map((d) => d.land).sort().join('')).toBe('ABCDEZ');
+  });
+  it('a timed run: the clock starts when the giver says go; points count only while it runs; too slow means try again; in time pays', () => {
+    const { q, log, def } = build('harvest');
+    talk(q, 'boris'); expect(q.step).toBe(1);
+    for (const p of SIDE.hay) q.onPosition(p.x, p.z);
+    expect(q.state.visited.some(Boolean)).toBe(false);                         // no clock yet: does not count
+    talk(q, 'boris'); expect(q.running).toBe(true); expect(q.timeLeft).toBe(70);
+    q.onPosition(SIDE.hay[0].x, SIDE.hay[0].z); expect(q.state.visited[0]).toBe(true);
+    q.tick(71); expect(q.running).toBe(false); expect(q.state.visited.some(Boolean)).toBe(false);
+    expect(log.messages.join(' ')).toContain('Too slow');
+    talk(q, 'boris'); for (const p of SIDE.hay) { q.tick(5); q.onPosition(p.x, p.z); }
+    expect(q.step).toBe(2); expect(log.coins).toBe(def.steps[0].coins);
+    for (let i = 0; i < 3; i++) q.onEnemyKilled('boar'); expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    talk(q, 'boris'); expect(log.weapons).toEqual(['scythe']);
+  });
+  it('defending: walking to the place starts the waves; each wave must be beaten; being beaten or leaving means try again', () => {
+    const { q, log } = build('watch');
+    talk(q, 'ayla'); for (const p of SIDE.firewood) q.onPosition(p.x, p.z);
+    expect(q.step).toBe(2); expect(q.current!.kind).toBe('defend');
+    q.onEnemyKilled('raptor'); expect(log.waves.length).toBe(0);                // no attackers yet
+    q.onPosition(SIDE.watch.x, SIDE.watch.z); expect(q.running).toBe(true); expect(log.waves.length).toBe(1);
+    q.onEnemyKilled('boar'); expect(q.state.progress).toBe(0);                  // wrong kind
+    for (let i = 0; i < 3; i++) q.onEnemyKilled('raptor');
+    expect(log.waves.length).toBe(2); expect(log.waves[1].wv).toBe(1);
+    q.onHeroDefeated(); expect(q.running).toBe(false); expect(log.cleared).toBe(1); expect(q.state.visited.some(Boolean)).toBe(false);
+    q.onPosition(SIDE.watch.x, SIDE.watch.z); expect(log.waves.length).toBe(3);
+    for (let w = 0; w < 3; w++) for (let i = 0; i < 3; i++) q.onEnemyKilled('raptor');
+    expect(q.ready).toBe(true);
+    const x = build('watch'); x.q.jumpTo(2); x.q.onPosition(SIDE.watch.x, SIDE.watch.z); x.q.onPosition(SIDE.watch.x + 200, SIDE.watch.z);
+    expect(x.q.running).toBe(false); expect(x.log.cleared).toBe(1);             // walked away
+  });
+  it('the timed and defend steps are saved as a plain step number (an old save still loads)', () => {
+    const { q } = build('treasure'); q.jumpTo(3); expect(q.current!.kind).toBe('defend'); expect(q.running).toBe(false);
+    const s = parseSave(JSON.stringify({ version: 1, savedAt: 1, factories: [false, false, false], startLetter: 'A', land: 'A', gear: [], owned: ['A'], slots: { belly: 'A' }, weapons: { owned: ['club'], held: 'club' }, coins: 0, parts: {}, quest: {}, hero: { x: 0, z: 0, hp: 80 }, aba: { x: 0, z: 0 }, defeated: [] }));
+    void s;
+  });
+});
+

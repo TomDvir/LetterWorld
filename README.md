@@ -7,6 +7,7 @@ A 3D open-world adventure for ages 9+, where everyone is a letter. Each land bel
 - **Extra stories:** every land has a second storyline you can start right away: the great mammoth hunt (A, Atlas), the runaway golden bull (B, Bertha), the great chariot race (C, Cassian) and the train station rescue (Z, Zelda). Each pays coins and a special weapon you cannot buy.
 - **The Land of B**: a Bronze Age farmland between the cavemen and the Romans: a stone circle, round huts, a smoking forge, wheat fields, a wooden hillfort and a dark bear woods. Thieves stole the village's bronze: the quest is "The stolen bronze". Weapons: bronze sword, bronze spear, hunting bow and a bronze shield from Brea's market.
 - **The Land of D**: a medieval dragon kingdom: a stone castle with four towers, timber houses, a market, a smithy, windmills, a dark pine forest and Dragon's Peak. The quest is "Dragon trouble". Weapons: longsword, mace, crossbow and knight armour from Dara's market. Power: Dragon Breath.
+- **The Land of E**: the age of the sailing ships (around 1492): a harbour town with a palace, a pier, three caravels, a lighthouse, the sea, a palm jungle, an island village and a pirate cove. The quest is "The new world". Weapons: cutlass, harpoon, musket and an explorer coat from Eva's ship supplies. Power: Echo Wave.
 - **The Land of Z**: a bright modern city with skyscrapers, streets and cars, City Hall, a park, a train station, three robot factories and a giant Central Tower. The robots have gone wild: the quest is "Robot rebellion". Weapons: pistol, taser, minigun and a vest from Zara's Z-Mart.
 - **The Land of C**: a sunny Roman town with a forum, a Colosseum, an aqueduct, a bandit camp and wolf hills. The time moves on from land to land: A is the oldest, Z is the newest.
 
@@ -74,7 +75,10 @@ npm run e2e       # browser tests (build first; uses Chromium)
 
 9. **The west gate of the Land of B and the Land of D, "Dragon trouble":** the west gate of the Land of B opens when you have won the letter B. Talk to King Dorian, beat 3 goblins, beat the dark knights and bring the Royal Crown to Dunstan, collect three rune stones, beat the Dragon, and win the letter **D** (power: Dragon Breath).
 
-Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the Land of C), `/?empty=1` (no animals), `/?lands=0` (switch the Land of C and the Land of Z off), `/?start=A&land=z` (start in the Land of Z), `/?start=A&land=b` (start in the Land of B), `/?start=A&land=d` (start in the Land of D), `/?debug=letters` (the letter sheet).
+10. **The west gate of the Land of D and the Land of E, "The new world":** the west gate of the Land of D opens when you have won the letter D. Talk to Queen Elena, find three lost sailors, beat 5 pirates at the harbour, talk to Esteban on the pier (the voyage!), beat Captain Ebon at the Pirate Cove, and win the letter **E** from Chief Elan (power: Echo Wave).
+11. **Extra missions:** every land has two extra storylines. The newer ones are timed runs (talk to the giver to start the clock) and defending a place (walk to the marked place and beat the waves).
+
+Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the Land of C), `/?empty=1` (no animals), `/?lands=0` (switch the Land of C and the Land of Z off), `/?start=A&land=z` (start in the Land of Z), `/?start=A&land=b` (start in the Land of B), `/?start=A&land=d` (start in the Land of D), `/?start=A&land=e` (start in the Land of E), `/?debug=letters` (the letter sheet).
 
 ## Where things are
 
@@ -83,6 +87,7 @@ Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the
 | `BUILD_SPEC.md` | The plan every agent follows: rules, numbers, tasks |
 | `LAND_C_SPEC.md` | The build plan of the Land of C (stages C1 to C6, all done) |
 | `LAND_Z_SPEC.md` | The build plan of the Land of Z (stages Z1 to Z6, all done) |
+| `LAND_E_SPEC.md` | The build plan of the Land of E (all done) |
 | `LAND_D_SPEC.md` | The build plan of the Land of D (stages D1 to D6, all done) |
 | `LAND_B_SPEC.md` | The build plan of the Land of B (stages B1 to B6, all done) |
 | `LAND_MORE_SPEC.md` | The plan for more things and the extra storylines (stages M1 to M6, all done) |

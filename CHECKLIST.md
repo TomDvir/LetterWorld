@@ -129,3 +129,17 @@ Still needs a human: play the four extra stories. Are they clear and fun? Is the
 | D6 | Dragon Breath cone attack; the extra story "The knight's lost sword" with the Dragon-slayer Blade | `lands-d.spec.ts`, `lands-d-quest.spec.ts` |
 
 Still needs a human: play the Land of D. Is the Dragon fight fair? Are the funny lines funny? How does it run on the Mac?
+
+
+# Land of E and new missions checklist
+
+| # | Item | Proved by |
+|---|---|---|
+| E1 | The Land of E: harbour, pier, three ships, sea you cannot walk into, lighthouse, jungle, island village, pirate cove; under 300 draw calls | `lands-e.spec.ts`, `land-e.test.ts` |
+| E2 | The west gate of D opens after letter D; the gate in E leads back | `lands-e.spec.ts` |
+| E3 | "The new world" from the queen to the letter E, with the voyage fade; saved at every step | `land-e.test.ts`, `lands-e-quest.spec.ts` |
+| E4 | Echo Wave ring; Eva's shop; pirates, crabs and Captain Ebon | `land-e.test.ts`, `lands-e-quest.spec.ts` |
+| M1 | Timed runs and defending a place work, fail and can be tried again; one new mission in every land | `sidequest.test.ts`, `missions.spec.ts` |
+| M2 | Arrows stop at walls; blows cannot go through walls; closed roofs; box colliders for houses; tough red-glow enemies | `round8.test.ts` |
+
+Still needs a human: play the Land of E and the new missions on the Mac.

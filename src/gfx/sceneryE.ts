@@ -213,7 +213,7 @@ export function buildSceneryE(group: THREE.Group, fixed: THREE.Group): SceneryE 
     if (dist(x, z, PALACE) < PALACE.r + 24 || dist(x, z, HARBOUR) < 62 + margin || dist(x, z, LIGHTHOUSE) < 20) return false;
     if (dist(x, z, NEW_SHORE) < 52 + margin || dist(x, z, COVE) < 50 + margin) return false;
     if (dist(x, z, GATE_E) < 34 || dist(x, z, GATE_D_WEST) < 34 || roadDistanceE(x, z) < 7 + margin) return false;
-    if (Math.hypot(x - EC.x, z - EC.z) > 357 || z > coastE(x) - 6) return false;
+    if (Math.hypot(x - EC.x, z - EC.z) > 357 || z > coastE(x) - 20) return false;
     return heightAt(x, z) < 18;
   };
   let guard = 0;
@@ -224,7 +224,7 @@ export function buildSceneryE(group: THREE.Group, fixed: THREE.Group): SceneryE 
   guard = 0; const target = spots.length + 480;
   while (spots.length < target && guard++ < 60000) { const x = EC.x + rng.range(-355, 355), z = EC.z + rng.range(-355, 215); if (free(x, z)) spots.push({ x, z, s: rng.range(0.7, 1.3) }); }
   guard = 0;
-  while (rocks.length < 160 && guard++ < 40000) { const x = EC.x + rng.range(-355, 355), z = EC.z + rng.range(-355, 215); if (free(x, z, -2) && (dist(x, z, HILL_E) < 140 || z > coastE(x) - 40 || rng.next() < 0.25)) rocks.push({ x, z, s: rng.range(0.7, 2.4) }); }
+  while (rocks.length < 160 && guard++ < 40000) { const x = EC.x + rng.range(-355, 355), z = EC.z + rng.range(-355, 215); if (free(x, z, -2) && (dist(x, z, HILL_E) < 140 || z > coastE(x) - 40 || rng.next() < 0.25) && z < coastE(x) - 18) rocks.push({ x, z, s: rng.range(0.7, 2.4) }); }
   const trunks = new THREE.InstancedMesh(trunkG, matE(0x8a6a44), spots.length);
   const leaves = new THREE.InstancedMesh(leavesG, matE(0x3f9a4a), spots.length);
   const tmp = new THREE.Object3D();

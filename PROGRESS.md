@@ -368,3 +368,10 @@ None yet.
 - Roofs: loose tilted slabs (gaps at the ridge, see-through gable ends) are replaced by one closed gable prism (`src/gfx/roofs.ts`) on the Land D houses and smithy, the Land B hall and the Land Z suburb. Houses in D and Z get box-shaped colliders (`addRectCollider`) instead of one big circle.
 - Sometimes hard: about 1 in 7 far-away animals is a "tough one" (red glow, a bit bigger, 2.2x health, 1.5x damage, 3x coins). Not near the villages.
 - Tests: `round8.test.ts`.
+
+## Round 8b: the Land of E (Columbus time) and very different missions (owner request)
+- Land of E built in one go (world, scenery, people, shop, enemies, boss, quest, music, ability): decisions 80 to 85. Live: `LAND_E_LIVE = true`; the west gate of the Land of D opens after the letter D.
+- New mission kinds (decision 86): timed runs and defending a place, one new extra mission per land. All land `SideStep`s now: visit, kill, boss, race, buttons, timed, defend.
+- The quest log box now shows the quest you are on (a started one first) when a land has two extra missions.
+- New tests: `land-e.test.ts`, `sidequest.test.ts` (new kinds), `lands-e.spec.ts`, `lands-e-quest.spec.ts`, `missions.spec.ts`.
+- Questions for the owner: none. Please play the Land of E (the voyage, the pier, the pirates) and the new missions. Are the timed runs fair? Is the defence clear?

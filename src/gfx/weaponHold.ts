@@ -13,7 +13,7 @@ import type { WeaponId } from '../combat/weapons';
  */
 export type HoldStyle = 'swing' | 'thrust' | 'bow' | 'throw' | 'sling' | 'gun' | 'whip';
 export const HOLD_STYLE: Record<WeaponId, HoldStyle> = {
-  club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing', longsword: 'swing', mace: 'swing', dragon_blade: 'swing', cutlass: 'swing', golden_cutlass: 'swing', harpoon: 'thrust', musket: 'gun',
+  club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing', longsword: 'swing', mace: 'swing', dragon_blade: 'swing', cutlass: 'swing', golden_cutlass: 'swing', harpoon: 'thrust', musket: 'gun', fire_club: 'swing', scythe: 'swing', halberd: 'swing', laser_sword: 'swing', trident: 'thrust',
   spear: 'thrust', bronze_spear: 'thrust', tusk_spear: 'thrust', taser: 'thrust', stun_baton: 'thrust',
   bow: 'bow', hunting_bow: 'bow', crossbow: 'bow', pilum: 'throw', sling: 'sling', pistol: 'gun', minigun: 'gun', whip: 'whip',
 };

@@ -1,6 +1,7 @@
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
 import { TELEPORTS } from '../world/zones';
+import { SIDE as SIDE_PLACES } from '../world/sidePlaces';
 import { inCrown, overlaps } from '../world/colliders';
 import { heightAt as groundAt } from '../world/terrain';
 import { HILLFORT_GAP, hutSites } from '../world/placesB';
@@ -43,6 +44,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },
     setQuestStepD: (n: number) => { game.questStepD = n; },
+    sidePlaces: () => SIDE_PLACES,
+    waveAlive: () => game.waveCount(),
+    killWaveEnemy: () => game.killWaveEnemy(),
     setQuestStepE: (n: number) => { game.questStepE = n; },
     hurtCaptain: (n: number) => { game.captain?.takeDamage(n); },
     hurtDragon: (n: number) => { game.dragon?.takeDamage(n); },

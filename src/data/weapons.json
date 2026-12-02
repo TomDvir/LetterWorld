@@ -218,5 +218,45 @@
   "reach": 2.8,
   "swing": 0.45,
   "kind": "melee"
+ },
+ "fire_club": {
+  "name": "Flame Club",
+  "price": 999,
+  "damage": 22,
+  "reach": 2.1,
+  "swing": 0.5,
+  "kind": "melee"
+ },
+ "scythe": {
+  "name": "Harvest Scythe",
+  "price": 999,
+  "damage": 24,
+  "reach": 3.2,
+  "swing": 0.6,
+  "kind": "melee"
+ },
+ "trident": {
+  "name": "Centurion's Trident",
+  "price": 999,
+  "damage": 26,
+  "reach": 4.0,
+  "swing": 0.6,
+  "kind": "melee"
+ },
+ "halberd": {
+  "name": "Champion Halberd",
+  "price": 999,
+  "damage": 30,
+  "reach": 3.6,
+  "swing": 0.7,
+  "kind": "melee"
+ },
+ "laser_sword": {
+  "name": "Laser Sword",
+  "price": 999,
+  "damage": 30,
+  "reach": 2.8,
+  "swing": 0.4,
+  "kind": "melee"
  }
 }

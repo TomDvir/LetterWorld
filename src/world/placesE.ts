@@ -42,7 +42,7 @@ export function roadDistanceE(x: number, z: number): number {
 /** The whitewashed Spanish houses with orange tile roofs round the square: three rings, none on a road. Always the same. */
 export function houseSitesE(): { x: number; z: number; yaw: number; w: number; d: number }[] {
   const out: { x: number; z: number; yaw: number; w: number; d: number }[] = [];
-  for (const [radius, n, phase] of [[46, 8, 0.2], [68, 10, 0.5], [90, 13, 0.1]] as const) {
+  for (const [radius, n, phase] of [[46, 8, 0.2], [68, 10, 0.5], [90, 13, 0.1], [112, 16, 0.35]] as const) {
     for (let i = 0; i < n; i++) {
       const a = phase + (i / n) * Math.PI * 2;
       const x = TOWN_E.x + Math.cos(a) * radius, z = TOWN_E.z + Math.sin(a) * radius;

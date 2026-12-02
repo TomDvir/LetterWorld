@@ -111,7 +111,7 @@ function rollingE(x: number, z: number) {
 
 export function heightEGround(x: number, z: number): number {
   let h = rollingE(x, z);
-  h *= smooth(TOWN_E.r + 20, TOWN_E.r + 62, dist(x, z, TOWN_E));
+  h *= smooth(TOWN_E.r + 40, TOWN_E.r + 90, dist(x, z, TOWN_E));
   h *= smooth(PALACE.r, PALACE.r + 26, dist(x, z, PALACE));
   h *= smooth(NEW_SHORE.r - 10, NEW_SHORE.r + 14, dist(x, z, NEW_SHORE));
   h *= smooth(COVE.r - 10, COVE.r + 14, dist(x, z, COVE));
@@ -226,8 +226,8 @@ export function clampToWorld(x: number, z: number): [number, number] {
     const dx = x - LAND_E_CENTER.x, dz = z - LAND_E_CENTER.z;
     const d = Math.hypot(dx, dz);
     if (d > LAND_E_RADIUS) { const k = LAND_E_RADIUS / d; x = LAND_E_CENTER.x + dx * k; z = LAND_E_CENTER.z + dz * k; }
-    const onPier = Math.abs(x - PIER.x) < PIER.w / 2 - 0.6 && z < PIER.z + PIER.len / 2 && z > PIER.z - PIER.len / 2 - 10;
-    const limit = onPier ? PIER.z + PIER.len / 2 - 1 : coastE(x) - 3;            // the sea is for ships: walk on the pier, not into the water
+    const onPier = Math.abs(x - PIER.x) < PIER.w / 2 - 0.6 && z > PIER.z - PIER.len / 2 - 10;
+    const limit = onPier ? PIER.z + PIER.len / 2 - 1 : coastE(x) - 16;           // the sea is for ships: walk on the pier, not into the water
     return [x, Math.min(z, limit)];
   }
   const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };

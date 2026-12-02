@@ -87,6 +87,30 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.7, 8), metal); barrel.position.y = 1.2; g.add(barrel);
     const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.2), wood()); stock.position.y = 0.35; g.add(stock);
     const lock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.22), new THREE.MeshToonMaterial({ color: 0xe2b23a })); lock.position.y = 0.75; g.add(lock);
+  } else if (id === 'fire_club') {
+    g.add(stick(1.3, 0.07));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), wood()); head.position.y = 1.3; head.scale.y = 1.3; g.add(head);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.6, 7), new THREE.MeshBasicMaterial({ color: 0xff8a2e })); fl.position.y = 1.85; g.add(fl);
+    const fl2 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.4, 7), new THREE.MeshBasicMaterial({ color: 0xffd23a })); fl2.position.y = 1.9; g.add(fl2);
+  } else if (id === 'scythe') {
+    g.add(stick(2.0, 0.05));
+    const steel = new THREE.MeshToonMaterial({ color: 0xdfe5f0 });
+    const blade = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.05, 5, 14, Math.PI * 0.9).rotateZ(Math.PI * 0.55), steel); blade.position.set(0.1, 2.1, 0); g.add(blade);
+  } else if (id === 'trident') {
+    g.add(stick(2.3, 0.05));
+    const gold = new THREE.MeshToonMaterial({ color: 0xe2b23a });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.08), gold); bar.position.y = 2.35; g.add(bar);
+    [-0.28, 0, 0.28].forEach((x) => { const p = new THREE.Mesh(new THREE.ConeGeometry(0.07, x === 0 ? 0.7 : 0.5, 5), gold); p.position.set(x, x === 0 ? 2.75 : 2.65, 0); g.add(p); });
+  } else if (id === 'halberd') {
+    g.add(stick(2.3, 0.05));
+    const steel = new THREE.MeshToonMaterial({ color: 0xcfd5e2 });
+    const axe = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.08), steel); axe.position.set(0.3, 2.0, 0); g.add(axe);
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.7, 5), steel); spike.position.y = 2.7; g.add(spike);
+    const hook = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.4, 5), steel); hook.position.set(-0.2, 2.0, 0); hook.rotation.z = 1.4; g.add(hook);
+  } else if (id === 'laser_sword') {
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 8), new THREE.MeshToonMaterial({ color: 0x2e3744 })); hilt.position.y = 0.25; g.add(hilt);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.7, 8), new THREE.MeshBasicMaterial({ color: 0x4fe0ff })); beam.position.y = 1.35; g.add(beam);
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 1.7, 8), new THREE.MeshBasicMaterial({ color: 0x4fe0ff, transparent: true, opacity: 0.3 })); glow.position.y = 1.35; g.add(glow);
   } else if (id === 'tusk_spear') {
     g.add(stick(2.4, 0.05));
     const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3, 7), new THREE.MeshToonMaterial({ color: 0xfff3d6 })); t.position.y = 3.0; g.add(t);

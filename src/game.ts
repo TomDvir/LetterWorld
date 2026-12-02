@@ -364,6 +364,8 @@ export class Game {
         spawnBoss: (type) => this.spawnSideBoss(type),
         startRace: () => this.startRace(),
         startTrain: () => this.startTrain(),
+        spawnWave: (type, n, place, wave) => this.spawnWave(type as EnemyType, n, place, wave),
+        clearWave: () => this.clearWave(),
       });
     }
     this.race = new RaceEngine({ cx: SIDE.race.x, cz: SIDE.race.z, r: SIDE.race.r, ...RACE_DEFAULT }, {
@@ -384,7 +386,7 @@ export class Game {
     this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); this.questB.onEnemyKilled(e.type); this.questD.onEnemyKilled(e.type); this.questE.onEnemyKilled(e.type); for (const q of Object.values(this.side)) q.onEnemyKilled(e.type); });
     this.events.on('arenaWon', () => this.questC.onGamesWon());
     this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.questB.onTalkEnded(e.id); this.questD.onTalkEnded(e.id); this.questE.onTalkEnded(e.id); for (const q of Object.values(this.side)) q.onTalkEnded(e.id); this.updateFactoryLock(); });
-    this.events.on('heroDefeated', () => { this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.arena.onHeroDefeated(); });
+    this.events.on('heroDefeated', () => { for (const q of Object.values(this.side)) q.onHeroDefeated(); this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -1084,6 +1086,33 @@ export class Game {
     });
   }
 
+  // ---------- waves for the "defend" missions ----------
+  private waveEnemies: Enemy[] = [];
+  /** A wave of attackers comes at a place: they surround it and go for the hero (they do not give up, and they ignore safe places). */
+  private spawnWave(type: EnemyType, n: number, place: { x: number; z: number }, wave: number) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + wave * 0.9, r = 17 + (i % 2) * 3;
+      const [x, z] = freeSpot(place.x + Math.cos(a) * r, place.z + Math.sin(a) * r, 0.8);
+      const e = new Enemy(type, x, z);
+      e.respawns = false; e.temporary = true; e.leash = 500;
+      e.cfg = { ...(e.cfg as any), aggro: 90 } as any;
+      this.addEnemy(e); this.waveEnemies.push(e);
+      this.effects.poof(x, heightAt(x, z), z);
+    }
+    this.sfx('horn');
+  }
+  waveCount() { return this.waveEnemies.filter((e) => !e.dead).length; }
+  killWaveEnemy() { const e = this.waveEnemies.find((x) => !x.dead); if (e) e.takeDamage(99999); }
+  /** The attackers go away (no coins, no story points). */
+  private clearWave() {
+    for (const e of this.waveEnemies) {
+      if (e.dead) continue;
+      this.effects.poof(e.x, heightAt(e.x, e.z), e.z);
+      e.hp = 0; e.dead = true; e.deathHandled = true; e.removeAt = this.time + 0.2;
+    }
+    this.waveEnemies = [];
+  }
+
   /** The games stop: every gladiator still standing goes away (no coins, no story points). */
   private clearGladiators() {
     for (const e of this.enemies) {
@@ -1307,7 +1336,7 @@ export class Game {
       if (this.race.phase === 'countdown' || this.race.phase === 'running') { /* the chariots are moved when the picture is drawn */ }
     }
     // the extra storylines: walking into places; the golden bull calms down when it is beaten to a quarter
-    for (const q of Object.values(this.side)) q.onPosition(this.hero.x, this.hero.z);
+    for (const q of Object.values(this.side)) { q.onPosition(this.hero.x, this.hero.z); q.tick(dt); }
     if (this.bull && !this.bull.dead && this.bull.hp <= this.bull.maxHp * 0.25) {
       const b = this.bull; this.effects.poof(b.x, heightAt(b.x, b.z) + 1, b.z); this.effects.damageNumber(b.x, heightAt(b.x, b.z) + 4, b.z, 'MOO! Calm now.', '#ffe27a');
       b.hp = 0; b.dead = true; b.deathHandled = true; b.respawns = false; this.bull = null; this.sideBullCalmed();
@@ -1398,7 +1427,8 @@ export class Game {
     const hereLand = landAt(h.x, h.z);
     const obj = hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
-    const sq = Object.values(this.side).find((q) => q.def.land === hereLand);
+    const landQuests = Object.values(this.side).filter((q) => q.def.land === hereLand);
+    const sq = landQuests.find((q) => q.started && !q.state.done) ?? landQuests.find((q) => !q.state.done) ?? landQuests[0];
     const so = sq ? sq.objective() : null;
     const mainDone = hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
     this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);
