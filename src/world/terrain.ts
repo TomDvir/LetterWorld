@@ -32,6 +32,8 @@ export function volcanoHeight(r: number): number {
 export const FORUM = { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z, r: 55 };
 export const COLOSSEUM = { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z - 130, r: 45 };
 export const BANDIT_CAMP = { x: LAND_C_CENTER.x + 150, z: LAND_C_CENTER.z + 120, r: 26 };
+/** The chariot track east of the forum (a flat round clearing). */
+export const RACE = { x: LAND_C_CENTER.x + 90, z: LAND_C_CENTER.z - 60, r: 30 };
 export const WOLF_HILLS = { x: LAND_C_CENTER.x - 170, z: LAND_C_CENTER.z + 100, r: 100 };
 
 function rollingC(x: number, z: number) {
@@ -44,6 +46,7 @@ function heightC(x: number, z: number): number {
   h *= smooth(FORUM.r, FORUM.r + 40, dist(x, z, FORUM));                    // flat forum and town centre
   h *= smooth(COLOSSEUM.r + 4, COLOSSEUM.r + 40, dist(x, z, COLOSSEUM));    // flat Colosseum ground
   h *= smooth(BANDIT_CAMP.r, BANDIT_CAMP.r + 24, dist(x, z, BANDIT_CAMP));  // flat bandit camp
+  h *= smooth(RACE.r + 10, RACE.r + 34, dist(x, z, RACE));                  // flat chariot track
   h *= smooth(32, 58, dist(x, z, GATE_C));                                   // flat in front of the west gate
   h *= smooth(32, 58, dist(x, z, GATE_C_EAST));                              // flat in front of the east gate
   const e = Math.hypot(x - LAND_C_CENTER.x, z - LAND_C_CENTER.z);

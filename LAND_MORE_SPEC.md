@@ -19,5 +19,5 @@ A generic pure engine `src/quests/sideQuest.ts`: a list of steps of a few kinds 
 - [x] M2 Side quest framework
 - [x] M3 Mammoth hunt (A)
 - [x] M4 Golden bull (B)
-- [ ] M5 Chariot race (C)
-- [ ] M6 Train rescue (Z)
+- [x] M5 Chariot race (C)
+- [x] M6 Train rescue (Z)

@@ -31,6 +31,8 @@ export class HeroBody {
   stunTimer = 0;   // cannot move, jump or fight while stunned
   /** Share of every hit that gets through. 1 = no armour; the big Roman shield makes it 0.75. */
   armor = 1;
+  /** Walking speed multiplier (the chariot of the great race makes it 1.4). */
+  speedMul = 1;
   hurtTimer = 0;   // short invulnerability after a hit
   combatTimer = 99; // seconds since the last fight
   onDamage?: (n: number) => void;
@@ -81,8 +83,8 @@ export class HeroBody {
     const dx = fwdX * fx + rightX * rx;
     const dz = fwdZ * fx + rightZ * rx;
     if (this.moving) {
-      this.x += dx * WALK_SPEED * dt;
-      this.z += dz * WALK_SPEED * dt;
+      this.x += dx * WALK_SPEED * this.speedMul * dt;
+      this.z += dz * WALK_SPEED * this.speedMul * dt;
       [this.x, this.z] = pushOut(this.x, this.z);
       [this.x, this.z] = clampToWorld(this.x, this.z);
       const target = Math.atan2(-dx, -dz);

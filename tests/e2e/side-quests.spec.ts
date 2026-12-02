@@ -112,3 +112,91 @@ test('The runaway golden bull (Land of B): hoof prints, wheat, calming the bull,
   s = await st(page); expect(s.side.bull.done).toBe(true); expect(s.weapon.owned).toContain('bull_axe');
   expect(errors).toEqual([]);
 });
+
+/** The bot drives the chariot round the track: it aims at a point a little ahead on the circle and holds W. */
+const drive = (page: any, seconds: number, line = 1.0) => page.evaluate(([secs, ln]: number[]) => {
+  const l = (window as any).__lw; const c = { x: 1500 + 90, z: -60, r: 30 };
+  let t = 0;
+  l.setKey('KeyW', true);
+  while (t < secs) {
+    const s = l.state();
+    if (s.race.phase === 'won' || s.race.phase === 'lost') break;
+    if (s.race.phase === 'running') {
+      const a = Math.atan2(s.hero.z - c.z, s.hero.x - c.x), ahead = a + 0.32;
+      const tx = c.x + Math.cos(ahead) * c.r * ln, tz = c.z + Math.sin(ahead) * c.r * ln;
+      l.setCamera(Math.atan2(-(tx - s.hero.x), -(tz - s.hero.z)), 0.3);
+    }
+    l.advance(0.05); t += 0.05;
+  }
+  l.setKey('KeyW', false);
+  return l.state();
+}, [seconds, line]);
+
+test('The great chariot race (Land of C): the race starts after Cassian talks; losing means trying again; winning gives the whip', async ({ page }) => {
+  test.setTimeout(240000);
+  const errors = watch(page);
+  await page.goto('/?lands=1&empty=1&start=A'); await ready(page);
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('c_track'); l.advance(0.3); });
+  await talkAll(page, 'cassian');
+  let s = await st(page); expect(s.side.race.step).toBe(1); expect(s.race.phase).toBe('idle');
+  await expect(page.locator('#side-text')).toContainText('Cassian');
+  await talkAll(page, 'cassian');                                                   // the second talk starts the race
+  s = await st(page); expect(s.race.phase).toBe('countdown'); expect(s.side.race.running).toBe(true);
+  await page.evaluate(() => (window as any).__lw.advance(1));
+  await page.screenshot({ path: 'test-results/m5-countdown.png' });
+  // first try: stand still: a rival wins
+  await page.evaluate(() => (window as any).__lw.advance(4));
+  await page.evaluate(() => { const l = (window as any).__lw; l.advance(0.1); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/m5-race.png' });
+  s = await page.evaluate(() => { const l = (window as any).__lw; for (let i = 0; i < 2000 && l.state().race.phase === 'running'; i++) l.advance(0.1); return l.state(); });
+  expect(s.race.phase).toBe('lost'); expect(s.side.race.step).toBe(1); expect(s.side.race.running).toBe(false);
+  // second try: the bot drives well
+  await talkAll(page, 'cassian');
+  s = await st(page); expect(s.race.phase).toBe('countdown');
+  s = await drive(page, 140);
+  expect(s.race.phase, JSON.stringify(s.race)).toBe('won');
+  expect(s.race.t).toBeGreaterThan(50);
+  expect(s.side.race.step).toBe(2); expect(s.coins).toBeGreaterThanOrEqual(60);
+  await page.screenshot({ path: 'test-results/m5-won.png' });
+  await talkAll(page, 'cassian');
+  s = await st(page); expect(s.side.race.done).toBe(true); expect(s.weapon.owned).toContain('whip');
+  expect(errors).toEqual([]);
+});
+
+test('The train station rescue (Land of Z): the train rolls after Zelda talks; the three buttons stop it; a crash means trying again; the baton', async ({ page }) => {
+  test.setTimeout(200000);
+  const errors = watch(page);
+  await page.goto('/?z=1&empty=1&start=A'); await ready(page);
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('z_station'); l.advance(0.3); });
+  await talkAll(page, 'zelda');
+  let s = await st(page); expect(s.side.train.step).toBe(1); expect(s.train.on).toBe(false);
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleport(3110 - 30 + 1.5, 95 + 1.5); l.advance(0.2); });
+  await page.keyboard.press('KeyE');                                              // the train is parked: pressing does nothing
+  expect((await st(page)).side.train.progress).toBe(0);
+  await talkAll(page, 'zelda');                                                   // the second talk starts the train
+  s = await st(page); expect(s.train.on).toBe(true); expect(s.side.train.running).toBe(true);
+  // first try: do nothing, the train crashes after 75 s
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleport(3110 + 12, 95 - 8); l.setCamera(0, 0.25); l.advance(30); });
+  await page.screenshot({ path: 'test-results/m6-train.png' });
+  s = await page.evaluate(() => { const l = (window as any).__lw; for (let i = 0; i < 60 && l.state().train.on; i++) l.advance(1); return l.state(); });
+  expect(s.train.on).toBe(false); expect(s.side.train.step).toBe(1); expect(s.side.train.running).toBe(false);
+  await page.evaluate(() => (window as any).__lw.advance(6));                      // the train goes back to the platform
+  // second try: press the three buttons, one after the other, with real key presses
+  await talkAll(page, 'zelda');
+  s = await st(page); expect(s.train.on).toBe(true);
+  const c0 = s.coins;
+  for (const [i, x] of [[0, 3110 - 30], [1, 3110], [2, 3110 + 30]] as [number, number][]) {
+    await page.evaluate((xx) => { const l = (window as any).__lw; l.teleport(xx + 1.5, 95 + 1.5); l.advance(0.5); }, x);
+    await expect(page.locator('#prompt')).toContainText('emergency button');
+    await page.keyboard.press('KeyE'); await page.waitForTimeout(100);
+    s = await st(page);
+    if (i < 2) { expect(s.train.pressed.filter(Boolean).length).toBe(i + 1); }
+  }
+  s = await st(page);
+  expect(s.side.train.step).toBe(2); expect(s.coins - c0).toBe(60); expect(s.train.on).toBe(false);
+  await page.screenshot({ path: 'test-results/m6-stopped.png' });
+  await talkAll(page, 'zelda');
+  s = await st(page); expect(s.side.train.done).toBe(true); expect(s.weapon.owned).toContain('stun_baton');
+  expect(errors).toEqual([]);
+});

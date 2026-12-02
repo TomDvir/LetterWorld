@@ -4,6 +4,7 @@ A 3D open-world adventure for ages 9+, where everyone is a letter. Each land bel
 
 **Two lands so far, built entirely by AI agents:**
 - **The Land of A**: a caveman valley, 10,000 BC, with a tribe, dinosaurs, a volcano and a T-Rex.
+- **Extra stories:** every land has a second storyline you can start right away: the great mammoth hunt (A, Atlas), the runaway golden bull (B, Bertha), the great chariot race (C, Cassian) and the train station rescue (Z, Zelda). Each pays coins and a special weapon you cannot buy.
 - **The Land of B**: a Bronze Age farmland between the cavemen and the Romans: a stone circle, round huts, a smoking forge, wheat fields, a wooden hillfort and a dark bear woods. Thieves stole the village's bronze: the quest is "The stolen bronze". Weapons: bronze sword, bronze spear, hunting bow and a bronze shield from Brea's market.
 - **The Land of Z**: a bright modern city with skyscrapers, streets and cars, City Hall, a park, a train station, three robot factories and a giant Central Tower. The robots have gone wild: the quest is "Robot rebellion". Weapons: pistol, taser, minigun and a vest from Zara's Z-Mart.
 - **The Land of C**: a sunny Roman town with a forum, a Colosseum, an aqueduct, a bandit camp and wolf hills. The time moves on from land to land: A is the oldest, Z is the newest.
@@ -80,6 +81,7 @@ Handy test links: `/?start=A` (skip the menus), `/?start=A&land=c` (start in the
 | `LAND_C_SPEC.md` | The build plan of the Land of C (stages C1 to C6, all done) |
 | `LAND_Z_SPEC.md` | The build plan of the Land of Z (stages Z1 to Z6, all done) |
 | `LAND_B_SPEC.md` | The build plan of the Land of B (stages B1 to B6, all done) |
+| `LAND_MORE_SPEC.md` | The plan for more things and the extra storylines (stages M1 to M6, all done) |
 | `DECISIONS.md` | The owner's decisions (they win over everything) |
 | `PROGRESS.md` | What is done, what to know, rough spots |
 | `CHECKLIST.md` | The finished-version checklist and which test proves each item |

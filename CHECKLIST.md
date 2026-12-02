@@ -101,3 +101,17 @@ Every automatic item is proved by a browser or unit test. The Land of B is open 
 | B13 | The whole journey with a plain link: new game, win A, west gate, Land of B, back | `lands-b-journey.spec.ts` |
 
 Still needs a human: play the Land of B. Is the quest clear? Are the fights fair (the Bandit King is slower than you, so a careful player wins easily)? Do the funny lines make you smile? How does it run on the Mac (the lands are bigger now and have many trees)?
+
+
+# Extra storylines and more things checklist
+
+| # | Item | Proved by |
+|---|---|---|
+| X1 | About double the trees; a second village in each of A, B and C; a suburb and street trees in Z; light to draw (under 300 draw calls) | `more-things.spec.ts`, `lands.test.ts` |
+| X2 | Every land has an extra storyline with its own giver (Atlas, Bertha, Cassian, Zelda), a quest log box, a marker and glowing places; promises only after the giver has finished talking; 60 coins and a special weapon not for sale; saved | `sidequest.test.ts`, `side-quests.spec.ts` |
+| X3 | The great mammoth hunt (A): footprints, boars, bait, Mammoth, spear | `side-quests.spec.ts` |
+| X4 | The runaway golden bull (B): hoof prints, wheat, calming the bull, axe | `side-quests.spec.ts` |
+| X5 | The great chariot race (C): a lost race can be run again, a bot wins, whip | `race.test.ts`, `side-quests.spec.ts` |
+| X6 | The train station rescue (Z): a crash can be tried again, three buttons stop it, baton | `side-quests.spec.ts` |
+
+Still needs a human: play the four extra stories. Are they clear and fun? Is the race fair (rivals are 6.2 to 7.2 m/s, the chariot 8.4 m/s)? Is the train fun with 75 seconds? Does the game still run well with all the new trees and houses?

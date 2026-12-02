@@ -5,6 +5,7 @@ import { addCollider } from '../world/colliders';
 import { HAMLETS, hamletHouses, suburbHouses, type Hamlet } from '../world/hamlets';
 import { cityBlocks, SIDEWALK } from '../world/cityZ';
 import { heightAt } from '../world/terrain';
+import { SIDE } from '../world/sidePlaces';
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
 
@@ -44,6 +45,23 @@ function middle(style: Hamlet['style'], g: THREE.Group) {
   const fl = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.4, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2e })); fl.userData.keep = true; at(fl, g, 0, 1.0, 0);
   for (let k = 0; k < 4; k++) box(0.25, 0.25, 1.5, m(0x5e3b25), g, Math.cos(k * 1.57) * 0.6, 0.45, Math.sin(k * 1.57) * 0.6, k * 1.57);
   return 1.5;
+}
+
+/** A little chariot with a horse. `color` is the cloth colour. Front is +z. Not merged (it moves). */
+export function buildChariot(color: number): THREE.Group {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshToonMaterial({ color: 0x8a5a2b }), cloth = new THREE.MeshToonMaterial({ color }), dk = new THREE.MeshToonMaterial({ color: 0x4a3220 }), horse = new THREE.MeshToonMaterial({ color: 0x9a6a3a });
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.2, 1.5), wood); plat.position.set(0, 0.55, -0.4); g.add(plat);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 0.12), cloth); rail.position.set(0, 0.95, 0.3); g.add(rail);
+  for (const s of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 14), dk); w.rotation.z = Math.PI / 2; w.position.set(s * 0.9, 0.55, -0.4); g.add(w);
+    const side = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 1.5), cloth); side.position.set(s * 0.75, 0.85, -0.4); g.add(side);
+  }
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 1.7), horse); body.position.set(0, 1.0, 1.9); g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.6, 0.9), horse); head.position.set(0, 1.55, 2.9); head.rotation.x = 0.5; g.add(head);
+  for (const [x, z] of [[-0.25, 1.4], [0.25, 1.4], [-0.25, 2.4], [0.25, 2.4]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.8, 0.16), dk); l.position.set(x, 0.4, z); g.add(l); }
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.4), wood); pole.position.set(0, 0.7, 1.0); g.add(pole);
+  return g;
 }
 
 export interface Extras { counts: { hamlets: number; houses: number; suburb: number; streetTrees: number } }
@@ -88,6 +106,16 @@ export function buildExtras(scene: THREE.Scene): Extras {
   const trunks = new THREE.InstancedMesh(trunkG, m(0x7a5230), trees.length), crowns = new THREE.InstancedMesh(crownG, m(0x4fae5f), trees.length);
   const tmp = new THREE.Object3D();
   trees.forEach((t, i) => { tmp.position.set(t.x, 0, t.z); tmp.scale.setScalar(t.s); tmp.rotation.set(0, i, 0); tmp.updateMatrix(); trunks.setMatrixAt(i, tmp.matrix); crowns.setMatrixAt(i, tmp.matrix); addCollider(t.x, t.z, 0.4); });
+  // the chariot track east of the forum: a dirt ring, a chequered start line, banners and flags at the checkpoints
+  {
+    const t = SIDE.race, g = new THREE.Group(); g.position.set(t.x, 0, t.z); fixed.add(g);
+    const ring = (r1: number, r2: number, color: number, y: number) => { const ring = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 72).rotateX(-Math.PI / 2), m(color)); ring.position.y = y; g.add(ring); };
+    ring(t.r - 6.5, t.r + 6.5, 0xcfb287, 0.1); ring(t.r - 6.5, t.r - 6.0, 0xf4ead0, 0.12); ring(t.r + 6.0, t.r + 6.5, 0xf4ead0, 0.12);
+    for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) box(1.6, 0.04, 1.6, m((k + j) % 2 ? 0x222222 : 0xffffff), g, t.r - 5.2 + k * 1.5, 0.15, -0.8 + j * 1.6);   // the chequered line at angle 0
+    for (const s of [-1, 1]) { cyl(0.2, 0.25, 7, m(0x7a5230), g, t.r + s * 7.5 - 0.0, 3.5, s * 0.0 + 0, 6).position.set(t.r + (s > 0 ? 7.3 : -7.3), 3.5, 0); }
+    box(1.2, 2.6, 0.12, m(0xb02a2a), g, t.r + 7.3, 5.4, 0.9); box(1.2, 2.6, 0.12, m(0xe2b23a), g, t.r - 7.3, 5.4, 0.9);
+    for (let k = 1; k < 8; k++) { const a = (k / 8) * Math.PI * 2, x = Math.cos(a) * (t.r + 9), z = Math.sin(a) * (t.r + 9); cyl(0.12, 0.15, 3, m(0x7a5230), g, x, 1.5, z, 5); box(0.12, 0.8, 1.0, m(k % 2 ? 0xb02a2a : 0xf4ead0), g, x, 2.6, z + 0.5); }
+  }
   const group = new THREE.Group();
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed), chunkInstanced(trunks, 150), chunkInstanced(crowns, 150));

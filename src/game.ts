@@ -32,7 +32,7 @@ import { RobotQuest, KEY_RADIUS } from './quests/robotQuest';
 import { BronzeQuest, PICKUP_RADIUS_B } from './quests/bronzeQuest';
 import { setEnemyFont } from './gfx/enemyViews';
 import { QuestMarker } from './gfx/questMarker';
-import { ARENA, COLOSSEUM } from './world/terrain';
+import { ARENA, COLOSSEUM, STATION } from './world/terrain';
 import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
@@ -41,10 +41,11 @@ import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_Z,
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
-import { buildExtras, type Extras } from './gfx/extras';
+import { buildExtras, buildChariot, type Extras } from './gfx/extras';
 import { SideQuest, freshSide } from './quests/sideQuest';
 import { SIDE_QUESTS } from './quests/sideQuestDefs';
 import { SIDE } from './world/sidePlaces';
+import { RaceEngine, RACE_DEFAULT, CHARIOT_SPEED } from './quests/race';
 import { ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
 import { clampToWorld, heightAt } from './world/terrain';
 import enemyData from './data/enemies.json';
@@ -148,6 +149,13 @@ export class Game {
   /** The extra storylines (side quests), by id. */
   side: Record<string, SideQuest> = {};
   sideMarks: THREE.Mesh[] = [];
+  race!: RaceEngine;
+  trainOn = false;
+  trainT = 0;
+  trainPressed = [false, false, false];
+  private trainResetAt = -1;
+  heroChariot: THREE.Group | null = null;
+  rivalChariots: THREE.Group[] = [];
   /** Sparks shot by drones. */
   sparks: { s: Spark; mesh: THREE.Mesh }[] = [];
   /** The three robot factories of the Land of Z. */
@@ -299,6 +307,11 @@ export class Game {
         startTrain: () => this.startTrain(),
       });
     }
+    this.race = new RaceEngine({ cx: SIDE.race.x, cz: SIDE.race.z, r: SIDE.race.r, ...RACE_DEFAULT }, {
+      count: (n) => { this.hud.toast(String(n)); this.sfx('blip'); },
+      go: () => { this.hero.stunTimer = 0; this.hud.toast('GO!'); this.sfx('horn'); },
+      finish: (won, why) => { this.endRace(won, why); },
+    });
     setEnemyFont(font);
     this.arena = new ArenaRounds({
       spawn: (types, mult) => this.spawnGladiators(types, mult),
@@ -639,6 +652,8 @@ export class Game {
     if (n) { this.talk(n); return; }
     const fb = this.nearFactoryButton();
     if (fb >= 0) { this.pressFactoryButton(fb); return; }
+    const tb = this.nearTrainButton();
+    if (tb >= 0) { this.pressTrainButton(tb); return; }
     if (this.nearGate()) {
       if (Math.hypot(this.hero.x - GATE_A_WEST.x, this.hero.z - GATE_A_WEST.z) <= GATE_READ_RADIUS) { this.hud.toast(this.gateWestOpen ? 'The gate is open: walk through to the Land of B!' : this.landBEnabled ? 'A sealed stone gate. Win the letter A to open the way to the Land of B.' : 'A sealed stone gate. The sign says: "More lands soon!"'); this.sfx('click'); return; }
       this.hud.toast(this.gateOpen ? 'The gate is open: walk through to the Land of C!' : this.landCEnabled ? 'A sealed stone gate. Win the letter A to open the way to the Land of C. More lands soon!' : 'A sealed stone gate. The sign says: "More lands soon!"');
@@ -781,8 +796,59 @@ export class Game {
   }
   private sideBullCalmed() { this.side.bull.onBossCalmed('goldbull'); }
   /** The race and the train are built in their own stages. */
-  startRace() { this.hud.toast('The race is not ready yet.'); }
-  startTrain() { this.hud.toast('The train is not ready yet.'); }
+  /** Cassian has talked: the hero climbs on a chariot and the three rivals line up. A countdown, then GO. */
+  startRace() {
+    const sp = this.race.startPlace();
+    this.hero.teleport(sp.x, sp.z); this.rig.yaw = sp.yaw + Math.PI; this.hero.yaw = sp.yaw;
+    this.hero.speedMul = CHARIOT_SPEED; this.hero.stunTimer = this.race.cfg.countdown + 0.1;
+    this.race.start(this.time * 0.37 % 1);
+    if (!this.heroChariot) { this.heroChariot = buildChariot(0xe8452c); this.scene.add(this.heroChariot); }
+    this.heroChariot.visible = true;
+    if (!this.rivalChariots.length) for (const c of [0x2f6fed, 0x18a374, 0xb36cff]) { const g = buildChariot(c); this.scene.add(g); this.rivalChariots.push(g); }
+    this.rivalChariots.forEach((g) => { g.visible = true; });
+    this.hud.toast('Get ready!');
+  }
+  private endRace(won: boolean, why: string) {
+    this.hero.speedMul = 1; this.hero.stunTimer = 0;
+    this.heroChariot && (this.heroChariot.visible = false);
+    this.rivalChariots.forEach((g) => { g.visible = false; });
+    this.hud.toast(why); this.sfx(won ? 'fanfare' : 'nope');
+    this.side.race.onRaceResult(won);
+  }
+  /** Zelda has talked: the train rolls away. Three emergency buttons on the platform stop it (75 seconds). */
+  startTrain() {
+    this.trainOn = true; this.trainT = 0; this.trainPressed = [false, false, false]; this.trainResetAt = -1;
+    this.landZ.train.setSolid(false);
+    [0, 1, 2].forEach((i) => this.landZ.train.setButton(i, false));
+    this.hud.toast('The train is rolling away! Press the three red buttons!'); this.sfx('horn');
+  }
+  /** The platform buttons: which one is within reach (or -1). */
+  nearTrainButton(): number {
+    if (this.landId !== 'Z') return -1;
+    for (let i = 0; i < 3; i++) { const b = SIDE.buttons[i]; if (Math.hypot(this.hero.x - b.x, this.hero.z - b.z) <= 3) return i; }
+    return -1;
+  }
+  pressTrainButton(i: number) {
+    if (!this.trainOn) { this.hud.toast('The train is parked. Nothing to stop!'); this.sfx('click'); return; }
+    if (this.trainPressed[i]) { this.hud.toast('This button is already pressed.'); return; }
+    this.trainPressed[i] = true; this.landZ.train.setButton(i, true); this.sfx('quest');
+    this.side.train.onButton();
+  }
+  private stepTrain(dt: number) {
+    const tr = this.landZ.train;
+    if (this.trainOn) {
+      this.trainT += dt;
+      const k = Math.min(1, this.trainT / 75);
+      tr.setX(tr.idle + (tr.crashAt - tr.idle) * k * k);
+      if (!this.side.train.running) { this.trainOn = false; this.trainResetAt = this.time + 6; }                    // the three buttons were pressed: it stops
+      else if (this.trainT >= 75) {
+        this.trainOn = false; this.trainResetAt = this.time + 4; this.sfx('stomp'); this.effects.poof(STATION.x + 50, 2, STATION.z + 4.6);
+        this.side.train.onTrainCrashed();
+      }
+    } else if (this.trainResetAt > 0 && this.time >= this.trainResetAt) {
+      this.trainResetAt = -1; tr.setX(tr.idle); tr.setSolid(true); [0, 1, 2].forEach((i) => tr.setButton(i, false));
+    }
+  }
 
   /** The Bandit King steps out on top of the Hillfort. */
   spawnKing() {
@@ -1037,6 +1103,11 @@ export class Game {
       if (e.dead || e.flyY > 1.2) continue;
       [e.x, e.z] = pushOut(e.x, e.z, 0.5);
     }
+    this.stepTrain(dt);
+    if (this.race.active) {
+      this.race.update(dt, this.hero.x, this.hero.z);
+      if (this.race.phase === 'countdown' || this.race.phase === 'running') { /* the chariots are moved when the picture is drawn */ }
+    }
     // the extra storylines: walking into places; the golden bull calms down when it is beaten to a quarter
     for (const q of Object.values(this.side)) q.onPosition(this.hero.x, this.hero.z);
     if (this.bull && !this.bull.dead && this.bull.hp <= this.bull.maxHp * 0.25) {
@@ -1115,8 +1186,9 @@ export class Game {
     const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
     const atFire = !this.paused && this.quest.canLightFire() && Math.hypot(h.x - CAMPFIRE.x, h.z - CAMPFIRE.z) <= FIRE_RADIUS;
     const atGate = !this.paused && !near && this.nearGate();
+    const tbi = this.paused || near ? -1 : this.nearTrainButton();
     const fbi = this.paused || near ? -1 : this.nearFactoryButton();
-    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
+    this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : tbi >= 0 ? (this.trainOn ? (this.trainPressed[tbi] ? 'Button pressed!' : 'E  Press the emergency button!') : 'Emergency button') : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
     const obj = hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
@@ -1127,6 +1199,11 @@ export class Game {
     this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);
     this.marker.setTarget(mainDone && so ? so.target : obj.target);
     this.updateSideMarks(sq);
+    if (this.heroChariot && this.heroChariot.visible) {
+      this.heroChariot.position.set(h.x, heightAt(h.x, h.z), h.z); this.heroChariot.rotation.y = h.yaw;
+      this.heroMesh.position.y += 0.55;
+      this.race.rivals.forEach((_, i) => { const p = this.race.rivalPlace(i), g = this.rivalChariots[i]; g.position.set(p.x, heightAt(p.x, p.z), p.z); g.rotation.y = p.yaw; });
+    }
     this.marker.update(this.time, h.x, h.z);
     this.menus.setTutorial(this.tutorial.active && !this.tutorialDone ? this.tutorial.tasks : null, this.introGiver === 'cornelius' ? "Cornelius' lesson" : this.introGiver === 'zack' ? "Zack's lesson" : this.introGiver === 'brokk' ? "Brokk's lesson" : "Alo's lesson");
     this.chestMesh.visible = this.questB.step === 3 && !this.questB.state.hasChest;
@@ -1280,6 +1357,8 @@ export class Game {
       armor: this.hero.armor,
       questStepC: this.questStepC,
       questStepZ: this.questStepZ,
+      train: { on: this.trainOn, t: this.trainT, pressed: [...this.trainPressed] },
+      race: { phase: this.race.phase, passed: this.race.passed, total: this.race.total, t: this.race.t, rivals: this.race.rivals.map((_, i) => this.race.rivalPlace(i)) },
       side: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, running: q.running, objective: q.objective().text }])),
       mammoth: this.mammoth ? { hp: this.mammoth.hp, maxHp: this.mammoth.maxHp, dead: this.mammoth.dead, x: this.mammoth.x, z: this.mammoth.z, phase: this.mammoth.phase } : null,
       bull: this.bull ? { hp: this.bull.hp, maxHp: this.bull.maxHp, x: this.bull.x, z: this.bull.z } : null,

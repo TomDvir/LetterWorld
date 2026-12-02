@@ -1,5 +1,5 @@
 import { LAND_B_CENTER as BC, LAND_C_CENTER as CC } from './lands';
-import { FARMS, MEADOW, STATION } from './terrain';
+import { FARMS, MEADOW, RACE, STATION } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
 export const SIDE = {
@@ -14,8 +14,8 @@ export const SIDE = {
   sheaves: [{ x: FARMS.x + 30, z: FARMS.z + 6 }, { x: FARMS.x - 12, z: FARMS.z - 27 }, { x: FARMS.x - 30, z: FARMS.z - 12 }],
   bull: { x: BC.x - 95, z: BC.z + 215 },
   // Land of C: the great chariot race (a round track east of the forum)
-  race: { x: CC.x + 90, z: CC.z - 60, r: 30, laps: 3, checkpoints: 8 },
-  cassian: { x: CC.x + 90 + 37, z: CC.z - 60 },
+  race: { x: RACE.x, z: RACE.z, r: RACE.r, laps: 3, checkpoints: 8 },
+  cassian: { x: RACE.x + 37, z: RACE.z },
   // Land of Z: the train station rescue
   zelda: { x: STATION.x - 10, z: STATION.z - 2 },
   buttons: [{ x: STATION.x - 30, z: STATION.z - 0.5 }, { x: STATION.x, z: STATION.z - 0.5 }, { x: STATION.x + 30, z: STATION.z - 0.5 }],

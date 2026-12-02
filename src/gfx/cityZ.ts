@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { addCollider } from '../world/colliders';
+import { addCollider, removeColliders } from '../world/colliders';
 import { CITY_HALL, CONTROL_ROOM, FACTORIES, PARK, STATION, TOWER, TOWER_PLAZA, heightAt } from '../world/terrain';
 import { GATE_Z, LAND_Z_CENTER as C } from '../world/lands';
 import { Rng } from '../core/rng';
+import { mergeStatic } from './mergeStatic';
+import { SIDE } from '../world/sidePlaces';
 import {
   CAR_LANES, FOUNTAIN, GANTRY_X, HALL_BUILDING, PITCH, ROBOT_LAB, SIDEWALK, WINDOW_TINTS, Z_MART,
   cityBlocks, factoryButton, factoryFront,
@@ -98,6 +100,8 @@ export function paintVertexColors(root: THREE.Object3D) {
 export interface CityZ {
   /** The skyscraper blocks, one group per 200 m square (merged separately so drawing can skip the far ones). */
   chunks: THREE.Group[];
+  /** The train in the station: it can be moved along the track (x offset in metres), made solid or not, and the three emergency buttons turned green. */
+  train: { setX: (dx: number) => void; setSolid: (on: boolean) => void; idle: number; crashAt: number; setButton: (i: number, on: boolean) => void };
   /** Where the driving cars are right now (two circles each), so the hero cannot walk through them. */
   carCircles: () => { x: number; z: number; r: number }[];
   update: (t: number) => void;
@@ -340,6 +344,8 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   }
 
   // ---------- the station and a train ----------
+  let trainGroup: THREE.Group | null = null;
+  const trainButtonMats = [0, 1, 2].map(() => new THREE.MeshToonMaterial({ color: 0xe53935, emissive: 0x551111 }));
   {
     const S = STATION, sg = new THREE.Group(); sg.position.set(S.x, 0, S.z); fixed.add(sg);
     box(26, 8, 10, matZ(0xdfe6ee), sg, 0, 4, -23); box(27, 0.8, 11, matZ(0x2f9bdc), sg, 0, 8.4, -23); box(10, 3.2, 0.3, glass, sg, 0, 3.6, -17.9);
@@ -351,15 +357,23 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
     flat(100, 1.2, matZ(0x4a4f57), sg, 0, 4.6, 0.09, 0);                                    // rails and sleepers
     box(100, 0.18, 0.18, steel, sg, 0, 0.2, 3.9); box(100, 0.18, 0.18, steel, sg, 0, 0.2, 5.3);
     for (let x = -48; x <= 48; x += 1.6) box(0.5, 0.12, 3, matZ(0x6b5a46), sg, x, 0.1, 4.6);
+    // the train is its own group (it can roll away); the cars are 20 m long
+    const tg = new THREE.Group(); tg.position.set(S.x, 0, S.z); trainGroup = tg;
     const cars = [-22, 0, 22];
     cars.forEach((x, k) => {
-      box(20.4, 4.4, 4, matZ(0xf2f4f7), sg, x, 2.8, 4.6); box(20.6, 0.8, 4.1, matZ(0x2f9bdc), sg, x, 1.5, 4.6);
-      box(18, 1.4, 4.2, glass, sg, x, 3.7, 4.6);
-      if (k === 2) { const nose = box(3.4, 4.2, 3.9, matZ(0xf2f4f7), sg, x + 11.4, 2.8, 4.6); nose.scale.set(1, 0.9, 0.9); box(1.6, 1.2, 4.1, glass, sg, x + 12.6, 3.6, 4.6); }
+      box(20.4, 4.4, 4, matZ(0xf2f4f7), tg, x, 2.8, 4.6); box(20.6, 0.8, 4.1, matZ(0x2f9bdc), tg, x, 1.5, 4.6);
+      box(18, 1.4, 4.2, glass, tg, x, 3.7, 4.6);
+      for (const wx of [-7, 7]) for (const wz of [3, 6.2]) { const w = cyl(0.55, 0.55, 0.3, matZ(0x22272e), tg, x + wx, 0.6, wz, 10); w.rotation.x = Math.PI / 2; }
+      if (k === 2) { const nose = box(3.4, 4.2, 3.9, matZ(0xf2f4f7), tg, x + 11.4, 2.8, 4.6); nose.scale.set(1, 0.9, 0.9); box(1.6, 1.2, 4.1, glass, tg, x + 12.6, 3.6, 4.6); }
     });
+    box(0.5, 1.6, 4, matZ(0x59616d), sg, 50, 0.9, 4.6); box(0.8, 0.5, 4.4, matZ(0xe8453c), sg, 50, 1.9, 4.6);   // the buffers at the end of the track
+    for (let i = 0; i < 3; i++) {                                                          // the emergency buttons on the platform
+      const b = SIDE.buttons[i], bx = b.x - S.x, bz = b.z - S.z;
+      cyl(0.35, 0.45, 1.1, steel, sg, bx, 0.55, bz, 10);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 14), trainButtonMats[i]); top.userData.keep = true; at(top, sg, bx, 1.2, bz);
+      addCollider(b.x, b.z, 0.7);
+    }
     for (let x = -30; x <= 30; x += 20) { cyl(0.25, 0.25, 8, steel, sg, x, 4, 7.4, 6); box(0.3, 0.3, 4, steel, sg, x, 8, 5.4); }
-    for (let k = -1; k <= 1; k++) addCollider(S.x + 22 * k, S.z + 4.6, 3, undefined), addCollider(S.x + 22 * k + 7, S.z + 4.6, 3), addCollider(S.x + 22 * k - 7, S.z + 4.6, 3);
-    addCollider(S.x + 32, S.z + 4.6, 3);
   }
 
   // ---------- cars (little, cartoon, driving on a few streets; others parked) ----------
@@ -444,7 +458,21 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   };
   update(0);
 
+  // the train: merged into a few draw calls, then moved as a whole
+  const train = mergeStatic(trainGroup!); train.position.copy(trainGroup!.position); group.add(train);
+  const S0 = STATION;
+  const TRAIN_IDLE = -16;
+  let trainX = TRAIN_IDLE, solid = false;
+  const setTrainSolid = (on: boolean) => {
+    removeColliders('train'); solid = on;
+    if (on) for (const o of [-22, 0, 22]) for (const d of [-7, 0, 7]) addCollider(S0.x + trainX + o + d, S0.z + 4.6, 3, 'train');
+    if (on) addCollider(S0.x + trainX + 33, S0.z + 4.6, 3, 'train');
+  };
+  const setTrainX = (dx: number) => { trainX = dx; train.position.x = S0.x + dx; if (solid) setTrainSolid(true); };
+  setTrainX(TRAIN_IDLE); setTrainSolid(true);
+
   return {
+    train: { setX: setTrainX, setSolid: setTrainSolid, idle: TRAIN_IDLE, crashAt: 16, setButton: (i: number, on: boolean) => { trainButtonMats[i].color.set(on ? 0x2fb36a : 0xe53935); trainButtonMats[i].emissive.set(on ? 0x114422 : 0x551111); } },
     chunks: [...chunkMap.values()],
     carCircles: () => movingCircles,
     update,
