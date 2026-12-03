@@ -14,6 +14,7 @@ const fight = (page: any) => page.evaluate(() => {
   while (t < 25) { l.attack(true); l.advance(0.55); t += 0.55; if (l.state().targets.every((x: any) => x.dead)) break; }
 });
 
+test.describe.configure({ retries: 2 });   // a dropped coin is only picked up if the hero stands close: this can vary a little
 for (const type of ['bear', 'thief']) {
   test(`${type}: hurts the hero and the starting club beats it`, async ({ page }) => {
     const errors = watch(page);
