@@ -60,7 +60,7 @@ test('the gate in the Land of A: sealed before the letter A is won, then it open
   // walk through it
   const mid = await page.evaluate(() => { const l = (window as any).__lw; l.setKey('KeyW', true); for (let i = 0; i < 400; i++) { l.advance(0.05); if (l.state().travelling) break; } l.setKey('KeyW', false); return l.state(); });
   expect(mid.travelling).toBe(true);                           // the screen is fading
-  await expect(page.locator('#fade')).toHaveCSS('opacity', '1', { timeout: 3000 });
+  await expect.poll(async () => parseFloat(await page.locator('#fade').evaluate((e: HTMLElement) => getComputedStyle(e).opacity)), { timeout: 3000, intervals: [10] }).toBeGreaterThan(0.85);   // nearly black (the fade back starts soon after)
   const inC = await page.evaluate(() => { const l = (window as any).__lw; l.advance(1); return l.state(); });
   expect(inC.land).toBe('C');
   expect(inC.travelling).toBe(false);
