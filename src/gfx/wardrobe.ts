@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildLetter, type Font } from './letterMesh';
+import { glyphShapes, type Font } from './letterMesh';
 
 /**
  * The wardrobe: clothes that really fit the letter people.
@@ -28,7 +28,14 @@ const FITS = new Map<string, { real: Fit; design: Fit }>();
 export function fitsFor(font: Font, ch: string, size = 1.7, k = DESIGN_K): { real: Fit; design: Fit } {
   const key = `${ch}|${size}|${k}`;
   let f = FITS.get(key);
-  if (!f) { const real = fitOf(buildLetter(font, ch, { size, outline: false })); f = { real, design: designFit(real, k) }; FITS.set(key, f); }
+  if (!f) {
+    // a light copy of the letter (few segments): the clothes cut from it have far fewer triangles, which matters for slow computers
+    const shapes = glyphShapes(font, ch, size);
+    const geo = new THREE.ExtrudeGeometry(shapes, { depth: 0.35 * size, bevelEnabled: true, bevelThickness: 0.05 * size, bevelSize: 0.04 * size, bevelSegments: 1, curveSegments: 3 });
+    geo.computeBoundingBox(); const bb = geo.boundingBox!, c = bb.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z); geo.computeVertexNormals(); geo.computeBoundingBox();
+    const real: Fit = { geo, bb: geo.boundingBox!.clone(), mesh: new THREE.Mesh(geo) };
+    f = { real, design: designFit(real, k) }; FITS.set(key, f);
+  }
   return f;
 }
 

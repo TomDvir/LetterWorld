@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildLetter, type Font } from './letterMesh';
+import { letterFromGeometry, type Font } from './letterMesh';
 import type { Npc } from '../npc/npc';
 import { mergeStatic } from './mergeStatic';
 import { fitsFor } from './wardrobe';
@@ -39,10 +39,10 @@ export class NpcView {
 
   constructor(font: Font, public npc: Npc) {
     this.bobSeed = npc.x * 0.37 + npc.z * 0.11;
-    const letter = buildLetter(font, npc.letter, { color: npc.color, size: 1.7 });
-    letter.position.y = 1.15;
-    // the person: the letter, dressed in clothes that fit its shape (see wardrobe.ts and outfits.ts), with a face and things in the hands
+    // the person: the letter (a light shared shape), dressed in clothes that fit it (see wardrobe.ts and outfits.ts), with a face and things in the hands
     const { real, design: fit } = fitsFor(font, npc.letter);
+    const letter = letterFromGeometry(real.geo, npc.color);
+    letter.position.y = 1.15;
     const dressed = dress(fit, lookFor(npc), real);
     const wear = new THREE.Group(); wear.position.y = 1.15;
     wear.add(dressed.faceGroup, dressed.wear);

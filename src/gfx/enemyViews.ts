@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Enemy } from '../combat/enemy';
-import { buildLetter, type Font } from './letterMesh';
+import { buildLetter, letterFromGeometry, type Font } from './letterMesh';
 import { heightAt } from '../world/terrain';
 import { fitsFor } from './wardrobe';
 import { dress, enemyLookFor } from './outfits';
@@ -39,9 +39,9 @@ function eyes(g: THREE.Group, x: number, y: number, z: number, s = 1) {
 function dressedFighter(root: THREE.Group, type: string): boolean {
   const spec = enemyLookFor(type);
   if (!spec || !letterFont) return false;
-  const letter = buildLetter(letterFont, spec.char, { color: spec.color, size: 1.7 });
-  letter.position.y = 1.15; root.add(letter);
   const { real, design: fit } = fitsFor(letterFont, spec.char), d = dress(fit, spec.look, real);
+  const letter = letterFromGeometry(real.geo, spec.color);
+  letter.position.y = 1.15; root.add(letter);
   const wear = new THREE.Group(); wear.position.y = 1.15; wear.add(d.faceGroup, d.wear);
   const merged = mergeStatic(wear); merged.position.copy(wear.position); root.add(merged);
   if (spec.scale) root.scale.setScalar(spec.scale);
