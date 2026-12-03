@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { addCollider, addCrown } from '../world/colliders';
 import { gableRoof } from './roofs';
+import { butterflies } from './ambient';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt } from '../world/terrain';
 import { GATE_B, GATE_B_WEST, LAND_B_CENTER as BC } from '../world/lands';
 import { CHIEF_HALL, HILLFORT_GAP, MARKET, STONE_RING, hutSites, roadDistanceB } from '../world/placesB';
@@ -280,6 +281,8 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
   for (const im of [trunks, crowns, crowns2, rockMesh, wheat]) group.add(chunkInstanced(im));
 
   // far hills and clouds
+  butterflies(group, FARMS.x - 10, FARMS.z, 90, 16);
+  butterflies(group, BC.x + 60, BC.z - 60, 100, 10);
   const hills = new THREE.Group();
   for (let i = 0; i < 34; i++) {
     const a = (i / 34) * Math.PI * 2, r = 449 + (i % 3) * 25, h = 45 + ((i * 41) % 40);

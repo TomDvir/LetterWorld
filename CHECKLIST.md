@@ -143,3 +143,17 @@ Still needs a human: play the Land of D. Is the Dragon fight fair? Are the funny
 | M2 | Arrows stop at walls; blows cannot go through walls; closed roofs; box colliders for houses; tough red-glow enemies | `round8.test.ts` |
 
 Still needs a human: play the Land of E and the new missions on the Mac.
+
+
+# Land of F, found quests and more life checklist
+
+| # | Item | Proved by |
+|---|---|---|
+| F1 | The Land of F: main street, station with train, corral, mine, canyon, hideout, tumbleweeds; under 300 draw calls | `lands-f.spec.ts`, `land-f.test.ts` |
+| F2 | The west gate of E opens after letter E; the gate in F leads back | `lands-f.spec.ts` |
+| F3 | "Gold rush" from the sheriff to the letter F with the train ride; saved at every step; Fast Draw; Fiona's store | `land-f.test.ts`, `lands-f-quest.spec.ts` |
+| Q1 | Every land has three extra quests; they are hidden until found; a golden ! shows who has one | `sidequest.test.ts`, `quests-found.spec.ts` |
+| Q2 | Special weapons (gem and ring) for all the new quests | `sidequest.test.ts` |
+| L1 | Butterflies, jumping fish; everything still under 300 draw calls | `animation.spec.ts`, `lands-e.spec.ts` |
+
+Still needs a human: play the Wild West and hunt for the golden "!" everywhere.

@@ -6,6 +6,7 @@ import { CAVE, KEEP, MARKET_D, SMITHY, TOWERS, WELL, houseSitesD, roadDistanceD 
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
 import { gableRoof } from './roofs';
+import { butterflies } from './ambient';
 import { chimneySmoke, flicker, movable, registerAnimation, waveFlag } from './anim';
 
 const cache = new Map<number, THREE.MeshToonMaterial>();
@@ -237,6 +238,8 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
   cones.userData.sway = 1.3; cones2.userData.sway = 1.3;
   for (const im of [trunks, cones, cones2, rockMesh]) group.add(chunkInstanced(im));
 
+  butterflies(group, FARMLAND.x - 10, FARMLAND.z + 10, 80, 16);
+  butterflies(group, DC.x - 120, DC.z + 40, 100, 10);
   const hills = new THREE.Group();
   for (let i = 0; i < 34; i++) {
     const a = (i / 34) * Math.PI * 2, r = 449 + (i % 3) * 25, h = 55 + ((i * 41) % 45);

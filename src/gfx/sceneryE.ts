@@ -5,6 +5,7 @@ import { GATE_D_WEST, GATE_E, GATE_E_WEST, LAND_E_CENTER as EC } from '../world/
 import { CHAPEL, FOUNTAIN, ISLAND_VILLAGE, MARKET_E, SHIPS, WRECK, houseSitesE, roadDistanceE } from '../world/placesE';
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
+import { butterflies, jumpingFish } from './ambient';
 import { gableRoof } from './roofs';
 import { chimneySmoke, flicker, movable, registerAnimation, waveFlag } from './anim';
 
@@ -254,6 +255,9 @@ export function buildSceneryE(group: THREE.Group, fixed: THREE.Group): SceneryE 
   leaves.userData.sway = 1.8;
   for (const im of [trunks, leaves, rockMesh]) group.add(chunkInstanced(im));
 
+  butterflies(group, JUNGLE.x + 60, JUNGLE.z + 30, 90, 16);
+  butterflies(group, EC.x + 60, EC.z - 60, 120, 10);
+  jumpingFish(group, EC.x, EC.z + 250, 500, 90, 10);
   const far = new THREE.Group();                                                                       // far hills in the north and little islands in the sea
   for (let i = 0; i < 30; i++) {
     const a = -Math.PI + 0.25 + (i / 29) * (Math.PI - 0.5), r = 450 + (i % 3) * 25, h = 50 + ((i * 37) % 40);

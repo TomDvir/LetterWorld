@@ -381,3 +381,10 @@ None yet.
 - World: trees and wheat sway in all lands; windmills in D turn; flags wave (D castle, E palace, pirate flag); chimneys smoke (D, E, the forge); ships in E rock on the waves and the sea ripples; the lighthouse beam turns; the fountain sprays; gates glow and breathe; forge glow and camp fires flicker.
 - Characters: the hero leans into a run, waddles, breathes when standing, stretches in the air and squashes when landing; people breathe, sway and hop and wave when the hero is near; animals waddle when they run and sway when they wait.
 - Tests: `anim.test.ts`, `animation.spec.ts` (Land of E stays under 300 draw calls: 203).
+
+## Round 10: better everything, the Land of F (Wild West) and three quests per land that must be found (owner request)
+- Quests: every land now has three extra storylines (21 in all). They have to be found: the golden "!" over a person (`NpcView.setQuestMark`), the quest log shows only quests you started. (Decisions 88, 89.)
+- Land of F, the Wild West, live (`LAND_F_LIVE`): decisions 90 to 93. The west gate of the Land of E opens after the letter E.
+- More life: butterflies, jumping fish, tumbleweeds (decision 94). A walking sweep through every land (16 rays each) found no real traps.
+- New tests: `land-f.test.ts`, `lands-f.spec.ts`, `lands-f-quest.spec.ts`, `quests-found.spec.ts`.
+- Questions for the owner: none. Please play the Wild West and look for the golden "!" in every land: is it easy enough to find the quests?
