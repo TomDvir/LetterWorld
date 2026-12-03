@@ -276,6 +276,7 @@ export function buildSceneryB(group: THREE.Group, fixed: THREE.Group): SceneryB 
   }
   const wheat = new THREE.InstancedMesh(new THREE.ConeGeometry(0.35, 1.4, 4).translate(0, 0.7, 0), matB(0xe0b43c), wheatSpots.length);
   wheatSpots.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(0.55 + (i % 5) * 0.07); tmp.updateMatrix(); wheat.setMatrixAt(i, tmp.matrix); });
+  crowns.userData.sway = 1; crowns2.userData.sway = 1; wheat.userData.sway = 4;
   for (const im of [trunks, crowns, crowns2, rockMesh, wheat]) group.add(chunkInstanced(im));
 
   // far hills and clouds

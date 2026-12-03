@@ -119,6 +119,7 @@ export function buildExtras(scene: THREE.Scene): Extras {
   }
   const group = new THREE.Group();
   paintVertexColors(fixed);
+  crowns.userData.sway = 1;
   group.add(mergeStatic(fixed), chunkInstanced(trunks, 150), chunkInstanced(crowns, 150));
   scene.add(group);
   return { counts: { hamlets: HAMLETS.length, houses, suburb: sub.length, streetTrees: trees.length } };

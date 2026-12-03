@@ -29,6 +29,7 @@ export class NpcView {
   root = new THREE.Group();
   private body: THREE.Group = new THREE.Group();
   private bobSeed: number;
+  private S = 1;
   private label!: THREE.Sprite;
 
   constructor(font: Font, public npc: Npc) {
@@ -219,6 +220,7 @@ export class NpcView {
       }
     }
     const S = npc.scale * 1.2; // a little bigger so they read well from far away
+    this.S = S;
     this.body.scale.setScalar(S);
     const merged = mergeStatic(this.body); // far fewer draw calls
     merged.scale.setScalar(S);
@@ -243,7 +245,12 @@ export class NpcView {
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       this.body.rotation.y += diff * 0.12;
     }
-    this.body.position.y = Math.abs(Math.sin(time * 2.2 + this.bobSeed)) * 0.06;
+    // alive: breathes and sways; when the hero is near they hop and wave (rock from side to side)
+    const near = d < 7 ? 1 - d / 7 : 0;
+    this.body.position.y = Math.abs(Math.sin(time * 2.2 + this.bobSeed)) * 0.06 + near * Math.abs(Math.sin(time * 5 + this.bobSeed)) * 0.16;
+    this.body.rotation.z = Math.sin(time * 1.4 + this.bobSeed) * 0.02 + near * Math.sin(time * 6 + this.bobSeed) * 0.1;
+    const br = 1 + Math.sin(time * 2.1 + this.bobSeed) * 0.015;
+    this.body.scale.set(this.S / br, this.S * br, this.S / br);
     // name tags show only when you are near (they used to shine through buildings from far away and overlap in crowds)
     const fade = Math.min(1, Math.max(0, (26 - d) / 8));
     this.label.visible = fade > 0;

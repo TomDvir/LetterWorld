@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyWind } from './anim';
 
 /**
  * Splits one big InstancedMesh (all the trees of a land) into several, one per square of `size` metres.
@@ -15,8 +16,9 @@ export function chunkInstanced(im: THREE.InstancedMesh, size = 120): THREE.Group
     (buckets.get(k) ?? buckets.set(k, []).get(k)!).push(i);
   }
   const col = new THREE.Color();
+  const material = im.userData.sway ? applyWind(im.material as THREE.Material, im.userData.sway as number) : im.material;   // trees sway in the wind
   for (const idx of buckets.values()) {
-    const c = new THREE.InstancedMesh(im.geometry, im.material, idx.length);
+    const c = new THREE.InstancedMesh(im.geometry, material, idx.length);
     idx.forEach((src, j) => { im.getMatrixAt(src, m); c.setMatrixAt(j, m); if (im.instanceColor) { im.getColorAt(src, col); c.setColorAt(j, col); } });
     c.instanceMatrix.needsUpdate = true;
     if (c.instanceColor) c.instanceColor.needsUpdate = true;

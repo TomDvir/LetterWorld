@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeStatic } from './mergeStatic';
 import { addCollider, removeColliders } from '../world/colliders';
 import { heightAt } from '../world/terrain';
+import { registerAnimation } from './anim';
 
 const mats = new Map<number, THREE.MeshToonMaterial>();
 const m = (c: number) => { let x = mats.get(c); if (!x) { x = new THREE.MeshToonMaterial({ color: c }); mats.set(c, x); } return x; };
@@ -57,6 +58,7 @@ export function buildGate(o: GateOptions): { group: THREE.Group; setOpen: (open:
   const slabMeshes = merged.children.filter((c) => c.userData.part === 'slab') as THREE.Mesh[];
   const portalMesh = merged.children.find((c) => c.userData.part === 'portal') as THREE.Mesh;
   const boardMesh = merged.children.find((c) => c.userData.part === 'board') as THREE.Mesh;
+  registerAnimation((tm) => { if (portalMesh?.visible) { (portalMesh.material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(tm * 2.4) * 0.1; portalMesh.scale.set(1 + Math.sin(tm * 1.7) * 0.03, 1 + Math.sin(tm * 2.1) * 0.03, 1); } });   // the open gate glows and breathes
   const fx = Math.cos(o.yaw), fz = -Math.sin(o.yaw);
   if (o.closed) [-5, -3, -1, 1, 3, 5].forEach((off) => addCollider(o.x + fx * off, o.z + fz * off, 1.4, o.tag));
   for (const off of [-4.2, 4.2]) addCollider(o.x + fx * off, o.z + fz * off, 1.5);

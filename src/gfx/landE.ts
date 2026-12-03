@@ -5,6 +5,7 @@ import { buildGate } from './gates';
 import { buildSceneryE } from './sceneryE';
 import { paintVertexColors } from './cityZ';
 import { mergeStatic } from './mergeStatic';
+import { registerAnimation } from './anim';
 
 const dist = (x: number, z: number, p: { x: number; z: number }) => Math.hypot(x - p.x, z - p.z);
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
@@ -64,9 +65,14 @@ export function buildLandE(scene: THREE.Scene): LandE {
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
   // the sea: a big blue sheet that gently moves
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1000, 520, 1, 1).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x2f9fd8, transparent: true, opacity: 0.86 }));
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1000, 520, 50, 26).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: 0x2f9fd8, transparent: true, opacity: 0.86 }));
   sea.position.set(LAND_E_CENTER.x, SEA_LEVEL_E, LAND_E_CENTER.z + 150 + 260);
   group.add(sea);
+  const seaGeo = sea.geometry as THREE.PlaneGeometry, seaPos = seaGeo.getAttribute('position') as THREE.BufferAttribute, seaBase = Float32Array.from(seaPos.array as Float32Array);
+  registerAnimation((t) => {                                                                          // the waves roll in
+    for (let i = 0; i < seaPos.count; i++) { const x = seaBase[i * 3], z = seaBase[i * 3 + 2]; seaPos.setY(i, Math.sin(x * 0.045 + t * 1.2) * 0.14 + Math.sin(z * 0.06 - t * 0.9) * 0.12); }
+    seaPos.needsUpdate = true;
+  });
   void PIER;
   scene.add(group);
   return { group, setDGateOpen: () => {}, update: (t: number) => { sea.position.y = SEA_LEVEL_E + Math.sin(t * 0.8) * 0.08; scenery.update(t); }, counts: scenery.counts };

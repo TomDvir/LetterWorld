@@ -375,3 +375,9 @@ None yet.
 - The quest log box now shows the quest you are on (a started one first) when a land has two extra missions.
 - New tests: `land-e.test.ts`, `sidequest.test.ts` (new kinds), `lands-e.spec.ts`, `lands-e-quest.spec.ts`, `missions.spec.ts`.
 - Questions for the owner: none. Please play the Land of E (the voyage, the pier, the pirates) and the new missions. Are the timed runs fair? Is the defence clear?
+
+## Round 9: animation for everything (owner: "make for everything a animation")
+- New `src/gfx/anim.ts`: one registry (`registerAnimation`, run once per picture) plus helpers: wind in the trees (a shader on instanced tree crowns, every tree has its own timing), waving flags, chimney smoke (one draw call), flickering flames, merged-but-movable groups.
+- World: trees and wheat sway in all lands; windmills in D turn; flags wave (D castle, E palace, pirate flag); chimneys smoke (D, E, the forge); ships in E rock on the waves and the sea ripples; the lighthouse beam turns; the fountain sprays; gates glow and breathe; forge glow and camp fires flicker.
+- Characters: the hero leans into a run, waddles, breathes when standing, stretches in the air and squashes when landing; people breathe, sway and hop and wave when the hero is near; animals waddle when they run and sway when they wait.
+- Tests: `anim.test.ts`, `animation.spec.ts` (Land of E stays under 300 draw calls: 203).

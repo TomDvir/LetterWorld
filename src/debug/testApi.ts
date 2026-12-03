@@ -1,6 +1,7 @@
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
 import { TELEPORTS } from '../world/zones';
+import { animationCount } from '../gfx/anim';
 import { SIDE as SIDE_PLACES } from '../world/sidePlaces';
 import { inCrown, overlaps } from '../world/colliders';
 import { heightAt as groundAt } from '../world/terrain';
@@ -44,6 +45,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },
     setQuestStepD: (n: number) => { game.questStepD = n; },
+    animationCount: () => animationCount(),
+    heroPose: () => { const m = game.heroMesh; return { rx: m.rotation.x, rz: m.rotation.z, sx: m.scale.x, sy: m.scale.y }; },
+    npcPose: (id: string) => { const v = game.npcViews.find((n) => n.npc.id === id); const b = (v as any).body; return { rz: b.rotation.z, y: b.position.y, sy: b.scale.y }; },
     sidePlaces: () => SIDE_PLACES,
     waveAlive: () => game.waveCount(),
     killWaveEnemy: () => game.killWaveEnemy(),

@@ -6,6 +6,7 @@ import { CAVE, KEEP, MARKET_D, SMITHY, TOWERS, WELL, houseSitesD, roadDistanceD 
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
 import { gableRoof } from './roofs';
+import { chimneySmoke, flicker, movable, registerAnimation, waveFlag } from './anim';
 
 const cache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material (so they can be merged). */
@@ -69,7 +70,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
       cyl(4.2, 4.6, 13, stone, fixed, t.x, y + 5.5, t.z, 14);
       cyl(4.9, 4.9, 1.2, stoneDk, fixed, t.x, y + 12.5, t.z, 14);
       cone(5.2, 6, slate, fixed, t.x, y + 16, t.z, 14);
-      box(0.12, 2.6, 1.8, t.x < C.x ? red : blue, fixed, t.x, y + 20.2, t.z).rotation.y = 0;
+      waveFlag(group, 2.4, 1.4, t.x < C.x ? 0xb02a2a : 0x2f4fb0, t.x + 1.2, y + 20.6, t.z);
       for (let k = 0; k < 3; k++) box(0.9, 1.4, 0.3, dark, fixed, t.x + Math.cos(k * 2.1) * 4.3, y + 8, t.z + Math.sin(k * 2.1) * 4.3).rotation.y = -k * 2.1;   // arrow slits
       addCollider(t.x, t.z, 4.7); buildings++;
     }
@@ -85,7 +86,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     cone(6.5, 6, slate, fixed, kp.x, ky + 21.5, kp.z, 4).rotation.y = Math.PI / 4;
     for (const [dx, dz] of [[-4, 6.6], [4, 6.6]]) box(1.6, 2.6, 0.2, matD(0xffe9a0), fixed, kp.x + dx, ky + 11, kp.z + dz);   // lit windows
     box(2.4, 3.6, 0.3, dark, fixed, kp.x, ky + 2.6, kp.z + 6.6);
-    box(0.14, 4, 2.6, red, fixed, kp.x + 4, ky + 25.2, kp.z);
+    waveFlag(group, 3.4, 2, 0xb02a2a, kp.x + 5.7, ky + 25.6, kp.z);
     rectBody(kp.x, kp.z, 15.6, 13.6, 0, 2.2); buildings += 3;
   }
 
@@ -109,7 +110,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     const sm = new THREE.Group(); sm.position.set(SMITHY.x, 0, SMITHY.z); sm.rotation.y = facing(SMITHY, TOWN_D); fixed.add(sm);
     box(11, 5, 8, stoneDk, sm, 0, 2.5, -1); at(gableRoof(11, 8, 2.3, 0.6, slate), sm, 0, 5, -1);
     cyl(0.9, 1.2, 4, stone, sm, 3.5, 7, -3, 8);
-    const glow = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xff7a1f })); glow.userData.keep = true; at(glow, sm, 0, 1.7, 3.05);
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xff7a1f })); glow.userData.keep = true; at(glow, sm, 0, 1.7, 3.05); flicker(glow, 3);
     box(2.6, 0.9, 1.2, matD(0x3a3f4a), sm, -3.8, 0.75, 4.6); box(2.2, 0.5, 0.8, matD(0x4a505c), sm, -3.8, 1.4, 4.6);
     for (let i = 0; i < 4; i++) { const b = box(0.14, 1.5, 0.05, matD(0xcfd5e2), sm, 2.4 + i * 0.5, 3.0, 3.1); b.rotation.z = 0.12 * (i - 1.5); }
     sign(sm, 'Smithy', 4, 1.1, 0, 4.4, 3.2, '#3a3f4a', '#ffd23a', '#d9a82f');
@@ -117,6 +118,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
   }
 
   // ---------- timber-frame houses round the square ----------
+  const smokeSpots: { x: number; y: number; z: number }[] = [];
   for (const [i, h] of houseSitesD().entries()) {
     const g = new THREE.Group(); g.position.set(h.x, heightAt(h.x, h.z) - 1, h.z); g.rotation.y = h.yaw; fixed.add(g);
     const w = h.w, d = h.d, hh = 5.2;
@@ -126,17 +128,22 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     at(gableRoof(w, d, 2.6, 0.55, i % 3 ? slate : matD(0x8a3b2b)), g, 0, hh, 0);
     box(1.7, 3, 0.25, dark, g, 0, 1.5 + 1, d / 2 + 0.05); box(1.5, 1.2, 0.2, matD(0xffe9a0), g, w * 0.3, hh * 0.62, d / 2 + 0.05);
     cyl(0.6, 0.7, 3.5, stone, g, w * 0.32, hh + 2.6, -d * 0.2, 6);
+    if (i % 2 === 0) { const lx = w * 0.32, lz = -d * 0.2; smokeSpots.push({ x: h.x + lx * Math.cos(h.yaw) + lz * Math.sin(h.yaw), y: heightAt(h.x, h.z) - 1 + hh + 4.5, z: h.z - lx * Math.sin(h.yaw) + lz * Math.cos(h.yaw) }); }
     addRectCollider(h.x, h.z, w + 0.4, d + 0.4, h.yaw, 1.7); buildings++;
   }
 
+  { const yw = facing(SMITHY, TOWN_D), lx = 3.5, lz = -3; smokeSpots.push({ x: SMITHY.x + lx * Math.cos(yw) + lz * Math.sin(yw), y: heightAt(SMITHY.x, SMITHY.z) + 9.2, z: SMITHY.z - lx * Math.sin(yw) + lz * Math.cos(yw) }); }   // the forge chimney
+  chimneySmoke(group, smokeSpots, 0x9a9ea6);
   // ---------- the farmland: windmills, haystacks, fences ----------
   {
     const F = FARMLAND;
     for (const [dx, dz, s] of [[-20, -12, 1], [24, 20, 0.85]] as number[][]) {
       const x = F.x + dx, z = F.z + dz, y = heightAt(x, z), g = new THREE.Group(); g.position.set(x, y, z); fixed.add(g);
       cyl(3.4 * s, 5 * s, 12 * s, plaster, g, 0, 6 * s, 0, 10); cone(4.4 * s, 4 * s, thatch, g, 0, 14 * s, 0, 10); box(1.4 * s, 2.4 * s, 0.3, dark, g, 0, 1.2 * s, 4.5 * s);
-      const hub = new THREE.Group(); hub.position.set(0, 11 * s, 4.5 * s); g.add(hub);
+      const hub = new THREE.Group();
       for (let k = 0; k < 4; k++) { const arm = box(0.4 * s, 9 * s, 0.15, woodDk, hub, 0, 0, 0); arm.rotation.z = k * Math.PI / 2 + 0.4; const sail = box(2.2 * s, 6 * s, 0.1, white, hub, 0, 0, 0.1); sail.rotation.z = k * Math.PI / 2 + 0.4; sail.position.set(Math.cos(k * Math.PI / 2 + 0.4 + Math.PI / 2) * 3.4 * s * -1, Math.sin(k * Math.PI / 2 + 0.4 + Math.PI / 2) * 3.4 * s * -1, 0.1); }
+      const mill = movable(hub); mill.position.set(x, y + 11 * s, z + 4.5 * s); group.add(mill);          // the sails turn
+      registerAnimation((tm) => { mill.rotation.z = tm * (0.5 + 0.15 * s); });
       addCollider(x, z, 5 * s + 0.5); buildings++;
     }
     for (let i = 0; i < 10; i++) { const a = i * 2.4, r = 14 + (i % 4) * 8, x = F.x + Math.cos(a) * r, z = F.z + Math.sin(a) * r; cone(1.6, 2.6, thatch, fixed, x, heightAt(x, z) + 1.3, z, 10); addCollider(x, z, 1.7); }
@@ -159,7 +166,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     }
     cyl(0.2, 0.25, 9, woodDk, fixed, K.x, top + 4.5, K.z - 3, 6); box(0.12, 3, 2.4, matD(0x1a1a22), fixed, K.x, top + 7.4, K.z - 2).rotation.y = 0; addCollider(K.x, K.z - 3, 0.6);
     cyl(1.2, 1.4, 0.4, stoneDk, fixed, K.x + 2, top + 0.2, K.z + 4, 10);
-    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2e })); fl.userData.keep = true; at(fl, fixed, K.x + 2, top + 1.2, K.z + 4);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 8), new THREE.MeshBasicMaterial({ color: 0xff8a2e })); fl.userData.keep = true; at(fl, fixed, K.x + 2, top + 1.2, K.z + 4); flicker(fl, 5);
     addCollider(K.x + 2, K.z + 4, 1.5);
     for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - 0.4), Math.cos(a - 0.4))) < 0.2) continue; const x = K.x + Math.cos(a) * 24, z = K.z + Math.sin(a) * 24; cone(0.35, 3.2, woodDk, fixed, x, heightAt(x, z) + 1.4, z, 5); if (i % 2 === 0) addCollider(x, z, 1.1); }
     buildings += 5;
@@ -227,6 +234,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     rockMesh.setMatrixAt(i, tmp.matrix);
     if (p.s > 1.1) addCollider(p.x, p.z, p.s * 0.85);
   });
+  cones.userData.sway = 1.3; cones2.userData.sway = 1.3;
   for (const im of [trunks, cones, cones2, rockMesh]) group.add(chunkInstanced(im));
 
   const hills = new THREE.Group();

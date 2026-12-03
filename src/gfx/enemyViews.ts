@@ -358,6 +358,7 @@ export class EnemyView {
     const moving = e.phase === 'chase' || e.phase === 'dash' || e.phase === 'leap' || e.phase === 'circle';
     const bob = moving ? Math.abs(Math.sin(time * 14 + e.id)) * 0.12 : Math.sin(time * 2 + e.id) * 0.03;
     this.model.root.position.y = bob;
+    this.model.root.rotation.z = moving ? Math.sin(time * 14 + e.id) * 0.07 : Math.sin(time * 1.6 + e.id) * 0.015;       // waddles when it runs, sways when it waits
     this.model.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(time * 14 + i * Math.PI * 0.5) * 0.5 : 0; });
     this.model.wings.forEach((w) => { w.rotation.z = (w.userData.k as number) * Math.sin(time * 50 + e.id) * 0.5; });
     // wind-up: lean back a little so the hit is readable

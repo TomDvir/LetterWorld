@@ -238,6 +238,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
     rockMesh.setMatrixAt(i, tmp.matrix);
     if (p.s > 1.1) addCollider(p.x, p.z, p.s * 0.85);
   });
+  cones.userData.sway = 1; balls.userData.sway = 1;
   for (const im of [trunks, cones, balls, rockMesh]) group.add(chunkInstanced(im));
 
   // ----- cave: rock dome with a dark mouth, facing north -----

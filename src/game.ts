@@ -44,6 +44,7 @@ import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
 import { buildLandD, type LandD } from './gfx/landD';
+import { runAnimations } from './gfx/anim';
 import { buildLandE, type LandE } from './gfx/landE';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
 import { buildLife, type Life } from './gfx/life';
@@ -269,6 +270,7 @@ export class Game {
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
     this.heroMesh = this.visual.root;
+    this.heroMesh.rotation.order = 'YXZ';
     this.weaponPivot.position.set(-0.95, 1.2, 0.4);
     this.heroMesh.add(this.weaponPivot);
     this.heroMesh.add(this.armorGroup, this.heroArm);
@@ -1378,6 +1380,7 @@ export class Game {
     this.landZ.update(this.time);
     this.landB.update(this.time);
     this.landD.update(this.time);
+    runAnimations(this.time);
     this.landE.update(this.time);
     this.life.update(this.time, this.hero.x, this.hero.z);
     const nowLand = landAt(this.hero.x, this.hero.z);
@@ -1396,11 +1399,24 @@ export class Game {
     this.syncVisuals();
   }
 
+  private heroLean = 0; private heroTilt = 0; private wasAir = false; private landSquash = 0; private lastVisT = 0;
   syncVisuals() {
     const h = this.hero;
     this.heroMesh.position.set(h.x, h.y, h.z);
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
     if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.1;
+    // the letter is alive: it leans into the run and waddles, breathes when it stands, stretches in the air, squashes when it lands
+    {
+      const air = !h.grounded, run = h.moving && h.grounded;
+      const lean = run ? 0.1 : 0, tilt = run ? Math.sin(this.time * 12) * 0.08 : Math.sin(this.time * 1.3) * 0.015;
+      const dtv = Math.min(0.2, Math.max(0.001, this.time - this.lastVisT)); this.lastVisT = this.time;
+      this.heroLean += (lean - this.heroLean) * (1 - Math.exp(-dtv * 14)); this.heroTilt += (tilt - this.heroTilt) * (1 - Math.exp(-dtv * 22));
+      this.heroMesh.rotation.x = this.heroLean; this.heroMesh.rotation.z = this.heroTilt;
+      if (this.wasAir && !air) this.landSquash = 0.22; this.wasAir = air; this.landSquash *= Math.exp(-dtv * 11);
+      const breathe = air || run ? 0 : Math.sin(this.time * 2.4) * 0.018;
+      const sy = 1 + (air ? 0.1 : 0) - this.landSquash + breathe, sxz = 1 - (air ? 0.05 : 0) + this.landSquash * 0.6 - breathe * 0.5;
+      this.heroMesh.scale.set(sxz, sy, sxz);
+    }
     // weapon swing
     const w = this.weapons;
     poseWeapon(this.weaponPivot, w.held, w.swingT > 0 ? 1 - w.swingT / w.info.swing : null, this.time);
