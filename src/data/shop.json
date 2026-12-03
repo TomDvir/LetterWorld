@@ -64,6 +64,17 @@
    "gear": [
     "explorer_coat"
    ]
+  },
+  "F": {
+   "title": "Fiona's general store",
+   "weapons": [
+    "bowie_knife",
+    "revolver",
+    "rifle"
+   ],
+   "gear": [
+    "cowboy_poncho"
+   ]
   }
  },
  "gear": {
@@ -96,6 +107,12 @@
    "price": 120,
    "damageTaken": 0.75,
    "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
+  },
+  "cowboy_poncho": {
+   "name": "Cowboy poncho",
+   "price": 120,
+   "damageTaken": 0.75,
+   "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
   }
  },
  "sell": {
@@ -110,6 +127,9 @@
   "bear_claw": 6,
   "goblin_ear": 4,
   "pirate_coin": 5,
-  "crab_claw": 3
+  "crab_claw": 3,
+  "outlaw_badge": 6,
+  "snake_rattle": 3,
+  "coyote_pelt": 4
  }
 }

@@ -45,8 +45,13 @@
   "startable": true
  },
  "F": {
-  "color": 15232934,
-  "ability": null
+  "color": 12870186,
+  "ability": {
+   "name": "Fast Draw",
+   "cooldown": 22,
+   "id": "fast_draw"
+  },
+  "startable": true
  },
  "G": {
   "color": 4892927,

@@ -35,5 +35,11 @@
   "damage": 12,
   "stun": 1.5,
   "push": 12
+ },
+ "fast_draw": {
+  "range": 17,
+  "halfAngle": 0.5,
+  "damage": 22,
+  "stun": 0.6
  }
 }

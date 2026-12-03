@@ -1,5 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
-import { GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -69,6 +69,9 @@ function rollingD(x: number, z: number) {
   return 2.8 * Math.sin(lx * 0.012 + 2.1) * Math.cos(lz * 0.012) + 1.5 * Math.sin(lx * 0.03 + lz * 0.025) + 0.7 * Math.cos(lx * 0.06 - lz * 0.05);
 }
 
+/** The west gate of the Land of E needs flat ground in front of it. */
+function flatGateE(x: number, z: number, h: number): number { return h * smooth(32, 58, dist(x, z, GATE_E_WEST)); }
+
 /** The west gate of the Land of D needs flat ground in front of it. */
 function flatGateD(x: number, z: number, h: number): number { return h * smooth(32, 58, dist(x, z, GATE_D_WEST)); }
 
@@ -84,6 +87,37 @@ function heightD(x: number, z: number): number {
   h += CASTLE.h * (1 - smooth(CASTLE.r * 0.85, CASTLE.r + 30, dc));                    // the castle hill: flat top, gentle slope
   h += PEAK.h * (1 - smooth(8, PEAK.r, dist(x, z, PEAK)));                             // Dragon's Peak
   const e = Math.hypot(x - DC.x, z - DC.z);
+  if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);
+  return h;
+}
+
+// ----- Land of F (the Wild West: a dusty frontier town, a railway station, a gold canyon with an outlaw hideout) -----
+const FC = LAND_F_CENTER;
+export const TOWN_F = { x: FC.x, z: FC.z, r: 70 };                                   // Dusty Gulch: the main street runs east-west through it
+export const STATION_F = { x: FC.x - 90, z: FC.z + 115, r: 42 };                     // the railway station with the parked train
+export const CANYON = { x: FC.x + 165, z: FC.z - 150, r: 70 };                       // the gold canyon: red rock walls round a flat floor
+export const HIDEOUT = { x: FC.x + 165, z: FC.z - 190, r: 30 };                      // the outlaws' hideout at the end of the canyon
+export const MINE_F = { x: FC.x - 185, z: FC.z - 140, r: 30 };                       // the old gold mine
+export const RANCH = { x: FC.x - 175, z: FC.z + 50, r: 40 };                         // the corral
+export const DRY_GULCH = { x: FC.x + 150, z: FC.z - 95, r: 28 };                    // where the train stops: the mouth of the canyon
+
+function rollingF(x: number, z: number) {
+  const lx = x - FC.x, lz = z - FC.z;
+  return 2.0 * Math.sin(lx * 0.011 + 0.9) * Math.cos(lz * 0.013) + 1.1 * Math.sin(lx * 0.028 + lz * 0.022) + 0.5 * Math.cos(lx * 0.07 - lz * 0.05);
+}
+
+function heightF(x: number, z: number): number {
+  let h = rollingF(x, z);
+  h *= smooth(TOWN_F.r + 10, TOWN_F.r + 60, dist(x, z, TOWN_F));
+  h *= smooth(STATION_F.r - 6, STATION_F.r + 24, dist(x, z, STATION_F));
+  h *= smooth(CANYON.r - 4, CANYON.r + 22, dist(x, z, CANYON));
+  h *= smooth(HIDEOUT.r - 4, HIDEOUT.r + 18, dist(x, z, HIDEOUT));
+  h *= smooth(MINE_F.r - 4, MINE_F.r + 20, dist(x, z, MINE_F));
+  h *= smooth(RANCH.r - 6, RANCH.r + 20, dist(x, z, RANCH));
+  h *= smooth(DRY_GULCH.r - 4, DRY_GULCH.r + 20, dist(x, z, DRY_GULCH));
+  h *= smooth(32, 58, dist(x, z, GATE_F));
+  h *= smooth(32, 58, dist(x, z, GATE_E_WEST));
+  const e = Math.hypot(x - FC.x, z - FC.z);
   if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);
   return h;
 }
@@ -202,7 +236,8 @@ export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'Z') return heightZ(x, z);
   if (land === 'D') return flatGateD(x, z, heightD(x, z));
-  if (land === 'E') return heightE(x, z);
+  if (land === 'E') return flatGateE(x, z, heightE(x, z));
+  if (land === 'F') return heightF(x, z);
   if (land === 'B') return flatHamlets('B', x, z, heightB(x, z));
   if (land === 'C') return flatHamlets('C', x, z, heightC(x, z));
   let h = rolling(x, z);
@@ -230,8 +265,8 @@ export function clampToWorld(x: number, z: number): [number, number] {
     const limit = onPier ? PIER.z + PIER.len / 2 - 1 : coastE(x) - 16;           // the sea is for ships: walk on the pier, not into the water
     return [x, Math.min(z, limit)];
   }
-  const c = land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };
-  const radius = land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : land === 'D' ? LAND_D_RADIUS : WORLD_RADIUS;
+  const c = land === 'F' ? LAND_F_CENTER : land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };
+  const radius = land === 'F' ? LAND_F_RADIUS : land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : land === 'D' ? LAND_D_RADIUS : WORLD_RADIUS;
   const dx = x - c.x, dz = z - c.z;
   const d = Math.hypot(dx, dz);
   if (d <= radius) return [x, z];

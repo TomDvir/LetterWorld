@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COVE, HARBOUR, HILL_E, JUNGLE, NEW_SHORE, PALACE, PIER, SEA_LEVEL_E, TOWN_E, coastE, heightEGround, smooth } from '../world/terrain';
-import { GATE_D_WEST, GATE_E, LAND_E_CENTER } from '../world/lands';
+import { GATE_D_WEST, GATE_E, GATE_E_WEST, LAND_E_CENTER } from '../world/lands';
 import { buildGate } from './gates';
 import { buildSceneryE } from './sceneryE';
 import { paintVertexColors } from './cityZ';
@@ -49,7 +49,7 @@ function buildTerrain(): THREE.Mesh {
 
 export interface LandE {
   group: THREE.Group;
-  setDGateOpen: (open: boolean) => void;
+  setEGateOpen: (open: boolean) => void;
   update: (time: number) => void;
   counts: { buildings: number; trees: number; ships: number };
 }
@@ -62,6 +62,8 @@ export function buildLandE(scene: THREE.Scene): LandE {
   const scenery = buildSceneryE(group, fixed);
   const east = buildGate({ x: GATE_E.x, z: GATE_E.z, yaw: -Math.PI / 2, open: ['Back to the', 'Land of D', 'walk through the gate'], tag: 'gateWallEE' });
   group.add(east.group);
+  const west = buildGate({ x: GATE_E_WEST.x, z: GATE_E_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter E', 'The Land of F is behind it!'], open: ['Land of F', 'this way!', 'walk through the gate'], tag: 'gateWallEW' });
+  group.add(west.group);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
   // the sea: a big blue sheet that gently moves
@@ -75,5 +77,5 @@ export function buildLandE(scene: THREE.Scene): LandE {
   });
   void PIER;
   scene.add(group);
-  return { group, setDGateOpen: () => {}, update: (t: number) => { sea.position.y = SEA_LEVEL_E + Math.sin(t * 0.8) * 0.08; scenery.update(t); }, counts: scenery.counts };
+  return { group, setEGateOpen: west.setOpen, update: (t: number) => { sea.position.y = SEA_LEVEL_E + Math.sin(t * 0.8) * 0.08; scenery.update(t); }, counts: scenery.counts };
 }

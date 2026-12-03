@@ -1,0 +1,285 @@
+[
+ {
+  "id": "flint",
+  "name": "Sheriff Flint",
+  "role": "ruler",
+  "letter": "F",
+  "x": -6024.0,
+  "z": -6.0,
+  "color": 9067050,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Howdy, young letter! I am Sheriff Flint, the sheriff of Dusty Gulch and of the whole Land of F.",
+     "Trouble, partner! Big Fargo and his outlaws are hiding in a canyon, and his gang keeps shooting up the saloon. Our horses ran off into the desert, and the station master is scared of his own train.",
+     "Help me and the letter F will be yours! First, our three horses ran off. Find them in the desert."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three runaway horses, partner. One is in the west, one is in the south-east and one is in the north. They get spooked very easily. Even by their own shadows."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The horses are back in the corral, hooray! But the outlaws are loitering around the saloon. Beat five of them and the street is ours."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The saloon is quiet! Finn waits at the station with the train. Talk to him and ride to Dry Gulch, where the canyon starts."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Big Fargo hides at the end of the Gold Canyon, partner. Beat him, then come back and tell me the whole story."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of the Land of F! The letter F is yours. Wear it with pride, and please never tell the outlaws we are scared of cacti."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fiona",
+  "name": "Fiona",
+  "role": "shop",
+  "letter": "F",
+  "x": -6046.0,
+  "z": 9.0,
+  "color": 3108784,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Fiona's general store! Bowie knives, revolvers, rifles and the finest poncho in the whole desert.",
+     "I also buy outlaw badges, rattlesnake rattles and coyote pelts. Do not ask me what I do with them."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "finn",
+  "name": "Finn",
+  "role": "sailor",
+  "letter": "F",
+  "x": -6086.0,
+  "z": 105.0,
+  "color": 15245354,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     2
+    ],
+    "lines": [
+     "Howdy! I am Finn the station master. Wake up, little letter! No wait, you are awake. Good.",
+     "Move with W A S D, jump with Space, and swing with a mouse click. The number keys 1 to 6 fire your letter powers.",
+     "Outlaws and snakes bite hard, so use your letter power at the right moment. And buy a poncho. Fiona sells it. It has a lot of fringe."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "I would love to start the train, but the outlaws are all around the saloon. Beat five of them and I will gladly pull the whistle. Until then I stay here, holding this lantern very bravely."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "At last! Hop on, partner! The Gold Rush Express leaves in one minute. Hold on to your hat. And your belly. It is a bumpy ride."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Dry Gulch! End of the line. The canyon is just ahead, and Big Fargo is at the end of it. I will wait here with the engine running. And the lantern."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You did it! Fargo is in jail and the train runs on time again. Mostly. I wrote your name on the side of the engine."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fern",
+  "name": "Fern",
+  "role": "child",
+  "letter": "F",
+  "x": -5992.8,
+  "z": 4.9,
+  "color": 15229594,
+  "scale": 0.75,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I found a gold nugget in the sand. Is it real? It is shiny. Also it is a yellow pebble.",
+     "My horse can count to two. After that he just says neigh.",
+     "When I grow up I will be a sheriff. Or a horse. Or a sheriff horse."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "frank",
+  "name": "Frank",
+  "role": "villager",
+  "letter": "F",
+  "x": -5997.6,
+  "z": 9.3,
+  "color": 1731210,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I tried to sell a hat to an outlaw. He ate the hat. Not the outlaw's fault, really.",
+     "The old well is a hundred years deep. Or a hundred feet. I never measured. I am not that kind of Frank."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fay",
+  "name": "Fay",
+  "role": "villager",
+  "letter": "F",
+  "x": -6003.8,
+  "z": 7.4,
+  "color": 9058906,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Fay the rancher. I herd cattle. Then the cattle herd me. It is a very exciting job.",
+     "Cows are not scared of outlaws. They are scared of balloons. Do not ask."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "floyd",
+  "name": "Floyd",
+  "role": "villager",
+  "letter": "F",
+  "x": -6005.2,
+  "z": 1.0,
+  "color": 3828282,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Floyd the old miner. I found gold once. Then I lost it. Then I found it again. Then I lost it again.",
+     "The old mine is dark, damp and full of echoes. I shouted hello once. It said hello back. Rude."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flora",
+  "name": "Flora",
+  "role": "villager",
+  "letter": "F",
+  "x": -6000.4,
+  "z": -3.4,
+  "color": 8014496,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Flora. My name starts with F. So does Frontier. I feel a little bit dusty about that.",
+     "Walk fast past the canyon. The outlaws throw their spurs. Bad aim. Still rude."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fritz",
+  "name": "Fritz",
+  "role": "villager",
+  "letter": "F",
+  "x": -5994.2,
+  "z": -1.4,
+  "color": 12745258,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Fritz the barber. I give haircuts. Also beard trims. Also very small talk.",
+     "A tumbleweed went through my shop. It did not even ask for a shave."
+    ]
+   }
+  ]
+ }
+]

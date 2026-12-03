@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { addCollider, addCrown, addRectCollider } from '../world/colliders';
 import { COVE, HARBOUR, HILL_E, JUNGLE, LIGHTHOUSE, NEW_SHORE, PALACE, PIER, PIER_DECK, SEA_LEVEL_E, TOWN_E, coastE, heightAt } from '../world/terrain';
-import { GATE_D_WEST, GATE_E, LAND_E_CENTER as EC } from '../world/lands';
+import { GATE_D_WEST, GATE_E, GATE_E_WEST, LAND_E_CENTER as EC } from '../world/lands';
 import { CHAPEL, FOUNTAIN, ISLAND_VILLAGE, MARKET_E, SHIPS, WRECK, houseSitesE, roadDistanceE } from '../world/placesE';
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
@@ -228,7 +228,7 @@ export function buildSceneryE(group: THREE.Group, fixed: THREE.Group): SceneryE 
     if (dist(x, z, TOWN_E) < 118 + margin) return false;
     if (dist(x, z, PALACE) < PALACE.r + 24 || dist(x, z, HARBOUR) < 62 + margin || dist(x, z, LIGHTHOUSE) < 20) return false;
     if (dist(x, z, NEW_SHORE) < 52 + margin || dist(x, z, COVE) < 50 + margin) return false;
-    if (dist(x, z, GATE_E) < 34 || dist(x, z, GATE_D_WEST) < 34 || roadDistanceE(x, z) < 7 + margin) return false;
+    if (dist(x, z, GATE_E) < 34 || dist(x, z, GATE_D_WEST) < 34 || dist(x, z, GATE_E_WEST) < 34 || roadDistanceE(x, z) < 7 + margin) return false;
     if (Math.hypot(x - EC.x, z - EC.z) > 357 || z > coastE(x) - 20) return false;
     return heightAt(x, z) < 18;
   };

@@ -220,6 +220,43 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     reward: { weapon: 'parrot_harpoon', text: 'Parrot Harpoon' },
   },
   {
+    id: 'cattle', land: 'F', title: 'The cattle drive', giver: 'fay', giverName: 'Fay', place: SIDE.fay,
+    intro: ['Howdy! I am Fay the rancher. My cattle got out when somebody left three gates open, and they are heading for the desert!', 'Run to the three gates and shut them, you have 80 seconds. Then drive the herd into the corral: coyotes will try to snatch the calves, so beat two waves of coyotes at the corral!', 'Talk to me for the first part, and the clock starts.'],
+    reminder: ['Three gates in 80 seconds, then two waves of coyotes at the corral. Cows are slow. Coyotes are not.'],
+    ready: ['Every cow is home and not a single calf was lost! Not even the grumpy one.', 'Take the Lasso Whip. It cracks like thunder and the cows listen to it. Mostly. Sometimes.'],
+    thanks: ['The herd follows my whistle now. And yours. They like you.'],
+    steps: [
+      { kind: 'timed', text: 'Shut the three open gates: 80 seconds!', label: 'Gate', coins: 30, points: SIDE.gates, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: 'Guard the corral: beat two waves of coyotes.', label: 'The corral', coins: 30, type: 'coyote', count: 3, waves: 2, place: SIDE.corral, radius: 9 },
+    ],
+    reward: { weapon: 'lasso_whip', text: 'Lasso Whip' },
+  },
+  {
+    id: 'lostmine', land: 'F', title: 'The lost gold', giver: 'floyd', giverName: 'Floyd', place: SIDE.floyd,
+    intro: ['Psst, partner. I am Floyd. Years ago I hid my gold in the old mine and I forgot where I put the lanterns I need to find it again!', 'Find my three old lanterns near the mine. Rattlesnakes sleep in the sand there, beat four of them. Then guard the mine post while I dig: two waves of outlaws will try to steal the gold!', 'It is a lot, I know. Thank you.'],
+    reminder: ['Three lanterns, four rattlesnakes, then guard the mine post: two waves of outlaws. And do not wake the bats.'],
+    ready: ['I found my gold and the outlaws did not! I will not tell you how much. It is a secret. A big one.', "Take the Miner's Pick. It cuts rock, gold and outlaws. Not in that order."],
+    thanks: ['I hid the gold again. Somewhere new. I wrote it down. Then I lost the note.'],
+    steps: [
+      { kind: 'visit', text: "Find Floyd's three old lanterns near the mine.", label: 'Lantern', coins: 15, points: SIDE.lanterns, radius: 3.4, start: 'Old lanterns lie in the sand round the mine!' },
+      { kind: 'kill', text: 'Beat four rattlesnakes.', label: 'Rattlesnakes', coins: 20, type: 'snake', count: 4, place: SIDE.lanterns[0] },
+      { kind: 'defend', text: 'Guard the mine post: beat two waves of outlaws.', label: 'The mine post', coins: 25, type: 'outlaw', count: 2, waves: 2, place: SIDE.minePost, radius: 9 },
+    ],
+    reward: { weapon: 'miner_pick', text: "Miner's Pick" },
+  },
+  {
+    id: 'robbery', land: 'F', title: 'The train robbery', giver: 'flora', giverName: 'Flora', place: SIDE.flora,
+    intro: ['Help! I am Flora. The outlaws are going to rob the Gold Rush Express! They broke three signal lamps by the tracks so the train cannot see them!', 'Run to the three signals and fix them, you have 90 seconds. Then hold the tracks: three waves of outlaws are coming for the train!', 'Talk to me again for the first part, and the clock starts.'],
+    reminder: ['Three signals in 90 seconds, then hold the tracks: three waves of outlaws. And mind the train. It does not stop for anybody.'],
+    ready: ['The train is safe and the gold is still on board! You saved the whole Gold Rush Express!', 'Take the Railroad Spear. It is a long spike from the very first rail. It is heavy. And very proud.'],
+    thanks: ['The Express whistles whenever you walk by. Listen closely. It is saying thank you.'],
+    steps: [
+      { kind: 'timed', text: 'Fix the three signal lamps by the tracks: 90 seconds!', label: 'Signal', coins: 25, points: SIDE.signals, radius: 3.6, seconds: 90 },
+      { kind: 'defend', text: 'Hold the tracks: beat three waves of outlaws.', label: 'The tracks', coins: 35, type: 'outlaw', count: 2, waves: 3, place: SIDE.trainGuard, radius: 9 },
+    ],
+    reward: { weapon: 'rail_spear', text: 'Railroad Spear' },
+  },
+  {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,
     intro: ['Help! I am Zelda, the station master. The robot driver pressed the wrong button and the train is rolling away!', 'There are three emergency buttons along the platform. Press all three before it reaches the end of the track, in 75 seconds!', 'Talk to me again and the train starts. Be quick!'],
     reminder: ['Three red emergency buttons on the platform. 75 seconds. Do not forget to breathe.'],

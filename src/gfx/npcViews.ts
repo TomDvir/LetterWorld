@@ -40,7 +40,7 @@ export class NpcView {
     const letter = buildLetter(font, npc.letter, { color: npc.color, size: 1.7 });
     letter.position.y = 1.15;
     const fur = mat(0x8a5a3b), furDark = mat(0x5e3b25), bone = mat(0xfff3d6);
-    const roman = npc.land === 'C', modern = npc.land === 'Z', bronzeAge = npc.land === 'B' || npc.land === 'D' || npc.land === 'E', medieval = npc.land === 'D' || npc.land === 'E';
+    const roman = npc.land === 'C', modern = npc.land === 'Z', bronzeAge = npc.land === 'B' || npc.land === 'D' || npc.land === 'E' || npc.land === 'F', medieval = npc.land === 'D' || npc.land === 'E', western = npc.land === 'F';
     if (modern) {
       // modern clothes: a hoodie in the person's colour, light trousers and white sneakers
       const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.8, 12), mat(npc.role === 'ruler' ? 0x2b2f4a : npc.color));
@@ -89,7 +89,17 @@ export class NpcView {
     const top = 2.05;
     if (bronzeAge) {
       const bz = mat(0xd9992f), leather = mat(0x6b4a2a);
-      if (medieval && npc.role === 'ruler') {
+      if (western) {                                                                            // a cowboy hat with a band, a bandana, and for the sheriff a star
+        const hatCol = npc.role === 'ruler' ? 0x4a3a2a : npc.role === 'shop' ? 0xe0c070 : npc.role === 'sailor' ? 0x2f3a4a : 0x8a6a44;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 0.42, 12), mat(hatCol)); crown.position.set(-0.05, top + 0.12, 0);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.06, 16), mat(hatCol)); brim.position.set(-0.05, top - 0.07, 0);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.1, 12), mat(0x7a1f1f)); band.position.set(-0.05, top, 0);
+        const bandana = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.16, 12), mat(npc.color)); bandana.position.set(-0.05, 1.32, 0.05);
+        this.body.add(crown, brim, band, bandana);
+        if (npc.role === 'ruler') { const star = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 5).rotateX(Math.PI / 2), mat(0xf2c230)); star.position.set(0.28, 1.15, 0.58); this.body.add(star); }
+        if (npc.role === 'shop') { const apron = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.06), mat(0xf4ead0)); apron.position.set(0, 1.0, 0.56); this.body.add(apron); }
+        if (npc.role === 'sailor') { const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.22), mat(0xffd23a)); lantern.position.set(0.75, 0.9, 0.35); this.body.add(lantern); }
+      } else if (medieval && npc.role === 'ruler') {
         const gold = mat(0xf2c230);                                                                 // a golden crown, a long red cloak with white fur, a sceptre
         const band = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.2, 12), gold); band.position.set(-0.05, top + 0.05, 0); this.body.add(band);
         for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.28, 5), gold); sp.position.set(-0.05 + Math.cos(a) * 0.42, top + 0.28, Math.sin(a) * 0.42); this.body.add(sp); }

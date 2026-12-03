@@ -119,6 +119,22 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 8), new THREE.MeshToonMaterial({ color: 0x2e3744 })); hilt.position.y = 0.25; g.add(hilt);
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.7, 8), new THREE.MeshBasicMaterial({ color: 0x4fe0ff })); beam.position.y = 1.35; g.add(beam);
     const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 1.7, 8), new THREE.MeshBasicMaterial({ color: 0x4fe0ff, transparent: true, opacity: 0.3 })); glow.position.y = 1.35; g.add(glow);
+  } else if (id === 'revolver') {
+    const metal = new THREE.MeshToonMaterial({ color: 0x59616d });
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.2), wood()); grip.position.y = 0.25; g.add(grip);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8), metal); barrel.position.y = 0.95; g.add(barrel);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.3, 8), metal); drum.position.y = 0.55; g.add(drum);
+  } else if (id === 'rifle') {
+    const metal = new THREE.MeshToonMaterial({ color: 0x3a4250 });
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 1.9, 8), metal); barrel.position.y = 1.2; g.add(barrel);
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.0, 0.2), wood()); stock.position.y = 0.3; g.add(stock);
+    const lever = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 5, 10), metal); lever.position.y = 0.7; g.add(lever);
+  } else if (id === 'bowie_knife') {
+    const steel = new THREE.MeshToonMaterial({ color: 0xdfe5f0 });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 0.05), steel); blade.position.y = 0.85; g.add(blade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.25, 4), steel); tip.position.y = 1.43; g.add(tip);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.09, 0.12), new THREE.MeshToonMaterial({ color: 0xb08a40 })); guard.position.y = 0.38; g.add(guard);
+    g.add(stick(0.4, 0.06));
   } else if (id === 'tusk_spear') {
     g.add(stick(2.4, 0.05));
     const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3, 7), new THREE.MeshToonMaterial({ color: 0xfff3d6 })); t.position.y = 3.0; g.add(t);

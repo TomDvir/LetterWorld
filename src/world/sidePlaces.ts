@@ -1,5 +1,5 @@
-import { LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_CENTER as DC, LAND_Z_CENTER as ZC } from './lands';
-import { BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
+import { LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_CENTER as DC, LAND_F_CENTER as FC, LAND_Z_CENTER as ZC } from './lands';
+import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
 export const SIDE = {
@@ -63,4 +63,15 @@ export const SIDE = {
   enzo: { x: -4506.2, z: 6 },                                                           // Land of E: the parrot's feathers
   feathers: [{ x: JUNGLE.x + 30, z: JUNGLE.z - 30 }, { x: -4710.7, z: -59.3 }, { x: JUNGLE.x + 10, z: JUNGLE.z + 50 }],
   parrotGuard: { x: JUNGLE.x + 120, z: JUNGLE.z + 60 },
+
+  // Land of F (the Wild West): three extra storylines
+  fay: { x: -6003.8, z: 7.4 },                                                             // the cattle drive
+  gates: [{ x: FC.x - 120, z: FC.z + 20 }, { x: FC.x - 60, z: FC.z + 90 }, { x: FC.x + 60, z: FC.z + 70 }],
+  corral: { x: -6115.1, z: 118 },
+  floyd: { x: -6005.2, z: 1 },                                                          // the lost gold
+  lanterns: [{ x: MINE_F.x + 40, z: MINE_F.z + 40 }, { x: MINE_F.x - 40, z: MINE_F.z + 30 }, { x: MINE_F.x + 5, z: MINE_F.z + 62 }],
+  minePost: { x: MINE_F.x + 50, z: MINE_F.z + 90 },
+  flora: { x: -6000.4, z: -3.4 },                                                          // the train robbery
+  signals: [{ x: STATION_F.x - 70, z: STATION_F.z + 40 }, { x: STATION_F.x + 70, z: STATION_F.z + 40 }, { x: STATION_F.x, z: STATION_F.z + 70 }],
+  trainGuard: { x: STATION_F.x + 90, z: STATION_F.z + 80 },
 };

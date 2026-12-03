@@ -380,7 +380,7 @@ describe('the Land of D (the dragon kingdom) and the gate on the west edge of th
     expect(L.LAND_D_CENTER.x + L.LAND_D_RADIUS).toBeLessThan(L.LAND_B_CENTER.x - L.LAND_B_RADIUS - 200);       // far from the Land of B
     const [x, z] = T.clampToWorld(L.LAND_D_CENTER.x - 430, 0);
     expect(Math.hypot(x - L.LAND_D_CENTER.x, z)).toBeCloseTo(L.LAND_D_RADIUS, 3);
-    expect(new Set(['A', 'B', 'C', 'D', 'E', 'Z'].map((l) => (L.LAND_LOOK as any)[l].fogColor)).size).toBe(6);
+    expect(new Set(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].map((l) => (L.LAND_LOOK as any)[l].fogColor)).size).toBe(7);
     expect(zoneAt(L.LAND_WAKE.D.x, L.LAND_WAKE.D.z)?.id).toBe('d_town'); expect(inSafeZone(L.LAND_WAKE.D.x, L.LAND_WAKE.D.z)).toBe(true);
     expect(L.LAND_D_LIVE).toBe(true);
   });

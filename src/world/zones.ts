@@ -1,11 +1,12 @@
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
 import { MARKET_E } from './placesE';
+import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F } from './terrain';
 import { COVE, HARBOUR, JUNGLE, LIGHTHOUSE, NEW_SHORE, PALACE, PIER, TOWN_E, HILL_E } from './terrain';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D } from './terrain';
 import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { LAND_E_CENTER, GATE_D_WEST, GATE_E, GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_E_CENTER, GATE_D_WEST, GATE_E, GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
@@ -37,6 +38,15 @@ export const ZONES: Zone[] = [
   ...PONDS.map((p) => ({ id: p.id, name: p.id === 'a_pond' ? 'Mirror Pond' : p.id === 'b_pond' ? 'Reed Pond' : 'Lily Pond', x: p.x, z: p.z, r: p.r + 6 })),
   // second villages
   ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
+  // Land of F
+  { id: 'f_hideout', name: 'Outlaw Hideout', x: HIDEOUT.x, z: HIDEOUT.z, r: HIDEOUT.r + 22 },
+  { id: 'f_canyon', name: 'Gold Canyon', x: CANYON.x, z: CANYON.z, r: CANYON.r + 12 },
+  { id: 'f_gulch', name: 'Dry Gulch', x: DRY_GULCH.x, z: DRY_GULCH.z, r: DRY_GULCH.r + 14 },
+  { id: 'f_station', name: 'Railway Station', x: STATION_F.x, z: STATION_F.z, r: STATION_F.r + 12 },
+  { id: 'f_mine', name: 'The Old Mine', x: MINE_F.x, z: MINE_F.z, r: MINE_F.r + 18 },
+  { id: 'f_ranch', name: 'The Corral', x: RANCH.x, z: RANCH.z, r: RANCH.r + 14 },
+  { id: 'f_town', name: 'Dusty Gulch', x: TOWN_F.x, z: TOWN_F.z, r: 85 },
+  { id: 'f_land', name: 'Land of F', x: TOWN_F.x, z: TOWN_F.z, r: 400 },
   // Land of E
   { id: 'e_palace', name: "Queen Elena's Palace", x: PALACE.x, z: PALACE.z, r: PALACE.r + 16 },
   { id: 'e_town', name: 'Port Estrella', x: TOWN_E.x, z: TOWN_E.z, r: 75 },
@@ -88,11 +98,13 @@ export const SAFE_RADIUS_Z = 75;
 export const SAFE_RADIUS_B = 70;
 export const SAFE_RADIUS_D = 90;
 export const SAFE_RADIUS_E = 85;
+export const SAFE_RADIUS_F = 95;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
+  if (land === 'F') return Math.hypot(x - TOWN_F.x, z - TOWN_F.z) <= SAFE_RADIUS_F;
   if (land === 'E') return Math.hypot(x - TOWN_E.x, z - TOWN_E.z) <= SAFE_RADIUS_E;
   if (land === 'D') return Math.hypot(x - TOWN_D.x, z - TOWN_D.z) <= SAFE_RADIUS_D;
   if (land === 'C') return Math.hypot(x - FORUM.x, z - FORUM.z) <= SAFE_RADIUS_C;
@@ -172,6 +184,15 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  f_town: { x: TOWN_F.x, z: TOWN_F.z + 8 },
+  f_station: { x: STATION_F.x, z: STATION_F.z - 14 },
+  f_canyon: { x: CANYON.x, z: CANYON.z + 30 },
+  f_hideout: { x: HIDEOUT.x, z: HIDEOUT.z + 18 },
+  f_mine: { x: MINE_F.x, z: MINE_F.z + 14 },
+  f_ranch: { x: RANCH.x, z: RANCH.z },
+  f_gulch: { x: DRY_GULCH.x, z: DRY_GULCH.z },
+  f_gate: { x: GATE_F.x - 8, z: GATE_F.z },
+  e_gate_west: { x: GATE_E_WEST.x + 8, z: GATE_E_WEST.z },
   e_town: { x: TOWN_E.x, z: TOWN_E.z + 20 },
   e_palace: { x: PALACE.x, z: PALACE.z + 40 },
   e_harbour: { x: HARBOUR.x, z: HARBOUR.z },
@@ -264,6 +285,43 @@ export const SPAWNS_B: [EnemyType, number, number][] = (() => {
     if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;      // the gate is in the east
     const r = 270 + (i % 3) * 30;
     out.push([(['bear', 'thief', 'boar', 'bear', 'thief'] as EnemyType[])[i % 5], LAND_B_CENTER.x + Math.cos(a) * r, LAND_B_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** Where the story of the Land of F happens. */
+export const PLACES_F = {
+  flint: { x: LAND_F_CENTER.x - 24, z: LAND_F_CENTER.z - 6 },
+  finn: { x: STATION_F.x + 4, z: STATION_F.z - 10 },
+  gulch: { x: DRY_GULCH.x, z: DRY_GULCH.z },
+  hideout: { x: HIDEOUT.x, z: HIDEOUT.z },
+  saloon: { x: LAND_F_CENTER.x - 50, z: LAND_F_CENTER.z - 34 },
+  /** The three runaway horses. */
+  horses: [
+    { x: LAND_F_CENTER.x - 140, z: LAND_F_CENTER.z - 60 },
+    { x: LAND_F_CENTER.x + 110, z: LAND_F_CENTER.z + 70 },
+    { x: LAND_F_CENTER.x + 40, z: LAND_F_CENTER.z - 125 },
+  ],
+};
+
+/**
+ * The creatures of the Land of F: outlaws near the saloon and in the canyon, rattlesnakes and coyotes in the desert.
+ * Appended last so old saves still match.
+ */
+export const SPAWNS_F: [EnemyType, number, number][] = (() => {
+  const S = PLACES_F.saloon, H = HIDEOUT, C = CANYON;
+  const out: [EnemyType, number, number][] = [
+    ['outlaw', S.x - 14, S.z - 10], ['outlaw', S.x + 16, S.z - 8], ['outlaw', S.x - 2, S.z - 22], ['outlaw', S.x + 28, S.z - 24], ['outlaw', S.x - 30, S.z - 20], ['outlaw', S.x + 8, S.z - 36],
+    ['outlaw', H.x + 6, H.z + 5], ['outlaw', H.x - 8, H.z + 7], ['outlaw', H.x + 3, H.z - 9], ['outlaw', H.x - 5, H.z - 5], ['outlaw', C.x + 20, C.z + 20], ['outlaw', C.x - 25, C.z + 5],
+    ['snake', RANCH.x + 50, RANCH.z - 40], ['snake', MINE_F.x + 40, MINE_F.z + 30], ['snake', STATION_F.x + 70, STATION_F.z + 30], ['snake', LAND_F_CENTER.x + 130, LAND_F_CENTER.z + 20],
+    ['coyote', RANCH.x - 40, RANCH.z + 30], ['coyote', MINE_F.x - 30, MINE_F.z + 10], ['coyote', LAND_F_CENTER.x + 90, LAND_F_CENTER.z + 110], ['coyote', C.x - 60, C.z + 60],
+  ];
+  const n = 12;
+  for (let i = 0; i < n; i++) {                                    // the outer parts of the land (the gate is in the east)
+    const a = (i + 0.5) / n * Math.PI * 2;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;
+    const r = 255 + (i % 3) * 30;
+    out.push([(['snake', 'coyote', 'outlaw', 'coyote', 'snake'] as EnemyType[])[i % 5], LAND_F_CENTER.x + Math.cos(a) * r, LAND_F_CENTER.z + Math.sin(a) * r]);
   }
   return out;
 })();

@@ -328,5 +328,61 @@
   "kind": "melee",
   "base": "harpoon",
   "gem": 5234794
+ },
+ "revolver": {
+  "name": "Revolver",
+  "price": 60,
+  "damage": 15,
+  "range": 32,
+  "swing": 0.38,
+  "kind": "ranged",
+  "speed": 48
+ },
+ "rifle": {
+  "name": "Rifle",
+  "price": 105,
+  "damage": 32,
+  "range": 52,
+  "swing": 1.0,
+  "kind": "ranged",
+  "speed": 62
+ },
+ "bowie_knife": {
+  "name": "Bowie knife",
+  "price": 45,
+  "damage": 19,
+  "reach": 2.1,
+  "swing": 0.32,
+  "kind": "melee"
+ },
+ "lasso_whip": {
+  "name": "Lasso Whip",
+  "price": 999,
+  "damage": 25,
+  "reach": 3.4,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 16758858
+ },
+ "miner_pick": {
+  "name": "Miner's Pick",
+  "price": 999,
+  "damage": 28,
+  "reach": 2.6,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 13684968
+ },
+ "rail_spear": {
+  "name": "Railroad Spear",
+  "price": 999,
+  "damage": 30,
+  "reach": 4.1,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 16734778
  }
 }

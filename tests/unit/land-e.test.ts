@@ -47,7 +47,7 @@ describe('the Land of E: the world', () => {
   it('lies far to the west of the Land of D, with its own sky, wake-up place, gates and music', () => {
     expect(landAt(LAND_E_CENTER.x, 0)).toBe('E'); expect(landAt(-3700, 0)).toBe('D'); expect(landAt(-3800, 0)).toBe('E');
     expect(LAND_E_LIVE).toBe(true);
-    expect(new Set(['A', 'B', 'C', 'D', 'E', 'Z'].map((l) => (LAND_LOOK as any)[l].fogColor)).size).toBe(6);
+    expect(new Set(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].map((l) => (LAND_LOOK as any)[l].fogColor)).size).toBe(7);
     expect(zoneAt(LAND_WAKE.E.x, LAND_WAKE.E.z)?.id).toBe('e_town'); expect(inSafeZone(LAND_WAKE.E.x, LAND_WAKE.E.z)).toBe(true);
     expect(landAt(GATE_D_WEST.x, 0)).toBe('D'); expect(landAt(GATE_E.x, 0)).toBe('E');
     expect(landAt(ARRIVAL.E.x, 0)).toBe('E'); expect(landAt(ARRIVAL.D_FROM_E.x, 0)).toBe('D');

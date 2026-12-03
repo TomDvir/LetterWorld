@@ -1,7 +1,7 @@
 import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
-import { ARENA, COLOSSEUM, COVE, HILLFORT, LAIR, TOWER } from '../world/terrain';
+import { ARENA, COLOSSEUM, COVE, HIDEOUT, HILLFORT, LAIR, TOWER } from '../world/terrain';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -46,6 +46,12 @@ export const DRAGON_MOVES: BossMoves = {
 export const CAPTAIN_MOVES: BossMoves = {
   stompRadius: 7, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
   callTime: 1.2, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3]], callText: 'PIRATES, TO ME!', leash: 26, firstStompIn: 8,
+};
+
+/** Big Fargo: a double revolver pistol-whip (the normal attack), a dynamite blast you jump over, and two outlaws at half health. */
+export const FARGO_MOVES: BossMoves = {
+  stompRadius: 7.5, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
+  callTime: 1.2, callType: 'outlaw', callOffsets: [[-6, -3], [-6, 3]], callText: 'BOYS, GET HIM!', leash: 26, firstStompIn: 8,
 };
 
 /** The Mammoth: a trunk slam (the normal attack), a stomp you jump over, and two boars at half health. */
@@ -189,6 +195,11 @@ export class Dragon extends Trex {
 /** Captain Ebon, the pirate boss of the Land of E. Works like the T-Rex with his own numbers; he waits at the Pirate Cove. */
 export class PirateCaptain extends Trex {
   constructor(x: number = COVE.x, z: number = COVE.z) { super(x, z, CAPTAIN_MOVES, 'piratecaptain'); }
+}
+
+/** Big Fargo, the outlaw boss of the Land of F. Works like the T-Rex with his own numbers; he waits at the end of the Gold Canyon. */
+export class OutlawBoss extends Trex {
+  constructor(x: number = HIDEOUT.x, z: number = HIDEOUT.z) { super(x, z, FARGO_MOVES, 'outlawboss'); }
 }
 
 /** The Mammoth of the great mammoth hunt (Land of A). Works like the T-Rex with its own numbers; it stands at the Quiet Meadow. */

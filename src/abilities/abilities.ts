@@ -11,6 +11,7 @@ export type FxEvent =
   | { type: 'horn' }
   | { type: 'shield_start'; duration: number }
   | { type: 'drone_start'; duration: number }
+  | { type: 'fan'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'echo'; x: number; z: number; radius: number }
   | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
@@ -80,6 +81,20 @@ export class AbilityManager {
       const p = params.zap_drone;
       this.drone = { left: p.duration, zapIn: 0 }; // first zap right away
       this.ctx.fx({ type: 'drone_start', duration: p.duration });
+      return true;
+    }
+    if (id === 'fast_draw') {
+      // five quick shots in a fan in front of the hero: everything in the fan is hit and staggered
+      const p = params.fast_draw;
+      const dx = -Math.sin(hero.yaw), dz = -Math.cos(hero.yaw);
+      this.ctx.fx({ type: 'fan', x: hero.x, z: hero.z, dx, dz, range: p.range });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const tx = t.x - hero.x, tz = t.z - hero.z, d = Math.hypot(tx, tz);
+        if (d > p.range || d < 0.01) continue;
+        if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, 3);
+      }
       return true;
     }
     if (id === 'echo_wave') {
