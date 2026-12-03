@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Enemy } from '../combat/enemy';
 import { buildLetter, letterFromGeometry, type Font } from './letterMesh';
 import { heightAt } from '../world/terrain';
-import { fitsFor } from './wardrobe';
+import { bakeColors, fitsFor } from './wardrobe';
 import { dress, enemyLookFor } from './outfits';
 import { mergeStatic } from './mergeStatic';
 
@@ -43,6 +43,7 @@ function dressedFighter(root: THREE.Group, type: string): boolean {
   const letter = letterFromGeometry(real.geo, spec.color);
   letter.position.y = 1.15; root.add(letter);
   const wear = new THREE.Group(); wear.position.y = 1.15; wear.add(d.faceGroup, d.wear);
+  bakeColors(wear);
   const merged = mergeStatic(wear); merged.position.copy(wear.position); root.add(merged);
   if (spec.scale) root.scale.setScalar(spec.scale);
   return true;

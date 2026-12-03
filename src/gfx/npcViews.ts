@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { letterFromGeometry, type Font } from './letterMesh';
 import type { Npc } from '../npc/npc';
 import { mergeStatic } from './mergeStatic';
-import { fitsFor } from './wardrobe';
+import { bakeColors, fitsFor } from './wardrobe';
 import { dress, lookFor } from './outfits';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
@@ -50,6 +50,7 @@ export class NpcView {
     const S = npc.scale * 1.2; // a little bigger so they read well from far away
     this.S = S;
     this.body.scale.setScalar(S);
+    bakeColors(this.body);
     const merged = mergeStatic(this.body); // far fewer draw calls
     merged.scale.setScalar(S);
     this.body = merged;

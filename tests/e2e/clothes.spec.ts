@@ -12,7 +12,8 @@ test('everybody wears real clothes: every person is dressed (many pieces), the s
   expect(stats.length).toBeGreaterThan(70);
   for (const s of stats) {
     expect(s.finite, s.id).toBe(true);
-    expect(s.meshes, s.id + ' is dressed').toBeGreaterThanOrEqual(6);
+    expect(s.meshes, s.id + ' is dressed').toBeGreaterThanOrEqual(2);
+    expect(s.tris, s.id + ' is dressed (many pieces of cloth)').toBeGreaterThan(3500);
     expect(s.minY, s.id + ' has legs down to the ground').toBeLessThan(0.15);
     expect(s.minY, s.id + ' does not sink into the ground').toBeGreaterThan(-0.3);
     expect(s.maxY - s.minY, s.id + ' has a sensible height').toBeGreaterThan(1.4);

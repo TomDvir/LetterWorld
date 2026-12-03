@@ -71,7 +71,8 @@ export function buildLetter(font: Font, ch: string, opts: LetterOptions = {}): T
 /** A letter made from an already built (shared, light) geometry: the same look as buildLetter, without building the shape again. */
 export function letterFromGeometry(geo: THREE.BufferGeometry, color: number, outline = true): THREE.Group {
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color })));
-  if (outline) { const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x1f2433, side: THREE.BackSide })); o.scale.set(1.07, 1.05, 1.5); group.add(o); }
+  const own = geo.clone();   // its own copy: colours are painted into the vertices later
+  group.add(new THREE.Mesh(own, new THREE.MeshToonMaterial({ color })));
+  if (outline) { const o = new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({ color: 0x1f2433, side: THREE.BackSide })); o.scale.set(1.07, 1.05, 1.5); group.add(o); }
   return group;
 }

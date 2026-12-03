@@ -557,3 +557,22 @@ export function prop(kind: PropKind, c1 = 0x7a5230, c2 = 0xe2b23a): THREE.Group 
   }
   return g;
 }
+
+
+// ================================================================ fewer draw calls
+const vcToon = new THREE.MeshToonMaterial({ vertexColors: true }), vcToon2 = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const vcBasic = new THREE.MeshBasicMaterial({ vertexColors: true }), vcBasic2 = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), vcBasicBack = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
+/** Paint the plain colours of a person into the vertices, so all plain parts can be merged into one mesh (only patterned cloth stays separate). */
+export function bakeColors(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || m.userData.keep) return;
+    const src = m.material as THREE.MeshToonMaterial;
+    if (!src.color || src.map || src.transparent) return;
+    const g = m.geometry, n = g.getAttribute('position').count, arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { arr[i * 3] = src.color.r; arr[i * 3 + 1] = src.color.g; arr[i * 3 + 2] = src.color.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    const two = src.side === THREE.DoubleSide;
+    m.material = src instanceof THREE.MeshBasicMaterial ? (two ? vcBasic2 : src.side === THREE.BackSide ? vcBasicBack : vcBasic) : (two ? vcToon2 : vcToon);
+  });
+}
