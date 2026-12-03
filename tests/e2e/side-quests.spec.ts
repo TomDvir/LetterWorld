@@ -46,7 +46,8 @@ test('The great mammoth hunt (Land of A): footprints, boars, bait, the Mammoth, 
   await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('village'); l.advance(0.3); });
   let s = await st(page);
   expect(s.side.mammoth.step).toBe(0);
-  await expect(page.locator('#side-text')).toContainText('Atlas');
+  expect(await page.evaluate(() => (window as any).__lw.sideBoxVisible())).toBe(false);          // not found yet: nothing in the quest log
+  expect(await page.evaluate(() => (window as any).__lw.npcMark('atlas'))).toBe(true);           // a golden ! shows who has a story
   await walkTo(page, SIDE.footprints);                                            // before the quest: does not count
   expect((await st(page)).side.mammoth.step).toBe(0);
   await page.evaluate(() => (window as any).__lw.standNear('atlas'));
