@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
 import { TELEPORTS } from '../world/zones';
@@ -50,6 +51,14 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     animationCount: () => animationCount(),
     heroPose: () => { const m = game.heroMesh; return { rx: m.rotation.x, rz: m.rotation.z, sx: m.scale.x, sy: m.scale.y }; },
     npcPose: (id: string) => { const v = game.npcViews.find((n) => n.npc.id === id); const b = (v as any).body; return { rz: b.rotation.z, y: b.position.y, sy: b.scale.y }; },
+    hideHero: (b: boolean) => { game.heroHiddenForPictures = b; game.shadow.visible = !b; },
+    npcStats: () => game.npcViews.map((v) => {
+      const body = (v as any).body as THREE.Object3D; let meshes = 0, tris = 0, finite = true, minY = 9, maxY = -9;
+      const box = new THREE.Box3().setFromObject(body); minY = box.min.y; maxY = box.max.y;
+      body.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; meshes++; const p = m.geometry.getAttribute('position'); tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.count; i++) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))) { finite = false; break; } });
+      return { id: v.npc.id, meshes, tris: Math.round(tris), finite, minY, maxY };
+    }),
+    hasNpc: (id: string) => game.npcs.some((n) => n.id === id),
     sidePlaces: () => SIDE_PLACES,
     waveAlive: () => game.waveCount(),
     killWaveEnemy: () => game.killWaveEnemy(),

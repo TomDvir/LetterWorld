@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import type { Enemy } from '../combat/enemy';
 import { buildLetter, type Font } from './letterMesh';
 import { heightAt } from '../world/terrain';
+import { fitsFor } from './wardrobe';
+import { dress, enemyLookFor } from './outfits';
+import { mergeStatic } from './mergeStatic';
 
 let letterFont: Font | null = null;
 /** The font the fighters made of letters (bandits, gladiators, the champion) are built from. Set once at the start. */
@@ -30,6 +33,19 @@ function eyes(g: THREE.Group, x: number, y: number, z: number, s = 1) {
   [-1, 1].forEach((k) => {
     g.add(sphere(0.1 * s, white(), k * x, y, z), sphere(0.05 * s, dark(), k * x, y, z + 0.08 * s));
   });
+}
+
+/** A fighter made of a letter, in real clothes (see wardrobe.ts / outfits.ts). Returns false when this kind of enemy is not a dressed person. */
+function dressedFighter(root: THREE.Group, type: string): boolean {
+  const spec = enemyLookFor(type);
+  if (!spec || !letterFont) return false;
+  const letter = buildLetter(letterFont, spec.char, { color: spec.color, size: 1.7 });
+  letter.position.y = 1.15; root.add(letter);
+  const { real, design: fit } = fitsFor(letterFont, spec.char), d = dress(fit, spec.look, real);
+  const wear = new THREE.Group(); wear.position.y = 1.15; wear.add(d.faceGroup, d.wear);
+  const merged = mergeStatic(wear); merged.position.copy(wear.position); root.add(merged);
+  if (spec.scale) root.scale.setScalar(spec.scale);
+  return true;
 }
 
 /** Chunky cartoon animals built from simple shapes. Front is +z. */
@@ -79,6 +95,8 @@ function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs
   const spin: THREE.Object3D[] = [];
   if (type === 'smallrobot' || type === 'drone' || type === 'guardrobot' || type === 'megarobot') {
     buildRobot(type, root, legs, spin);
+  } else if (dressedFighter(root, type)) {
+    // a letter in real clothes: done
   } else if (type === 'boar') {
     const brown = mat(0x8a5a3b), dk = mat(0x5e3b25), tusk = mat(0xfff3d6);
     root.add(sphere(0.7, brown, 0, 0.85, 0, 1, 0.9, 1.3), sphere(0.42, dk, 0, 0.85, 1.0));
@@ -343,7 +361,7 @@ export class EnemyView {
   constructor(public enemy: Enemy) {
     this.model = build(enemy.type);
     this.root.add(this.model.root);
-    this.model.root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshToonMaterial) this.mats.push(m); });
+    this.model.root.traverse((o) => { const me = o as THREE.Mesh; const m = me.material; if (m instanceof THREE.MeshToonMaterial) { const own = m.clone(); me.material = own; this.mats.push(own); } });   // every fighter has its own materials (they flash when hit)
     this.stars = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
     const big = enemy.type === 'trex' ? 3 : enemy.type === 'crassus' ? 1.8 : enemy.type === 'megarobot' ? 3 : enemy.type === 'banditking' ? 1.8 : enemy.type === 'dragon' ? 3 : enemy.type === 'outlawboss' ? 1.8 : enemy.type === 'piratecaptain' ? 1.8 : enemy.type === 'mammoth' ? 2.4 : enemy.type === 'guardrobot' ? 1.4 : 1;
     this.stars.position.y = enemy.type === 'trex' ? 9 : enemy.type === 'crassus' ? 5.4 : enemy.type === 'megarobot' ? 9 : enemy.type === 'banditking' ? 5.4 : enemy.type === 'dragon' ? 9 : enemy.type === 'outlawboss' ? 5.4 : enemy.type === 'piratecaptain' ? 5.4 : enemy.type === 'mammoth' ? 7 : enemy.type === 'guardrobot' ? 4 : enemy.type === 'drone' ? 0.8 : 2.4; this.stars.visible = false;

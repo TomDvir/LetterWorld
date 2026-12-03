@@ -46,6 +46,7 @@ import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
 import { buildLandD, type LandD } from './gfx/landD';
 import { runAnimations } from './gfx/anim';
+import { buildHeroGear } from './gfx/outfits';
 import { buildLandE, type LandE } from './gfx/landE';
 import { buildLandF, type LandF } from './gfx/landF';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
@@ -252,7 +253,7 @@ export class Game {
   defaultEnemies: Enemy[] = [];
   lastSaveOk = false;
 
-  constructor(public renderer: THREE.WebGLRenderer, font: Font, opts: GameOptions) {
+  constructor(public renderer: THREE.WebGLRenderer, private font: Font, opts: GameOptions) {
     const startLetter = opts.startLetter;
     this.menus = opts.menus;
     this.sounds = new SoundBoard((n) => this.synth.sfx(n));
@@ -900,26 +901,11 @@ export class Game {
       const glove = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), white); glove.position.copy(b); g.add(glove);
     }
     if (hasRoman && hasBronze) { const back = bronze(); back.userData.piece = true; back.scale.setScalar(0.8); back.rotation.y = Math.PI / 2; back.position.set(0, 1.3, -0.55); g.add(back); }
-    if (this.gear.has('knight_armor')) {                                // the knight armour: a steel breastplate with a red cross and shoulder plates
-      const v = new THREE.Group();
-      v.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.16), mat(0xb9c0cc)));
-      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.7, 0.18), mat(0xb02a2a)), crossH = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.18), mat(0xb02a2a)); crossH.position.y = 0.1; v.add(crossV, crossH);
-      [-1, 1].forEach((k) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), mat(0x9aa3b5)); sp.position.set(k * 0.5, 0.4, 0); v.add(sp); });
-      v.userData.piece = true; v.position.set(0, 1.05, 0.5); g.add(v);
-    }
-    if (this.gear.has('explorer_coat')) {                               // the explorer coat: a dark blue coat with brass buttons and a red sash
-      const v = new THREE.Group();
-      v.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.15), mat(0x24407a)));
-      const sash = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.16, 0.18), mat(0xb02a2a)); sash.rotation.z = 0.7; sash.position.y = 0.05; v.add(sash);
-      [0.3, 0.05, -0.2].forEach((y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), mat(0xe2b23a)); b.position.set(0.28, y, 0.1); v.add(b); });
-      v.userData.piece = true; v.position.set(0, 1.05, 0.5); g.add(v);
-    }
-    if (this.gear.has('vest')) {                                        // the modern vest: a dark blue plate with a light stripe on the chest
-      const v = new THREE.Group();
-      v.add(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.14), mat(0x2b3a5a)));
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.16), mat(0xffd23a)); stripe.position.y = -0.1; v.add(stripe);
-      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.16), mat(0x1f2a40)); pocket.position.set(0.18, 0.2, 0); v.add(pocket);
-      v.userData.piece = true; v.position.set(0, 1.05, 0.5); g.add(v);
+    // the bought armour is cut to the shape of the belly letter (see outfits.ts)
+    const belly = this.equipment.slots.belly;
+    if (belly) for (const id of ['knight_armor', 'explorer_coat', 'vest', 'cowboy_poncho']) {
+      if (!this.gear.has(id)) continue;
+      const gr = buildHeroGear(this.font, belly, id); gr.userData.piece = true; g.add(gr);
     }
   }
 
@@ -1455,6 +1441,7 @@ export class Game {
     this.syncVisuals();
   }
 
+  heroHiddenForPictures = false;
   private heroLean = 0; private heroTilt = 0; private wasAir = false; private landSquash = 0; private lastVisT = 0;
   syncVisuals() {
     const h = this.hero;
@@ -1482,7 +1469,7 @@ export class Game {
       this.heroArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     }
     // blink while safe after a hit
-    this.heroMesh.visible = !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
+    this.heroMesh.visible = !this.heroHiddenForPictures && !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
     const ground = heightAt(h.x, h.z);   // the shadow lies on the ground, also on a hill (it used to stay at height 0)
     this.shadow.position.set(h.x, ground + 0.04, h.z);
     const s = Math.max(0.4, 1 - (h.y - ground) * 0.25);
