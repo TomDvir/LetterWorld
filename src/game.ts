@@ -1432,7 +1432,7 @@ export class Game {
     const s = Math.max(0.4, 1 - (h.y - ground) * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
-    this.npcViews.forEach((v) => v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)));
+    this.npcViews.forEach((v) => { v.setQuestMarkIfChanged(Object.values(this.side).some((q) => q.def.giver === v.npc.id && !q.started)); v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)); });
     const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
     const atFire = !this.paused && this.quest.canLightFire() && Math.hypot(h.x - CAMPFIRE.x, h.z - CAMPFIRE.z) <= FIRE_RADIUS;
     const atGate = !this.paused && !near && this.nearGate();
@@ -1444,7 +1444,7 @@ export class Game {
     const obj = hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     const landQuests = Object.values(this.side).filter((q) => q.def.land === hereLand);
-    const sq = landQuests.find((q) => q.started && !q.state.done) ?? landQuests.find((q) => !q.state.done) ?? landQuests[0];
+    const sq = landQuests.find((q) => q.started && !q.state.done);   // an extra quest only shows once you have found it (a golden ! over the person)
     const so = sq ? sq.objective() : null;
     const mainDone = hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
     this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);

@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type { WeaponId } from '../combat/weapons';
+import { weaponInfo, type WeaponId } from '../combat/weapons';
 
 /**
  * How each weapon is held and how it moves when you use it. Weapon models point along +y; the pivot sits at the hero's right hand.
@@ -12,7 +12,7 @@ import type { WeaponId } from '../combat/weapons';
  *  whip   : swept sideways
  */
 export type HoldStyle = 'swing' | 'thrust' | 'bow' | 'throw' | 'sling' | 'gun' | 'whip';
-export const HOLD_STYLE: Record<WeaponId, HoldStyle> = {
+export const HOLD_STYLE: Partial<Record<WeaponId, HoldStyle>> = {
   club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing', longsword: 'swing', mace: 'swing', dragon_blade: 'swing', cutlass: 'swing', golden_cutlass: 'swing', harpoon: 'thrust', musket: 'gun', fire_club: 'swing', scythe: 'swing', halberd: 'swing', laser_sword: 'swing', trident: 'thrust',
   spear: 'thrust', bronze_spear: 'thrust', tusk_spear: 'thrust', taser: 'thrust', stun_baton: 'thrust',
   bow: 'bow', hunting_bow: 'bow', crossbow: 'bow', pilum: 'throw', sling: 'sling', pistol: 'gun', minigun: 'gun', whip: 'whip',
@@ -23,7 +23,7 @@ export const SHOULDER = { x: -0.4, y: 1.05, z: 0.1 };
 
 /** Put the weapon in the hand. `p` goes from 0 to 1 during a swing (or null when idle); `time` makes it sway a little. */
 export function poseWeapon(pivot: THREE.Group, id: WeaponId, p: number | null, time: number) {
-  const style = HOLD_STYLE[id] ?? 'swing';
+  const style = HOLD_STYLE[id] ?? HOLD_STYLE[weaponInfo(id).base as WeaponId] ?? 'swing';
   const sway = Math.sin(time * 2.1) * 0.03;
   let x = HAND.x, y = HAND.y, z = HAND.z, rx = 0.35, ry = 0, rz = sway;
   const k = p === null ? 0 : Math.sin(p * Math.PI);                  // 0 -> 1 -> 0 over the move

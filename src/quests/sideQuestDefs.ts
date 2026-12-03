@@ -1,5 +1,6 @@
 import { SIDE } from '../world/sidePlaces';
 import { PLACES_D } from '../world/zones';
+import { BEAR_WOODS } from '../world/terrain';
 import type { SideQuestDef } from './sideQuest';
 
 /** The four extra storylines (decisions 62 to 65). */
@@ -127,6 +128,96 @@ export const SIDE_QUESTS: SideQuestDef[] = [
       { kind: 'kill', text: 'Beat four security drones.', label: 'Drones', coins: 25, type: 'drone', count: 4, place: SIDE.zane },
     ],
     reward: { weapon: 'laser_sword', text: 'Laser Sword' },
+  },
+  {
+    id: 'cub', land: 'A', title: 'The lost cub', giver: 'ando', giverName: 'Ando', place: SIDE.ando,
+    intro: ['Shh, come closer. I am Ando. A little sabre cat cub wandered off from its mother, and the mother is very cross. With us. For no reason.', 'Follow its paw tracks in the valley, three of them. Then chase away the three sabre cats that circle around, and bring the cub to the cave.', 'Be careful. Even the small ones have big teeth.'],
+    reminder: ['Three paw tracks, three sabre cats, then the cave. The cub is somewhere between all of that. Probably hungry.'],
+    ready: ['The cub is home and its mother just purred at me! I did not know they could do that.', 'Take the Cub Club. It has a pink gem. The cub picked it. It says it is very strong. It is a cub, so I am not sure.'],
+    thanks: ['The cub follows me around now. I am not allowed to leave. I am fine with that.'],
+    steps: [
+      { kind: 'visit', text: 'Follow the three paw tracks in the valley.', label: 'Paw track', coins: 15, points: SIDE.tracks, radius: 3.2, start: 'Little paw tracks lead through the valley!' },
+      { kind: 'kill', text: 'Chase away three sabre cats.', label: 'Sabre cats', coins: 20, type: 'cat', count: 3, place: SIDE.tracks[0] },
+      { kind: 'visit', text: 'Bring the cub to the cave.', label: 'The cave', coins: 25, points: [SIDE.cubSpot], radius: 4 },
+    ],
+    reward: { weapon: 'cub_club', text: 'Cub Club' },
+  },
+  {
+    id: 'bridge', land: 'B', title: 'The broken bridge', giver: 'bela', giverName: 'Bela', place: SIDE.bela,
+    intro: ['Oh no, oh no. I am Bela. The old bridge to the south fell into the river, and now nobody can bring wheat to market!', 'Find three strong logs at the edge of the Bear Woods. The bears there will not like it, so beat three of them. Then guard the bridge place while the builders work: two waves of bears!', 'It is a very big job. Thank you for helping.'],
+    reminder: ['Three logs, three bears, then guard the bridge place: two waves of two bears. Bears like bridges, I think.'],
+    ready: ['The bridge is back! The wheat is rolling to market and the goats are walking over it already.', 'Take the River Spear. It is long enough to reach the other side. I know, because I tried.'],
+    thanks: ['Every time I cross the bridge I wave at it. It does not wave back. But it is a bridge.'],
+    steps: [
+      { kind: 'visit', text: 'Find three strong logs near the Bear Woods.', label: 'Log', coins: 15, points: SIDE.logs, radius: 3.4, start: 'Strong logs lie near the Bear Woods!' },
+      { kind: 'kill', text: 'Beat three bears.', label: 'Bears', coins: 20, type: 'bear', count: 3, place: BEAR_WOODS },
+      { kind: 'defend', text: 'Guard the bridge place: beat two waves of bears.', label: 'The bridge', coins: 25, type: 'bear', count: 2, waves: 2, place: SIDE.bridge, radius: 9 },
+    ],
+    reward: { weapon: 'river_spear', text: 'River Spear' },
+  },
+  {
+    id: 'aqueduct', land: 'C', title: 'The leaking aqueduct', giver: 'cora', giverName: 'Cora', place: SIDE.cora,
+    intro: ['Salve! I am Cora. The aqueduct is leaking and the whole forum smells like wet sandals. Three valves must be closed, fast!', 'Run to the three valves around the city in 70 seconds. Then wolves came to drink from the puddles: beat four of them. Last, show the inspector the dry pipe.', 'Talk to me again when you are ready, and the clock starts.'],
+    reminder: ['Three valves in 70 seconds, four wolves, then the inspector. Talk to me and run!'],
+    ready: ['Dry pipes, dry sandals, happy forum! The inspector even smiled. I did not know he could.', 'Take the Aqua Gladius. It is a sword. It is also a little bit wet. Please do not ask.'],
+    thanks: ['Fresh water again. And no more wolves at the fountain. Thank you, brave runner!'],
+    steps: [
+      { kind: 'timed', text: 'Close the three valves round the city: 70 seconds!', label: 'Valve', coins: 25, points: SIDE.valves, radius: 3.6, seconds: 70 },
+      { kind: 'kill', text: 'Beat four wolves.', label: 'Wolves', coins: 20, type: 'wolf', count: 4, place: SIDE.cora },
+      { kind: 'visit', text: 'Show the inspector the dry pipe.', label: 'The inspector', coins: 15, points: [SIDE.inspector], radius: 4 },
+    ],
+    reward: { weapon: 'aqua_gladius', text: 'Aqua Gladius' },
+  },
+  {
+    id: 'feast', land: 'D', title: 'The royal feast', giver: 'doris', giverName: 'Doris', place: SIDE.doris,
+    intro: ['Help! I am Doris the baker. The king is hosting the biggest feast ever, tonight, and my pantry is EMPTY! Goblins stole my ingredients too.', 'Fetch flour, apples and honey from three places round the kingdom. Beat four goblins who are hiding my sugar. Then carry the cake to the castle gate in 50 seconds, before it gets cold.', 'Talk to me for the last part, and the clock starts.'],
+    reminder: ['Flour, apples, honey, four goblins, then the cake to the castle gate in 50 seconds. Do not eat the cake.'],
+    ready: ['The cake arrived and it was still warm! The king cried a little. Or it was the onions.', 'Take the Feast Ladle. It is a mace, a spoon and a hammer, all in one. Great for soup. Terrible for soup.'],
+    thanks: ['Everyone is still talking about the cake. And the ladle. Mostly the cake.'],
+    steps: [
+      { kind: 'visit', text: 'Fetch flour, apples and honey.', label: 'Ingredient', coins: 15, points: SIDE.food, radius: 3.6, start: 'The ingredients wait at three places!' },
+      { kind: 'kill', text: 'Beat four goblins who hide the sugar.', label: 'Goblins', coins: 20, type: 'goblin', count: 4, place: SIDE.food[0] },
+      { kind: 'timed', text: 'Run the cake to the castle gate: 50 seconds!', label: 'Castle gate', coins: 25, points: [SIDE.castleGate], radius: 4, seconds: 50 },
+    ],
+    reward: { weapon: 'feast_ladle', text: 'Feast Ladle' },
+  },
+  {
+    id: 'robodog', land: 'Z', title: "Zoe's robot dog", giver: 'zoe', giverName: 'Zoe', place: SIDE.zoe,
+    intro: ['Psst. I am Zoe. My robot dog Zip ran off when a firework went bang. It beeps when it is scared. Beep beep. That is how I find it.', 'Follow three beeps round the city. Some small robots are chasing Zip, so beat three of them. Then guard the dog park while Zip comes home: two waves of small robots!', 'Please hurry. Zip is a very good boy.'],
+    reminder: ['Three beeps, three small robots, then the dog park: two waves. Zip says beep. That means thank you.'],
+    ready: ['Zip is home! He wagged his antenna and ate a battery. That means he is happy.', 'Take the Pink Zapper. Zip picked the colour. It zaps robots, and also tickles them.'],
+    thanks: ['Zip never leaves my side now. He beeps at you every time you walk by. That is love.'],
+    steps: [
+      { kind: 'visit', text: 'Follow the three beeps round the city.', label: 'Beep', coins: 15, points: SIDE.beeps, radius: 3.6, start: 'Beep beep! Something is calling in the city!' },
+      { kind: 'kill', text: 'Beat three small robots.', label: 'Small robots', coins: 20, type: 'smallrobot', count: 3, place: SIDE.beeps[0] },
+      { kind: 'defend', text: 'Guard the dog park: beat two waves of small robots.', label: 'The dog park', coins: 25, type: 'smallrobot', count: 2, waves: 2, place: SIDE.dogPark, radius: 9 },
+    ],
+    reward: { weapon: 'pink_zapper', text: 'Pink Zapper' },
+  },
+  {
+    id: 'bread', land: 'E', title: 'Bread for the sailors', giver: 'emilia', giverName: 'Emilia', place: SIDE.emilia,
+    intro: ['Ah, hello! I am Emilia the baker. The ships leave soon and the sailors have no bread! Hard bread is the best ship food, and my oven made forty loaves.', 'Carry the bread to the three sailor posts at the harbour in 60 seconds, before it goes soft. Then beat three pirates who tried to steal the rest.', 'Talk to me again when you are ready, and the clock starts.'],
+    reminder: ['Three sailor posts in 60 seconds, then three pirates. The bread is very hard. You can throw it at pirates. Not recommended.'],
+    ready: ['The sailors are fed and the pirates left hungry! Which is a good start for any voyage.', "Take the Baker's Cutlass. It cuts bread. And pirates. Not at the same time."],
+    thanks: ['My bread went all the way to the new world! Well, it went all the way there. Hard as ever.'],
+    steps: [
+      { kind: 'timed', text: 'Carry the bread to the three sailor posts: 60 seconds!', label: 'Sailor post', coins: 35, points: SIDE.posts, radius: 3.6, seconds: 60 },
+      { kind: 'kill', text: 'Beat three pirates.', label: 'Pirates', coins: 25, type: 'pirate', count: 3, place: SIDE.posts[0] },
+    ],
+    reward: { weapon: 'baker_cutlass', text: "Baker's Cutlass" },
+  },
+  {
+    id: 'parrot', land: 'E', title: "The parrot's feathers", giver: 'enzo', giverName: 'Enzo', place: SIDE.enzo,
+    intro: ['Psst! I am Enzo. My parrot flew into the jungle and lost three of its best tail feathers. It will not talk to me until it gets them back. It just says: cracker.', 'Find the three feathers in the Palm Jungle. Then beat four giant crabs on the beach, they keep pinching my parrot. Last, guard the jungle edge while my parrot comes home: two waves of wolves.', 'It is a very proud parrot.'],
+    reminder: ['Three feathers, four crabs, then the jungle edge: two waves of wolves. And a cracker, if you have one.'],
+    ready: ['The parrot has its feathers and it said my name! Well. It said cracker. But it looked at me.', 'Take the Parrot Harpoon. It has a green gem the colour of the parrot. It is very proud of it. Do not tell it I said that.'],
+    thanks: ['The parrot now says four words. One of them is thank you. The other three are all cracker.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three tail feathers in the Palm Jungle.', label: 'Feather', coins: 15, points: SIDE.feathers, radius: 3.4, start: 'Colourful feathers lie in the jungle!' },
+      { kind: 'kill', text: 'Beat four giant crabs.', label: 'Giant crabs', coins: 20, type: 'crab', count: 4, place: SIDE.feathers[0] },
+      { kind: 'defend', text: 'Guard the jungle edge: beat two waves of wolves.', label: 'The jungle edge', coins: 25, type: 'wolf', count: 2, waves: 2, place: SIDE.parrotGuard, radius: 9 },
+    ],
+    reward: { weapon: 'parrot_harpoon', text: 'Parrot Harpoon' },
   },
   {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,

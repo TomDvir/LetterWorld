@@ -90,11 +90,11 @@ function parseQuestE(q: any): VoyageState {
 
 function parseSide(q: any): Record<string, SideState> {
   const out: Record<string, SideState> = {};
-  if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'sword', 'watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm', 'race', 'train']) {
+  if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'sword', 'watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm', 'cub', 'bridge', 'aqueduct', 'feast', 'robodog', 'bread', 'parrot', 'race', 'train']) {
     const s = q[id]; if (!s || typeof s !== 'object' || !Number.isInteger(s.step) || s.step < 0 || s.step > 6) { out[id] = freshSide(); continue; }
     out[id] = { step: s.step, progress: isNum(s.progress) ? Math.max(0, Math.min(9, Math.floor(s.progress))) : 0, visited: [0, 1, 2].map((i) => Array.isArray(s.visited) && s.visited[i] === true), done: s.done === true };
   }
-  for (const id of ['mammoth', 'bull', 'sword', 'watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm', 'race', 'train']) out[id] ??= freshSide();
+  for (const id of ['mammoth', 'bull', 'sword', 'watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm', 'cub', 'bridge', 'aqueduct', 'feast', 'robodog', 'bread', 'parrot', 'race', 'train']) out[id] ??= freshSide();
   return out;
 }
 

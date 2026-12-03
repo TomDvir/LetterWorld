@@ -1,11 +1,19 @@
 import * as THREE from 'three';
-import type { WeaponId } from '../combat/weapons';
+import { weaponInfo, type WeaponId } from '../combat/weapons';
 
 const wood = () => new THREE.MeshToonMaterial({ color: 0x9c6b3a });
 const stone = () => new THREE.MeshToonMaterial({ color: 0x9aa3b5 });
 
 /** Weapon models point along +y so one swing animation fits all. */
 export function buildWeapon(id: WeaponId): THREE.Group {
+  const info = weaponInfo(id);
+  if (info.base) {                                       // a special weapon: a normal one with a glowing gem and a glowing ring
+    const base = buildWeapon(info.base as WeaponId);
+    const box = new THREE.Box3().setFromObject(base);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: info.gem ?? 0xffffff })); gem.position.set(0, box.max.y + 0.3, 0); gem.scale.y = 1.4; base.add(gem);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 6, 14).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: info.gem ?? 0xffffff })); ring.position.set(0, 0.55, 0); base.add(ring);
+    return base;
+  }
   const g = new THREE.Group();
   const stick = (len: number, r = 0.07) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, len, 8), wood()); m.position.y = len / 2; return m; };
   if (id === 'club' || id === 'club_plus') {

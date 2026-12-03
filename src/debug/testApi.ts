@@ -45,6 +45,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },
     setQuestStepD: (n: number) => { game.questStepD = n; },
+    npcMark: (id: string) => !!game.npcViews.find((n) => n.npc.id === id)?.hasQuestMark,
+    sideBoxVisible: () => (document.getElementById('side-text') !== null) && (document.getElementById('side-text')!.parentElement!.style.display !== 'none'),
     animationCount: () => animationCount(),
     heroPose: () => { const m = game.heroMesh; return { rx: m.rotation.x, rz: m.rotation.z, sx: m.scale.x, sy: m.scale.y }; },
     npcPose: (id: string) => { const v = game.npcViews.find((n) => n.npc.id === id); const b = (v as any).body; return { rz: b.rotation.z, y: b.position.y, sy: b.scale.y }; },

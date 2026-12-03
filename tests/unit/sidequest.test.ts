@@ -37,7 +37,8 @@ describe('the extra storylines: each land has one', () => {
   });
   it('the giver of each starts with the first letter of his land', () => {
     for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
-    expect(SIDE_QUESTS.length).toBe(11);
+    expect(SIDE_QUESTS.length).toBe(18);
+    for (const land of ['A', 'B', 'C', 'D', 'E', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);   // three extra quests in every land
   });
 });
 

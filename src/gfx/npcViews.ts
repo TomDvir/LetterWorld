@@ -30,7 +30,10 @@ export class NpcView {
   private body: THREE.Group = new THREE.Group();
   private bobSeed: number;
   private S = 1;
+  private markY = 3;
   private label!: THREE.Sprite;
+  private mark: THREE.Sprite | null = null;
+  private markOn = false;
 
   constructor(font: Font, public npc: Npc) {
     this.bobSeed = npc.x * 0.37 + npc.z * 0.11;
@@ -230,10 +233,26 @@ export class NpcView {
     label.position.y = 2.9 * S + 0.3;
     this.label = label;
     this.root.add(label);
+    this.markY = 2.9 * S + 1.1;
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.8 * S, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     shadow.position.y = 0.04;
     this.root.add(shadow);
   }
+
+  /** A bouncing golden "!" over a person who has a story to tell (an extra quest you have not found yet). */
+  setQuestMark(on: boolean) {
+    this.markOn = on;
+    if (on && !this.mark) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 96;
+      const g = c.getContext('2d')!; g.font = '900 84px "Lilita One", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 10; g.strokeStyle = '#7a4a00'; g.strokeText('!', 32, 50); g.fillStyle = '#ffd23a'; g.fillText('!', 32, 50);
+      this.mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+      this.mark.scale.set(0.9, 1.35, 1); this.mark.renderOrder = 10; this.root.add(this.mark);
+    }
+    if (this.mark) this.mark.visible = on;
+  }
+  setQuestMarkIfChanged(on: boolean) { if (on !== this.markOn) this.setQuestMark(on); }
+  get hasQuestMark() { return this.markOn; }
 
   /** Gentle bobbing, and turn toward the hero when he is near. */
   sync(time: number, heroX: number, heroZ: number, groundY: number) {
@@ -255,6 +274,7 @@ export class NpcView {
     const fade = Math.min(1, Math.max(0, (26 - d) / 8));
     this.label.visible = fade > 0;
     (this.label.material as THREE.SpriteMaterial).opacity = fade;
+    if (this.mark && this.markOn) { this.mark.position.y = this.markY + Math.abs(Math.sin(time * 3 + this.bobSeed)) * 0.35; this.mark.visible = d < 45; }
     this.root.visible = true;
   }
 }

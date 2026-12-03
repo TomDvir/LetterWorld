@@ -1,5 +1,5 @@
-import { LAND_B_CENTER as BC, LAND_C_CENTER as CC } from './lands';
-import { FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
+import { LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_CENTER as DC, LAND_Z_CENTER as ZC } from './lands';
+import { BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
 export const SIDE = {
@@ -41,4 +41,26 @@ export const SIDE = {
   mapPieces: [{ x: TOWN_E.x - 110, z: TOWN_E.z - 20 }, { x: TOWN_E.x + 120, z: TOWN_E.z - 50 }, { x: TOWN_E.x + 30, z: TOWN_E.z - 150 }],
   xMarks: [{ x: TOWN_E.x - 170, z: coastE(TOWN_E.x - 170) - 28 }, { x: TOWN_E.x - 20, z: coastE(TOWN_E.x - 20) - 28 }, { x: TOWN_E.x + 120, z: coastE(TOWN_E.x + 120) - 28 }],
   beachGuard: { x: TOWN_E.x + 60, z: TOWN_E.z + 110 },
+
+  // third extra storylines (every land has three)
+  ando: { x: 3, z: -15 },                                                               // Land of A: the lost cub
+  tracks: [{ x: -120, z: 20 }, { x: -150, z: -25 }, { x: -100, z: -70 }],
+  cubSpot: { x: -45, z: 128 },
+  bela: { x: -1518, z: -10 },                                                           // Land of B: the broken bridge
+  logs: [{ x: -1618.5, z: 30 }, { x: -1701.4, z: 61.4 }, { x: -1641.8, z: 150.8 }],
+  bridge: { x: BC.x - 60, z: BC.z + 150 },
+  cora: { x: 1470, z: -12 },                                                            // Land of C: the leaking aqueduct
+  valves: [{ x: FORUM.x + 60, z: FORUM.z - 100 }, { x: FORUM.x - 100, z: FORUM.z - 40 }, { x: 1589.8, z: 74.5 }],
+  inspector: { x: 1509.8, z: 140.5 },
+  doris: { x: -3004.8, z: 12.4 },                                                       // Land of D: the royal feast
+  food: [{ x: FARMLAND.x + 10, z: FARMLAND.z - 40 }, { x: DC.x - 60, z: DC.z + 150 }, { x: DC.x + 60, z: DC.z + 100 }],
+  castleGate: { x: CASTLE.x, z: CASTLE.z + 48 },
+  zoe: { x: 3010, z: 32 },                                                              // Land of Z: Zoe's robot dog
+  beeps: [{ x: ZC.x - 150, z: ZC.z - 60 }, { x: ZC.x + 70, z: ZC.z - 120 }, { x: 3121.6, z: 13.7 }],
+  dogPark: { x: ZC.x - 120, z: ZC.z + 130 },
+  emilia: { x: -4504.8, z: 12.4 },                                                      // Land of E: bread for the sailors
+  posts: [{ x: HARBOUR.x - 30, z: HARBOUR.z - 10 }, { x: -4470.5, z: 160 }, { x: LIGHTHOUSE.x + 10, z: LIGHTHOUSE.z - 20 }],
+  enzo: { x: -4506.2, z: 6 },                                                           // Land of E: the parrot's feathers
+  feathers: [{ x: JUNGLE.x + 30, z: JUNGLE.z - 30 }, { x: -4710.7, z: -59.3 }, { x: JUNGLE.x + 10, z: JUNGLE.z + 50 }],
+  parrotGuard: { x: JUNGLE.x + 120, z: JUNGLE.z + 60 },
 };

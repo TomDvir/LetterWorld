@@ -3,7 +3,7 @@ import type { Target } from './target';
 
 export type WeaponId = keyof typeof weaponData;
 export const WEAPON_IDS = Object.keys(weaponData) as WeaponId[];
-export const weaponInfo = (id: WeaponId) => weaponData[id] as { name: string; price: number; damage: number; reach?: number; range?: number; swing: number; kind: string; speed?: number; stun?: number; wild?: number };
+export const weaponInfo = (id: WeaponId) => weaponData[id] as { name: string; price: number; damage: number; reach?: number; range?: number; swing: number; kind: string; speed?: number; stun?: number; wild?: number; base?: string; gem?: number };
 
 export interface AttackContext {
   x: number; z: number;

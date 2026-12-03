@@ -258,5 +258,75 @@
   "reach": 2.8,
   "swing": 0.4,
   "kind": "melee"
+ },
+ "cub_club": {
+  "name": "Cub Club",
+  "price": 999,
+  "damage": 24,
+  "reach": 2.2,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16746696
+ },
+ "river_spear": {
+  "name": "River Spear",
+  "price": 999,
+  "damage": 26,
+  "reach": 4.0,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "bronze_spear",
+  "gem": 5223423
+ },
+ "aqua_gladius": {
+  "name": "Aqua Gladius",
+  "price": 999,
+  "damage": 27,
+  "reach": 2.6,
+  "swing": 0.42,
+  "kind": "melee",
+  "base": "gladius",
+  "gem": 5234943
+ },
+ "feast_ladle": {
+  "name": "Feast Ladle",
+  "price": 999,
+  "damage": 28,
+  "reach": 2.5,
+  "swing": 0.65,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 16765498
+ },
+ "pink_zapper": {
+  "name": "Pink Zapper",
+  "price": 999,
+  "damage": 26,
+  "reach": 2.4,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "stun_baton",
+  "gem": 16739029
+ },
+ "baker_cutlass": {
+  "name": "Baker's Cutlass",
+  "price": 999,
+  "damage": 27,
+  "reach": 2.6,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "cutlass",
+  "gem": 16751162
+ },
+ "parrot_harpoon": {
+  "name": "Parrot Harpoon",
+  "price": 999,
+  "damage": 29,
+  "reach": 4.3,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "harpoon",
+  "gem": 5234794
  }
 }
