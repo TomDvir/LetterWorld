@@ -5,7 +5,7 @@ import { GATE_D, GATE_D_WEST, LAND_D_CENTER as DC } from '../world/lands';
 import { CAVE, KEEP, MARKET_D, SMITHY, TOWERS, WELL, houseSitesD, roadDistanceD } from '../world/placesD';
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
-import { gableRoof } from './roofs';
+import { detailedRoof, gableEnd, shingleMaterial, type RoofStyle } from './roofs';
 import { butterflies } from './ambient';
 import { chimneySmoke, flicker, movable, registerAnimation, waveFlag } from './anim';
 
@@ -41,6 +41,13 @@ function rectBody(cx: number, cz: number, w: number, d: number, rot = 0, r = 1.8
   for (let j = 1; j < nz; j++) { const lz = -hz + 2 * hz * j / nz; put(-hx, lz); put(hx, lz); }
 }
 
+/** A cone-shaped roof covered in shingles (tower caps, the keep, the well, windmills). */
+function shingleCone(r: number, h: number, seg: number, style: RoofStyle, base: number, uMul: number, vMul: number): THREE.Mesh {
+  const geo = new THREE.ConeGeometry(r, h, seg, 3, true), uv = geo.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uMul, uv.getY(i) * vMul);
+  return new THREE.Mesh(geo, shingleMaterial(style, base));
+}
+
 export interface SceneryD { update: (t: number) => void; counts: { buildings: number; trees: number; towers: number } }
 
 /** Everything that stands in the Land of D. Static parts go into `fixed` (merged later); instanced parts into `group`. */
@@ -70,7 +77,9 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
       const y = heightAt(t.x, t.z);
       cyl(4.2, 4.6, 13, stone, fixed, t.x, y + 5.5, t.z, 14);
       cyl(4.9, 4.9, 1.2, stoneDk, fixed, t.x, y + 12.5, t.z, 14);
-      cone(5.2, 6, slate, fixed, t.x, y + 16, t.z, 14);
+      { const cap = shingleCone(5.4, 6.4, 14, 'slate', 0x4e5f86, 9, 3.2); at(cap, fixed, t.x, y + 16.1, t.z);
+        const eave = new THREE.Mesh(new THREE.TorusGeometry(5.35, 0.22, 6, 18).rotateX(Math.PI / 2), matD(0x3a2418)); at(eave, fixed, t.x, y + 12.95, t.z);
+        const fin = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), matD(0xe8b020)); at(fin, fixed, t.x, y + 19.5, t.z); }
       waveFlag(group, 2.4, 1.4, t.x < C.x ? 0xb02a2a : 0x2f4fb0, t.x + 1.2, y + 20.6, t.z);
       for (let k = 0; k < 3; k++) box(0.9, 1.4, 0.3, dark, fixed, t.x + Math.cos(k * 2.1) * 4.3, y + 8, t.z + Math.sin(k * 2.1) * 4.3).rotation.y = -k * 2.1;   // arrow slits
       addCollider(t.x, t.z, 4.7); buildings++;
@@ -84,7 +93,8 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     const kp = KEEP, ky = heightAt(kp.x, kp.z);                                                            // the keep
     box(15, 17, 13, stoneLt, fixed, kp.x, ky + 7.5, kp.z); box(16, 1.4, 14, stone, fixed, kp.x, ky + 16.5, kp.z);
     for (let i = 0; i < 8; i++) { box(1.8, 1.4, 1.8, stoneDk, fixed, kp.x - 6.5 + i * 1.85, ky + 17.7, kp.z - 6.5); box(1.8, 1.4, 1.8, stoneDk, fixed, kp.x - 6.5 + i * 1.85, ky + 17.7, kp.z + 6.5); }
-    cone(6.5, 6, slate, fixed, kp.x, ky + 21.5, kp.z, 4).rotation.y = Math.PI / 4;
+    { const kr = shingleCone(6.6, 6.4, 4, 'slate', 0x55648a, 6, 3); kr.rotation.y = Math.PI / 4; at(kr, fixed, kp.x, ky + 21.6, kp.z);
+      const ed = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.3, 14.6), matD(0x3a2418)); at(ed, fixed, kp.x, ky + 18.5, kp.z); }
     for (const [dx, dz] of [[-4, 6.6], [4, 6.6]]) box(1.6, 2.6, 0.2, matD(0xffe9a0), fixed, kp.x + dx, ky + 11, kp.z + dz);   // lit windows
     box(2.4, 3.6, 0.3, dark, fixed, kp.x, ky + 2.6, kp.z + 6.6);
     waveFlag(group, 3.4, 2, 0xb02a2a, kp.x + 5.7, ky + 25.6, kp.z);
@@ -96,7 +106,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     const w = WELL, g = new THREE.Group(); g.position.set(w.x, 0, w.z); fixed.add(g);
     cyl(1.9, 2.0, 1.2, stoneLt, g, 0, 0.6, 0, 14); cyl(1.5, 1.5, 0.1, matD(0x4fb3e8), g, 0, 1.15, 0, 14);
     box(0.25, 2.4, 0.25, wood, g, -1.7, 2.2, 0); box(0.25, 2.4, 0.25, wood, g, 1.7, 2.2, 0); box(4, 0.3, 0.5, wood, g, 0, 3.4, 0);
-    cone(2.6, 1.2, thatch, g, 0, 4.2, 0, 4).rotation.y = Math.PI / 4;
+    { const wr = shingleCone(2.8, 1.5, 4, 'thatch', 0xc9a45a, 4, 2); wr.rotation.y = Math.PI / 4; at(wr, g, 0, 4.2, 0); }
     addCollider(w.x, w.z, 2.4);
     for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; box(3, 0.5, 0.9, wood, fixed, w.x + Math.cos(a) * 10, 0.5, w.z + Math.sin(a) * 10, -a); addCollider(w.x + Math.cos(a) * 10, w.z + Math.sin(a) * 10, 1.4); }
     const mk = new THREE.Group(); mk.position.set(MARKET_D.x, 0, MARKET_D.z); mk.rotation.y = facing(MARKET_D, TOWN_D); fixed.add(mk);
@@ -109,7 +119,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     sign(mk, "Dara's market", 6, 1.3, 0, 5.3, 2.5, '#efe3c4', '#2b1d14', '#2f4fb0');
     rectBody(MARKET_D.x, MARKET_D.z, 9.4, 3.6, mk.rotation.y, 1.4); buildings++;
     const sm = new THREE.Group(); sm.position.set(SMITHY.x, 0, SMITHY.z); sm.rotation.y = facing(SMITHY, TOWN_D); fixed.add(sm);
-    box(11, 5, 8, stoneDk, sm, 0, 2.5, -1); at(gableRoof(11, 8, 2.3, 0.6, slate), sm, 0, 5, -1);
+    box(11, 5, 8, stoneDk, sm, 0, 2.5, -1); { at(detailedRoof(11, 8, 2.4, 0.6, 'slate', 0x4a5a78, { trim: 0x2a1c12 }), sm, 0, 5, -1); for (const sx of [-1, 1]) at(gableEnd(8, 2.4, stoneDk, 0x2a1c12, sx as 1 | -1), sm, sx * 5.52, 5, -1); }
     cyl(0.9, 1.2, 4, stone, sm, 3.5, 7, -3, 8);
     const glow = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xff7a1f })); glow.userData.keep = true; at(glow, sm, 0, 1.7, 3.05); flicker(glow, 3);
     box(2.6, 0.9, 1.2, matD(0x3a3f4a), sm, -3.8, 0.75, 4.6); box(2.2, 0.5, 0.8, matD(0x4a505c), sm, -3.8, 1.4, 4.6);
@@ -124,11 +134,16 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     const g = new THREE.Group(); g.position.set(h.x, heightAt(h.x, h.z) - 1, h.z); g.rotation.y = h.yaw; fixed.add(g);
     const w = h.w, d = h.d, hh = 5.2;
     box(w, hh, d, plaster, g, 0, hh / 2, 0);
-    for (let k = 0; k <= 3; k++) { box(0.35, hh, d + 0.1, woodDk, g, -w / 2 + (w * k) / 3, hh / 2, 0); }                       // dark timber beams
+    for (let k = 1; k <= 2; k++) box(0.35, hh, d + 0.1, woodDk, g, -w / 2 + (w * k) / 3, hh / 2, 0);                              // dark timber posts on the long walls
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.4, hh, 0.4, woodDk, g, sx * w / 2, hh / 2, sz * d / 2);              // corner posts
+    for (const sx of [-1, 1]) { box(0.14, hh, 0.35, woodDk, g, sx * (w / 2 + 0.02), hh / 2, 0); box(0.14, 0.28, d, woodDk, g, sx * (w / 2 + 0.02), hh * 0.55, 0); }   // the end walls: a post and a rail
     for (const e of [0, hh * 0.55, hh]) box(w + 0.1, 0.3, d + 0.1, woodDk, g, 0, e, 0);
-    at(gableRoof(w, d, 2.6, 0.55, i % 3 ? slate : matD(0x8a3b2b)), g, 0, hh, 0);
+    const styles: [RoofStyle, number][] = [['tile', 0xb8502f], ['slate', 0x5b6b8c], ['shake', 0x7d5d3d], ['tile', 0xa8452a], ['thatch', 0xc9a45a], ['slate', 0x6a7a94]];
+    const [rs, rc] = styles[(i * 5 + 60) % 6];
+    at(detailedRoof(w, d, rs === 'thatch' ? 3.3 : 2.9, rs === 'thatch' ? 0.8 : 0.6, rs, rc, { dormer: w >= 10 && i % 2 === 0 }), g, 0, hh, 0);
+    for (const sx of [-1, 1]) at(gableEnd(d, rs === 'thatch' ? 3.3 : 2.9, plaster, 0x3a2418, sx as 1 | -1), g, sx * (w / 2 + 0.02), hh, 0);
     box(1.7, 3, 0.25, dark, g, 0, 1.5 + 1, d / 2 + 0.05); box(1.5, 1.2, 0.2, matD(0xffe9a0), g, w * 0.3, hh * 0.62, d / 2 + 0.05);
-    cyl(0.6, 0.7, 3.5, stone, g, w * 0.32, hh + 2.6, -d * 0.2, 6);
+    box(1.0, 3.6, 1.0, stone, g, w * 0.32, hh + 2.6, -d * 0.2); box(1.3, 0.2, 1.3, stoneDk, g, w * 0.32, hh + 4.45, -d * 0.2); box(0.7, 0.35, 0.7, dark, g, w * 0.32, hh + 4.65, -d * 0.2);
     if (i % 2 === 0) { const lx = w * 0.32, lz = -d * 0.2; smokeSpots.push({ x: h.x + lx * Math.cos(h.yaw) + lz * Math.sin(h.yaw), y: heightAt(h.x, h.z) - 1 + hh + 4.5, z: h.z - lx * Math.sin(h.yaw) + lz * Math.cos(h.yaw) }); }
     addRectCollider(h.x, h.z, w + 0.4, d + 0.4, h.yaw, 1.7); buildings++;
   }
@@ -140,7 +155,7 @@ export function buildSceneryD(group: THREE.Group, fixed: THREE.Group): SceneryD 
     const F = FARMLAND;
     for (const [dx, dz, s] of [[-20, -12, 1], [24, 20, 0.85]] as number[][]) {
       const x = F.x + dx, z = F.z + dz, y = heightAt(x, z), g = new THREE.Group(); g.position.set(x, y, z); fixed.add(g);
-      cyl(3.4 * s, 5 * s, 12 * s, plaster, g, 0, 6 * s, 0, 10); cone(4.4 * s, 4 * s, thatch, g, 0, 14 * s, 0, 10); box(1.4 * s, 2.4 * s, 0.3, dark, g, 0, 1.2 * s, 4.5 * s);
+      cyl(3.4 * s, 5 * s, 12 * s, plaster, g, 0, 6 * s, 0, 10); at(shingleCone(4.6 * s, 4.4 * s, 10, 'thatch', 0xc9a45a, 5, 2), g, 0, 14.2 * s, 0); box(1.4 * s, 2.4 * s, 0.3, dark, g, 0, 1.2 * s, 4.5 * s);
       const hub = new THREE.Group();
       for (let k = 0; k < 4; k++) { const arm = box(0.4 * s, 9 * s, 0.15, woodDk, hub, 0, 0, 0); arm.rotation.z = k * Math.PI / 2 + 0.4; const sail = box(2.2 * s, 6 * s, 0.1, white, hub, 0, 0, 0.1); sail.rotation.z = k * Math.PI / 2 + 0.4; sail.position.set(Math.cos(k * Math.PI / 2 + 0.4 + Math.PI / 2) * 3.4 * s * -1, Math.sin(k * Math.PI / 2 + 0.4 + Math.PI / 2) * 3.4 * s * -1, 0.1); }
       const mill = movable(hub); mill.position.set(x, y + 11 * s, z + 4.5 * s); group.add(mill);          // the sails turn

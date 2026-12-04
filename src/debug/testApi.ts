@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
 import { TELEPORTS } from '../world/zones';
+import { houseSitesD } from '../world/placesD';
 import { animationCount } from '../gfx/anim';
 import { SIDE as SIDE_PLACES } from '../world/sidePlaces';
 import { inCrown, overlaps } from '../world/colliders';
@@ -58,6 +59,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
       body.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; meshes++; const p = m.geometry.getAttribute('position'); tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.count; i++) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))) { finite = false; break; } });
       return { id: v.npc.id, meshes, tris: Math.round(tris), finite, minY, maxY };
     }),
+    housesD: () => houseSitesD(),
     hasNpc: (id: string) => game.npcs.some((n) => n.id === id),
     sidePlaces: () => SIDE_PLACES,
     waveAlive: () => game.waveCount(),

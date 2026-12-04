@@ -388,3 +388,6 @@ None yet.
 - More life: butterflies, jumping fish, tumbleweeds (decision 94). A walking sweep through every land (16 rays each) found no real traps.
 - New tests: `land-f.test.ts`, `lands-f.spec.ts`, `lands-f-quest.spec.ts`, `quests-found.spec.ts`.
 - Questions for the owner: none. Please play the Wild West and look for the golden "!" in every land: is it easy enough to find the quests?
+
+## Round 12: better roofs in the Land of D (owner request)
+- `src/gfx/roofs.ts` has `detailedRoof` and `gableEnd`: curved slopes covered in drawn shingles (clay tile, slate, wooden shakes, thatch), a flare at the eaves, ridge cap, barge boards with finials, rafter ends, a fascia, optional dormer window; the open gable ends are filled with half-timbered walls. The houses, the smithy, the tower caps, the keep, the well and the windmills of the Land of D use them. Houses get stone chimneys with caps, real corner posts and framed end walls.
