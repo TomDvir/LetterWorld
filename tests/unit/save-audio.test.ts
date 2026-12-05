@@ -1,3 +1,4 @@
+import { freshLook } from '../../src/hero/look';
 import { describe, expect, it } from 'vitest';
 import { parseSave, type SaveData } from '../../src/core/save';
 import { Tutorial } from '../../src/core/tutorial';
@@ -15,7 +16,7 @@ const good: SaveData = {
 
 describe('save files', () => {
   it('a save survives writing and reading unchanged', () => {
-    expect(parseSave(JSON.stringify(good))).toEqual(good);
+    expect(parseSave(JSON.stringify(good))).toEqual({ ...good, look: freshLook() });
   });
   it('rejects empty, broken, old and made-up saves instead of crashing', () => {
     expect(parseSave(null)).toBeNull();

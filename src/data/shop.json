@@ -73,11 +73,18 @@
     "rifle"
    ],
    "gear": [
-    "cowboy_poncho"
+    "cowboy_poncho",
+    "horse"
    ]
   }
  },
  "gear": {
+  "horse": {
+   "name": "Your own horse",
+   "price": 80,
+   "damageTaken": 1,
+   "text": "Press H to get on and off. You gallop almost twice as fast, in every land."
+  },
   "shield": {
    "name": "Big Roman shield",
    "price": 90,

@@ -354,9 +354,9 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
     flat(70, 8, matZ(0xd7dbe0), sg, 0, -3, 0.06);                                          // platform
     box(60, 0.4, 7, white, sg, 0, 5.4, -3);                                                // canopy
     for (const x of [-27, -9, 9, 27]) cyl(0.25, 0.25, 5.2, steel, sg, x, 2.6, -6.2, 6);
-    flat(100, 1.2, matZ(0x4a4f57), sg, 0, 4.6, 0.09, 0);                                    // rails and sleepers
-    box(100, 0.18, 0.18, steel, sg, 0, 0.2, 3.9); box(100, 0.18, 0.18, steel, sg, 0, 0.2, 5.3);
-    for (let x = -48; x <= 48; x += 1.6) box(0.5, 0.12, 3, matZ(0x6b5a46), sg, x, 0.1, 4.6);
+    flat(260, 1.2, matZ(0x4a4f57), sg, 0, 4.6, 0.09, 0);                                    // rails and sleepers
+    box(260, 0.18, 0.18, steel, sg, 0, 0.2, 3.9); box(260, 0.18, 0.18, steel, sg, 0, 0.2, 5.3);
+    for (let x = -128; x <= 128; x += 1.6) box(0.5, 0.12, 3, matZ(0x6b5a46), sg, x, 0.1, 4.6);
     // the train is its own group (it can roll away); the cars are 20 m long
     const tg = new THREE.Group(); tg.position.set(S.x, 0, S.z); trainGroup = tg;
     const cars = [-22, 0, 22];
@@ -366,7 +366,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
       for (const wx of [-7, 7]) for (const wz of [3, 6.2]) { const w = cyl(0.55, 0.55, 0.3, matZ(0x22272e), tg, x + wx, 0.6, wz, 10); w.rotation.x = Math.PI / 2; }
       if (k === 2) { const nose = box(3.4, 4.2, 3.9, matZ(0xf2f4f7), tg, x + 11.4, 2.8, 4.6); nose.scale.set(1, 0.9, 0.9); box(1.6, 1.2, 4.1, glass, tg, x + 12.6, 3.6, 4.6); }
     });
-    box(0.5, 1.6, 4, matZ(0x59616d), sg, 50, 0.9, 4.6); box(0.8, 0.5, 4.4, matZ(0xe8453c), sg, 50, 1.9, 4.6);   // the buffers at the end of the track
+    box(0.5, 1.6, 4, matZ(0x59616d), sg, 130, 0.9, 4.6); box(0.8, 0.5, 4.4, matZ(0xe8453c), sg, 130, 1.9, 4.6); box(0.5, 1.6, 4, matZ(0x59616d), sg, -130, 0.9, 4.6); box(0.8, 0.5, 4.4, matZ(0xe8453c), sg, -130, 1.9, 4.6);   // the buffers at the end of the track
     for (let i = 0; i < 3; i++) {                                                          // the emergency buttons on the platform
       const b = SIDE.buttons[i], bx = b.x - S.x, bz = b.z - S.z;
       cyl(0.35, 0.45, 1.1, steel, sg, bx, 0.55, bz, 10);

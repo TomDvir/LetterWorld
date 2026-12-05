@@ -59,7 +59,7 @@ describe('the Land of F: the world', () => {
     const by = (id: string) => people.find((p) => p.id === id)!;
     expect(by('flint').role).toBe('ruler'); expect(by('fiona').role).toBe('shop'); expect(by('finn').dialogueFor(0).lines.join(' ')).toContain('W A S D');
     expect(nearestTalkable(people, by('flint').x + 1, by('flint').z)?.id).toBe('flint');
-    expect(SHOPS.F.weapons).toEqual(['bowie_knife', 'revolver', 'rifle']); expect(SHOPS.F.gear).toEqual(['cowboy_poncho']);
+    expect(SHOPS.F.weapons).toEqual(['bowie_knife', 'revolver', 'rifle']); expect(SHOPS.F.gear).toEqual(['cowboy_poncho', 'horse']);
     expect(weaponInfo('rifle').damage).toBeGreaterThan(weaponInfo('revolver').damage); expect(weaponInfo('revolver').swing).toBeLessThan(weaponInfo('rifle').swing);
     expect(damageTakenFactor(['cowboy_poncho'])).toBeCloseTo(0.75); expect(GEAR.cowboy_poncho.price).toBe(120);
   });

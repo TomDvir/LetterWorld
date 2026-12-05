@@ -6,6 +6,7 @@ import { CHURCH, LOTS, ROADS_F, SIGN_POST, WATER_TOWER, WELL_F, roadDistanceF, s
 import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
 import { gableRoof } from './roofs';
+import { buildHorse } from './horse';
 import { chimneySmoke, flicker, movable, registerAnimation, waveFlag } from './anim';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -32,18 +33,6 @@ function sign(parent: THREE.Object3D, text: string, w: number, h: number, x: num
 }
 
 /** A horse: body, neck, head, mane, tail and four legs. Faces +z. */
-function horse(color: number): THREE.Group {
-  const g = new THREE.Group(), body = matF(color), dk = matF(0x3a2a1c);
-  const b = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), body); b.scale.set(0.8, 0.8, 1.5); b.position.y = 1.5; g.add(b);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.1, 8), body); neck.position.set(0, 2.1, 1.0); neck.rotation.x = 0.7; g.add(neck);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.9), body); head.position.set(0, 2.5, 1.55); head.rotation.x = 0.3; g.add(head);
-  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.3), dk); mane.position.set(0, 2.4, 0.85); mane.rotation.x = 0.7; g.add(mane);
-  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.2, 6), dk); tail.position.set(0, 1.3, -1.3); tail.rotation.x = -2.6; g.add(tail);
-  for (const [x, z] of [[-0.35, 0.8], [0.35, 0.8], [-0.35, -0.8], [0.35, -0.8]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 1.3, 6), body); l.position.set(x, 0.65, z); g.add(l); }
-  for (const x of [-0.2, 0.2]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.25, 4), body); e.position.set(x, 2.85, 1.35); g.add(e); }
-  return g;
-}
-
 export interface SceneryF { update: (t: number) => void; counts: { buildings: number; trees: number; train: number } }
 
 /** Everything that stands in the Land of F. Static parts go into `fixed` (merged later); instanced and moving parts into `group`. */
@@ -123,8 +112,14 @@ export function buildSceneryF(group: THREE.Group, fixed: THREE.Group): SceneryF 
     box(1.8, 3, 0.2, dark, sb, 0, 1.5, 4.05); for (const x of [-4, 4]) box(1.6, 1.5, 0.15, glass, sb, x, 3.2, 4.05);
     sign(sb, 'Dusty Gulch', 7, 1.4, 0, 7.4, 4.3, '#2b3a6a', '#ffffff', '#ffd23a');
     addRectCollider(S.x, S.z - 22, 15.4, 8.4, 0, 1.8); buildings++;
-    for (const dz of [-0.75, 0.75]) box(110, 0.16, 0.18, steel, fixed, S.x, y + 0.22, trainZ + dz);              // the rails
-    for (let i = 0; i < 60; i++) box(0.4, 0.12, 2.4, woodDk, fixed, S.x - 58 + i * 1.95, y + 0.1, trainZ);       // sleepers
+    // the railway: a long track that follows the ground, far out of the town in both directions
+    const RAIL_HALF = 175;
+    for (let x0 = S.x - RAIL_HALF; x0 < S.x + RAIL_HALF; x0 += 6) {
+      const ya = heightAt(x0, trainZ), yb = heightAt(x0 + 6, trainZ), slope = Math.atan2(yb - ya, 6), len = Math.hypot(6, yb - ya) + 0.05;
+      for (const dz of [-0.75, 0.75]) box(len, 0.16, 0.18, steel, fixed, x0 + 3, (ya + yb) / 2 + 0.24, trainZ + dz).rotation.z = slope;
+    }
+    for (let x = S.x - RAIL_HALF; x <= S.x + RAIL_HALF; x += 1.95) box(0.4, 0.12, 2.4, woodDk, fixed, x, heightAt(x, trainZ) + 0.1, trainZ);
+    for (const sx of [-1, 1]) { const x = S.x + sx * (RAIL_HALF + 1); box(0.6, 1.4, 2.4, matF(0x7a1f1f), fixed, x, heightAt(x, trainZ) + 0.7, trainZ); box(0.9, 0.3, 2.8, steel, fixed, x, heightAt(x, trainZ) + 1.5, trainZ); }   // the buffers at the ends
     // the train: a black locomotive with a funnel, a cab and a cow-catcher, a coal tender, and three wagons
     const tr = new THREE.Group(); tr.position.set(S.x, y, trainZ); fixed.add(tr);
     const smokeSpots: { x: number; y: number; z: number }[] = [];
@@ -160,7 +155,18 @@ export function buildSceneryF(group: THREE.Group, fixed: THREE.Group): SceneryF 
       cyl(0.14, 0.18, 1.7, woodDk, fixed, x, y + 0.85, z, 6); box(5.4, 0.14, 0.14, woodDk, fixed, x - Math.sin(a) * 2.6, y + 1.3, z + Math.cos(a) * 2.6, -a); box(5.4, 0.14, 0.14, woodDk, fixed, x - Math.sin(a) * 2.6, y + 0.7, z + Math.cos(a) * 2.6, -a);
       addCollider(x, z, 0.9);
     }
-    [0xb07a3a, 0x3a2a1c, 0xe8e0d0, 0x8a5a30].forEach((c, i) => { const hs = horse(c), a = i * 1.7 + 0.5, x = R.x + Math.cos(a) * 9, z = R.z + Math.sin(a) * 9; hs.position.set(x, heightAt(x, z), z); hs.rotation.y = a + 1.2; fixed.add(hs); addCollider(x, z, 1.1); });
+    [[0xb07a3a, 0x2a1a10], [0x3a2a1c, 0x14100c], [0xe8e0d0, 0x9a8a70], [0x8a5a30, 0xe8e0d0]].forEach(([c, mane], i) => {
+      const hs = buildHorse(c, mane), a = i * 1.7 + 0.5, x = R.x + Math.cos(a) * 9, z = R.z + Math.sin(a) * 9;
+      hs.position.set(x, heightAt(x, z), z); hs.rotation.y = a + 1.2; group.add(hs); addCollider(x, z, 1.1);
+      registerAnimation((t) => hs.gallop(t * 0.3 + i, 0));                                                    // they swish their tails and nod
+    });
+    {                                                                                                          // the gate sign, a water trough and a feed rack
+      const gx = R.x + Math.cos(0.2) * 26, gz = R.z + Math.sin(0.2) * 26;
+      sign(fixed, 'Horses for sale', 5.4, 1.4, gx, heightAt(gx, gz) + 3.2, gz); cyl(0.14, 0.16, 3.2, woodDk, fixed, gx, heightAt(gx, gz) + 1.6, gz + 0.1, 6); addCollider(gx, gz, 0.5);
+      const tx = R.x - 12, tz = R.z - 4, ty = heightAt(tx, tz);
+      box(4, 0.7, 1.2, wood, fixed, tx, ty + 0.35, tz); box(3.6, 0.1, 0.9, matF(0x4a8aba), fixed, tx, ty + 0.68, tz); addCollider(tx, tz, 1.6);
+      box(3.4, 0.9, 1.0, plank, fixed, tx + 7, ty + 0.45, tz + 5); box(3.0, 0.2, 0.8, matF(0xd9b85a), fixed, tx + 7, ty + 1.0, tz + 5); addCollider(tx + 7, tz + 5, 1.6);
+    }
     const px = R.x + 32, pz = R.z - 14, py = heightAt(px, pz);                                                   // a windpump
     for (const [dx, dz] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) cyl(0.12, 0.2, 10, woodDk, fixed, px + dx * 0.6, py + 5, pz + dz * 0.6, 5).rotation.z = dx * 0.04;
     cyl(1.6, 1.6, 1.2, wood, fixed, px, py + 0.6, pz + 2.4, 10);
@@ -254,6 +260,7 @@ export function buildSceneryF(group: THREE.Group, fixed: THREE.Group): SceneryF 
     if (dist(x, z, TOWN_F) < 130 + margin) return false;
     if (dist(x, z, STATION_F) < STATION_F.r + 28 || dist(x, z, RANCH) < RANCH.r + 20 || dist(x, z, MINE_F) < MINE_F.r + 30) return false;
     if (dist(x, z, DRY_GULCH) < DRY_GULCH.r + 18 || dist(x, z, CANYON) < CANYON.r + 36 || dist(x, z, HIDEOUT) < HIDEOUT.r + 30) return false;
+    if (Math.abs(z - (STATION_F.z + 8)) < 7 && Math.abs(x - STATION_F.x) < 190) return false;       // the railway
     if (dist(x, z, GATE_F) < 34 || dist(x, z, GATE_E_WEST) < 34 || roadDistanceF(x, z) < 8 + margin) return false;
     return Math.hypot(x - FC.x, z - FC.z) <= 357;
   };

@@ -5,6 +5,7 @@ import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
+import { buildHorse } from './gfx/horse';
 import { showDressing } from './ui/dressing';
 import { cleanLook } from './hero/look';
 import { InventoryUI } from './ui/inventory';
@@ -135,6 +136,10 @@ export class Game {
   questE!: VoyageQuest;
   questF!: GoldQuest;
   horseMeshes: THREE.Group[] = [];
+  /** Where each runaway horse is now (they trot away when you come close) and your own horse to ride. */
+  horsePos = PLACES_F.horses.map((p) => ({ x: p.x, z: p.z, yaw: 0 }));
+  rideMesh?: ReturnType<typeof buildHorse>;
+  riding = false;
   outlawBoss: OutlawBoss | null = null;
   sailorMeshes: THREE.Group[] = [];
   captain: PirateCaptain | null = null;
@@ -499,11 +504,10 @@ export class Game {
         this.runeMeshes.push(g);
       });
     }
-    PLACES_F.horses.forEach((p) => {
-      const g = new THREE.Group();
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), new THREE.MeshBasicMaterial({ color: 0xffb84a })); gem.scale.y = 1.5; g.add(gem);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.05, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.55 })); ring.position.y = -1.2; g.add(ring);
-      g.position.set(p.x, heightAt(p.x, p.z) + 1.4, p.z); g.visible = false; this.scene.add(g); this.horseMeshes.push(g);
+    PLACES_F.horses.forEach((p, i) => {
+      const g = buildHorse([0x8a5a2b, 0xd9c8a8, 0x3a2a22][i % 3], [0x2a1a10, 0x8a6a40, 0xe8e0d0][i % 3]);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.06, 6, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffb84a, transparent: true, opacity: 0.55 })); ring.position.y = 0.1; g.add(ring);
+      g.position.set(p.x, heightAt(p.x, p.z), p.z); g.visible = false; this.scene.add(g); this.horseMeshes.push(g);
     });
     PLACES_E.sailors.forEach((p) => {
       const g = new THREE.Group();
@@ -913,6 +917,36 @@ export class Game {
     }
   }
 
+  /** The runaway horses trot away when you come close (but never far from home, so you can corner them). */
+  private stepHorses(dt: number) {
+    const h = this.hero;
+    this.horsePos.forEach((p, i) => {
+      const m = this.horseMeshes[i] as any;
+      if (!m?.visible) return;
+      const home = PLACES_F.horses[i], dx = p.x - h.x, dz = p.z - h.z, d = Math.hypot(dx, dz);
+      let sp = 0;
+      if (d < 16) {
+        const ex = dx / (d || 1), ez = dz / (d || 1), mx = ex + (home.x - p.x) * 0.012, mz = ez + (home.z - p.z) * 0.012, ml = Math.hypot(mx, mz) || 1;
+        const nx = p.x + (mx / ml) * 5.2 * dt, nz = p.z + (mz / ml) * 5.2 * dt;
+        if (Math.hypot(nx - home.x, nz - home.z) < 26) { p.x = nx; p.z = nz; sp = 1; p.yaw = Math.atan2(mx, mz); }
+        else sp = 0.15;                                   // cornered: it stops and snorts, you can catch it
+      }
+      m.gallop(this.time + i, sp);
+    });
+    if (this.riding) {
+      if (!this.gear.has('horse') || this.race?.active) { this.toggleRide(false); return; }
+      this.rideMesh?.gallop(this.time, this.hero.moving ? 1 : 0);
+    }
+  }
+  /** Get on or off your own horse (key H): faster over the ground. */
+  toggleRide(on = !this.riding) {
+    if (on && !this.gear.has('horse')) { this.hud.toast('You need a horse! Buy one at Fiona\'s store in the Land of F.'); return; }
+    this.riding = on;
+    if (on && !this.rideMesh) { this.rideMesh = buildHorse(0xa86a35, 0x1f130c); this.rideMesh.scale.setScalar(0.85); this.scene.add(this.rideMesh); }
+    if (this.rideMesh) this.rideMesh.visible = on;
+    this.hero.speedMul = on ? 1.75 : 1;
+  }
+
   teleportTo(name: string) {
     const p = TELEPORTS[name];
     if (!p) return false;
@@ -1278,8 +1312,8 @@ export class Game {
       });
     }
     if (this.landId === 'F') {
-      PLACES_F.horses.forEach((p, i) => {
-        if (this.questF.canFindHorse(i) && Math.hypot(h.x - p.x, h.z - p.z) <= PICKUP_RADIUS_F) { this.effects.confetti(p.x, 2, p.z); this.sfx('spark'); this.questF.onHorseFound(i); }
+      this.horsePos.forEach((p, i) => {
+        if (this.questF.canFindHorse(i) && Math.hypot(h.x - p.x, h.z - p.z) <= 2.6) { this.effects.confetti(p.x, 2, p.z); this.sfx('spark'); this.questF.onHorseFound(i); }
       });
     }
     if (this.landId === 'E') {
@@ -1333,6 +1367,8 @@ export class Game {
     const i = this.input;
     if (i.wasPressed('Escape')) this.cancel();
     if (i.wasPressed('KeyM')) this.toggleMute();
+    this.stepHorses(dt);
+    if (i.wasPressed('KeyH')) this.toggleRide();
     if (i.wasPressed('KeyE')) this.interact();
     if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open && !this.menus.pauseOpen) { this.inventory.toggle(); this.sfx('click'); }
     if (this.paused) { i.endFrame(); return; }
@@ -1449,7 +1485,8 @@ export class Game {
   private heroLean = 0; private heroTilt = 0; private wasAir = false; private landSquash = 0; private lastVisT = 0;
   syncVisuals() {
     const h = this.hero;
-    this.heroMesh.position.set(h.x, h.y, h.z);
+    this.heroMesh.position.set(h.x, h.y + (this.riding ? 1.35 : 0), h.z);
+    if (this.rideMesh) { this.rideMesh.position.set(h.x, h.y, h.z); this.rideMesh.rotation.y = h.yaw; }
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
     if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.1;
     // the letter is alive: it leans into the run and waddles, breathes when it stands, stretches in the air, squashes when it lands
@@ -1507,7 +1544,7 @@ export class Game {
     this.chestMesh.visible = this.questB.step === 3 && !this.questB.state.hasChest;
     this.chestMesh.rotation.y = this.time * 1.2;
     this.barMeshes.forEach((m, i) => { m.visible = this.questB.step === 4 && !this.questB.state.bars[i]; m.rotation.y = this.time * 1.5; m.position.y = heightAt(PLACES_B.bars[i].x, PLACES_B.bars[i].z) + 1.2 + Math.sin(this.time * 3 + i) * 0.2; });
-    this.horseMeshes.forEach((m, i) => { m.visible = this.questF.step === 2 && !this.questF.state.horses[i]; m.rotation.y = this.time * 1.5; m.position.y = heightAt(PLACES_F.horses[i].x, PLACES_F.horses[i].z) + 1.4 + Math.sin(this.time * 3 + i) * 0.2; });
+    this.horseMeshes.forEach((m, i) => { const p = this.horsePos[i]; m.visible = this.questF.step === 2 && !this.questF.state.horses[i]; m.position.set(p.x, heightAt(p.x, p.z), p.z); m.rotation.y = p.yaw; });
     this.sailorMeshes.forEach((m, i) => { m.visible = this.questE.step === 2 && !this.questE.state.sailors[i]; m.rotation.y = this.time * 1.5; m.position.y = heightAt(PLACES_E.sailors[i].x, PLACES_E.sailors[i].z) + 1.4 + Math.sin(this.time * 3 + i) * 0.2; });
     this.crownMesh.visible = this.questD.step === 3 && !this.questD.state.hasCrown;
     this.crownMesh.rotation.y = this.time * 1.2;
