@@ -3,6 +3,7 @@ import { mergeStatic } from './mergeStatic';
 import { buildLetter, type Font } from './letterMesh';
 import { Rng } from '../core/rng';
 import { butterflies } from './ambient';
+import { wildflowers, streetLamps } from './flora';
 import { addCollider, addCrown, removeColliders } from '../world/colliders';
 import { chunkInstanced } from './chunkInstanced';
 import { HAMLETS } from '../world/hamlets';
@@ -432,6 +433,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   cypress.forEach((p, i) => { tmp.position.set(p.x, heightAt(p.x, p.z), p.z); tmp.rotation.set(0, i, 0); tmp.scale.setScalar(p.s); tmp.updateMatrix(); cTrunk.setMatrixAt(i, tmp.matrix); cCone.setMatrixAt(i, tmp.matrix); addCollider(p.x, p.z, 0.45 * p.s); });
   oCrown.userData.sway = 1; cCone.userData.sway = 1.2;
   butterflies(group, FORUM.x + 40, FORUM.z + 100, 100, 14);
+  wildflowers(group, LAND_C_CENTER.x, LAND_C_CENTER.z, 30, 330, 4200, (x, z) => heightAt(x, z) > 0.6 && Math.hypot(x - FORUM.x, z - FORUM.z) > 45, [0xff5a4a, 0xffd23a, 0xffffff, 0xff8ac8], 3);
   for (const im of [oTrunk, oCrown, cTrunk, cCone]) group.add(chunkInstanced(im));
   // rocks, mostly in the hills and around the camp
   const rocks: { x: number; z: number; s: number }[] = [];

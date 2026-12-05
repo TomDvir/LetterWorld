@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { mergeStatic } from './mergeStatic';
 import { butterflies } from './ambient';
+import { wildflowers, streetLamps } from './flora';
 import { addCollider, addCrown, clearColliders, removeColliders } from '../world/colliders';
 import { ARENA, CAVE_MOUND, FOREST, MEADOW, VILLAGE, VOLCANO, heightAt, smooth, volcanoHeight } from '../world/terrain';
 import { CAMPFIRE, PLACES, SAFE_RADIUS } from '../world/zones';
@@ -241,6 +242,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
   });
   cones.userData.sway = 1; balls.userData.sway = 1;
   butterflies(group, 40, 40, 110, 14); butterflies(group, -100, -40, 90, 10);
+  wildflowers(group, 0, 0, 30, 330, 2200, (x, z) => heightAt(x, z) > 0.6 && Math.hypot(x - 0, z - 0) > 40, undefined, 1);
   for (const im of [trunks, cones, balls, rockMesh]) group.add(chunkInstanced(im));
 
   // ----- cave: rock dome with a dark mouth, facing north -----

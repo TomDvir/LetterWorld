@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { wildflowers, streetLamps } from './flora';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D, heightAt, smooth } from '../world/terrain';
 import { GATE_D, GATE_D_WEST, LAND_D_CENTER } from '../world/lands';
 import { buildGate } from './gates';
@@ -56,6 +57,7 @@ export function buildLandD(scene: THREE.Scene): LandD {
   group.add(buildTerrain());
   const fixed = new THREE.Group();
   const scenery = buildSceneryD(group, fixed);
+  wildflowers(group, LAND_D_CENTER.x, LAND_D_CENTER.z, 30, 330, 3500, (x, z) => heightAt(x, z) > 0.6, [0xffd23a, 0xff8ac8, 0xffffff, 0x8ab8ff], 4);
   const east = buildGate({ x: GATE_D.x, z: GATE_D.z, yaw: -Math.PI / 2, open: ['Back to the', 'Land of B', 'walk through the gate'], tag: 'gateWallDE' });
   group.add(east.group);
   const west = buildGate({ x: GATE_D_WEST.x, z: GATE_D_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter D', 'The Land of E is behind it!'], open: ['Land of E', 'this way!', 'walk through the gate'], tag: 'gateWallDW' });

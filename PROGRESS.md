@@ -391,3 +391,7 @@ None yet.
 
 ## Round 12: better roofs in the Land of D (owner request)
 - `src/gfx/roofs.ts` has `detailedRoof` and `gableEnd`: curved slopes covered in drawn shingles (clay tile, slate, wooden shakes, thatch), a flare at the eaves, ridge cap, barge boards with finials, rafter ends, a fascia, optional dormer window; the open gable ends are filled with half-timbered walls. The houses, the smithy, the tower caps, the keep, the well and the windmills of the Land of D use them. Houses get stone chimneys with caps, real corner posts and framed end walls.
+
+## Round 13: better lands A, B, C, D, E and Z (owner request)
+- Wildflower and grass-tuft patches in A, B, C, D, E (instanced, wind sway, kept cheap: world test stays under the triangle limit); street lamps in Z.
+- Build, 301 unit tests and the full e2e suite pass.

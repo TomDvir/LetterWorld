@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { wildflowers, streetLamps } from './flora';
 import { mergeStatic } from './mergeStatic';
 import { addCollider, removeColliders } from '../world/colliders';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, heightAt, smooth } from '../world/terrain';
@@ -75,6 +76,7 @@ export function buildLandB(scene: THREE.Scene): LandB {
   group.add(buildTerrain());
   const fixed = new THREE.Group();
   const scenery = buildSceneryB(group, fixed);
+  wildflowers(group, LAND_B_CENTER.x, LAND_B_CENTER.z, 30, 330, 3500, (x, z) => heightAt(x, z) > 0.6, [0xffd23a, 0xffffff, 0xb78aff], 2);
 
   // ----- the sealed stone gate on the west edge of the Land of A: opens when the letter A is won -----
   const stone = matB(0x8b8176), stoneDk = matB(0x6f6a60), wood = matB(0x8a5a2b);

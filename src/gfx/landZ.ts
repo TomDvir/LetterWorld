@@ -4,6 +4,7 @@ import { addCollider } from '../world/colliders';
 import { CITY_HALL, FACTORIES, PARK, STATION, TOWER_PLAZA, heightAt, smooth } from '../world/terrain';
 import { GATE_Z, LAND_Z_CENTER } from '../world/lands';
 import { buildCity, paintVertexColors, type CityZ } from './cityZ';
+import { wildflowers, streetLamps } from './flora';
 
 const matCache = new Map<number, THREE.MeshToonMaterial>();
 /** Shared materials: same colour, same material. Lets mergeStatic join many meshes into one. */
@@ -54,6 +55,7 @@ export function buildLandZ(scene: THREE.Scene): LandZ {
   const city = buildCity(group, fixed);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));   // the special places of the city
+  streetLamps(group, GATE_Z.x + 12, LAND_Z_CENTER.x - 150, 0, 22);
   for (const c of city.chunks) group.add(mergeStatic(c));   // the skyscraper blocks, in chunks
 
   // the gate back to the Land of C: always open, steel and concrete, with a golden glow between the pillars

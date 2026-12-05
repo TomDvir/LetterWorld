@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { COVE, HARBOUR, HILL_E, JUNGLE, NEW_SHORE, PALACE, PIER, SEA_LEVEL_E, TOWN_E, coastE, heightEGround, smooth } from '../world/terrain';
+import { wildflowers, streetLamps } from './flora';
+import { COVE, HARBOUR, HILL_E, JUNGLE, NEW_SHORE, PALACE, PIER, SEA_LEVEL_E, TOWN_E, coastE, heightAt, heightEGround, smooth } from '../world/terrain';
 import { GATE_D_WEST, GATE_E, GATE_E_WEST, LAND_E_CENTER } from '../world/lands';
 import { buildGate } from './gates';
 import { buildSceneryE } from './sceneryE';
@@ -60,6 +61,7 @@ export function buildLandE(scene: THREE.Scene): LandE {
   group.add(buildTerrain());
   const fixed = new THREE.Group();
   const scenery = buildSceneryE(group, fixed);
+  wildflowers(group, LAND_E_CENTER.x, LAND_E_CENTER.z, 30, 330, 2800, (x, z) => heightAt(x, z) > 1.2 && z < LAND_E_CENTER.z + 40, [0xff6a5a, 0xffd23a, 0xff8ac8, 0xffffff], 5);
   const east = buildGate({ x: GATE_E.x, z: GATE_E.z, yaw: -Math.PI / 2, open: ['Back to the', 'Land of D', 'walk through the gate'], tag: 'gateWallEE' });
   group.add(east.group);
   const west = buildGate({ x: GATE_E_WEST.x, z: GATE_E_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter E', 'The Land of F is behind it!'], open: ['Land of F', 'this way!', 'walk through the gate'], tag: 'gateWallEW' });
