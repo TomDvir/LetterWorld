@@ -399,3 +399,6 @@ None yet.
 ## Round 14: owner's big list (dressing room, horses, rails)
 - Done: dressing room (name, colour, flip, face hair, hats/gloves/boots/body pieces), real chaseable horses, rideable bought horse, ranch upgrade, long railways in F and Z.
 - Not yet done from the list (needs more rounds): checking every quest text uses the right NPC name, more different boss powers and storylines per land, more different music per land.
+
+## Round 15: weather and trains that move (owner request)
+- Weather (rain / dust) and trains that roll out and back by themselves in F and Z. Tests in `tests/e2e/weather-train.spec.ts`.

@@ -5,6 +5,7 @@ import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
+import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
 import { showDressing } from './ui/dressing';
 import { cleanLook } from './hero/look';
@@ -135,6 +136,7 @@ export class Game {
   questD!: DragonQuest;
   questE!: VoyageQuest;
   questF!: GoldQuest;
+  weather!: Weather; private weatherAt = 0;
   horseMeshes: THREE.Group[] = [];
   /** Where each runaway horse is now (they trot away when you come close) and your own horse to ride. */
   horsePos = PLACES_F.horses.map((p) => ({ x: p.x, z: p.z, yaw: 0 }));
@@ -193,7 +195,7 @@ export class Game {
   trainOn = false;
   trainT = 0;
   trainPressed = [false, false, false];
-  private trainResetAt = -1;
+  private trainResetAt = -1; private zTrainMoving = false; private zTrainMoved = false;
   heroChariot: THREE.Group | null = null;
   rivalChariots: THREE.Group[] = [];
   /** Sparks shot by drones. */
@@ -517,6 +519,7 @@ export class Game {
     });
     this.scene.add(this.sparkMesh, this.marker.group);
     this.scene.add(this.heroMesh, this.shadow);
+    this.weather = new Weather(this.scene);
     this.input.attach(renderer.domElement);
     this.input.onLockLost = () => { if (!this.paused) this.openPause(); };
     // browsers allow sound only after a click or key press
@@ -1064,6 +1067,11 @@ export class Game {
         this.trainOn = false; this.trainResetAt = this.time + 4; this.sfx('stomp'); this.effects.poof(STATION.x + 50, 2, STATION.z + 4.6);
         this.side.train.onTrainCrashed();
       }
+    } else if (this.trainResetAt < 0) {                                       // now and then the train rolls out and comes back by itself
+      const c = this.time % 90, k = c < 45 ? 0 : c < 65 ? (c - 45) / 20 : c < 85 ? 1 - (c - 65) / 20 : 0, e = k * k * (3 - 2 * k);
+      const moving = k > 0;
+      if (moving !== this.zTrainMoving) { this.zTrainMoving = moving; tr.setSolid(!moving); if (moving && this.landId === 'Z') this.sfx('horn'); }
+      if (moving || this.zTrainMoved) { tr.setX(tr.idle + 90 * e); this.zTrainMoved = moving; }
     } else if (this.trainResetAt > 0 && this.time >= this.trainResetAt) {
       this.trainResetAt = -1; tr.setX(tr.idle); tr.setSolid(true); [0, 1, 2].forEach((i) => tr.setButton(i, false));
     }
@@ -1544,6 +1552,7 @@ export class Game {
     this.chestMesh.visible = this.questB.step === 3 && !this.questB.state.hasChest;
     this.chestMesh.rotation.y = this.time * 1.2;
     this.barMeshes.forEach((m, i) => { m.visible = this.questB.step === 4 && !this.questB.state.bars[i]; m.rotation.y = this.time * 1.5; m.position.y = heightAt(PLACES_B.bars[i].x, PLACES_B.bars[i].z) + 1.2 + Math.sin(this.time * 3 + i) * 0.2; });
+    { const wdt = Math.min(0.1, Math.max(0, this.time - this.weatherAt)); this.weatherAt = this.time; this.weather.update(wdt, this.time, this.camera.position, this.landId); }
     this.horseMeshes.forEach((m, i) => { const p = this.horsePos[i]; m.visible = this.questF.step === 2 && !this.questF.state.horses[i]; m.position.set(p.x, heightAt(p.x, p.z), p.z); m.rotation.y = p.yaw; });
     this.sailorMeshes.forEach((m, i) => { m.visible = this.questE.step === 2 && !this.questE.state.sailors[i]; m.rotation.y = this.time * 1.5; m.position.y = heightAt(PLACES_E.sailors[i].x, PLACES_E.sailors[i].z) + 1.4 + Math.sin(this.time * 3 + i) * 0.2; });
     this.crownMesh.visible = this.questD.step === 3 && !this.questD.state.hasCrown;

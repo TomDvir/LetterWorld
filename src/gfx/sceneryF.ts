@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { addCollider, addCrown, addRectCollider } from '../world/colliders';
+import { addCollider, addCrown, addRectCollider, removeColliders } from '../world/colliders';
 import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F, heightAt } from '../world/terrain';
 import { GATE_E_WEST, GATE_F, LAND_F_CENTER as FC } from '../world/lands';
 import { CHURCH, LOTS, ROADS_F, SIGN_POST, WATER_TOWER, WELL_F, roadDistanceF, shackSitesF } from '../world/placesF';
@@ -121,7 +121,7 @@ export function buildSceneryF(group: THREE.Group, fixed: THREE.Group): SceneryF 
     for (let x = S.x - RAIL_HALF; x <= S.x + RAIL_HALF; x += 1.95) box(0.4, 0.12, 2.4, woodDk, fixed, x, heightAt(x, trainZ) + 0.1, trainZ);
     for (const sx of [-1, 1]) { const x = S.x + sx * (RAIL_HALF + 1); box(0.6, 1.4, 2.4, matF(0x7a1f1f), fixed, x, heightAt(x, trainZ) + 0.7, trainZ); box(0.9, 0.3, 2.8, steel, fixed, x, heightAt(x, trainZ) + 1.5, trainZ); }   // the buffers at the ends
     // the train: a black locomotive with a funnel, a cab and a cow-catcher, a coal tender, and three wagons
-    const tr = new THREE.Group(); tr.position.set(S.x, y, trainZ); fixed.add(tr);
+    const tr = new THREE.Group(); tr.position.set(S.x, y, trainZ);
     const smokeSpots: { x: number; y: number; z: number }[] = [];
     const eng = (x0: number) => {
       cyl(1.3, 1.3, 7, iron, tr, x0, 2.1, 0, 12).rotation.z = Math.PI / 2;
@@ -140,8 +140,18 @@ export function buildSceneryF(group: THREE.Group, fixed: THREE.Group): SceneryF 
       box(2, 2.2, 0.15, dark, tr, x0, 2.2, 1.55); box(2, 2.2, 0.15, dark, tr, x0, 2.2, -1.55);
       for (const dx of [-3.4, 3.4]) for (const dz of [-1.5, 1.5]) cyl(0.7, 0.7, 0.3, iron, tr, x0 + dx, 0.75, dz, 12).rotation.x = Math.PI / 2;
     }
-    addRectCollider(S.x - 7, trainZ, 60, 4.2, 0, 1.8); addRectCollider(S.x - 32, trainZ, 8, 4.2, 0, 1.8);
+    const trainSolid = (on: boolean) => { removeColliders('ftrain'); if (on) { addRectCollider(S.x - 7, trainZ, 60, 4.2, 0, 1.8, 'ftrain'); addRectCollider(S.x - 32, trainZ, 8, 4.2, 0, 1.8, 'ftrain'); } };
+    trainSolid(true);
+    const trainMesh = movable(tr); group.add(trainMesh);
+    const smoke0 = smokeSpots.map((p) => p.x);
     chimneySmoke(group, smokeSpots, 0x70747c);
+    // now and then the train chugs out along the long track, and comes back
+    let wasMoving = false;
+    registerAnimation((t) => {
+      const c = (t + 20) % 100, k = c < 50 ? 0 : c < 75 ? (c - 50) / 25 : c < 100 ? 1 - (c - 75) / 25 : 0, e = k * k * (3 - 2 * k), moving = k > 0;
+      if (moving !== wasMoving) { wasMoving = moving; trainSolid(!moving); }
+      trainMesh.position.x = S.x + 130 * e; smokeSpots.forEach((p, i) => { p.x = smoke0[i] + 130 * e; });
+    });
     for (const [dx, dz] of [[-24, 8], [-18, 10], [12, 12]]) { const x = S.x + dx, z = S.z + dz + 6; box(2.2, 2.2, 2.2, wood, fixed, x, heightAt(x, z) + 1.1, z, dx); addCollider(x, z, 1.6); }
     buildings += 2;
   }

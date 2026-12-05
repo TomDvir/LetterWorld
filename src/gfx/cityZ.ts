@@ -101,7 +101,7 @@ export interface CityZ {
   /** The skyscraper blocks, one group per 200 m square (merged separately so drawing can skip the far ones). */
   chunks: THREE.Group[];
   /** The train in the station: it can be moved along the track (x offset in metres), made solid or not, and the three emergency buttons turned green. */
-  train: { setX: (dx: number) => void; setSolid: (on: boolean) => void; idle: number; crashAt: number; setButton: (i: number, on: boolean) => void };
+  train: { getX: () => number; setX: (dx: number) => void; setSolid: (on: boolean) => void; idle: number; crashAt: number; setButton: (i: number, on: boolean) => void };
   /** Where the driving cars are right now (two circles each), so the hero cannot walk through them. */
   carCircles: () => { x: number; z: number; r: number }[];
   update: (t: number) => void;
@@ -472,7 +472,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   setTrainX(TRAIN_IDLE); setTrainSolid(true);
 
   return {
-    train: { setX: setTrainX, setSolid: setTrainSolid, idle: TRAIN_IDLE, crashAt: 16, setButton: (i: number, on: boolean) => { trainButtonMats[i].color.set(on ? 0x2fb36a : 0xe53935); trainButtonMats[i].emissive.set(on ? 0x114422 : 0x551111); } },
+    train: { getX: () => trainX, setX: setTrainX, setSolid: setTrainSolid, idle: TRAIN_IDLE, crashAt: 16, setButton: (i: number, on: boolean) => { trainButtonMats[i].color.set(on ? 0x2fb36a : 0xe53935); trainButtonMats[i].emissive.set(on ? 0x114422 : 0x551111); } },
     chunks: [...chunkMap.values()],
     carCircles: () => movingCircles,
     update,
