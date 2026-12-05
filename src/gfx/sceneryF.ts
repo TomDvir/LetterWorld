@@ -7,6 +7,7 @@ import { Rng } from '../core/rng';
 import { chunkInstanced } from './chunkInstanced';
 import { gableRoof } from './roofs';
 import { buildHorse } from './horse';
+import { railSignals } from './railSignals';
 import { chimneySmoke, flicker, movable, registerAnimation, waveFlag } from './anim';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -145,6 +146,7 @@ export function buildSceneryF(group: THREE.Group, fixed: THREE.Group): SceneryF 
     const trainMesh = movable(tr); group.add(trainMesh);
     const smoke0 = smokeSpots.map((p) => p.x);
     chimneySmoke(group, smokeSpots, 0x70747c);
+    railSignals(group, S.x - 160, S.x + 160, trainZ, 40, () => trainMesh.position.x - 8);
     // now and then the train chugs out along the long track, and comes back
     let wasMoving = false;
     registerAnimation((t) => {

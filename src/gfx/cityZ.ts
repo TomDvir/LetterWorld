@@ -3,6 +3,7 @@ import { addCollider, removeColliders } from '../world/colliders';
 import { CITY_HALL, CONTROL_ROOM, FACTORIES, PARK, STATION, TOWER, TOWER_PLAZA, heightAt } from '../world/terrain';
 import { GATE_Z, LAND_Z_CENTER as C } from '../world/lands';
 import { Rng } from '../core/rng';
+import { railSignals } from './railSignals';
 import { mergeStatic } from './mergeStatic';
 import { SIDE } from '../world/sidePlaces';
 import {
@@ -470,6 +471,7 @@ export function buildCity(group: THREE.Group, fixed: THREE.Group): CityZ {
   };
   const setTrainX = (dx: number) => { trainX = dx; train.position.x = S0.x + dx; if (solid) setTrainSolid(true); };
   setTrainX(TRAIN_IDLE); setTrainSolid(true);
+  railSignals(group, S0.x - 120, S0.x + 120, S0.z + 4.6, 30, () => train.position.x);
 
   return {
     train: { getX: () => trainX, setX: setTrainX, setSolid: setTrainSolid, idle: TRAIN_IDLE, crashAt: 16, setButton: (i: number, on: boolean) => { trainButtonMats[i].color.set(on ? 0x2fb36a : 0xe53935); trainButtonMats[i].emissive.set(on ? 0x114422 : 0x551111); } },

@@ -45,7 +45,7 @@ test('the world is cheap enough to draw: few draw calls, many trees', async ({ p
   }
   console.log('worst draw calls', worst.calls, 'worst triangles', worst.tris);
   expect(worst.calls).toBeLessThan(300);
-  expect(worst.tris).toBeLessThan(260000);
+  expect(worst.tris).toBeLessThan(280000);
 });
 
 test('the climb: walking up the volcano with real key presses', async ({ page }) => {

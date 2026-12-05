@@ -160,7 +160,74 @@ export class Effects {
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[0], mid, pts[1]]), new THREE.LineBasicMaterial({ color: 0xfff27a }));
       this.add(line, 0.18, (f, k) => { ((f.obj as THREE.Line).material as THREE.Material).opacity = 1 - k; });
     }
-    void hero;
+    this.extras(e, hero);
+  }
+
+  /** A flying burst of little glowing bits (sparks, embers, dust). */
+  private sparks(x: number, y: number, z: number, color: number, n: number, speed: number, life = 0.7, up = 2.5, size = 0.12) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + i * 0.7, sp = speed * (0.5 + ((i * 37) % 10) / 10), vy = up * (0.4 + ((i * 53) % 10) / 10);
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(size, 0), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
+      m.position.set(x, y, z);
+      this.add(m, life, (f, k) => { f.obj.position.set(x + Math.cos(a) * sp * k, y + vy * k - 4 * k * k * (up / 2.5), z + Math.sin(a) * sp * k); f.obj.scale.setScalar(1 - k * 0.8); f.obj.rotation.y = k * 6; ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * k; });
+    }
+  }
+  /** A flat glowing disc that grows and fades (a flash on the ground). */
+  private flash(x: number, y: number, z: number, color: number, radius: number, life = 0.35) {
+    const d = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false }));
+    d.position.set(x, y, z);
+    this.add(d, life, (f, k) => { f.obj.scale.setScalar(0.3 + k * radius); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.8 * (1 - k); });
+  }
+  /** A glowing column of light that shoots up and fades. */
+  private pillar(x: number, z: number, color: number, h = 6, life = 0.45) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.9, 1, 10, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }));
+    p.position.set(x, 0, z);
+    this.add(p, life, (f, k) => { f.obj.scale.set(1 + k * 2, h * Math.min(1, k * 4), 1 + k * 2); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.6 * (1 - k); });
+  }
+  /** Thick jagged lightning between two points. */
+  private bolt(ax: number, ay: number, az: number, bx: number, by: number, bz: number, color = 0xfff27a) {
+    const pts: THREE.Vector3[] = [new THREE.Vector3(ax, ay, az)], n = 6;
+    for (let i = 1; i < n; i++) { const k = i / n; pts.push(new THREE.Vector3(ax + (bx - ax) * k + Math.sin(i * 7.3) * 0.5, ay + (by - ay) * k + Math.cos(i * 5.1) * 0.4, az + (bz - az) * k + Math.cos(i * 3.7) * 0.5)); }
+    pts.push(new THREE.Vector3(bx, by, bz));
+    const g = new THREE.Group();
+    const white = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }), glow = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, depthWrite: false });
+    for (let i = 0; i < pts.length - 1; i++) {
+      const d = new THREE.Vector3().subVectors(pts[i + 1], pts[i]), len = d.length();
+      for (const [m, w] of [[glow, 0.34], [white, 0.12]] as [THREE.Material, number][]) {
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(w, w, len), m); seg.position.copy(pts[i]).addScaledVector(d, 0.5); seg.lookAt(pts[i + 1]); g.add(seg);
+      }
+    }
+    this.add(g, 0.3, (f, k) => { f.obj.visible = k < 0.5 || Math.floor(k * 20) % 2 === 0; white.opacity = 1 - k; glow.opacity = 0.6 * (1 - k); });
+    this.sparks(bx, by, bz, color, 8, 2, 0.4, 1.5, 0.1);
+  }
+
+  /** Extra sparkle on top of each power, so the powers feel big. */
+  private extras(e: FxEvent, hero: HeroBody) {
+    if (e.type === 'smash') {
+      this.flash(e.x, 0.1, e.z, 0xffe9a8, e.radius * 1.1, 0.4);
+      this.pillar(e.x, e.z, 0xf5e6b8, 4, 0.4);
+      this.sparks(e.x, 0.4, e.z, 0xffd23a, 24, e.radius * 0.5, 0.6, 4);
+      const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      ring2.position.set(e.x, 0.1, e.z);
+      this.add(ring2, 0.7, (f, k) => { f.obj.scale.setScalar(0.2 + Math.max(0, k - 0.15) * e.radius * 1.2); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.9 * (1 - k); });
+    } else if (e.type === 'shield_start') {
+      this.flash(hero.x, 0.1, hero.z, 0xf5b81b, 6, 0.5); this.sparks(hero.x, 1.2, hero.z, 0xf5b81b, 18, 3, 0.7, 2);
+    } else if (e.type === 'drone_start') {
+      this.flash(hero.x, 0.1, hero.z, 0x6ad8ff, 5, 0.5); this.sparks(hero.x, 3, hero.z, 0x6ad8ff, 14, 2, 0.6, 1.5);
+    } else if (e.type === 'fan') {
+      this.flash(e.x + e.dx * 1.5, 0.1, e.z + e.dz * 1.5, 0xffe27a, 3, 0.2);
+      this.sparks(e.x + e.dx * 1.5, 1.4, e.z + e.dz * 1.5, 0xfff3b0, 12, 3, 0.35, 1);
+    } else if (e.type === 'echo') {
+      this.flash(e.x, 0.1, e.z, 0xfff3d6, e.radius * 0.9, 0.5); this.sparks(e.x, 1, e.z, 0xffd23a, 20, e.radius * 0.45, 0.8, 2);
+    } else if (e.type === 'breath') {
+      for (let i = 0; i < 16; i++) this.sparks(e.x + e.dx * (2 + i * e.range / 16), 1.5, e.z + e.dz * (2 + i * e.range / 16), i % 2 ? 0xff5a1f : 0xffc23a, 1, 1.2, 0.9, 3, 0.18);
+      this.flash(e.x + e.dx * e.range * 0.5, 0.1, e.z + e.dz * e.range * 0.5, 0xff7a1f, e.range * 0.5, 0.5);
+    } else if (e.type === 'dash') {
+      for (let i = 0; i < 6; i++) { const k = i / 5; this.sparks(e.fromX + (e.toX - e.fromX) * k, 0.8 + (i % 2) * 0.6, e.fromZ + (e.toZ - e.fromZ) * k, 0xffffff, 3, 1.4, 0.4, 0.6); }
+      this.flash(e.toX, 0.1, e.toZ, 0xf5e6b8, 4, 0.35);
+    } else if (e.type === 'zap') {
+      this.bolt(e.fromX, 3.2, e.fromZ, e.toX, 1.2, e.toZ);
+    }
   }
 
   update(dt: number, hero: HeroBody, time: number) {

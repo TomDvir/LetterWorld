@@ -18,6 +18,8 @@ export class Weather {
   kind: WeatherKind = 'none';
   force: number | null = null;
   private static N = 1400;
+  /** Lightning: 1 right at a flash, fading to 0. `thunder` becomes true a moment after (the game plays the rumble). */
+  flash = 0; thunder = false; private nextBolt = 6; private thunderAt = -1;
 
   constructor(scene: THREE.Scene) {
     const n = Weather.N;
@@ -43,6 +45,11 @@ export class Weather {
     const want = this.force !== null ? this.force : Weather.target(land, t);
     this.kind = this.force !== null && LAND_WEATHER[land] === 'none' ? 'rain' : (LAND_WEATHER[land] ?? 'none');
     this.intensity += (want - this.intensity) * Math.min(1, dt * 1.5);
+    this.flash = Math.max(0, this.flash - dt * 3.5);
+    if (this.kind === 'rain' && this.intensity > 0.7) {
+      if (t >= this.nextBolt) { this.flash = 1; this.thunderAt = t + 0.5 + Math.random() * 1.2; this.nextBolt = t + 5 + Math.random() * 12; }
+    } else this.nextBolt = Math.max(this.nextBolt, t + 4);
+    if (this.thunderAt > 0 && t >= this.thunderAt) { this.thunder = true; this.thunderAt = -1; }
     const on = this.intensity > 0.03 && this.kind !== 'none';
     this.lines.visible = on;
     if (!on) return;

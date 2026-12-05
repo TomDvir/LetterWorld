@@ -402,3 +402,6 @@ None yet.
 
 ## Round 15: weather and trains that move (owner request)
 - Weather (rain / dust) and trains that roll out and back by themselves in F and Z. Tests in `tests/e2e/weather-train.spec.ts`.
+
+## Round 16: signal lamps, better weather, better powers (owner request)
+- Signal lamps on the railways of F and Z; storms with lightning; stronger power effects. Dressing room was done in round 14.
