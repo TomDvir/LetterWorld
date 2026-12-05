@@ -31,6 +31,7 @@ const CSS = `
 #pause .box{background:#fffdf6;border:4px solid #1f2433;border-radius:20px;padding:20px 28px;display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:min(340px,90vw);box-shadow:0 10px 40px #0006}
 #pause h2{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;font-size:34px}
 #pause .keys{font-size:14px;text-align:left;color:#3d4660;line-height:1.5}
+#pause .dress{max-height:92vh;overflow:auto;gap:8px}.dsec{display:flex;flex-direction:column;gap:4px;text-align:left}.drow{display:flex;flex-wrap:wrap;gap:6px}.dress button,.dress input{font:inherit;font-weight:800;font-size:14px;border:3px solid #1f2433;border-radius:10px;padding:4px 10px;background:#fffdf6;cursor:pointer;box-shadow:none;color:#1f2433}.dress button small{display:block;font-size:11px;font-weight:600}.dress button.on{background:#f5b81b}.dress .sw{width:30px;height:30px;padding:0}.dress input{cursor:text;width:90%}.dmsg{font-weight:700;color:#18a374;font-size:14px}
 #fade{position:fixed;inset:0;background:#000;z-index:40;opacity:0;pointer-events:none;transition:opacity 1.4s}
 #mute{position:fixed;right:12px;bottom:12px;z-index:20;font-size:24px;line-height:1;width:46px;height:46px;border-radius:50%;border:3px solid #1f2433;background:#fffdf6dd;cursor:pointer}
 #mute:focus-visible{outline:4px solid #2f6fed}
@@ -102,11 +103,12 @@ export class Menus {
 
   // ----- pause -----
   get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
-  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void }) {
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void }) {
     this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
       <h2>Paused</h2>
       <button id="resume" type="button">Back to the game</button>
       <button id="save-now" type="button">Save now</button>
+      <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
       <div id="pause-msg" style="min-height:20px;font-weight:700;color:#18a374"></div>
@@ -115,6 +117,7 @@ export class Menus {
     this.pause.querySelector('#resume')!.addEventListener('click', () => h.onResume());
     this.pause.querySelector('#save-now')!.addEventListener('click', () => { this.pause.querySelector('#pause-msg')!.textContent = h.onSave(); });
     this.pause.querySelector('#pause-mute')!.addEventListener('click', (e) => { (e.target as HTMLElement).textContent = h.onMute() ? 'Sound: off' : 'Sound: on'; });
+    this.pause.querySelector('#dress')!.addEventListener('click', () => h.onDress?.());
     this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
   }
   hidePause() { this.pause.style.display = 'none'; }

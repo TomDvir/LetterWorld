@@ -5,6 +5,8 @@ import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
+import { showDressing } from './ui/dressing';
+import { cleanLook } from './hero/look';
 import { InventoryUI } from './ui/inventory';
 import { Hud } from './ui/hud';
 import { AbilityManager } from './abilities/abilities';
@@ -644,6 +646,7 @@ export class Game {
       onResume: () => this.closePause(true),
       onSave: () => (this.saveGame() ? 'Game saved!' : 'Could not save (is the browser blocking storage?)'),
       onMute: () => this.toggleMute(),
+      onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
     document.exitPointerLock?.();
@@ -670,7 +673,7 @@ export class Game {
       version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!, land: landAt(this.hero.x, this.hero.z),
       owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
       weapons: { owned: [...this.weapons.owned], held: this.weapons.held }, factories: [...this.factories.rebooted],
-      coins: this.coins, parts: { ...this.parts }, gear: [...this.gear],
+      coins: this.coins, parts: { ...this.parts }, gear: [...this.gear], look: { ...this.visual.look, owned: [...this.visual.look.owned] },
       quest: { ...this.quest.state }, questCompleted: this.quest.completed,
       questC: { ...this.questC.state }, questCCompleted: this.questC.completed,
       questZ: { ...this.questZ.state, factories: [...this.questZ.state.factories] }, questZCompleted: this.questZ.completed,
@@ -699,6 +702,7 @@ export class Game {
       const l = s.slots[slot];
       if (l) { this.equipment.give(l); this.equipment.slots[slot] = l; }
     }
+    this.visual.look = cleanLook(s.look);
     this.visual.rebuild();
     for (const id of s.weapons.owned) if ((WEAPON_IDS as string[]).includes(id)) this.weapons.give(id as WeaponId);
     this.weapons.hold(s.weapons.held as WeaponId);

@@ -15,6 +15,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
   (window as any).__lw = {
     ready: true,
     state: () => game.state(),
+    setLook: (p: Record<string, unknown>) => { Object.assign(game.visual.look, p); game.visual.rebuild(); },
+    getLook: () => ({ ...game.visual.look }),
     teleport: (x: number, z: number) => { game.hero.teleport(x, z); game.syncVisuals(); },
     advance: (s: number) => game.advance(s),
     giveLetter: (l: string) => game.giveLetter(l),

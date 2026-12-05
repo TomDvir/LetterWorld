@@ -4,6 +4,7 @@ import type { DragonState } from '../quests/dragonQuest';
 import type { VoyageState } from '../quests/voyageQuest';
 import type { GoldState } from '../quests/goldQuest';
 import { freshSide, type SideState } from '../quests/sideQuest';
+import { cleanLook, type Look } from '../hero/look';
 import type { QuestState } from '../quests/questEngine';
 import type { GladiatorState } from '../quests/gladiatorQuest';
 
@@ -19,6 +20,8 @@ export interface SaveData {
   land: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'Z';
   /** Armour worn all the time (the big Roman shield). Old saves have none. */
   gear: string[];
+  /** Name, colour, hat and so on. Old saves have none. */
+  look?: Look;
   owned: string[];
   slots: Record<(typeof SLOT_NAMES)[number], string | null>;
   weapons: { owned: string[]; held: string };
@@ -131,7 +134,7 @@ export function parseSave(text: string | null): SaveData | null {
   if (d.parts && typeof d.parts === 'object') for (const [k, v] of Object.entries(d.parts)) if (isNum(v) && v > 0) parts[k] = Math.floor(v as number);
   const defeated = Array.isArray(d.defeated) ? d.defeated.filter((e: any) => Number.isInteger(e?.i) && isNum(e?.respawnIn)) : [];
   return {
-    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : d.land === 'F' ? 'F' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
+    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : d.land === 'F' ? 'F' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], look: cleanLook(d.look), owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,

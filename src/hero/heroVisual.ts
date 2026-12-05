@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildLetter, type Font } from '../gfx/letterMesh';
 import { letterColor, type Equipment, type Slot } from './equipment';
+import { buildBody, buildBoot, buildFace, buildGlove, buildHat, freshLook, lookItem, type Look } from './look';
 
 /** Where each slot sits on the body, as [x, y, z-rotation, size]. Feet are at y = 0. */
 const LAYOUT: Record<Slot, { x: number; y: number; rz: number; size: number }> = {
@@ -19,6 +20,7 @@ export class HeroVisual {
   root = new THREE.Group();
   private parts = new Map<Slot, THREE.Object3D>();
 
+  look: Look = freshLook();
   constructor(private font: Font, private eq: Equipment) {
     this.rebuild();
   }
@@ -31,8 +33,10 @@ export class HeroVisual {
       const letter = this.eq.slots[slot];
       let obj: THREE.Object3D;
       if (letter) {
-        obj = buildLetter(this.font, letter, { color: letterColor(letter), size: L.size });
+        obj = buildLetter(this.font, letter, { color: this.look.color ? parseInt(this.look.color.slice(1), 16) : letterColor(letter), size: L.size });
         obj.userData.letter = letter;
+        if (this.look.flip) obj.scale.x = -1;
+        this.dress(obj, slot, L.size);
       } else {
         obj = new THREE.Mesh(new THREE.SphereGeometry(L.size * 0.14, 12, 8), stubMat);
         obj.userData.letter = null;
@@ -44,6 +48,46 @@ export class HeroVisual {
       this.root.add(obj);
     });
     this.addEyes();
+    this.addLook();
+  }
+
+  /** Gloves on the arms and boots on the legs (they ride along with the limb). */
+  private dress(obj: THREE.Object3D, slot: Slot, size: number) {
+    if (slot === 'leftArm' || slot === 'rightArm') {
+      const it = lookItem('gloves', this.look.gloves);
+      if (it) { const g = buildGlove(it.color!); g.position.set(0, -size * 0.38, 0.03); obj.add(g); }
+    }
+    if (slot === 'leftLeg' || slot === 'rightLeg') {
+      const it = lookItem('boots', this.look.boots);
+      if (it) { const b = buildBoot(it.color!); b.position.set(0, -size * 0.4, 0.04); obj.add(b); }
+    }
+  }
+
+  private looks?: THREE.Group;
+  /** Hat, beard, body piece and the name above the head. */
+  private addLook() {
+    if (this.looks) this.root.remove(this.looks);
+    const g = new THREE.Group();
+    const slot: Slot = this.eq.slots.head ? 'head' : 'belly';
+    const L = LAYOUT[slot];
+    if (this.look.hat !== 'none') { const h = buildHat(this.look.hat); h.scale.setScalar(L.size * 1.1); h.position.set(0, L.y + L.size * 0.46, 0); g.add(h); }
+    if (this.look.face !== 'none') { const f = buildFace(this.look.face, L.size); f.position.set(0, L.y - L.size * 0.12, L.size * 0.32); g.add(f); }
+    if (this.look.body !== 'none') {
+      const bl = LAYOUT.belly, b = buildBody(this.look.body, bl.size);
+      if (this.look.body === 'cape') b.position.set(0, bl.y + bl.size * 0.3, -bl.size * 0.28);
+      else if (this.look.body === 'scarf') b.position.set(0, bl.y + bl.size * 0.38, 0);
+      else b.position.set(0, bl.y + bl.size * 0.25, bl.size * 0.3);
+      g.add(b);
+    }
+    if (this.look.name) {
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+      const c = cv.getContext('2d')!;
+      c.font = '900 40px "Lilita One", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 8; c.strokeStyle = '#1f2433'; c.strokeText(this.look.name, 128, 34); c.fillStyle = '#ffffff'; c.fillText(this.look.name, 128, 34);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), fog: false, transparent: true }));
+      sp.scale.set(2.4, 0.6, 1); sp.position.set(0, (this.look.hat === 'none' ? L.y + L.size * 0.6 : L.y + L.size * 1.5) + 0.3, 0); g.add(sp);
+    }
+    this.looks = g; this.root.add(g);
   }
 
   private eyes?: THREE.Group;
