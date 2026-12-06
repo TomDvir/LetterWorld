@@ -21,7 +21,8 @@ const CSS = `
 .screen button{font:inherit;font-weight:900;font-size:22px;cursor:pointer;border:4px solid #1f2433;background:#f5b81b;color:#1f2433;border-radius:16px;padding:10px 30px;box-shadow:0 5px 0 #1f2433}
 .screen button:hover:not(:disabled){transform:translateY(-2px)}
 .screen button:disabled{opacity:.45;cursor:not-allowed}
-.screen button:focus-visible{outline:4px solid #2f6fed}
+.screen button:focus{outline:4px solid #2f6fed}
+#shop button:focus,#inventory button:focus,.dress button:focus,#dialogue button:focus,.screen .pick:focus{outline:4px solid #2f6fed;outline-offset:2px}
 .screen .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 .screen .hint{font-size:14px;color:#3d4660}
 .pick{background:#fffdf6 !important;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(260px,86vw);padding:14px 12px 16px !important;font-size:16px !important}

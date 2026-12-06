@@ -18,6 +18,10 @@ export class GamepadInput {
   private held = new Set<string>();
   private prevMenu = { up: false, down: false, a: false };
   private navAt = 0;
+  private idx = 0;
+  private menuEl: HTMLElement | null = null;
+  /** True while a menu, the shop, the letters screen or a talk box is open (for the game and for tests). */
+  inMenu = false;
 
   constructor(private input: Input) {}
 
@@ -40,38 +44,44 @@ export class GamepadInput {
       [this.lx, this.ly] = GamepadInput.dead(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
       [this.rx, this.ry] = GamepadInput.dead(gp.axes[2] ?? 0, gp.axes[3] ?? 0);
       const menu = this.menuButtons();
+      this.inMenu = menu.length > 0 || this.talking();
       if (menu.length) this.navigate(gp, menu, now);
       else this.prevMenu = { up: false, down: false, a: false };
       for (const [i, keys] of Object.entries(BUTTON_KEYS)) {
         const b = gp.buttons[Number(i)];
-        if (b && (b.pressed || b.value > 0.6)) for (const k of keys) want.add(k);
+        if (!(b && (b.pressed || b.value > 0.6))) continue;
+        const n = Number(i);
+        if (menu.length && (n === 0 || n === 12 || n === 13 || n === 14 || n === 15 || n === 2 || n === 7 || n === 4 || n === 5 || n === 3)) continue;   // in a menu these only move or press buttons
+        if (menu.length && n === 1) { want.add('Escape'); continue; }                                            // B goes back
+        if (this.talking() && n === 0) { want.add('KeyE'); continue; }                                           // A moves the talk on
+        for (const k of keys) want.add(k);
       }
-      if (this.ly < -0.6 || this.ly > 0.6) { /* stick walks; handled by the game */ }
     }
     for (const k of want) if (!this.held.has(k)) this.input.setKey(k, true);
     for (const k of this.held) if (!want.has(k)) this.input.setKey(k, false);
     this.held = want;
   }
 
-  /** The buttons of the screen that is open now (title, letter pick or pause), if any. */
+  private talking() { const d = typeof document === 'undefined' ? null : document.getElementById('dialogue'); return !!d && d.style.display !== 'none' && d.style.display !== ''; }
+
+  /** The buttons of whatever is open now: a screen (title, letter pick, pause), the shop or the letters screen. */
   private menuButtons(): HTMLButtonElement[] {
     if (typeof document === 'undefined') return [];
-    const screen = Array.from(document.querySelectorAll<HTMLElement>('.screen')).find((e) => e.style.display === 'flex');
-    return screen ? Array.from(screen.querySelectorAll<HTMLButtonElement>('button')).filter((b) => !b.disabled && b.offsetParent !== null) : [];
+    const open = (e: HTMLElement | null) => !!e && e.style.display !== 'none' && e.style.display !== '';
+    const el = Array.from(document.querySelectorAll<HTMLElement>('.screen')).find((e) => e.style.display === 'flex')
+      ?? [document.getElementById('shop'), document.getElementById('inventory')].find((e) => open(e)) ?? null;
+    if (el !== this.menuEl) { this.menuEl = el; this.idx = 0; }
+    return el ? Array.from(el.querySelectorAll<HTMLButtonElement>('button')).filter((b) => !b.disabled && b.offsetParent !== null) : [];
   }
 
   private navigate(gp: Gamepad, buttons: HTMLButtonElement[], now: number) {
     const up = !!gp.buttons[12]?.pressed || this.ly < -0.6 || !!gp.buttons[14]?.pressed || this.lx < -0.6;
     const down = !!gp.buttons[13]?.pressed || this.ly > 0.6 || !!gp.buttons[15]?.pressed || this.lx > 0.6;
     const a = !!gp.buttons[0]?.pressed;
-    let i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (i < 0) { i = 0; buttons[0].focus(); }
-    if ((up || down) && now - this.navAt > 0.22) {
-      this.navAt = now;
-      i = (i + (down ? 1 : -1) + buttons.length) % buttons.length;
-      buttons[i].focus();
-    }
-    if (a && !this.prevMenu.a) buttons[i].click();
+    this.idx = Math.min(this.idx, buttons.length - 1);
+    if ((up || down) && now - this.navAt > 0.22) { this.navAt = now; this.idx = (this.idx + (down ? 1 : -1) + buttons.length) % buttons.length; }
+    if (document.activeElement !== buttons[this.idx]) buttons[this.idx].focus();      // also after a screen redraws itself
+    if (a && !this.prevMenu.a) buttons[this.idx].click();
     this.prevMenu = { up, down, a };
   }
 }
