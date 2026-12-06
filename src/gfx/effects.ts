@@ -79,6 +79,17 @@ export class Effects {
     this.add(g, seconds, (f, k) => { fill.scale.setScalar(Math.max(0.02, k)); });
   }
 
+  /** A red strip on the ground that fills up: where a line power (beam, shot, charge, fire) is about to hit. */
+  telegraphLine(x: number, z: number, dx: number, dz: number, length: number, width: number, seconds: number) {
+    const g = new THREE.Group(), ang = Math.atan2(dx, dz);
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(width, length).rotateX(-Math.PI / 2).translate(0, 0, length / 2), new THREE.MeshBasicMaterial({ color: 0xff4a2e, transparent: true, opacity: 0.22, depthWrite: false }));
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(width, length).rotateX(-Math.PI / 2).translate(0, 0, length / 2), new THREE.MeshBasicMaterial({ color: 0xff4a2e, transparent: true, opacity: 0.45, depthWrite: false }));
+    fill.position.y = 0.01; g.add(base, fill); g.position.set(x, 0.14, z); g.rotation.y = ang;
+    this.add(g, seconds, (f, k) => { fill.scale.set(1, 1, Math.max(0.02, k)); });
+  }
+  /** A flash and sparks where a boss power happens. */
+  powerBurst(x: number, y: number, z: number, color: number, radius = 4) { this.flash(x, 0.12, z, color, radius, 0.45); this.sparks(x, y, z, color, 16, radius * 0.5, 0.6, 3); }
+
   /** Colourful bits flying up when something wonderful happens. */
   confetti(x: number, y: number, z: number) {
     const cols = [0xe8452c, 0xf5b81b, 0x2f6fed, 0x18a374, 0xe86fa6, 0xffffff];

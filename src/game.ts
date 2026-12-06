@@ -28,7 +28,7 @@ import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider, freeSpot, overlaps, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { BanditKing, Champion, Dragon, OutlawBoss, PirateCaptain, Mammoth, MegaRobot, Trex } from './combat/boss';
+import { BanditKing, Champion, Dragon, OutlawBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
 import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
@@ -1030,6 +1030,25 @@ export class Game {
   private setupBoss(t: Trex) {
     t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, t.moves.stompWindup); this.sfx('stomp_warn'); };
     t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : t.type === 'banditking' ? 'SMASH!' : t.type === 'dragon' ? 'TAIL SWEEP!' : t.type === 'piratecaptain' ? 'BROADSIDE!' : t.type === 'outlawboss' ? 'DYNAMITE!' : t.type === 'mammoth' ? 'THUD!' : 'STOMP!', '#ff6a50'); };
+    t.onWarn = (x, z, r, sec) => { this.effects.telegraphRing(x, z, r, sec); };
+    t.onBlast = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); };
+    t.onSpecial = (kind, x, z, dx, dz, range, stage) => {
+      const info = SPECIAL_INFO[kind];
+      if (stage === 'tell') {
+        this.effects.damageNumber(x, 10, z, info.text, info.color); this.sfx('stomp_warn');
+        const lenMap: Record<string, [number, number, number]> = { charge: [16, 2.6, 0.9], fire: [13, 9, 0.9], quickdraw: [22, 1.6, 0.5], laser: [24, 3, 1.2] };
+        const l = lenMap[kind];
+        if (l) this.effects.telegraphLine(x, z, dx, dz, l[0], l[1], l[2]);
+        return;
+      }
+      const fx = this.effects;
+      if (kind === 'fire') { fx.handle({ type: 'breath', x, z, dx, dz, range }, this.hero); this.sfx('roar'); }
+      else if (kind === 'quickdraw') { fx.handle({ type: 'fan', x, z, dx, dz, range }, this.hero); this.sfx('horn'); }
+      else if (kind === 'laser') { for (let i = 1; i <= 3; i++) fx.handle({ type: 'zap', fromX: x, fromZ: z, toX: x + dx * range * (i / 3), toZ: z + dz * range * (i / 3) }, this.hero); this.sfx('stomp'); }
+      else if (kind === 'charge') { fx.handle({ type: 'dash', fromX: x, fromZ: z, toX: x + dx * range, toZ: z + dz * range }, this.hero); this.sfx('roar'); }
+      else if (kind === 'guard') { fx.powerBurst(x, 1.4, z, 0x9ad0ff, 4); this.sfx('horn'); }
+      else { fx.powerBurst(x, 3, z, kind === 'coinshower' ? 0xffd23a : kind === 'quake' ? 0xd9b88a : 0xcfd6e2, 5); this.sfx('horn'); }
+    };
     t.onRoar = () => { this.effects.damageNumber(t.x, 10, t.z, t.moves.callText, '#ffe27a'); this.sfx(t.type === 'crassus' || t.type === 'banditking' ? 'horn' : 'roar'); };
     t.onSummon = (type, x, z) => {
       const r = this.addEnemy(new Enemy(type, x, z)); r.respawns = false; r.temporary = true;

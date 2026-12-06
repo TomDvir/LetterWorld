@@ -414,3 +414,6 @@ None yet.
 
 ## Round 19: the Sky Realm (owner request: "teleport also to a higher world")
 - New land S (see decision 101). Tests in `tests/e2e/travel.spec.ts`.
+
+## Round 20: every boss has its own power (owner request)
+- Eight bosses, eight powers (see decision 102). Tests: `tests/unit/boss-powers.test.ts`. The "first-timer can win" arena test runs without the special power.

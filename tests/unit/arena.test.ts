@@ -165,7 +165,7 @@ describe('Champion Crassus (boss of the Colosseum)', () => {
   it('a first-time player with only the club and no dodging can win, but it costs health', () => {
     const hero = new HeroBody(COLOSSEUM.x + 14, COLOSSEUM.z);
     const weapons = new Weapons();
-    const c = new Champion();
+    const c = new Champion(); c.moves = { ...c.moves, special: undefined };      // the baseline fight: no special power
     const foes: Enemy[] = [c];
     c.onSummon = (type, x, z) => { const g = new Enemy(type, x, z); g.respawns = false; foes.push(g); };
     const rng = new Rng(3);

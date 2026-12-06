@@ -19,51 +19,70 @@ export interface BossMoves {
   stompRadius: number; stompWindup: number; stompDamage: number; stompStun: number; stompCooldown: number;
   callTime: number; callType: EnemyType; callOffsets: [number, number][]; callText: string;
   leash: number; firstStompIn: number;
+  /** The boss's very own power (every boss has a different one). */
+  special?: SpecialKind; specialCooldown?: number;
 }
+/**
+ * Each boss has its own power:
+ *  charge (T-Rex): a running bite in a straight line, step aside or jump;
+ *  guard (Crassus): raises his shield and takes almost no damage for 3 seconds: wait it out;
+ *  coinshower (Bandit King): bags of coins crash down around you one after another;
+ *  fire (Dragon): a cone of fire, walk sideways out of it;
+ *  cannon (Captain Ebon): three cannonballs, each lands where you stood;
+ *  quickdraw (Big Fargo): a fast straight shot after a tiny tell: jump or step aside;
+ *  quake (Mammoth): three shock rings, bigger and bigger: jump each one;
+ *  laser (Mega Robot): a long beam that stuns: jumping does not help, go sideways.
+ */
+export type SpecialKind = 'charge' | 'guard' | 'coinshower' | 'fire' | 'cannon' | 'quickdraw' | 'quake' | 'laser';
+export const SPECIAL_INFO: Record<SpecialKind, { text: string; color: string }> = {
+  charge: { text: 'CHARGE!', color: '#ffb84a' }, guard: { text: 'SHIELD UP!', color: '#9ad0ff' }, coinshower: { text: 'COIN SHOWER!', color: '#ffd23a' },
+  fire: { text: 'FIRE!', color: '#ff7a1f' }, cannon: { text: 'CANNONS!', color: '#cfd6e2' }, quickdraw: { text: 'QUICK DRAW!', color: '#ffe27a' },
+  quake: { text: 'QUAKE!', color: '#d9b88a' }, laser: { text: 'LASER!', color: '#6ad8ff' },
+};
 export const TREX_MOVES: BossMoves = {
   stompRadius: STOMP_RADIUS, stompWindup: STOMP_WINDUP, stompDamage: STOMP_DAMAGE, stompStun: STOMP_STUN, stompCooldown: STOMP_COOLDOWN,
-  callTime: ROAR_TIME, callType: 'raptor', callOffsets: [[-6, 4]], callText: 'ROAR!', leash: ARENA.r - 4, firstStompIn: 8,
+  callTime: ROAR_TIME, callType: 'raptor', callOffsets: [[-6, 4]], callText: 'ROAR!', leash: ARENA.r - 4, firstStompIn: 8, special: 'charge', specialCooldown: 11,
 };
 /** Champion Crassus: a sweep of his sword along the ground (jump over it) and a call for two gladiators at half health. (Made a bit harder after playtest 3.) */
 export const CHAMPION_MOVES: BossMoves = {
   stompRadius: 6, stompWindup: 1.2, stompDamage: 8, stompStun: 1, stompCooldown: 9,
-  callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, -3], [-6, 3]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8,
+  callTime: 1.2, callType: 'gladiator', callOffsets: [[-6, -3], [-6, 3]], callText: 'GLADIATORS, TO ME!', leash: 26, firstStompIn: 8, special: 'guard', specialCooldown: 14,
 };
 
 /** The Bandit King: a club slam (the normal attack), a ground smash you jump over, and two thieves at half health. */
 export const KING_MOVES: BossMoves = {
   stompRadius: 6.5, stompWindup: 1.3, stompDamage: 8, stompStun: 1, stompCooldown: 9,
-  callTime: 1.2, callType: 'thief', callOffsets: [[-6, -3], [-6, 3]], callText: 'THIEVES, TO ME!', leash: 20, firstStompIn: 8,
+  callTime: 1.2, callType: 'thief', callOffsets: [[-6, -3], [-6, 3]], callText: 'THIEVES, TO ME!', leash: 20, firstStompIn: 8, special: 'coinshower', specialCooldown: 12,
 };
 
 /** The Dragon: a tail sweep (the ground attack you jump over), claws as the normal attack, and two goblins at half health. */
 export const DRAGON_MOVES: BossMoves = {
   stompRadius: 7.5, stompWindup: 1.4, stompDamage: 9, stompStun: 1, stompCooldown: 9,
-  callTime: 1.3, callType: 'goblin', callOffsets: [[-7, -3], [-7, 3]], callText: 'GOBLINS, TO ME!', leash: 28, firstStompIn: 8,
+  callTime: 1.3, callType: 'goblin', callOffsets: [[-7, -3], [-7, 3]], callText: 'GOBLINS, TO ME!', leash: 28, firstStompIn: 8, special: 'fire', specialCooldown: 10,
 };
 
 /** Captain Ebon: a cutlass slash (the normal attack), a cannon broadside you jump over, and two pirates at half health. */
 export const CAPTAIN_MOVES: BossMoves = {
   stompRadius: 7, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
-  callTime: 1.2, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3]], callText: 'PIRATES, TO ME!', leash: 26, firstStompIn: 8,
+  callTime: 1.2, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3]], callText: 'PIRATES, TO ME!', leash: 26, firstStompIn: 8, special: 'cannon', specialCooldown: 12,
 };
 
 /** Big Fargo: a double revolver pistol-whip (the normal attack), a dynamite blast you jump over, and two outlaws at half health. */
 export const FARGO_MOVES: BossMoves = {
   stompRadius: 7.5, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
-  callTime: 1.2, callType: 'outlaw', callOffsets: [[-6, -3], [-6, 3]], callText: 'BOYS, GET HIM!', leash: 26, firstStompIn: 8,
+  callTime: 1.2, callType: 'outlaw', callOffsets: [[-6, -3], [-6, 3]], callText: 'BOYS, GET HIM!', leash: 26, firstStompIn: 8, special: 'quickdraw', specialCooldown: 8,
 };
 
 /** The Mammoth: a trunk slam (the normal attack), a stomp you jump over, and two boars at half health. */
 export const MAMMOTH_MOVES: BossMoves = {
   stompRadius: 7, stompWindup: 1.4, stompDamage: 7, stompStun: 1, stompCooldown: 11,
-  callTime: 1.2, callType: 'boar', callOffsets: [[-6, -3], [-6, 3]], callText: 'WILD BOARS!', leash: 25, firstStompIn: 8,
+  callTime: 1.2, callType: 'boar', callOffsets: [[-6, -3], [-6, 3]], callText: 'WILD BOARS!', leash: 25, firstStompIn: 8, special: 'quake', specialCooldown: 13,
 };
 
 /** The Mega Robot: a fist slam (the normal attack), a stomp wave you jump over, and two small robots at half health. */
 export const MEGA_MOVES: BossMoves = {
   stompRadius: 7, stompWindup: 1.4, stompDamage: 8, stompStun: 1, stompCooldown: 8,
-  callTime: 1.2, callType: 'smallrobot', callOffsets: [[-6, -3], [-6, 3]], callText: 'REINFORCEMENTS!', leash: 24, firstStompIn: 8,
+  callTime: 1.2, callType: 'smallrobot', callOffsets: [[-6, -3], [-6, 3]], callText: 'REINFORCEMENTS!', leash: 24, firstStompIn: 8, special: 'laser', specialCooldown: 11,
 };
 
 /**
@@ -85,11 +104,23 @@ export class Trex extends Enemy {
   onStompStart?: (x: number, z: number, radius: number) => void;
   onStompHit?: (x: number, z: number, radius: number) => void;
   onRoar?: () => void;
+  /** A special power: a warning ring (x, z, radius, seconds), a ring that hits, and the power itself (for pictures and sounds). */
+  onWarn?: (x: number, z: number, radius: number, seconds: number) => void;
+  onBlast?: (x: number, z: number, radius: number) => void;
+  onSpecial?: (kind: SpecialKind, x: number, z: number, dx: number, dz: number, range: number, stage: 'tell' | 'fire') => void;
+  private specialCd = 6;
+  private spKind: SpecialKind | null = null;
+  private spDir = { x: 0, z: 1 };
+  private guardT = 0;
+  private pending: { t: number; x: number; z: number; r: number; dmg: number; stun: number }[] = [];
+  /** True while the boss holds his shield up (hits do almost nothing). */
+  get guarding() { return this.guardT > 0; }
+  override takeDamage(n: number) { return super.takeDamage(this.guardT > 0 ? Math.max(1, Math.round(n * 0.15)) : n); }
 
   constructor(x: number, z: number, moves: BossMoves = TREX_MOVES, type: EnemyType = 'trex') {
     super(type, x, z);
     this.moves = moves;
-    this.stompCd = moves.firstStompIn;
+    this.stompCd = moves.firstStompIn; this.specialCd = (moves.specialCooldown ?? 10) * 0.6;
     this.respawns = false;
     this.taseRest = 4;   // a boss cannot be stun-locked with a taser
   }
@@ -98,13 +129,19 @@ export class Trex extends Enemy {
   resetFight() {
     this.hp = this.maxHp; this.roared = false; this.phase = 'idle'; this.x = this.homeX; this.z = this.homeZ;
     this.stompCd = this.moves.firstStompIn; this.atkCd = 2; this.kx = 0; this.kz = 0; this.stunTimer = 0;
+    this.pending = []; this.guardT = 0; this.spKind = null; this.specialCd = (this.moves.specialCooldown ?? 10) * 0.6;
   }
 
   override update(dt: number, hero?: HeroLike, rng?: Rng) {
     Target.prototype.update.call(this, dt);
     if (this.dead || !hero) return;
     const h = hero as BossHero;
-    this.stompCd -= dt; this.atkCd -= dt;
+    this.stompCd -= dt; this.atkCd -= dt; this.specialCd -= dt; this.guardT = Math.max(0, this.guardT - dt);
+    for (const p of this.pending) {                                    // rings that were called earlier fall now
+      p.t -= dt;
+      if (p.t <= 0) { this.onBlast?.(p.x, p.z, p.r); if (Math.hypot(h.x - p.x, h.z - p.z) <= p.r && h.airHeight < 0.7 && h.hp > 0) { h.takeDamage(p.dmg); if (p.stun) h.stun(p.stun); } }
+    }
+    this.pending = this.pending.filter((p) => p.t > 0);
     if (this.stunned) { if (this.phase === 'windup' || this.phase === 'stomp') this.phase = 'chase'; return; }
 
     const dx = h.x - this.x, dz = h.z - this.z;
@@ -126,6 +163,10 @@ export class Trex extends Enemy {
         for (const [ox, oz] of this.moves.callOffsets) this.onSummon?.(this.moves.callType, this.x + ox, this.z + oz); // one helper (the T-Rex had two raptors before the first playtest)
         this.phase = 'chase'; this.atkCd = 1;
       }
+      return;
+    }
+    if (this.phase === 'special') {
+      if (this.runSpecial(dt, h, ux, uz, d)) { this.phase = 'chase'; this.atkCd = 1.5; }
       return;
     }
     if (this.phase === 'stomp') {
@@ -158,6 +199,10 @@ export class Trex extends Enemy {
       this.roared = true; this.phase = 'roar'; this.t = this.moves.callTime; this.onRoar?.();
       return;
     }
+    if (this.moves.special && this.specialCd <= 0 && d <= this.specialRange() && this.stompCd > 1.5) {
+      this.beginSpecial(ux, uz, d);
+      return;
+    }
     if (this.stompCd <= 0 && d <= this.moves.stompRadius + 1) {
       this.phase = 'stomp'; this.t = this.moves.stompWindup; this.stompCd = this.moves.stompCooldown;
       this.onStompStart?.(this.x, this.z, this.moves.stompRadius);
@@ -169,6 +214,62 @@ export class Trex extends Enemy {
     }
     void rng; void this.bite;
   }
+
+  private specialRange() { const k = this.moves.special; return k === 'charge' ? 16 : k === 'fire' ? 13 : k === 'laser' ? 24 : k === 'quickdraw' ? 22 : k === 'cannon' || k === 'coinshower' ? 24 : k === 'quake' ? 10 : 14; }
+  private spT = 0; private spStage = 0;
+  private beginSpecial(ux: number, uz: number, d: number) {
+    const k = this.moves.special!;
+    this.spKind = k; this.spStage = 0; this.spDir = { x: ux, z: uz }; this.phase = 'special';
+    this.specialCd = this.moves.specialCooldown ?? 10; this.yaw = Math.atan2(ux, uz);
+    this.spT = k === 'charge' ? 0.9 : k === 'fire' ? 0.9 : k === 'laser' ? 1.2 : k === 'quickdraw' ? 0.5 : k === 'guard' ? 0.5 : 0.7;
+    this.onSpecial?.(k, this.x, this.z, ux, uz, Math.min(d, this.specialRange()), 'tell');
+  }
+  /** Runs the special power; true when it is over. */
+  private runSpecial(dt: number, h: BossHero, ux: number, uz: number, d: number): boolean {
+    const k = this.spKind!, dir = this.spDir;
+    this.spT -= dt;
+    if (k !== 'charge' || this.spStage === 0) this.yaw = Math.atan2(dir.x, dir.z);
+    const across = (len: number, half: number) => { const rx = h.x - this.x, rz = h.z - this.z, f = rx * dir.x + rz * dir.z, l = Math.abs(rx * dir.z - rz * dir.x); return f > 0 && f < len && l < half; };
+    if (k === 'charge') {
+      if (this.spStage === 0 && this.spT <= 0) { this.spStage = 1; this.spT = 0.75; this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 14, 'fire'); }
+      else if (this.spStage === 1) {
+        const sp = 17;
+        this.x += dir.x * sp * dt; this.z += dir.z * sp * dt;
+        const ax = this.x - this.homeX, az = this.z - this.homeZ, ad = Math.hypot(ax, az);
+        if (ad > this.moves.leash) { this.x = this.homeX + ax / ad * this.moves.leash; this.z = this.homeZ + az / ad * this.moves.leash; this.spT = 0; }
+        if (d < 2.4 && h.airHeight < 0.7 && !this.spHit) { this.spHit = true; h.takeDamage(this.cfg.damage + 4); h.stun(1); }
+        if (this.spT <= 0) { this.spHit = false; return true; }
+      }
+      return false;
+    }
+    if (k === 'guard') {
+      if (this.spT <= 0) { this.guardT = 3; this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 3, 'fire'); return true; }
+      return false;
+    }
+    if (this.spT > 0) return false;
+    if (k === 'coinshower') {
+      this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 6, 'fire');
+      for (let i = 0; i < 6; i++) { const a = i * 2.4, r = i === 0 ? 0 : 2 + (i % 3) * 2.2, x = h.x + Math.cos(a) * r, z = h.z + Math.sin(a) * r; this.pending.push({ t: 1.1 + i * 0.28, x, z, r: 2.5, dmg: 7, stun: 0 }); this.onWarn?.(x, z, 2.5, 1.1 + i * 0.28); }
+    } else if (k === 'cannon') {
+      this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 8, 'fire');
+      for (let i = 0; i < 3; i++) { this.pending.push({ t: 1.2 + i * 0.7, x: h.x, z: h.z, r: 3.4, dmg: 9, stun: 0.4 }); this.onWarn?.(h.x, h.z, 3.4, 1.2 + i * 0.7); }
+    } else if (k === 'quake') {
+      this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 12, 'fire');
+      [4.5, 8.5, 12.5].forEach((r, i) => { this.pending.push({ t: 0.5 + i * 0.7, x: this.x, z: this.z, r, dmg: 7, stun: 0.5 }); this.onWarn?.(this.x, this.z, r, 0.5 + i * 0.7); });
+    } else if (k === 'fire') {
+      this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 13, 'fire');
+      const rx = h.x - this.x, rz = h.z - this.z, dd = Math.hypot(rx, rz) || 1, cos = (rx * dir.x + rz * dir.z) / dd;
+      if (dd < 14 && cos > 0.9) h.takeDamage(10);
+    } else if (k === 'quickdraw') {
+      this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 22, 'fire');
+      if (across(22, 1.0) && h.airHeight < 0.7) h.takeDamage(9);
+    } else if (k === 'laser') {
+      this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 24, 'fire');
+      if (across(24, 1.5)) { h.takeDamage(11); h.stun(0.7); }
+    }
+    return true;
+  }
+  private spHit = false;
 }
 
 
