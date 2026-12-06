@@ -427,3 +427,6 @@ None yet.
 
 ## Round 23: Land G, the age of Napoleon (owner request: "napoleon")
 - Land G is live (decisions 106, 107): French town, battery with balloon, windmill hill, vineyard, battlefield, Napoleon's camp; quest, shop, side quests, boss, music. Tests: `tests/unit/land-g.test.ts`, `tests/e2e/lands-g*.spec.ts`. Worst draw calls 88.
+
+## Round 24: pirates on the sea (owner request)
+- Pirate ships in the Land of E (decision 108). Tests: `tests/unit/pirateships.test.ts`, `tests/e2e/pirate-ships.spec.ts`. Land of E worst draw calls 183.

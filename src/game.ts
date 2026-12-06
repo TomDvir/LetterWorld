@@ -10,6 +10,8 @@ import { GamepadInput } from './core/gamepad';
 import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
 import { buildShip } from './gfx/sceneryE';
+import { mergeStatic } from './gfx/mergeStatic';
+import { PirateShip, pirateRoutes, stepBall, BALL_DAMAGE, BALL_SPEED, HERO_BALL_DAMAGE, type Ball } from './combat/pirateShips';
 import { HORSE_COATS } from './hero/look';
 import { showDressing } from './ui/dressing';
 import { cleanLook } from './hero/look';
@@ -218,6 +220,8 @@ export class Game {
   rivalChariots: THREE.Group[] = [];
   /** Sparks shot by drones. */
   sparks: { s: Spark; mesh: THREE.Mesh }[] = [];
+  /** Pirate ships on the sea of the Land of E, their cannonballs, and the cannon of your own ship. */
+  pirateShips: PirateShip[] = []; pirateViews: THREE.Group[] = []; balls: { b: Ball; mesh: THREE.Mesh }[] = []; private cannonCd = 0;
   /** The three robot factories of the Land of Z. */
   factories = new Factories();
   arena!: ArenaRounds;
@@ -1035,6 +1039,7 @@ export class Game {
       else if (this.rideMesh) this.rideMesh.rotation.x = 0;
     } else this.rideBob = 0;
     this.stepSailing(dt);
+    this.stepPirates(dt);
   }
   /** Builds your horse in the colour you chose in the dressing room. */
   makeHorse() {
@@ -1079,6 +1084,47 @@ export class Game {
     sailing.on = false; this.sailingShip = false; this.hero.speedMul = 1;
     if (this.shipMesh) this.shipMesh.visible = false;
     if (best) h.teleport(best.x, best.z);
+  }
+  private shootBall(x: number, z: number, dx: number, dz: number, friendly: boolean) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ color: friendly ? 0xffe27a : 0x222228 }));
+    mesh.position.set(x, SEA_LEVEL_E + 2.2, z); this.scene.add(mesh);
+    this.balls.push({ b: { x, z, dx, dz, speed: BALL_SPEED * (friendly ? 1.4 : 1), damage: friendly ? HERO_BALL_DAMAGE : BALL_DAMAGE, friendly, travelled: 0, done: false }, mesh });
+    this.sfx('stomp');
+  }
+  /** Your ship fires a cannonball where you look (attack key while sailing). */
+  private fireHeroCannon(): boolean {
+    if (this.cannonCd > 0) return true;
+    this.cannonCd = 0.8;
+    const dx = -Math.sin(this.rig.yaw), dz = -Math.cos(this.rig.yaw);
+    this.hero.yaw = this.rig.yaw;
+    this.shootBall(this.hero.x + dx * 3, this.hero.z + dz * 3, dx, dz, true);
+    this.hero.combatTimer = 0; this.events.emit('attacked', {});
+    return true;
+  }
+  /** Pirate ships sail, shoot and sink (only in the Land of E). */
+  private stepPirates(dt: number) {
+    this.cannonCd -= dt;
+    if (this.landId !== 'E') return;
+    if (!this.pirateShips.length) pirateRoutes().forEach((r, i) => {
+      this.pirateShips.push(new PirateShip(r, i));
+      const m = mergeStatic(buildShip(1, 0x2a2a30, true)); m.scale.setScalar(0.55); this.scene.add(m); this.pirateViews.push(m);
+    });
+    const h = this.hero;
+    const hh = { x: h.x, z: h.z, hp: h.hp, sailing: this.sailingShip };
+    this.pirateShips.forEach((sh, i) => {
+      sh.update(dt, hh, (x, z, dx, dz) => this.shootBall(x, z, dx, dz, false));
+      const v = this.pirateViews[i];
+      v.visible = !sh.dead || sh.sinkT < 3;
+      const sink = sh.dead ? Math.min(1, sh.sinkT / 3) : 0;
+      v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 6 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
+      v.rotation.set(Math.sin(this.time * 1.1 + i) * 0.03 + sink * 0.4, sh.yaw + Math.PI / 2, Math.sin(this.time * 1.5 + i) * 0.03);
+      if (sh.dead && !sh.paid) { sh.paid = true; this.effects.poof(sh.x, SEA_LEVEL_E + 2, sh.z); this.coins += 25; this.effects.damageNumber(sh.x, 8, sh.z, 'Pirate ship sunk! +25', '#f5b81b'); this.hud.toast('You sank a pirate ship! +25 coins'); }
+    });
+    for (const o of this.balls) {
+      stepBall(o.b, dt, h, this.pirateShips, (sh) => { this.effects.damageNumber(sh.x, 8, sh.z, `${HERO_BALL_DAMAGE}`, '#ffe27a'); this.effects.poof(o.b.x, SEA_LEVEL_E + 1.5, o.b.z); });
+      o.mesh.position.set(o.b.x, SEA_LEVEL_E + 2.2, o.b.z);
+    }
+    this.balls = this.balls.filter((o) => { if (o.b.done) { this.scene.remove(o.mesh); return false; } return true; });
   }
   private stepSailing(dt: number) {
     if (!this.sailingShip) return;
@@ -1417,6 +1463,7 @@ export class Game {
   // ---------- fighting ----------
   /** Swing or shoot toward where the camera looks. */
   attack(aimAtNearest = false) {
+    if (this.sailingShip) return this.fireHeroCannon();
     if (aimAtNearest) {
       let best: Target | null = null, bd = Infinity;
       for (const t of this.targets) { if (t.dead) continue; const d = t.distanceTo(this.hero.x, this.hero.z); if (d < bd) { best = t; bd = d; } }
@@ -1924,6 +1971,8 @@ export class Game {
       king: this.king ? { hp: this.king.hp, maxHp: this.king.maxHp, phase: this.king.phase, x: this.king.x, z: this.king.z, dead: this.king.dead, roared: this.king.roared } : null,
       mega: this.mega ? { hp: this.mega.hp, maxHp: this.mega.maxHp, phase: this.mega.phase, x: this.mega.x, z: this.mega.z, dead: this.mega.dead, roared: this.mega.roared } : null,
       sparks: this.sparks.length,
+      pirateShips: this.pirateShips.map((p) => ({ x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
+      balls: this.balls.length,
       champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,
       arena: { enabled: this.arena.enabled, phase: this.arena.phase, round: this.arena.round, alive: this.enemies.filter((e) => e.temporary && !e.dead).length },
       trex: this.trex ? { hp: this.trex.hp, maxHp: this.trex.maxHp, phase: this.trex.phase, x: this.trex.x, z: this.trex.z, dead: this.trex.dead, roared: this.trex.roared } : null,

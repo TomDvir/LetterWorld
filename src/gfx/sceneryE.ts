@@ -33,7 +33,7 @@ function sign(parent: THREE.Object3D, text: string, w: number, h: number, x: num
 }
 
 /** A caravel: a curved hull, two or three masts with square sails and a red cross, a flag. Bow points to +x. */
-function ship(size: number, hullCol: number): THREE.Group {
+function ship(size: number, hullCol: number, pirate = false): THREE.Group {
   const g = new THREE.Group();
   const L = 20, H = 3;
   const shape = new THREE.Shape();
@@ -44,7 +44,7 @@ function ship(size: number, hullCol: number): THREE.Group {
   box(L - 4, 0.25, 5.4, matE(0xb08a5a), g, -0.5, H - 0.1, 0);                                     // the deck
   box(5.5, 2.6, 5.2, matE(0x8a5a30), g, -L / 2 + 3.2, H + 1.4, 0);                                // the stern cabin
   box(5.7, 0.4, 5.4, matE(0x6e4524), g, -L / 2 + 3.2, H + 2.8, 0);
-  const sailW = matE(0xf4ecd6), red = matE(0xb02a2a), wood = matE(0x6e4524);
+  const sailW = matE(pirate ? 0x1c1c22 : 0xf4ecd6), red = matE(pirate ? 0xf4f6fa : 0xb02a2a), wood = matE(0x6e4524);   // pirates: black sails with a white skull cross
   for (const [mx, mh, sw] of [[1.5, 15, 8.2], [-4.8, 12, 6.8], [7.2, 9.5, 5.4]] as number[][]) {
     cyl(0.22, 0.28, mh, wood, g, mx, H + mh / 2, 0, 7);
     box(0.2, mh * 0.5, sw, sailW, g, mx + 0.35, H + mh * 0.62, 0);
@@ -52,7 +52,7 @@ function ship(size: number, hullCol: number): THREE.Group {
     box(0.24, 0.9, sw * 0.5, red, g, mx + 0.5, H + mh * 0.66, 0);
     box(0.12, 0.18, sw + 0.6, wood, g, mx + 0.2, H + mh * 0.9, 0);
   }
-  box(0.1, 1.1, 2.2, matE(0xe8b020), g, 1.5, H + 15.6, 1.1);                                       // a flag on top of the main mast
+  box(0.1, 1.1, 2.2, matE(pirate ? 0x1c1c22 : 0xe8b020), g, 1.5, H + 15.6, 1.1);                                       // a flag on top of the main mast
   cyl(0.1, 0.1, 5, wood, g, L / 2 + 2, H + 1.2, 0, 6).rotation.z = -1.1;                           // the bowsprit
   g.scale.setScalar(size);
   return g;
