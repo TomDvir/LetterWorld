@@ -62,7 +62,8 @@
     "musket"
    ],
    "gear": [
-    "explorer_coat"
+    "explorer_coat",
+    "ship"
    ]
   },
   "F": {
@@ -79,6 +80,12 @@
   }
  },
  "gear": {
+  "ship": {
+   "name": "Your own ship",
+   "price": 100,
+   "damageTaken": 1,
+   "text": "Stand by the sea and press H to sail out. You can sail all over the sea, faster than you walk. Press H near the shore to step off."
+  },
   "horse": {
    "name": "Your own horse",
    "price": 80,

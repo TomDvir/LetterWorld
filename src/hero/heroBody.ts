@@ -1,4 +1,4 @@
-import { heightAt, clampToWorld } from '../world/terrain';
+import { heightAt, clampToWorld, standHeight } from '../world/terrain';
 import { freeSpot, pushOut } from '../world/colliders';
 import { inSafeZone } from '../world/zones';
 
@@ -60,7 +60,7 @@ export class HeroBody {
 
   /** camYaw: camera yaw so that W moves away from the camera. */
   /** Height above the ground right now (about 0 when walking, more when jumping). */
-  get airHeight() { return this.y - heightAt(this.x, this.z); }
+  get airHeight() { return this.y - standHeight(this.x, this.z); }
 
   stun(seconds: number) { this.stunTimer = Math.max(this.stunTimer, seconds); }
   get stunned() { return this.stunTimer > 0; }
@@ -95,7 +95,7 @@ export class HeroBody {
     if (inp.jump && this.grounded) { this.vy = JUMP_SPEED; this.grounded = false; }
     this.vy -= GRAVITY * dt;
     this.y += this.vy * dt;
-    const ground = heightAt(this.x, this.z);
+    const ground = standHeight(this.x, this.z);
     if (this.y <= ground) { this.y = ground; this.vy = 0; this.grounded = true; }
     // walking downhill: stay on the ground instead of floating off the slope
     else if (this.grounded && this.vy <= 0 && this.y - ground < 0.7) { this.y = ground; this.vy = 0; }

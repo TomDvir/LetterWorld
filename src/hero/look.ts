@@ -9,11 +9,13 @@ export interface Look {
   flip: boolean;
   face: 'none' | 'moustache' | 'beard' | 'goatee' | 'bigbeard';
   hat: string; gloves: string; boots: string; body: string;
+  /** The coat of your own horse. */
+  horse: string;
   /** Things bought, as "hat:crown". */
   owned: string[];
 }
 
-export const freshLook = (): Look => ({ name: '', color: null, flip: false, face: 'none', hat: 'none', gloves: 'none', boots: 'none', body: 'none', owned: [] });
+export const freshLook = (): Look => ({ name: '', color: null, flip: false, face: 'none', hat: 'none', gloves: 'none', boots: 'none', body: 'none', horse: 'brown', owned: [] });
 
 export interface LookItem { id: string; label: string; price: number; color?: number }
 export const LOOK_ITEMS: Record<'hat' | 'gloves' | 'boots' | 'body', LookItem[]> = {
@@ -33,6 +35,10 @@ export const LOOK_ITEMS: Record<'hat' | 'gloves' | 'boots' | 'body', LookItem[]>
     { id: 'scarf', label: 'Warm scarf', price: 15 }, { id: 'bowtie', label: 'Bow tie', price: 15 }, { id: 'medal', label: 'Gold medal', price: 25 }, { id: 'cape', label: 'Hero cape', price: 40 },
   ],
 };
+export const HORSE_COATS: Record<string, { label: string; coat: number; mane: number }> = {
+  brown: { label: 'Brown', coat: 0xa86a35, mane: 0x1f130c }, white: { label: 'White', coat: 0xf1ece0, mane: 0xb8b0a0 }, black: { label: 'Black', coat: 0x2a2624, mane: 0x0e0c0b },
+  golden: { label: 'Golden', coat: 0xe0b050, mane: 0xf5e6b0 }, grey: { label: 'Grey', coat: 0x8d939c, mane: 0x4a4f57 }, red: { label: 'Red chestnut', coat: 0xb0452a, mane: 0x4a1f10 },
+};
 export const LOOK_COLORS = ['#e8452c', '#f5b81b', '#2f6fed', '#18a374', '#8a4fe0', '#e86fa6', '#4aa8ff', '#ffffff', '#2b2f3a'];
 export const FACES: Look['face'][] = ['none', 'moustache', 'goatee', 'beard', 'bigbeard'];
 
@@ -46,6 +52,7 @@ export function cleanLook(v: unknown): Look {
   if (typeof o.name === 'string') l.name = o.name.slice(0, 12);
   if (typeof o.color === 'string' && /^#[0-9a-f]{6}$/i.test(o.color)) l.color = o.color;
   l.flip = o.flip === true;
+  if (typeof o.horse === 'string' && o.horse in HORSE_COATS) l.horse = o.horse;
   if (o.face && FACES.includes(o.face)) l.face = o.face;
   if (Array.isArray(o.owned)) l.owned = o.owned.filter((s) => typeof s === 'string');
   for (const k of ['hat', 'gloves', 'boots', 'body'] as const) {

@@ -417,3 +417,6 @@ None yet.
 
 ## Round 20: every boss has its own power (owner request)
 - Eight bosses, eight powers (see decision 102). Tests: `tests/unit/boss-powers.test.ts`. The "first-timer can win" arena test runs without the special power.
+
+## Round 21: controller, ship, better horse (owner request)
+- Gamepad support, ship to buy in the Land of E (there is no sea in F, so the horse is F's ride), horse upgrades. Tests: `tests/unit/gamepad.test.ts`, `tests/e2e/look-horse.spec.ts`.

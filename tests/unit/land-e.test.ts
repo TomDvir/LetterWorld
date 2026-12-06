@@ -76,7 +76,7 @@ describe('the Land of E: the world', () => {
     expect(by('eva').dialogueFor(0).shop).toBe(true); expect(by('esteban').dialogueFor(0).lines.join(' ')).toContain('W A S D');
     expect(Math.hypot(by('elena').x - PLACES_E.elena.x, by('elena').z - PLACES_E.elena.z)).toBeLessThan(3);
     expect(nearestTalkable(people, by('elena').x + 1, by('elena').z)?.id).toBe('elena');
-    expect(SHOPS.E.weapons).toEqual(['cutlass', 'harpoon', 'musket']); expect(SHOPS.E.gear).toEqual(['explorer_coat']);
+    expect(SHOPS.E.weapons).toEqual(['cutlass', 'harpoon', 'musket']); expect(SHOPS.E.gear).toEqual(['explorer_coat', 'ship']);
     expect(weaponInfo('musket').damage).toBeGreaterThan(weaponInfo('crossbow').damage); expect(weaponInfo('musket').swing).toBeGreaterThan(1);
     expect(damageTakenFactor(['explorer_coat'])).toBeCloseTo(0.75); expect(GEAR.explorer_coat.price).toBe(120);
   });

@@ -257,6 +257,10 @@ export function heightAt(x: number, z: number): number {
 }
 
 /** Keep a point inside the valley. */
+/** True while the hero sails a ship on the sea of the Land of E (the sea is walkable only then). */
+export const sailing = { on: false };
+/** The height the hero stands at: the ground, or the water surface while sailing. */
+export function standHeight(x: number, z: number): number { const h = heightAt(x, z); return sailing.on && h < SEA_LEVEL_E ? SEA_LEVEL_E : h; }
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
   if (land === 'S') { const dx = x - LAND_S_CENTER.x, dz = z - LAND_S_CENTER.z, d = Math.hypot(dx, dz); return d <= SKY_RADIUS ? [x, z] : [LAND_S_CENTER.x + dx / d * SKY_RADIUS, LAND_S_CENTER.z + dz / d * SKY_RADIUS]; }
@@ -264,6 +268,7 @@ export function clampToWorld(x: number, z: number): [number, number] {
     const dx = x - LAND_E_CENTER.x, dz = z - LAND_E_CENTER.z;
     const d = Math.hypot(dx, dz);
     if (d > LAND_E_RADIUS) { const k = LAND_E_RADIUS / d; x = LAND_E_CENTER.x + dx * k; z = LAND_E_CENTER.z + dz * k; }
+    if (sailing.on) return [x, Math.min(z, LAND_E_CENTER.z + LAND_E_RADIUS * 0.98)];
     const onPier = Math.abs(x - PIER.x) < PIER.w / 2 - 0.6 && z > PIER.z - PIER.len / 2 - 10;
     const limit = onPier ? PIER.z + PIER.len / 2 - 1 : coastE(x) - 16;           // the sea is for ships: walk on the pier, not into the water
     return [x, Math.min(z, limit)];

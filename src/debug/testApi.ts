@@ -16,6 +16,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
   (window as any).__lw = {
     ready: true,
     state: () => game.state(),
+    pressH: () => { game.pressH(); return { riding: game.riding, sailing: game.sailingShip }; },
+    sailState: () => ({ sailing: game.sailingShip, ship: !!game.shipMesh?.visible }),
     ride: (on: boolean) => { game.toggleRide(on); return game.riding; },
     horseState: () => ({ riding: game.riding, speed: game.hero.speedMul, pos: game.horsePos.map((p: any) => ({ ...p })), visible: game.horseMeshes.map((m: any) => m.visible) }),
     setLook: (p: Record<string, unknown>) => { Object.assign(game.visual.look, p); game.visual.rebuild(); },

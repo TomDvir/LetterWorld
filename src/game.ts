@@ -6,8 +6,11 @@ import { HeroBody } from './hero/heroBody';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
 import { buildLandS, SKY_STARS, SKY_PORTAL, type LandS } from './gfx/landS';
+import { GamepadInput } from './core/gamepad';
 import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
+import { buildShip } from './gfx/sceneryE';
+import { HORSE_COATS } from './hero/look';
 import { showDressing } from './ui/dressing';
 import { cleanLook } from './hero/look';
 import { InventoryUI } from './ui/inventory';
@@ -62,7 +65,7 @@ import { SIDE_QUESTS } from './quests/sideQuestDefs';
 import { SIDE } from './world/sidePlaces';
 import { RaceEngine, RACE_DEFAULT, CHARIOT_SPEED } from './quests/race';
 import { GATE_E_WEST, GATE_F, GATE_B_WEST, GATE_D_WEST, GATE_E, GATE_D, ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_D_CENTER, LAND_Z_CENTER, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
-import { clampToWorld, heightAt } from './world/terrain';
+import { clampToWorld, heightAt, sailing, standHeight, SEA_LEVEL_E } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
 import { Synth } from './audio/synth';
@@ -107,6 +110,7 @@ export class Game {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(60, 1, 0.5, 900);
   input = new Input();
+  pad = new GamepadInput(this.input);
   rng = new Rng(2024);
   events = new Events();
   hero = new HeroBody(WAKE_POINT.x, WAKE_POINT.z);
@@ -142,7 +146,9 @@ export class Game {
   /** Where each runaway horse is now (they trot away when you come close) and your own horse to ride. */
   horsePos = PLACES_F.horses.map((p) => ({ x: p.x, z: p.z, yaw: 0 }));
   rideMesh?: ReturnType<typeof buildHorse>;
-  riding = false;
+  horseCoat = 'brown';
+  riding = false; rideBob = 0; private dustT = 0; private rearT = 0;
+  sailingShip = false; shipMesh?: THREE.Group; private shoreSpot = { x: 0, z: 0 };
   outlawBoss: OutlawBoss | null = null;
   sailorMeshes: THREE.Group[] = [];
   captain: PirateCaptain | null = null;
@@ -670,7 +676,7 @@ export class Game {
       onSave: () => (this.saveGame() ? 'Game saved!' : 'Could not save (is the browser blocking storage?)'),
       onMute: () => this.toggleMute(),
       onTravel: () => this.openTravel(),
-      onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); this.saveGame(); }, close: () => this.openPause() }),
+      onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); if (this.rideMesh && this.visual.look.horse !== this.horseCoat) this.makeHorse(); this.horseCoat = this.visual.look.horse; this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
     document.exitPointerLock?.();
@@ -730,7 +736,7 @@ export class Game {
       questE: { ...this.questE.state, sailors: [...this.questE.state.sailors] }, questECompleted: this.questE.completed,
       questF: { ...this.questF.state, horses: [...this.questF.state.horses] }, questFCompleted: this.questF.completed,
       sideQuests: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, visited: [...q.state.visited] }])),
-      hero: { x: h.x, z: h.z, hp: h.hp },
+      hero: { x: this.sailingShip ? this.shoreSpot.x : h.x, z: this.sailingShip ? this.shoreSpot.z : h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
       tutorialDone: this.tutorialDone || this.tutorial.complete, muted: this.sounds.muted, playTime: this.playTime, defeats: this.defeats,
@@ -979,15 +985,74 @@ export class Game {
     });
     if (this.riding) {
       if (!this.gear.has('horse') || this.race?.active) { this.toggleRide(false); return; }
-      this.rideMesh?.gallop(this.time, this.hero.moving ? 1 : 0);
+      const mv = this.hero.moving;
+      this.rideMesh?.gallop(this.time, mv ? 1 : 0);
+      this.rideBob = mv ? Math.abs(Math.sin(this.time * 10)) * 0.14 : 0;
+      this.dustT -= dt;
+      if (mv && this.dustT <= 0) { this.dustT = 0.11; const fx = Math.sin(this.hero.yaw), fz = Math.cos(this.hero.yaw); this.effects.dust(this.hero.x + fx * 1.4, this.hero.z + fz * 1.4, this.landId === 'F' ? 0xd8b98a : this.landId === 'Z' ? 0xb0b4ba : 0xc9d6a8); }
+      if (this.rearT > 0) { this.rearT -= dt; if (this.rideMesh) this.rideMesh.rotation.x = -0.55 * Math.sin(Math.min(1, (0.7 - this.rearT) / 0.7) * Math.PI); }
+      else if (this.rideMesh) this.rideMesh.rotation.x = 0;
+    } else this.rideBob = 0;
+    this.stepSailing(dt);
+  }
+  /** Builds your horse in the colour you chose in the dressing room. */
+  makeHorse() {
+    if (this.rideMesh) this.scene.remove(this.rideMesh);
+    const c = HORSE_COATS[this.visual.look.horse] ?? HORSE_COATS.brown;
+    this.rideMesh = buildHorse(c.coat, c.mane); this.rideMesh.scale.setScalar(0.85); this.rideMesh.rotation.order = 'YXZ'; this.rideMesh.visible = this.riding; this.scene.add(this.rideMesh);
+  }
+  /** Key H: get off the ship or the horse, or get on the ship (by the sea) or the horse. */
+  pressH() {
+    if (this.sailingShip) { this.disembark(); return; }
+    if (this.riding) { this.toggleRide(false); return; }
+    if (this.landId === 'E' && this.gear.has('ship') && this.board()) return;
+    this.toggleRide();
+  }
+  /** Step onto your ship from the shore. */
+  board(): boolean {
+    const h = this.hero;
+    let best: { x: number; z: number; d: number } | null = null;
+    for (let a = 0; a < 16; a++) for (const r of [5, 8, 12, 16, 22, 28]) {
+      const x = h.x + Math.cos(a * Math.PI / 8) * r, z = h.z + Math.sin(a * Math.PI / 8) * r;
+      if (heightAt(x, z) < SEA_LEVEL_E - 0.3 && (!best || r < best.d)) best = { x, z, d: r };
     }
+    if (!best) { this.hud.toast('Stand close to the sea to sail out.'); return false; }
+    this.shoreSpot = { x: h.x, z: h.z };
+    this.riding = false; if (this.rideMesh) this.rideMesh.visible = false;
+    sailing.on = true; this.sailingShip = true;
+    h.teleport(best.x, best.z); h.y = standHeight(best.x, best.z);
+    h.speedMul = 2.2;
+    if (!this.shipMesh) { this.shipMesh = buildShip(0.2, 0x7a4a2a); this.scene.add(this.shipMesh); }
+    this.shipMesh.visible = true;
+    this.hud.toast('Anchors up! Press H near the shore to step off.'); this.sfx('horn');
+    return true;
+  }
+  disembark(force = false) {
+    const h = this.hero;
+    let best: { x: number; z: number; d: number } | null = null;
+    if (!force) for (let a = 0; a < 16; a++) for (const r of [3, 5, 8, 12, 18, 26]) {
+      const x = h.x + Math.cos(a * Math.PI / 8) * r, z = h.z + Math.sin(a * Math.PI / 8) * r;
+      if (heightAt(x, z) > 0.4 && (!best || r < best.d)) best = { x, z, d: r };
+    }
+    if (!best && !force) { this.hud.toast('Sail closer to the shore to step off.'); return; }
+    sailing.on = false; this.sailingShip = false; this.hero.speedMul = 1;
+    if (this.shipMesh) this.shipMesh.visible = false;
+    if (best) h.teleport(best.x, best.z);
+  }
+  private stepSailing(dt: number) {
+    if (!this.sailingShip) return;
+    const h = this.hero;
+    if (landAt(h.x, h.z) !== 'E' || heightAt(h.x, h.z) >= 0 || h.hp <= 0) { sailing.on = false; this.sailingShip = false; h.speedMul = 1; if (this.shipMesh) this.shipMesh.visible = false; return; }   // teleported or defeated: the ship is gone
+    if (h.moving && Math.floor(this.time * 8) !== Math.floor((this.time - dt) * 8)) this.effects.dust(h.x - Math.sin(h.yaw) * 2.5, h.z - Math.cos(h.yaw) * 2.5, 0xe8f6ff, SEA_LEVEL_E + 0.2);   // foam behind the ship
   }
   /** Get on or off your own horse (key H): faster over the ground. */
   toggleRide(on = !this.riding) {
     if (on && !this.gear.has('horse')) { this.hud.toast('You need a horse! Buy one at Fiona\'s store in the Land of F.'); return; }
     this.riding = on;
-    if (on && !this.rideMesh) { this.rideMesh = buildHorse(0xa86a35, 0x1f130c); this.rideMesh.scale.setScalar(0.85); this.scene.add(this.rideMesh); }
+    if (on && this.sailingShip) { this.riding = false; return; }
+    if (on && !this.rideMesh) this.makeHorse();
     if (this.rideMesh) this.rideMesh.visible = on;
+    if (on) this.rearT = 0.7;                                          // the horse rears up when you get on
     this.hero.speedMul = on ? 1.75 : 1;
   }
 
@@ -1433,10 +1498,11 @@ export class Game {
   // ---------- simulation ----------
   step(dt = STEP) {
     const i = this.input;
+    this.pad.poll(performance.now() / 1000);
     if (i.wasPressed('Escape')) this.cancel();
     if (i.wasPressed('KeyM')) this.toggleMute();
     this.stepHorses(dt);
-    if (i.wasPressed('KeyH')) this.toggleRide();
+    if (i.wasPressed('KeyH')) this.pressH();
     if (i.wasPressed('KeyE')) this.interact();
     if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open && !this.menus.pauseOpen) { this.inventory.toggle(); this.sfx('click'); }
     if (this.paused) { i.endFrame(); return; }
@@ -1449,9 +1515,11 @@ export class Game {
     this.rig.look(i.mouseDX, i.mouseDY);
     if (i.isDown('ArrowLeft')) this.rig.look(-400 * dt, 0);
     if (i.isDown('ArrowRight')) this.rig.look(400 * dt, 0);
+    if (this.pad.connected) this.rig.look(this.pad.rx * 620 * dt, this.pad.ry * 420 * dt);    // right stick: look around
     i.mouseDX = 0; i.mouseDY = 0;
-    const forward = (i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0);
-    const right = (i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0);
+    const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
+    const forward = clamp1((i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0) - this.pad.ly);
+    const right = clamp1((i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0) + this.pad.lx);
     this.wasGrounded = this.hero.grounded;
     this.hero.update(dt, { forward, right, jump: i.isDown('Space') }, this.rig.yaw);
     this.separateBodies();
@@ -1556,8 +1624,9 @@ export class Game {
   private heroLean = 0; private heroTilt = 0; private wasAir = false; private landSquash = 0; private lastVisT = 0;
   syncVisuals() {
     const h = this.hero;
-    this.heroMesh.position.set(h.x, h.y + (this.riding ? 1.35 : 0), h.z);
-    if (this.rideMesh) { this.rideMesh.position.set(h.x, h.y, h.z); this.rideMesh.rotation.y = h.yaw; }
+    this.heroMesh.position.set(h.x, h.y + (this.riding ? 1.35 + this.rideBob : 0) + (this.sailingShip ? 0.85 : 0), h.z);
+    if (this.rideMesh) { this.rideMesh.position.set(h.x, h.y + this.rideBob, h.z); this.rideMesh.rotation.y = h.yaw + Math.PI; }
+    if (this.shipMesh && this.sailingShip) { this.shipMesh.position.set(h.x, SEA_LEVEL_E - 0.25 + Math.sin(this.time * 1.6) * 0.1, h.z); this.shipMesh.rotation.set(Math.sin(this.time * 1.2) * 0.03, h.yaw + Math.PI / 2, Math.sin(this.time * 1.4) * 0.025); }
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
     if (h.moving && h.grounded) this.heroMesh.position.y += Math.abs(Math.sin(this.time * 12)) * 0.1;
     // the letter is alive: it leans into the run and waddles, breathes when it stands, stretches in the air, squashes when it lands

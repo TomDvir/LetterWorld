@@ -1,4 +1,4 @@
-import { FACES, LOOK_COLORS, LOOK_ITEMS, cleanLook, type Look } from '../hero/look';
+import { HORSE_COATS, FACES, LOOK_COLORS, LOOK_ITEMS, cleanLook, type Look } from '../hero/look';
 
 const FACE_NAMES: Record<Look['face'], string> = { none: 'Clean face', moustache: 'Moustache', goatee: 'Goatee', beard: 'Beard', bigbeard: 'Big beard' };
 const KIND_NAMES = { hat: 'Hats', gloves: 'Gloves', boots: 'Boots', body: 'Body' } as const;
@@ -20,11 +20,13 @@ export function showDressing(screen: HTMLElement, host: DressingHost) {
       <div class="dsec"><b>Letters</b><div class="drow"><button type="button" id="dflip" class="${l.flip ? 'on' : ''}">Flip letters</button></div></div>
       <div class="dsec"><b>Face</b><div class="drow">${FACES.map((f) => `<button type="button" data-f="${f}" class="${l.face === f ? 'on' : ''}">${FACE_NAMES[f]}</button>`).join('')}</div></div>
       ${(['hat', 'gloves', 'boots', 'body'] as const).map(sec).join('')}
+      <div class="dsec"><b>Your horse's colour</b><div class="drow">${Object.entries(HORSE_COATS).map(([id, c]) => `<button type="button" data-h="${id}" class="${l.horse === id ? 'on' : ''}">${c.label}</button>`).join('')}</div></div>
       <button id="ddone" type="button">Done</button></div>`;
     const msg = screen.querySelector<HTMLElement>('#dmsg')!;
     screen.querySelector<HTMLInputElement>('#dname')!.addEventListener('input', (e) => { l.name = (e.target as HTMLInputElement).value.slice(0, 12); host.changed(); });
     screen.querySelector('#dflip')!.addEventListener('click', () => { l.flip = !l.flip; host.changed(); render(); });
     screen.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((b) => b.addEventListener('click', () => { l.color = b.dataset.c || null; host.changed(); render(); }));
+    screen.querySelectorAll<HTMLButtonElement>('[data-h]').forEach((b) => b.addEventListener('click', () => { l.horse = b.dataset.h!; host.changed(); render(); }));
     screen.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => b.addEventListener('click', () => { l.face = b.dataset.f as Look['face']; host.changed(); render(); }));
     screen.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.addEventListener('click', () => {
       const kind = b.dataset.k as keyof typeof LOOK_ITEMS, id = b.dataset.id!;

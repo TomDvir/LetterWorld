@@ -87,6 +87,15 @@ export class Effects {
     fill.position.y = 0.01; g.add(base, fill); g.position.set(x, 0.14, z); g.rotation.y = ang;
     this.add(g, seconds, (f, k) => { fill.scale.set(1, 1, Math.max(0.02, k)); });
   }
+  /** A little puff of dust kicked up by hooves or a ship's wake. */
+  dust(x: number, z: number, color = 0xd9c7a3, y = 0.2) {
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 6, 5), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
+      const dx = (i - 1) * 0.35;
+      m.position.set(x + dx, y, z);
+      this.add(m, 0.6, (f, k) => { f.obj.position.set(x + dx * (1 + k * 3), y + k * 0.9, z + Math.sin(i * 2) * k * 0.6); f.obj.scale.setScalar(0.6 + k * 1.6); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.55 * (1 - k); });
+    }
+  }
   /** A flash and sparks where a boss power happens. */
   powerBurst(x: number, y: number, z: number, color: number, radius = 4) { this.flash(x, 0.12, z, color, radius, 0.45); this.sparks(x, y, z, color, 16, radius * 0.5, 0.6, 3); }
 

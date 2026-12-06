@@ -34,3 +34,21 @@ test('runaway horses are real horses that trot away until they are cornered and 
   const after = await page.evaluate(() => (window as any).__lw.horseState());
   expect(Math.hypot(after.pos[0].x - h.x, after.pos[0].z - h.z)).toBeGreaterThan(2);   // it ran away from the hero
 });
+
+test('a ship: buy it, press H at the sea to sail out on the water, press H near the shore to step off', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/?f=1&e=1&d=1&b=1&empty=1&start=A'); await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('e_pier'); l.advance(0.3); });
+  await page.evaluate(() => (window as any).__lw.pressH());
+  expect((await page.evaluate(() => (window as any).__lw.sailState())).sailing).toBe(false);          // no ship yet
+  await page.evaluate(() => { const l = (window as any).__lw; l.giveGear('ship'); l.pressH(); });
+  expect((await page.evaluate(() => (window as any).__lw.sailState())).sailing).toBe(true);
+  const before = await page.evaluate(() => (window as any).__lw.state().hero);
+  // sail north into the open sea for a while (z grows toward the sea)
+  for (let i = 0; i < 60; i++) { await page.keyboard.down('KeyS'); await page.evaluate(() => (window as any).__lw.advance(0.1)); }
+  await page.keyboard.up('KeyS');
+  const after = await page.evaluate(() => (window as any).__lw.state().hero);
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(5);
+  await page.evaluate(() => (window as any).__lw.pressH());                                          // far from the shore: cannot step off
+  expect((await page.evaluate(() => (window as any).__lw.sailState())).sailing).toBe(true);
+});

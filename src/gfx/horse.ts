@@ -19,11 +19,16 @@ export function buildHorse(coat = 0x8a5a2b, mane = 0x2a1a10): THREE.Group & { ga
   const maneM = box(0.14, 0.9, 0.35, mane, 0, 2.35, 0.82); maneM.rotation.x = -0.45;
   const tail = box(0.18, 0.9, 0.2, mane, 0, 1.55, -1.1); tail.rotation.x = 0.35; tail.geometry.translate(0, -0.35, 0);
   const saddle = box(0.95, 0.12, 0.7, 0x7a2f22, 0, 2.05, 0.1);
-  g.add(body, neck, head, muzzle, earL, earR, eyeL, eyeR, maneM, tail, saddle);
+  const blanket = box(1.0, 0.1, 0.95, 0x2f5fb8, 0, 2.0, 0.1), blanketEdge = box(1.02, 0.11, 0.1, 0xf5c02a, 0, 2.0, -0.38);
+  const bridle = box(0.5, 0.07, 0.07, 0x7a2f22, 0, 2.62, 1.62), noseband = box(0.42, 0.07, 0.07, 0x7a2f22, 0, 2.36, 1.8);
+  const whiteL = box(0.1, 0.13, 0.05, 0xffffff, 0.245, 2.62, 1.55), whiteR = box(0.1, 0.13, 0.05, 0xffffff, -0.245, 2.62, 1.55);
+  const forelock = box(0.2, 0.28, 0.12, mane, 0, 2.82, 1.45);
+  const stirrups = [0.55, -0.55].map((x) => box(0.06, 0.45, 0.06, 0x7a2f22, x, 1.75, 0.15));
+  g.add(body, neck, head, muzzle, earL, earR, whiteL, whiteR, eyeL, eyeR, maneM, forelock, tail, blanket, blanketEdge, saddle, bridle, noseband, ...stirrups);
   const legs: THREE.Mesh[] = [];
   for (const [x, z] of [[0.3, 0.75], [-0.3, 0.75], [0.3, -0.75], [-0.3, -0.75]]) {
     const leg = box(0.22, 1.1, 0.22, coat, x, 0, z); leg.geometry.translate(0, -0.55, 0); leg.position.y = 1.15;
-    const hoof = box(0.26, 0.14, 0.26, 0x222222, 0, -1.06, 0); leg.add(hoof);
+    const hoof = box(0.26, 0.14, 0.26, 0x222222, 0, -1.06, 0); const sock = box(0.25, 0.28, 0.25, 0xf1ece0, 0, -0.84, 0); if (z > 0) leg.add(sock); leg.add(hoof);
     legs.push(leg); g.add(leg);
   }
   g.userData.legs = legs;
