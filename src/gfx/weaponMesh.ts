@@ -135,17 +135,18 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.25, 4), steel); tip.position.y = 1.43; g.add(tip);
     const guard = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.09, 0.12), new THREE.MeshToonMaterial({ color: 0xb08a40 })); guard.position.y = 0.38; g.add(guard);
     g.add(stick(0.4, 0.06));
-  } else if (id === 'laser_pistol' || id === 'plasma_rifle') {
-    const rifle = id === 'plasma_rifle';
-    const body = new THREE.MeshToonMaterial({ color: rifle ? 0x4a3a8a : 0xdfe5f0 }), glow = new THREE.MeshBasicMaterial({ color: rifle ? 0xb07aff : 0x4fe0ff });
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.2), body); grip.position.y = 0.25; g.add(grip);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, rifle ? 1.6 : 0.8, 8), body); barrel.position.y = rifle ? 1.2 : 0.85; g.add(barrel);
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), glow); core.position.y = 0.6; g.add(core);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), glow); tip.position.y = rifle ? 2.0 : 1.27; g.add(tip);
-  } else if (id === 'star_blade') {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.2, 0.05), new THREE.MeshBasicMaterial({ color: 0x9ae8ff })); blade.position.y = 1.0; g.add(blade);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), new THREE.MeshBasicMaterial({ color: 0x9ae8ff })); tip.position.y = 1.75; g.add(tip);
-    const guard = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshToonMaterial({ color: 0xf2c230 })); guard.position.y = 0.4; guard.scale.set(1.6, 0.5, 0.6); g.add(guard);
+  } else if (id === 'flintlock' || id === 'carbine') {
+    const long = id === 'carbine';
+    const metal = new THREE.MeshToonMaterial({ color: 0x59616d }), brass = new THREE.MeshToonMaterial({ color: 0xc9a040 });
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, long ? 0.9 : 0.5, 0.2), wood()); grip.position.y = long ? 0.45 : 0.25; g.add(grip);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, long ? 1.6 : 0.8, 8), metal); barrel.position.y = long ? 1.4 : 0.85; g.add(barrel);
+    const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.08), brass); hammer.position.set(0, long ? 0.95 : 0.58, -0.1); hammer.rotation.x = 0.5; g.add(hammer);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 8), brass); cap.position.y = long ? 2.2 : 1.27; g.add(cap);
+  } else if (id === 'saber') {
+    const steel = new THREE.MeshToonMaterial({ color: 0xdfe5f0 });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.04), steel); blade.position.set(0, 1.15, 0); blade.rotation.z = -0.08; g.add(blade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.3, 4), steel); tip.position.set(-0.12, 1.98, 0); tip.rotation.z = 0.25; g.add(tip);
+    const guard = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 5, 12, Math.PI), new THREE.MeshToonMaterial({ color: 0xc9a040 })); guard.position.y = 0.4; g.add(guard);
     g.add(stick(0.4, 0.06));
   } else if (id === 'tusk_spear') {
     g.add(stick(2.4, 0.05));

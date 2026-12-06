@@ -38,7 +38,7 @@ export const LAND_E_LIVE = true;
  */
 export const LAND_F_LIVE = true;
 /**
- * Is the Land of G (the Moon Base: space, aliens, a rocket) open to players? Yes: it opens when the letter F is won (the west gate of the Land of F).
+ * Is the Land of G (the age of Napoleon, about 1805: a French town, a balloon, cannons and the Emperor) open to players? Yes: it opens when the letter F is won (the west gate of the Land of F).
  * `?g=1` forces it on in a test link, `?lands=0` switches every new land off.
  */
 export const LAND_G_LIVE = true;
@@ -71,7 +71,7 @@ export interface LandLook { name: string; fogColor: number; fogNear: number; fog
 export const LAND_LOOK: Record<LandId, LandLook> = {
   A: { name: 'Land of A', fogColor: 0xdff1ff, fogNear: 100, fogFar: 520, background: 0xdff1ff },
   D: { name: 'Land of D', fogColor: 0xcfd6e2, fogNear: 100, fogFar: 540, background: 0xcfd6e2 },
-  G: { name: 'Land of G', fogColor: 0x0c1030, fogNear: 140, fogFar: 760, background: 0x070a22 },
+  G: { name: 'Land of G', fogColor: 0xdde3ec, fogNear: 120, fogFar: 620, background: 0xdde3ec },
   F: { name: 'Land of F', fogColor: 0xf2dcb8, fogNear: 120, fogFar: 620, background: 0xf2dcb8 },
   E: { name: 'Land of E', fogColor: 0xc6e8f2, fogNear: 120, fogFar: 600, background: 0xc6e8f2 },
   B: { name: 'Land of B', fogColor: 0xf3ecd2, fogNear: 110, fogFar: 560, background: 0xf3ecd2 },
@@ -116,7 +116,7 @@ export const ARRIVAL = {
   D: { x: GATE_D.x - 25, z: GATE_D.z, yaw: Math.PI / 2 } as Arrival,            // came from B: looking west into the dragon kingdom
   E: { x: GATE_E.x - 25, z: GATE_E.z, yaw: Math.PI / 2 } as Arrival,             // came from D: looking west into the land of the sea voyages
   F: { x: GATE_F.x - 25, z: GATE_F.z, yaw: Math.PI / 2 } as Arrival,             // came from E: looking west into the Wild West
-  G: { x: GATE_G.x - 25, z: GATE_G.z, yaw: Math.PI / 2 } as Arrival,             // came from F: looking west onto the moon
+  G: { x: GATE_G.x - 25, z: GATE_G.z, yaw: Math.PI / 2 } as Arrival,             // came from F: looking west into the French countryside
   F_FROM_G: { x: GATE_F_WEST.x + 25, z: GATE_F_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from G: looking east into the Wild West
   E_FROM_F: { x: GATE_E_WEST.x + 25, z: GATE_E_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from F: looking east into the land of the sailing ships
   D_FROM_E: { x: GATE_D_WEST.x + 25, z: GATE_D_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from E: looking east into the dragon kingdom

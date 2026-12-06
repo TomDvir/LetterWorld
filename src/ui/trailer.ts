@@ -9,6 +9,7 @@ export const SHOTS: Shot[] = [
   { spot: 'd_castle', seconds: 4.5, dist: 22, height: 8, spin: 0.3, caption: 'D: a dragon kingdom with castles' },
   { spot: 'e_harbour', seconds: 4.5, dist: 20, height: 7, spin: -0.3, caption: 'E: sailing ships and pirates' },
   { spot: 'f_station', seconds: 4.5, dist: 22, height: 6, spin: 0.3, caption: 'F: the Wild West with a real train' },
+  { spot: 'g_base', seconds: 4.5, dist: 26, height: 8, spin: 0.3, caption: "G: Napoleon's army and a hot air balloon" },
   { spot: 'z_tower', seconds: 4.5, dist: 26, height: 10, spin: -0.3, caption: 'Z: a modern city full of robots' },
   { spot: 'sky', seconds: 4.5, dist: 16, height: 5, spin: 0.3, caption: 'The Sky Realm above the clouds' },
   { spot: 'village', seconds: 5, dist: 9, height: 2.4, spin: 0.25, caption: 'Pick your letter. Win them all.', sub: 'LETTER WORLD' },

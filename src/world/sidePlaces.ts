@@ -75,7 +75,7 @@ export const SIDE = {
   flora: { x: -6000.4, z: -3.4 },                                                          // the train robbery
   signals: [{ x: STATION_F.x - 70, z: STATION_F.z + 40 }, { x: STATION_F.x + 70, z: STATION_F.z + 40 }, { x: STATION_F.x, z: STATION_F.z + 70 }],
   trainGuard: { x: STATION_F.x + 90, z: STATION_F.z + 80 },
-  // Land of G (the Moon Base): three extra storylines
+  // Land of G (Napoleon): three extra storylines
   gail: { x: GC.x - 3.8, z: 7.4 },                                                          // the moon garden
   vents: [{ x: GARDEN_G.x - 30, z: GARDEN_G.z - 20 }, { x: GARDEN_G.x + 25, z: GARDEN_G.z + 15 }, { x: GARDEN_G.x - 5, z: GARDEN_G.z + 38 }],
   gardenGuard: { x: GARDEN_G.x + 40, z: GARDEN_G.z - 30 },

@@ -1,12 +1,12 @@
 [
  {
-  "id": "gus",
-  "name": "Captain Gus",
+  "id": "gaston",
+  "name": "General Gaston",
   "role": "ruler",
   "letter": "G",
   "x": -7524,
   "z": -6,
-  "color": 4891647,
+  "color": 3104720,
   "scale": 1.15,
   "dialogues": [
    {
@@ -15,9 +15,9 @@
      1
     ],
     "lines": [
-     "Greetings, little letter! I am Captain Gus, the captain of Moon Base Gamma and of the whole Land of G.",
-     "Trouble, cadet! A giant alien called Gorgax lives in the big crater, and his little aliens keep bumping into our dome. Our power crystals fell off the sky and the lights are blinking.",
-     "Help me and the letter G will be yours! First, find our three power crystals on the moon dust."
+     "Bonjour, little letter! I am General Gaston, the general of Grandville and of the whole Land of G. It is the year 1805.",
+     "Trouble, mon ami! The Emperor Napoleon is camping on the hill with his army and he wants our town. Worse, three of our cannons rolled away down the hills.",
+     "Help me and the letter G will be yours! First, find our three lost cannons in the fields."
     ]
    },
    {
@@ -26,7 +26,7 @@
      2
     ],
     "lines": [
-     "Three power crystals, cadet. One is in the west, one is in the south-east and one is in the north. Look for a blue sparkle. And do not jump too high. The moon is bouncy."
+     "Three lost cannons, mon ami. One is in the west, one is in the south-east and one is in the north. Look for the golden sparkle. They are very heavy, so they cannot have rolled far."
     ]
    },
    {
@@ -35,7 +35,7 @@
      3
     ],
     "lines": [
-     "The lights are back on, hooray! But the little aliens are bumping around the dome. Beat five of them and the base is safe."
+     "The cannons are back on the wall, hooray! But the grenadiers are marching round the town hall. Beat five of them and the square is ours."
     ]
    },
    {
@@ -44,7 +44,7 @@
      4
     ],
     "lines": [
-     "The dome is quiet! Gizmo waits at the launch pad with the rocket. Talk to him and fly to Comet Landing, where the crater starts."
+     "The square is quiet! Gaspard waits at the battery with his hot air balloon. Talk to him and fly to the Hill of Glory, where the Emperor camps."
     ]
    },
    {
@@ -53,7 +53,7 @@
      5
     ],
     "lines": [
-     "Gorgax lives at the end of the Big Crater, cadet. Beat him, then come back and tell me the whole story."
+     "Napoleon waits in his camp at the end of the Great Battlefield, mon ami. Beat him, then come back and tell me the whole story."
     ]
    },
    {
@@ -62,19 +62,19 @@
      99
     ],
     "lines": [
-     "You are the hero of the Land of G! The letter G is yours. Wear it with pride, and please never tell the aliens we are scared of space spiders."
+     "You are the hero of the Land of G! The letter G is yours. Wear it with pride, and please never tell the Emperor that we are afraid of his little hat."
     ]
    }
   ]
  },
  {
-  "id": "gwen",
-  "name": "Gwen",
+  "id": "giselle",
+  "name": "Giselle",
   "role": "shop",
   "letter": "G",
   "x": -7546,
   "z": 9,
-  "color": 9067225,
+  "color": 13130378,
   "scale": 1.0,
   "dialogues": [
    {
@@ -83,21 +83,21 @@
      99
     ],
     "lines": [
-     "Welcome to Gwen's space shop! Star blades, laser pistols, plasma rifles and the best space suits on the moon.",
-     "I also buy alien goo, moon bug legs and gloop jelly. Do not ask me what I do with them. It is a sparkly secret."
+     "Bienvenue to Giselle's army shop! Cavalry sabers, flintlock pistols, carbines and the warmest grenadier coats in France.",
+     "I also buy grenadier buttons, crow feathers and wolfhound fangs. Do not ask me what I do with them. It is a secret recipe."
     ],
     "shop": true
    }
   ]
  },
  {
-  "id": "gizmo",
-  "name": "Gizmo",
+  "id": "gaspard",
+  "name": "Gaspard",
   "role": "sailor",
   "letter": "G",
   "x": -7586,
   "z": 105,
-  "color": 4182216,
+  "color": 13668394,
   "scale": 1.15,
   "dialogues": [
    {
@@ -106,8 +106,8 @@
      3
     ],
     "lines": [
-     "Beep boop! I am Gizmo, the rocket pilot. My rocket is fuelled and ready.",
-     "Come to me when the dome is quiet and Captain Gus says go. Then we blast off to Comet Landing!"
+     "Bonjour! I am Gaspard, the balloon pilot. My hot air balloon is red, white and blue, and very big.",
+     "Come to me when the square is quiet and General Gaston says go. Then we float to the Hill of Glory!"
     ]
    },
    {
@@ -116,7 +116,7 @@
      4
     ],
     "lines": [
-     "Ready for blast off? Count down with me: three, two, one, ZOOM! Hold on to your letter!"
+     "Ready for take-off? Hold on to your letter! Whoosh, up we go, over the fields!"
     ]
    },
    {
@@ -125,7 +125,7 @@
      5
     ],
     "lines": [
-     "Comet Landing is the stop for the Big Crater. Beat Gorgax and I will fly you home with the rocket. Or you can walk. Walking is slow, but good for your legs."
+     "The Hill of Glory is where the Great Battlefield begins. Beat the Emperor and I will fly you home. Or you can walk. Walking is slower, but you do not need a balloon."
     ]
    },
    {
@@ -134,14 +134,14 @@
      99
     ],
     "lines": [
-     "You beat Gorgax! The rocket is shiny and so are you. Beep boop!"
+     "You beat Napoleon! The balloon is happy and so am I. Bravo!"
     ]
    }
   ]
  },
  {
-  "id": "gemma",
-  "name": "Gemma",
+  "id": "gigi",
+  "name": "Gigi",
   "role": "child",
   "letter": "G",
   "x": -7492.8,
@@ -155,16 +155,16 @@
      99
     ],
     "lines": [
-     "I found a star in my pocket. Is it real? It is shiny. Also it is a very small lamp.",
-     "My robot dog can count to two. After that he just says beep.",
-     "When I grow up I will be an astronaut. Or a robot. Or an astronaut robot."
+     "I found a toy soldier in the garden. Is it real? It is small. Also it is made of tin.",
+     "My dog can count to two. After that he just says woof.",
+     "When I grow up I will be a general. Or a baker. Or a general baker."
     ]
    }
   ]
  },
  {
-  "id": "gabe",
-  "name": "Gabe",
+  "id": "gabin",
+  "name": "Gabin",
   "role": "villager",
   "letter": "G",
   "x": -7497.6,
@@ -178,15 +178,15 @@
      99
     ],
     "lines": [
-     "I float a little when I walk. Do not tell my mum. She thinks I am walking normally.",
-     "The moon is great for jumping. I jumped over my own house yesterday. Then I could not find the door."
+     "I sell the best bread in Grandville. Long and crunchy. People say it is the longest bread in the world.",
+     "Nobody has measured it. But I am sure."
     ]
    }
   ]
  },
  {
-  "id": "gail",
-  "name": "Gail",
+  "id": "gabrielle",
+  "name": "Gabrielle",
   "role": "villager",
   "letter": "G",
   "x": -7503.8,
@@ -200,15 +200,15 @@
      99
     ],
     "lines": [
-     "Hello! I am Gail the gardener. I grow tomatoes under the glass dome in the moon garden. They are very round. Like little planets.",
-     "Sometimes the air vents stay open and the plants get cold. Come back and help me and I will give you something special."
+     "Bonjour! I am Gabrielle the winemaker. My vineyard grows the roundest grapes in France.",
+     "Sometimes the gates stay open and the crows eat the grapes. Come back and help me and I will give you something special."
     ]
    }
   ]
  },
  {
-  "id": "gordo",
-  "name": "Gordo",
+  "id": "gerard",
+  "name": "Gerard",
   "role": "villager",
   "letter": "G",
   "x": -7505.2,
@@ -222,8 +222,8 @@
      99
     ],
     "lines": [
-     "Psst, cadet. I am Gordo the stargazer. I look through the big telescope all night and count the stars.",
-     "I lost the three lenses of my telescope near the observatory. Without them I can only see my own nose."
+     "Psst, mon ami. I am Gerard the painter. I paint the windmill every morning, and every evening it moves.",
+     "I lost my three paintbrushes near the windmill. Without them I can only paint with my thumb."
     ]
    }
   ]
@@ -244,15 +244,15 @@
      99
     ],
     "lines": [
-     "Help! I am Gilda, the beacon keeper. Space rocks fly by and the little aliens try to steal the glowing beacons on the landing pad!",
+     "Help! I am Gilda, the signal keeper. We light three signal fires on the hills to warn the town, but the fires went out!",
      "Come back and help me and I will give you something special."
     ]
    }
   ]
  },
  {
-  "id": "gunnar",
-  "name": "Gunnar",
+  "id": "gunther",
+  "name": "Gunther",
   "role": "villager",
   "letter": "G",
   "x": -7494.2,
@@ -266,8 +266,8 @@
      99
     ],
     "lines": [
-     "Do you know why the moon has craters? Because the moon sneezes. Achoo! That is science.",
-     "I am not a real scientist. But I did read half of a book about it."
+     "Do you know why Napoleon is so short? He is not! That is a secret. He is as tall as an average Frenchman. It is just the hat.",
+     "I am not a real historian. But I did read half of a book about it."
     ]
    }
   ]

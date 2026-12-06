@@ -3,7 +3,7 @@ import type { BronzeState } from '../quests/bronzeQuest';
 import type { DragonState } from '../quests/dragonQuest';
 import type { VoyageState } from '../quests/voyageQuest';
 import type { GoldState } from '../quests/goldQuest';
-import type { GalaxyState } from '../quests/galaxyQuest';
+import type { EmpireState } from '../quests/empireQuest';
 import { freshSide, type SideState } from '../quests/sideQuest';
 import { cleanLook, type Look } from '../hero/look';
 import type { QuestState } from '../quests/questEngine';
@@ -49,7 +49,7 @@ export interface SaveData {
   questF?: GoldState;
   questFCompleted?: boolean;
   /** The quest of the Land of G. Old saves have none: not started. */
-  questG?: GalaxyState;
+  questG?: EmpireState;
   questGCompleted?: boolean;
   /** The extra storylines, by id (`mammoth`, `bull`, `race`, `train`). Old saves have none: not started. */
   sideQuests?: Record<string, SideState>;
@@ -105,10 +105,10 @@ function parseQuestF(q: any): GoldState {
   return { step: q.step, horses: [0, 1, 2].map((i) => Array.isArray(q.horses) && q.horses[i] === true), outlaws: Math.min(5, Math.max(0, Math.floor(q.outlaws))), bossDead: q.bossDead === true };
 }
 
-function parseQuestG(q: any): GalaxyState {
-  const none: GalaxyState = { step: 0, crystals: [false, false, false], aliens: 0, bossDead: false };
-  if (!q || typeof q !== 'object' || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.aliens)) return none;
-  return { step: q.step, crystals: [0, 1, 2].map((i) => Array.isArray(q.crystals) && q.crystals[i] === true), aliens: Math.min(5, Math.max(0, Math.floor(q.aliens))), bossDead: q.bossDead === true };
+function parseQuestG(q: any): EmpireState {
+  const none: EmpireState = { step: 0, cannons: [false, false, false], soldiers: 0, bossDead: false };
+  if (!q || typeof q !== 'object' || !Number.isInteger(q.step) || q.step < 0 || q.step > 6 || !isNum(q.soldiers)) return none;
+  return { step: q.step, cannons: [0, 1, 2].map((i) => Array.isArray(q.cannons) && q.cannons[i] === true), soldiers: Math.min(5, Math.max(0, Math.floor(q.soldiers))), bossDead: q.bossDead === true };
 }
 
 function parseSide(q: any): Record<string, SideState> {

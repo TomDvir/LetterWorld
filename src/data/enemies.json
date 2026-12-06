@@ -430,8 +430,8 @@
   ],
   "part": ""
  },
- "alien": {
-  "name": "Little Alien",
+ "grenadier": {
+  "name": "Grenadier",
   "hp": 65,
   "damage": 11,
   "speed": 5.4,
@@ -443,10 +443,10 @@
    4,
    7
   ],
-  "part": "alien_goo"
+  "part": "grenadier_button"
  },
- "moonbug": {
-  "name": "Moon Bug",
+ "crow": {
+  "name": "Black Crow",
   "hp": 35,
   "damage": 9,
   "speed": 6.4,
@@ -458,10 +458,10 @@
    2,
    4
   ],
-  "part": "bug_leg"
+  "part": "crow_feather"
  },
- "gloop": {
-  "name": "Gloop",
+ "hound": {
+  "name": "Wolfhound",
   "hp": 50,
   "damage": 10,
   "speed": 5.8,
@@ -473,10 +473,10 @@
    3,
    5
   ],
-  "part": "gloop_jelly"
+  "part": "hound_fang"
  },
- "alienboss": {
-  "name": "Gorgax",
+ "napoleon": {
+  "name": "Emperor Napoleon",
   "hp": 600,
   "damage": 16,
   "speed": 4.8,

@@ -8,10 +8,10 @@ const watch = (page: any) => {
 };
 const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
-const FOG_G = 0x0c1030;
+const FOG_G = 0xdde3ec;
 const URL = '/?g=1&f=1&e=1&d=1&b=1&empty=1&start=A';
 
-test('the Land of G: the town, the station with the train, the canyon; solid buildings; draw calls stay low', async ({ page }) => {
+test('the Land of G: the French town, the battery, the battlefield, the vineyard; solid buildings; draw calls stay low', async ({ page }) => {
   test.setTimeout(150000);
   const errors = watch(page);
   await page.goto(URL + '&land=g'); await ready(page);

@@ -123,24 +123,24 @@ function heightF(x: number, z: number): number {
   return h;
 }
 
-// ----- Land of G (the Moon Base: a dome town, a launch pad with a rocket, a crater with an alien nest) -----
+// ----- Land of G (the Moon Base: a dome town, a launch pad with a rocket, a crater with an grenadier nest) -----
 const GC = LAND_G_CENTER;
-export const BASE_G = { x: GC.x, z: GC.z, r: 70 };                                   // Moon Base Gamma: the main street runs east-west through it
-export const PAD_G = { x: GC.x - 90, z: GC.z + 115, r: 42 };                         // the launch pad with the rocket
-export const CRATER_G = { x: GC.x + 165, z: GC.z - 150, r: 70 };                     // the big crater: walls of grey rock round a flat floor
-export const NEST_G = { x: GC.x + 165, z: GC.z - 190, r: 30 };                       // the alien nest at the end of the crater
-export const OBSERVATORY_G = { x: GC.x - 185, z: GC.z - 140, r: 30 };               // the star observatory
-export const GARDEN_G = { x: GC.x - 175, z: GC.z + 50, r: 40 };                      // the moon garden under glass
-export const LANDING_G = { x: GC.x + 150, z: GC.z - 95, r: 28 };                    // where the rocket lands: the edge of the crater
-/** Small craters in the moon dust: [dx, dz, radius, depth]. */
-export const MOON_CRATERS: [number, number, number, number][] = [[-60, -200, 26, 3.2], [95, 130, 20, 2.4], [-250, 150, 30, 3.6], [230, 120, 22, 2.6], [20, 250, 28, 3.4], [-120, 190, 18, 2.2], [270, -40, 24, 3.0], [-290, -50, 20, 2.4], [40, -280, 22, 2.8]];
+export const BASE_G = { x: GC.x, z: GC.z, r: 70 };                                   // Grandville: the main street runs east-west through it
+export const PAD_G = { x: GC.x - 90, z: GC.z + 115, r: 42 };                         // the battery with the hot air balloon
+export const CRATER_G = { x: GC.x + 165, z: GC.z - 150, r: 70 };                     // the Great Battlefield: low rocky ridges round a flat floor
+export const NEST_G = { x: GC.x + 165, z: GC.z - 190, r: 30 };                       // the grenadier nest at the end of the crater
+export const OBSERVATORY_G = { x: GC.x - 185, z: GC.z - 140, r: 30 };               // the windmill on Windmill Hill
+export const GARDEN_G = { x: GC.x - 175, z: GC.z + 50, r: 40 };                      // the vineyard
+export const LANDING_G = { x: GC.x + 150, z: GC.z - 95, r: 28 };                    // where the balloon lands: the Hill of Glory
+/** Gentle green hills: [dx, dz, radius, height]. */
+export const HILLS_G: [number, number, number, number][] = [[-60, -200, 40, 7], [95, 130, 28, 4], [-250, 150, 45, 9], [230, 120, 34, 6], [20, 250, 42, 8], [-120, 190, 26, 4], [270, -40, 36, 7], [-290, -50, 30, 5], [40, -280, 38, 8]];
 
 function rollingG(x: number, z: number) {
   const lx = x - GC.x, lz = z - GC.z;
   let h = 1.6 * Math.sin(lx * 0.012 + 0.4) * Math.cos(lz * 0.011) + 0.8 * Math.sin(lx * 0.03 + lz * 0.025);
-  for (const [cx, cz, r, d] of MOON_CRATERS) {
+  for (const [cx, cz, r, d] of HILLS_G) {
     const t = Math.hypot(lx - cx, lz - cz) / r;
-    if (t < 1.35) h += t < 1 ? -d * (1 - t * t) : 0.35 * d * Math.exp(-Math.pow((t - 1.05) * 6, 2));   // a bowl with a raised rim
+    if (t < 1) h += d * (1 - t * t) * (1 - t * t);   // a smooth hill
   }
   return h;
 }

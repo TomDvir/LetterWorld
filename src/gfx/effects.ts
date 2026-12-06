@@ -161,7 +161,7 @@ export class Effects {
       }
     } else if (e.type === 'gravity') {
       for (let i = 0; i < 3; i++) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9a6aff : 0x4fe0ff, transparent: true, depthWrite: false }));
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd02a2a : 0x2f5fd0, transparent: true, depthWrite: false }));
         ring.position.set(e.x, 0.6 + i * 0.25, e.z);
         this.add(ring, 0.7 + i * 0.12, (f, k) => { f.obj.scale.setScalar(Math.max(0.1, e.radius * (1 - Math.min(1, k * 1.05)))); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.35 + 0.6 * k; });
       }

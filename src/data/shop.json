@@ -79,15 +79,15 @@
    ]
   },
   "G": {
-   "title": "Gwen's space shop",
+   "title": "Giselle's army shop",
    "weapons": [
-    "star_blade",
-    "laser_pistol",
-    "plasma_rifle"
+    "saber",
+    "flintlock",
+    "carbine"
    ],
    "gear": [
-    "space_suit",
-    "jetpack"
+    "grenadier_coat",
+    "spring_boots"
    ]
   }
  },
@@ -140,17 +140,17 @@
    "damageTaken": 0.75,
    "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
   },
-  "space_suit": {
-   "name": "Space suit",
+  "grenadier_coat": {
+   "name": "Grenadier coat",
    "price": 160,
    "damageTaken": 0.65,
-   "text": "Always on. Every hit hurts 35% less. Works with the other armour too."
+   "text": "Always on. A thick blue coat with white straps: every hit hurts 35% less. Works with the other armour too."
   },
-  "jetpack": {
-   "name": "Jetpack boots",
+  "spring_boots": {
+   "name": "Spring boots",
    "price": 110,
    "damageTaken": 1,
-   "text": "Always on. You jump much higher, like on the moon."
+   "text": "Always on. Springy boots: you jump much higher."
   }
  },
  "sell": {
@@ -169,8 +169,8 @@
   "outlaw_badge": 6,
   "snake_rattle": 3,
   "coyote_pelt": 4,
-  "alien_goo": 6,
-  "bug_leg": 4,
-  "gloop_jelly": 5
+  "grenadier_button": 6,
+  "crow_feather": 4,
+  "hound_fang": 5
  }
 }

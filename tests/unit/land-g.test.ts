@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GalaxyQuest, type GalaxyHooks } from '../../src/quests/galaxyQuest';
+import { EmpireQuest, type EmpireHooks } from '../../src/quests/empireQuest';
 import { loadNpcsG, nearestTalkable } from '../../src/npc/npc';
 import { PLACES_G, SPAWNS_G, inSafeZone, zoneAt } from '../../src/world/zones';
 import { SHOPS, GEAR, damageTakenFactor } from '../../src/shop/shop';
@@ -14,27 +14,27 @@ import letters from '../../src/data/letters.json';
 
 function make() {
   const log = { coins: 0, letters: [] as string[], boss: 0, rides: 0 };
-  const hooks: GalaxyHooks = { giveCoins: (n) => { log.coins += n; }, giveLetter: (l) => { log.letters.push(l); }, spawnBoss: () => { log.boss++; }, ride: () => { log.rides++; }, celebrate: () => {}, cheer: () => {}, message: () => {} };
-  return { q: new GalaxyQuest(hooks), log };
+  const hooks: EmpireHooks = { giveCoins: (n) => { log.coins += n; }, giveLetter: (l) => { log.letters.push(l); }, spawnBoss: () => { log.boss++; }, ride: () => { log.rides++; }, celebrate: () => {}, cheer: () => {}, message: () => {} };
+  return { q: new EmpireQuest(hooks), log };
 }
 
-describe('Galaxy rescue (Land of G quest)', () => {
+describe('March on Napoleon (Land of G quest)', () => {
   it('goes from the captain to the letter G: 20 + 30 + 40 + 100 coins, paid once, the rocket flies once', () => {
     const { q, log } = make();
-    q.onTalkEnded('gus'); expect(q.step).toBe(2);
-    [0, 1, 2].forEach((i) => q.onCrystalFound(i)); expect(q.step).toBe(3); expect(log.coins).toBe(20);
-    for (let i = 0; i < 5; i++) q.onEnemyKilled('alien');
-    q.onTalkEnded('gizmo'); expect(q.step).toBe(3);
-    q.onTalkEnded('gus'); expect(q.step).toBe(4); expect(log.coins).toBe(50);
-    q.onTalkEnded('gizmo'); expect(q.step).toBe(5); expect(log.coins).toBe(90); expect(log.rides).toBe(1); expect(log.boss).toBe(1);
-    q.onEnemyKilled('alienboss'); expect(q.state.bossDead).toBe(true);
-    q.onTalkEnded('gus'); expect(q.completed).toBe(true); expect(log.coins).toBe(190); expect(log.letters).toEqual(['G']);
-    q.onTalkEnded('gus'); q.onTalkEnded('gizmo'); expect(log.coins).toBe(190); expect(log.rides).toBe(1);
+    q.onTalkEnded('gaston'); expect(q.step).toBe(2);
+    [0, 1, 2].forEach((i) => q.onCannonFound(i)); expect(q.step).toBe(3); expect(log.coins).toBe(20);
+    for (let i = 0; i < 5; i++) q.onEnemyKilled('grenadier');
+    q.onTalkEnded('gaspard'); expect(q.step).toBe(3);
+    q.onTalkEnded('gaston'); expect(q.step).toBe(4); expect(log.coins).toBe(50);
+    q.onTalkEnded('gaspard'); expect(q.step).toBe(5); expect(log.coins).toBe(90); expect(log.rides).toBe(1); expect(log.boss).toBe(1);
+    q.onEnemyKilled('napoleon'); expect(q.state.bossDead).toBe(true);
+    q.onTalkEnded('gaston'); expect(q.completed).toBe(true); expect(log.coins).toBe(190); expect(log.letters).toEqual(['G']);
+    q.onTalkEnded('gaston'); q.onTalkEnded('gaspard'); expect(log.coins).toBe(190); expect(log.rides).toBe(1);
   });
   it('ignores things out of order and has an objective with a place at every step', () => {
     const { q } = make();
-    q.onCrystalFound(0); expect(q.state.crystals[0]).toBe(false);
-    q.jumpTo(3); q.onEnemyKilled('moonbug'); expect(q.state.aliens).toBe(0); q.onEnemyKilled('alienboss'); expect(q.state.bossDead).toBe(false);
+    q.onCannonFound(0); expect(q.state.cannons[0]).toBe(false);
+    q.jumpTo(3); q.onEnemyKilled('crow'); expect(q.state.soldiers).toBe(0); q.onEnemyKilled('napoleon'); expect(q.state.bossDead).toBe(false);
     for (let s = 0; s <= 6; s++) { q.jumpTo(s); const o = q.objective(); expect(o.text.length).toBeGreaterThan(5); if (s < 6) expect(o.target).not.toBeNull(); }
   });
 });
@@ -45,7 +45,7 @@ describe('the Land of G: the world', () => {
     expect(zoneAt(LAND_WAKE.G.x, LAND_WAKE.G.z)?.id).toBe('g_base'); expect(inSafeZone(LAND_WAKE.G.x, LAND_WAKE.G.z)).toBe(true);
     expect(landAt(GATE_F_WEST.x, 0)).toBe('F'); expect(landAt(GATE_G.x, 0)).toBe('G'); expect(landAt(ARRIVAL.G.x, 0)).toBe('G');
     expect(Math.abs(heightAt(ARRIVAL.G.x, ARRIVAL.G.z))).toBeLessThan(0.4); expect(Math.abs(heightAt(ARRIVAL.F_FROM_G.x, ARRIVAL.F_FROM_G.z))).toBeLessThan(0.4);
-    expect(LAND_MUSIC.G.drums).toBe('blip'); expect(stepEvents(0, 'G').kick).toBe(true);
+    expect(LAND_MUSIC.G.drums).toBe('parade'); expect(stepEvents(0, 'G').kick).toBe(true);
     expect(letters.G.ability?.id).toBe('gravity');
   });
   it('has a flat base with eight domes on the main street, pods off the street, and the ride arrives on flat ground', () => {
@@ -55,21 +55,21 @@ describe('the Land of G: the world', () => {
     for (const s of pods) { expect(Math.abs(heightAt(s.x, s.z))).toBeLessThan(5); expect(landAt(s.x, s.z)).toBe('G'); }
     expect(Math.abs(heightAt(PLACES_G.landing.x, PLACES_G.landing.z + 16))).toBeLessThan(0.4);
   });
-  it('has nine people, all the letter G, all names start with G; Gwen sells blade, laser, plasma rifle, suit and jetpack', () => {
+  it('has nine people, all the letter G, all names start with G; Giselle sells saber, flintlock, carbine, coat and spring_boots', () => {
     const people = loadNpcsG();
     expect(people.length).toBe(9);
-    for (const p of people) { expect(p.letter).toBe('G'); expect(p.name.replace('Captain ', '')[0]).toBe('G'); expect(landAt(p.x, p.z)).toBe('G'); if (p.id !== 'gizmo') expect(inSafeZone(p.x, p.z), p.id).toBe(true); }
+    for (const p of people) { expect(p.letter).toBe('G'); expect(p.name.replace('Captain ', '')[0]).toBe('G'); expect(landAt(p.x, p.z)).toBe('G'); if (p.id !== 'gaspard') expect(inSafeZone(p.x, p.z), p.id).toBe(true); }
     const by = (id: string) => people.find((p) => p.id === id)!;
-    expect(by('gus').role).toBe('ruler'); expect(by('gwen').role).toBe('shop');
-    expect(nearestTalkable(people, by('gus').x + 1, by('gus').z)?.id).toBe('gus');
-    expect(SHOPS.G.weapons).toEqual(['star_blade', 'laser_pistol', 'plasma_rifle']); expect(SHOPS.G.gear).toEqual(['space_suit', 'jetpack']);
-    expect(weaponInfo('plasma_rifle').damage).toBeGreaterThan(weaponInfo('laser_pistol').damage);
-    expect(damageTakenFactor(['space_suit'])).toBeCloseTo(0.65); expect(GEAR.jetpack.price).toBe(110);
+    expect(by('gaston').role).toBe('ruler'); expect(by('giselle').role).toBe('shop');
+    expect(nearestTalkable(people, by('gaston').x + 1, by('gaston').z)?.id).toBe('gaston');
+    expect(SHOPS.G.weapons).toEqual(['saber', 'flintlock', 'carbine']); expect(SHOPS.G.gear).toEqual(['grenadier_coat', 'spring_boots']);
+    expect(weaponInfo('carbine').damage).toBeGreaterThan(weaponInfo('flintlock').damage);
+    expect(damageTakenFactor(['grenadier_coat'])).toBeCloseTo(0.65); expect(GEAR.spring_boots.price).toBe(110);
   });
-  it('has aliens, moon bugs, gloops and Gorgax, all in the Land of G, and three extra quests', () => {
-    expect(enemyData.alienboss.hp).toBeGreaterThan(enemyData.outlawboss.hp);
+  it('has soldiers, moon bugs, hounds and Napoleon, all in the Land of G, and three extra quests', () => {
+    expect(enemyData.napoleon.hp).toBeGreaterThan(enemyData.outlawboss.hp);
     const n = (t: string) => SPAWNS_G.filter(([x]) => x === t).length;
-    expect(n('alien')).toBeGreaterThanOrEqual(10); expect(n('moonbug')).toBeGreaterThanOrEqual(4); expect(n('gloop')).toBeGreaterThanOrEqual(4);
+    expect(n('grenadier')).toBeGreaterThanOrEqual(10); expect(n('crow')).toBeGreaterThanOrEqual(4); expect(n('hound')).toBeGreaterThanOrEqual(4);
     for (const [, x, z] of SPAWNS_G) expect(landAt(x, z)).toBe('G');
     expect(SIDE_QUESTS.filter((d) => d.land === 'G').map((d) => d.giver[0])).toEqual(['g', 'g', 'g']);
   });

@@ -32,13 +32,13 @@ export interface BossMoves {
  *  quickdraw (Big Fargo): a fast straight shot after a tiny tell: jump or step aside;
  *  quake (Mammoth): three shock rings, bigger and bigger: jump each one;
  *  laser (Mega Robot): a long beam that stuns: jumping does not help, go sideways;
- *  blackhole (Gorgax): a dark hole opens under you and one huge shock ring bursts out of him: run far away or jump the ring.
+ *  volley (Napoleon): his cannons fire: one huge ring bursts out round him and another lands where you stand: run far away or jump the ring.
  */
-export type SpecialKind = 'charge' | 'guard' | 'coinshower' | 'fire' | 'cannon' | 'quickdraw' | 'quake' | 'laser' | 'blackhole';
+export type SpecialKind = 'charge' | 'guard' | 'coinshower' | 'fire' | 'cannon' | 'quickdraw' | 'quake' | 'laser' | 'volley';
 export const SPECIAL_INFO: Record<SpecialKind, { text: string; color: string }> = {
   charge: { text: 'CHARGE!', color: '#ffb84a' }, guard: { text: 'SHIELD UP!', color: '#9ad0ff' }, coinshower: { text: 'COIN SHOWER!', color: '#ffd23a' },
   fire: { text: 'FIRE!', color: '#ff7a1f' }, cannon: { text: 'CANNONS!', color: '#cfd6e2' }, quickdraw: { text: 'QUICK DRAW!', color: '#ffe27a' },
-  quake: { text: 'QUAKE!', color: '#d9b88a' }, laser: { text: 'LASER!', color: '#6ad8ff' }, blackhole: { text: 'BLACK HOLE!', color: '#b08aff' },
+  quake: { text: 'QUAKE!', color: '#d9b88a' }, laser: { text: 'LASER!', color: '#6ad8ff' }, volley: { text: 'VOLLEY!', color: '#b08aff' },
 };
 export const TREX_MOVES: BossMoves = {
   stompRadius: STOMP_RADIUS, stompWindup: STOMP_WINDUP, stompDamage: STOMP_DAMAGE, stompStun: STOMP_STUN, stompCooldown: STOMP_COOLDOWN,
@@ -74,10 +74,10 @@ export const FARGO_MOVES: BossMoves = {
   callTime: 1.2, callType: 'outlaw', callOffsets: [[-6, -3], [-6, 3]], callText: 'BOYS, GET HIM!', leash: 26, firstStompIn: 8, special: 'quickdraw', specialCooldown: 8,
 };
 
-/** Gorgax: a claw swipe (the normal attack), a stomp you jump over, and two aliens at half health. */
-export const GORGAX_MOVES: BossMoves = {
+/** Napoleon: a claw swipe (the normal attack), a stomp you jump over, and two soldiers at half health. */
+export const NAPOLEON_MOVES: BossMoves = {
   stompRadius: 7.5, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
-  callTime: 1.2, callType: 'alien', callOffsets: [[-6, -3], [-6, 3]], callText: 'ALIENS, ATTACK!', leash: 26, firstStompIn: 8, special: 'blackhole', specialCooldown: 11,
+  callTime: 1.2, callType: 'grenadier', callOffsets: [[-6, -3], [-6, 3]], callText: 'GRENADIERS, FORWARD!', leash: 26, firstStompIn: 8, special: 'volley', specialCooldown: 11,
 };
 
 /** The Mammoth: a trunk slam (the normal attack), a stomp you jump over, and two boars at half health. */
@@ -222,7 +222,7 @@ export class Trex extends Enemy {
     void rng; void this.bite;
   }
 
-  private specialRange() { const k = this.moves.special; return k === 'charge' ? 16 : k === 'fire' ? 13 : k === 'laser' ? 24 : k === 'quickdraw' ? 22 : k === 'cannon' || k === 'coinshower' ? 24 : k === 'quake' ? 10 : k === 'blackhole' ? 16 : 14; }
+  private specialRange() { const k = this.moves.special; return k === 'charge' ? 16 : k === 'fire' ? 13 : k === 'laser' ? 24 : k === 'quickdraw' ? 22 : k === 'cannon' || k === 'coinshower' ? 24 : k === 'quake' ? 10 : k === 'volley' ? 16 : 14; }
   private spT = 0; private spStage = 0;
   private beginSpecial(ux: number, uz: number, d: number) {
     const k = this.moves.special!;
@@ -270,7 +270,7 @@ export class Trex extends Enemy {
     } else if (k === 'quickdraw') {
       this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 22, 'fire');
       if (across(22, 1.0) && h.airHeight < 0.7) h.takeDamage(9);
-    } else if (k === 'blackhole') {
+    } else if (k === 'volley') {
       this.onSpecial?.(k, this.x, this.z, dir.x, dir.z, 13, 'fire');
       this.pending.push({ t: 0.9, x: this.x, z: this.z, r: 13, dmg: 9, stun: 0.8 }); this.onWarn?.(this.x, this.z, 13, 0.9);
       this.pending.push({ t: 1.5, x: h.x, z: h.z, r: 4, dmg: 8, stun: 1 }); this.onWarn?.(h.x, h.z, 4, 1.5);
@@ -314,9 +314,9 @@ export class OutlawBoss extends Trex {
   constructor(x: number = HIDEOUT.x, z: number = HIDEOUT.z) { super(x, z, FARGO_MOVES, 'outlawboss'); }
 }
 
-/** Gorgax, the alien boss of the Land of G. Works like the T-Rex with his own numbers; he waits in the alien nest at the end of the Big Crater. */
-export class AlienBoss extends Trex {
-  constructor(x: number = NEST_G.x, z: number = NEST_G.z) { super(x, z, GORGAX_MOVES, 'alienboss'); }
+/** Emperor Napoleon, the boss of the Land of G. Works like the T-Rex with his own numbers; he waits in his camp at the end of the Great Battlefield. */
+export class NapoleonBoss extends Trex {
+  constructor(x: number = NEST_G.x, z: number = NEST_G.z) { super(x, z, NAPOLEON_MOVES, 'napoleon'); }
 }
 
 /** The Mammoth of the great mammoth hunt (Land of A). Works like the T-Rex with its own numbers; it stands at the Quiet Meadow. */

@@ -22,7 +22,7 @@ export interface MoveInput {
 export class HeroBody {
   x = 0; y = 0; z = 0;
   vy = 0;
-  /** 1 normally; bigger on the moon and with the jetpack boots. */
+  /** 1 normally; bigger with the spring boots. */
   jumpScale = 1;
   yaw = 0; // direction the hero faces (radians, 0 = looking toward -z)
   grounded = true;

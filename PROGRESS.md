@@ -423,4 +423,7 @@ None yet.
 
 ## Round 22: controller menus, trailer (owner request)
 - Controller menu navigation finished (decision 104). Trailer added (decision 105), test `tests/e2e/trailer.spec.ts`.
-- Land G: NOT done. Moon-base draft is on branch `wip-land-g-moon` (unreleased). Next: a historical age after Land F.
+- Land G moon base was rejected (kept on branch `wip-land-g-moon`, unreleased).
+
+## Round 23: Land G, the age of Napoleon (owner request: "napoleon")
+- Land G is live (decisions 106, 107): French town, battery with balloon, windmill hill, vineyard, battlefield, Napoleon's camp; quest, shop, side quests, boss, music. Tests: `tests/unit/land-g.test.ts`, `tests/e2e/lands-g*.spec.ts`. Worst draw calls 88.

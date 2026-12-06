@@ -79,7 +79,7 @@ describe('the shop', () => {
     expect(shop.buy('club')).toBe('unknown'); // the first club is free and not sold
   });
   it('buys animal parts: tusk 3, claw 3, tooth 5, wing 2', () => {
-    expect(SELL_PRICES).toEqual({ boar_tusk: 3, raptor_claw: 3, cat_tooth: 5, dragonfly_wing: 2, wolf_pelt: 4, circuit_chip: 6, drone_rotor: 4, robot_gear: 5, bear_claw: 6, goblin_ear: 4, pirate_coin: 5, crab_claw: 3, alien_goo: 6, bug_leg: 4, gloop_jelly: 5, outlaw_badge: 6, snake_rattle: 3, coyote_pelt: 4 });
+    expect(SELL_PRICES).toEqual({ boar_tusk: 3, raptor_claw: 3, cat_tooth: 5, dragonfly_wing: 2, wolf_pelt: 4, circuit_chip: 6, drone_rotor: 4, robot_gear: 5, bear_claw: 6, goblin_ear: 4, pirate_coin: 5, crab_claw: 3, grenadier_button: 6, crow_feather: 4, hound_fang: 5, outlaw_badge: 6, snake_rattle: 3, coyote_pelt: 4 });
     const w = wallet(0), shop = new Shop(w);
     w.parts = { boar_tusk: 2, cat_tooth: 1 };
     expect(shop.sell('boar_tusk')).toBe('ok');

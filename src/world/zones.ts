@@ -41,13 +41,13 @@ export const ZONES: Zone[] = [
   // second villages
   ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
   // Land of G
-  { id: 'g_nest', name: 'Alien Nest', x: NEST_G.x, z: NEST_G.z, r: NEST_G.r + 22 },
-  { id: 'g_crater', name: 'Big Crater', x: CRATER_G.x, z: CRATER_G.z, r: CRATER_G.r + 12 },
-  { id: 'g_landing', name: 'Comet Landing', x: LANDING_G.x, z: LANDING_G.z, r: LANDING_G.r + 14 },
-  { id: 'g_pad', name: 'Launch Pad', x: PAD_G.x, z: PAD_G.z, r: PAD_G.r + 12 },
-  { id: 'g_obs', name: 'Star Observatory', x: OBSERVATORY_G.x, z: OBSERVATORY_G.z, r: OBSERVATORY_G.r + 18 },
-  { id: 'g_garden', name: 'Moon Garden', x: GARDEN_G.x, z: GARDEN_G.z, r: GARDEN_G.r + 14 },
-  { id: 'g_base', name: 'Moon Base Gamma', x: BASE_G.x, z: BASE_G.z, r: 85 },
+  { id: 'g_nest', name: "Napoleon's Camp", x: NEST_G.x, z: NEST_G.z, r: NEST_G.r + 22 },
+  { id: 'g_crater', name: 'The Great Battlefield', x: CRATER_G.x, z: CRATER_G.z, r: CRATER_G.r + 12 },
+  { id: 'g_landing', name: 'Hill of Glory', x: LANDING_G.x, z: LANDING_G.z, r: LANDING_G.r + 14 },
+  { id: 'g_pad', name: 'The Battery', x: PAD_G.x, z: PAD_G.z, r: PAD_G.r + 12 },
+  { id: 'g_obs', name: 'Windmill Hill', x: OBSERVATORY_G.x, z: OBSERVATORY_G.z, r: OBSERVATORY_G.r + 18 },
+  { id: 'g_garden', name: 'The Vineyard', x: GARDEN_G.x, z: GARDEN_G.z, r: GARDEN_G.r + 14 },
+  { id: 'g_base', name: 'Grandville', x: BASE_G.x, z: BASE_G.z, r: 85 },
   { id: 'g_land', name: 'Land of G', x: BASE_G.x, z: BASE_G.z, r: 400 },
   // Land of F
   { id: 'f_hideout', name: 'Outlaw Hideout', x: HIDEOUT.x, z: HIDEOUT.z, r: HIDEOUT.r + 22 },
@@ -319,29 +319,29 @@ export const PLACES_G = {
   landing: { x: LANDING_G.x, z: LANDING_G.z },
   nest: { x: NEST_G.x, z: NEST_G.z },
   dome: { x: LAND_G_CENTER.x - 50, z: LAND_G_CENTER.z - 34 },
-  /** The three power crystals that fell from the sky. */
-  crystals: [
+  /** The three power cannons that fell from the sky. */
+  cannons: [
     { x: LAND_G_CENTER.x - 140, z: LAND_G_CENTER.z - 60 },
     { x: LAND_G_CENTER.x + 110, z: LAND_G_CENTER.z + 70 },
     { x: LAND_G_CENTER.x + 40, z: LAND_G_CENTER.z - 125 },
   ],
 };
 
-/** The creatures of the Land of G: aliens near the dome and in the crater, moon bugs and gloops on the dust. Appended last so old saves still match. */
+/** The creatures of the Land of G: soldiers near the town hall and in the camp, crows and wolfhounds in the fields. Appended last so old saves still match. */
 export const SPAWNS_G: [EnemyType, number, number][] = (() => {
   const S = PLACES_G.dome, H = NEST_G, C = CRATER_G, GC = LAND_G_CENTER;
   const out: [EnemyType, number, number][] = [
-    ['alien', S.x - 14, S.z - 10], ['alien', S.x + 16, S.z - 8], ['alien', S.x - 2, S.z - 22], ['alien', S.x + 28, S.z - 24], ['alien', S.x - 30, S.z - 20], ['alien', S.x + 8, S.z - 36],
-    ['alien', H.x + 6, H.z + 5], ['alien', H.x - 8, H.z + 7], ['alien', H.x + 3, H.z - 9], ['alien', H.x - 5, H.z - 5], ['alien', C.x + 20, C.z + 20], ['alien', C.x - 25, C.z + 5],
-    ['moonbug', GARDEN_G.x + 50, GARDEN_G.z - 40], ['moonbug', OBSERVATORY_G.x + 40, OBSERVATORY_G.z + 30], ['moonbug', PAD_G.x + 70, PAD_G.z + 30], ['moonbug', GC.x + 130, GC.z + 20],
-    ['gloop', GARDEN_G.x - 40, GARDEN_G.z + 30], ['gloop', OBSERVATORY_G.x - 30, OBSERVATORY_G.z + 10], ['gloop', GC.x + 90, GC.z + 110], ['gloop', C.x - 60, C.z + 60],
+    ['grenadier', S.x - 14, S.z - 10], ['grenadier', S.x + 16, S.z - 8], ['grenadier', S.x - 2, S.z - 22], ['grenadier', S.x + 28, S.z - 24], ['grenadier', S.x - 30, S.z - 20], ['grenadier', S.x + 8, S.z - 36],
+    ['grenadier', H.x + 6, H.z + 5], ['grenadier', H.x - 8, H.z + 7], ['grenadier', H.x + 3, H.z - 9], ['grenadier', H.x - 5, H.z - 5], ['grenadier', C.x + 20, C.z + 20], ['grenadier', C.x - 25, C.z + 5],
+    ['crow', GARDEN_G.x + 50, GARDEN_G.z - 40], ['crow', OBSERVATORY_G.x + 40, OBSERVATORY_G.z + 30], ['crow', PAD_G.x + 70, PAD_G.z + 30], ['crow', GC.x + 130, GC.z + 20],
+    ['hound', GARDEN_G.x - 40, GARDEN_G.z + 30], ['hound', OBSERVATORY_G.x - 30, OBSERVATORY_G.z + 10], ['hound', GC.x + 90, GC.z + 110], ['hound', C.x - 60, C.z + 60],
   ];
   const n = 12;
   for (let i = 0; i < n; i++) {
     const a = (i + 0.5) / n * Math.PI * 2;
     if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;
     const r = 255 + (i % 3) * 30;
-    out.push([(['moonbug', 'gloop', 'alien', 'gloop', 'moonbug'] as EnemyType[])[i % 5], GC.x + Math.cos(a) * r, GC.z + Math.sin(a) * r]);
+    out.push([(['crow', 'hound', 'grenadier', 'hound', 'crow'] as EnemyType[])[i % 5], GC.x + Math.cos(a) * r, GC.z + Math.sin(a) * r]);
   }
   return out;
 })();

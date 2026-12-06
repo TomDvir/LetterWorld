@@ -385,8 +385,8 @@
   "base": "spear",
   "gem": 16734778
  },
- "laser_pistol": {
-  "name": "Laser Pistol",
+ "flintlock": {
+  "name": "Flintlock Pistol",
   "price": 70,
   "damage": 17,
   "range": 34,
@@ -394,8 +394,8 @@
   "kind": "ranged",
   "speed": 55
  },
- "plasma_rifle": {
-  "name": "Plasma Rifle",
+ "carbine": {
+  "name": "Cavalry Carbine",
   "price": 150,
   "damage": 28,
   "range": 44,
@@ -403,16 +403,16 @@
   "kind": "ranged",
   "speed": 60
  },
- "star_blade": {
-  "name": "Star Blade",
+ "saber": {
+  "name": "Cavalry Saber",
   "price": 55,
   "damage": 21,
   "reach": 2.3,
   "swing": 0.3,
   "kind": "melee"
  },
- "comet_club": {
-  "name": "Comet Club",
+ "baguette": {
+  "name": "Golden Baguette",
   "price": 999,
   "damage": 26,
   "reach": 2.5,
@@ -421,8 +421,8 @@
   "base": "club_plus",
   "gem": 5230847
  },
- "ray_gun": {
-  "name": "Ray Gun",
+ "musketoon": {
+  "name": "Musketoon",
   "price": 999,
   "damage": 24,
   "range": 40,
@@ -432,8 +432,8 @@
   "base": "pistol",
   "gem": 6291199
  },
- "moon_spear": {
-  "name": "Moon Spear",
+ "lance": {
+  "name": "Hussar Lance",
   "price": 999,
   "damage": 31,
   "reach": 4.1,
