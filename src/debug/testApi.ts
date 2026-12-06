@@ -97,6 +97,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     setWeather: (v: number | null, kind?: string) => { game.weather.force = v; game.weather.forceKind = (kind as any) ?? null; },
     weatherState: () => ({ on: game.weather.lines.visible, intensity: game.weather.intensity, kind: game.weather.kind }),
     trainX: () => game.landZ.train.getX(),
+    travelLands: () => game.travelLands(),
+    travelTo: (id: string) => game.travelTo(id as any),
     musicLand: () => (game.synth as any).land,
     spawnMega: () => { game.spawnMega(); },
     hurtMega: (n: number) => { game.mega?.takeDamage(n); },

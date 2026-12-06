@@ -74,7 +74,20 @@ const bassOf = (land: MusicLand, i: number, inBar: number): number | null => {
   return null;
 };
 
-export interface StepEvents { flute: number | null; tom: 'low' | 'high' | null; shaker: boolean; bass: number | null; kick: boolean; snare: boolean; hat: boolean }
+/** The chords under the tune: for each of the 8 bars, the root degree of a three-note chord (degree, +2, +4). Every land moves differently. */
+const CHORDS: Record<MusicLand, number[]> = {
+  A: [0, 0, 3, 3, 0, 0, 4, 0], B: [0, 3, 4, 0, 0, 3, 4, 0], C: [0, 4, 3, 4, 0, 4, 5, 0],
+  D: [0, 0, 2, 1, 0, 0, 3, 1], E: [0, 1, 0, 1, 0, 3, 1, 0], F: [0, 0, 3, 3, 4, 3, 0, 0], Z: [0, 5, 3, 4, 0, 5, 3, 4],
+};
+/** How each land's chords sound: wave, volume and how long they ring (in bars), and the "weather of sound" (a swell of wind or waves). */
+export const PAD: Record<MusicLand, { wave: OscillatorType; vol: number; bars: number; swell: 'wind' | 'waves' | 'hum' | null }> = {
+  A: { wave: 'sine', vol: 0.05, bars: 1, swell: 'wind' }, B: { wave: 'sawtooth', vol: 0.018, bars: 0.5, swell: null },
+  C: { wave: 'triangle', vol: 0.045, bars: 1, swell: null }, D: { wave: 'sawtooth', vol: 0.03, bars: 1, swell: 'wind' },
+  E: { wave: 'triangle', vol: 0.04, bars: 0.5, swell: 'waves' }, F: { wave: 'sawtooth', vol: 0.02, bars: 1, swell: 'wind' },
+  Z: { wave: 'square', vol: 0.014, bars: 0.25, swell: 'hum' },
+};
+
+export interface StepEvents { pad: number[] | null; swell: boolean; flute: number | null; tom: 'low' | 'high' | null; shaker: boolean; bass: number | null; kick: boolean; snare: boolean; hat: boolean }
 
 export function stepEvents(step: number, land: MusicLand = 'A'): StepEvents {
   const i = ((step % LOOP_STEPS) + LOOP_STEPS) % LOOP_STEPS;
@@ -83,10 +96,14 @@ export function stepEvents(step: number, land: MusicLand = 'A'): StepEvents {
   const L = LAND_MUSIC[land];
   const bd = bassOf(land, i, inBar);
   const e: StepEvents = {
+    pad: null, swell: false,
     flute: deg >= 0 ? L.scale[deg] : null,
     tom: null, shaker: false, bass: bd === null ? null : L.scale[bd] / (land === 'B' || land === 'C' ? 2 : land === 'E' ? 2 : land === 'F' ? 1 : 1) / (land === 'D' ? 2 : 1),
     kick: false, snare: false, hat: false,
   };
+  const padStart = PAD[land].bars >= 1 ? inBar === 0 : PAD[land].bars >= 0.5 ? inBar % 4 === 0 : inBar % 2 === 0;
+  if (padStart) { const r = CHORDS[land][Math.floor(i / STEPS_PER_BAR) % 8]; e.pad = [r, r + 2, r + 4].map((d) => L.scale[Math.min(7, d)] / (land === 'D' ? 2 : 1)); }
+  e.swell = PAD[land].swell !== null && inBar === 0 && Math.floor(i / STEPS_PER_BAR) % 2 === 0;
   if (L.drums === 'toms') {
     e.tom = inBar === 0 ? 'low' : inBar === 4 ? 'high' : (inBar === 6 && Math.floor(i / STEPS_PER_BAR) % 2 === 1 ? 'high' : null);
     e.shaker = inBar % 2 === 1;

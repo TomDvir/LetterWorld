@@ -653,10 +653,33 @@ export class Game {
       onResume: () => this.closePause(true),
       onSave: () => (this.saveGame() ? 'Game saved!' : 'Could not save (is the browser blocking storage?)'),
       onMute: () => this.toggleMute(),
+      onTravel: () => this.openTravel(),
       onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
     document.exitPointerLock?.();
+  }
+  /** The lands you may travel to: you need the letter (your belly letter, or one you won), and the land must be open. */
+  travelLands(): { id: LandId; name: string; open: boolean; here: boolean }[] {
+    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, Z: this.landZEnabled };
+    return (['A', 'B', 'C', 'D', 'E', 'F', 'Z'] as LandId[]).map((id) => ({
+      id, name: LAND_LOOK[id].name, here: this.landId === id,
+      open: enabled[id] && (this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
+    }));
+  }
+  openTravel() {
+    this.menus.showTravel(this.travelLands(), (id) => {
+      if (!this.travelTo(id as LandId)) return;
+      this.closePause(true);
+    }, () => this.openPause());
+  }
+  /** Fly to a land you have the letter of (fade, arrive in its middle). */
+  travelTo(id: LandId): boolean {
+    const l = this.travelLands().find((x) => x.id === id);
+    if (!l || !l.open || this.travel) return false;
+    const w = LAND_WAKE[id];
+    this.startTravel({ x: w.x, z: w.z, yaw: id === 'A' ? 0 : -Math.PI / 2 });
+    return true;
   }
   closePause(relock = false) {
     this.menus.hidePause();

@@ -18,3 +18,15 @@ describe('weather', () => {
     expect(Weather.target('C', 0)).toBeGreaterThanOrEqual(0);
   });
 });
+
+import { LAND_MUSIC, PAD, stepEvents, type MusicLand } from '../../src/audio/music';
+describe('music', () => {
+  const lands: MusicLand[] = ['A', 'B', 'C', 'D', 'E', 'F', 'Z'];
+  it('every land has its own sound, its own chords and its own speed', () => {
+    expect(new Set(lands.map((l) => LAND_MUSIC[l].bpm)).size).toBe(7);
+    expect(new Set(lands.map((l) => LAND_MUSIC[l].drums)).size).toBe(7);
+    const chords = lands.map((l) => JSON.stringify(Array.from({ length: 8 }, (_, b) => stepEvents(b * 8, l).pad?.map((f) => Math.round(f)))));
+    expect(new Set(chords).size).toBe(7);
+    expect(lands.map((l) => PAD[l].swell).filter(Boolean).length).toBeGreaterThanOrEqual(4);
+  });
+});

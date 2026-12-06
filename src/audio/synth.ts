@@ -1,5 +1,5 @@
 import type { SfxName } from './soundboard';
-import { LAND_MUSIC, LOOP_STEPS, stepEvents, stepSecondsOf, type MusicLand } from './music';
+import { LAND_MUSIC, LOOP_STEPS, PAD, stepEvents, stepSecondsOf, type MusicLand } from './music';
 
 /** Makes every sound and the music with Web Audio. No sound files. */
 export class Synth {
@@ -125,6 +125,13 @@ export class Synth {
   private playStep(step: number, delay: number) {
     const e = stepEvents(step, this.land);
     const L = LAND_MUSIC[this.land], sec = stepSecondsOf(this.land);
+    const P = PAD[this.land];
+    if (e.pad) e.pad.forEach((fr) => this.tone(fr, sec * 8 * P.bars * 0.95, P.wave, P.vol, { delay }));
+    if (e.swell) {
+      if (P.swell === 'waves') this.noise(sec * 7, 0.07, 'lowpass', 300, 1400, delay);       // a wave rolls in
+      else if (P.swell === 'wind') this.noise(sec * 7, 0.045, 'bandpass', 500, 900, delay);   // wind in the air
+      else this.noise(sec * 6, 0.03, 'lowpass', 220, 220, delay);                             // the hum of the city
+    }
     if (e.tom) this.tone(e.tom === 'low' ? 130 : 190, 0.22, 'sine', e.tom === 'low' ? (L.drums === 'war' ? 0.42 : 0.3) : 0.2, { slideTo: e.tom === 'low' ? 60 : 90, delay });
     if (e.kick) this.tone(L.drums === 'techno' ? 150 : 110, L.drums === 'techno' ? 0.16 : 0.2, 'sine', L.drums === 'techno' ? 0.4 : 0.3, { slideTo: 42, delay });
     if (e.snare) this.noise(L.drums === 'techno' ? 0.09 : 0.07, L.drums === 'techno' ? 0.1 : L.drums === 'flamenco' ? 0.16 : 0.12, 'bandpass', L.drums === 'techno' ? 2500 : 1800, undefined, delay);

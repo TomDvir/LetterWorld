@@ -103,11 +103,12 @@ export class Menus {
 
   // ----- pause -----
   get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
-  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void }) {
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void }) {
     this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
       <h2>Paused</h2>
       <button id="resume" type="button">Back to the game</button>
       <button id="save-now" type="button">Save now</button>
+      <button id="travel" type="button">Travel to a land</button>
       <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
@@ -117,8 +118,19 @@ export class Menus {
     this.pause.querySelector('#resume')!.addEventListener('click', () => h.onResume());
     this.pause.querySelector('#save-now')!.addEventListener('click', () => { this.pause.querySelector('#pause-msg')!.textContent = h.onSave(); });
     this.pause.querySelector('#pause-mute')!.addEventListener('click', (e) => { (e.target as HTMLElement).textContent = h.onMute() ? 'Sound: off' : 'Sound: on'; });
+    this.pause.querySelector('#travel')!.addEventListener('click', () => h.onTravel?.());
     this.pause.querySelector('#dress')!.addEventListener('click', () => h.onDress?.());
     this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
+  }
+  /** The travel list: every land is a button; lands whose letter you do not have yet are locked. */
+  showTravel(lands: { id: string; name: string; open: boolean; here: boolean }[], onPick: (id: string) => void, onBack: () => void) {
+    this.pause.innerHTML = `<div class="box dress" role="dialog" aria-label="Travel"><h2>Travel to a land</h2>
+      <div class="dmsg">You can go to a land when you have its letter.</div>
+      <div class="drow" style="flex-direction:column">${lands.map((l) => `<button type="button" data-land="${l.id}" ${l.open ? '' : 'disabled'} class="${l.here ? 'on' : ''}" style="font-size:18px;padding:8px 14px;text-align:left"><b style="font-family:'Lilita One',sans-serif;font-size:24px;margin-right:8px">${l.id}</b>${l.name}<small>${l.here ? 'you are here' : l.open ? 'go there now' : 'locked: win the letter ' + l.id}</small></button>`).join('')}</div>
+      <button id="travel-back" type="button">Back</button></div>`;
+    this.pause.style.display = 'flex';
+    this.pause.querySelectorAll<HTMLButtonElement>('[data-land]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) onPick(b.dataset.land!); }));
+    this.pause.querySelector('#travel-back')!.addEventListener('click', () => onBack());
   }
   hidePause() { this.pause.style.display = 'none'; }
 

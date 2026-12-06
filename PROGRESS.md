@@ -408,3 +408,6 @@ None yet.
 
 ## Round 17: different weathers (owner request)
 - Rain, storm, snow, ash, fog, dust and sandstorm, picked per land and per episode. Unit test `tests/unit/weather.test.ts`.
+
+## Round 18: music and travel (owner request)
+- Chords and air sounds per land; Travel menu in the pause menu. Tests: `tests/e2e/travel.spec.ts`, music unit test.
