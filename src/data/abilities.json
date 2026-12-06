@@ -41,5 +41,11 @@
   "halfAngle": 0.5,
   "damage": 22,
   "stun": 0.6
+ },
+ "gravity": {
+  "radius": 16,
+  "damage": 18,
+  "stun": 1.8,
+  "pull": 9
  }
 }

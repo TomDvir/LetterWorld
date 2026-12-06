@@ -418,7 +418,7 @@ export function cape(fit: Fit, color: number, o: { length?: number; kind?: Patte
 }
 
 // ================================================================ hats, hair and head things
-export type HatKind = 'cowboy' | 'tricorn' | 'crown' | 'laurel' | 'romanHelm' | 'kettle' | 'greatHelm' | 'morion' | 'hardhat' | 'bandana' | 'feathers' | 'straw' | 'bonnet' | 'coif' | 'hood' | 'flatcap' | 'tophat' | 'chef' | 'conductor' | 'sailor' | 'beanie' | 'turban' | 'circlet' | 'fur' | 'headband' | 'bicorne' | 'cap' | 'hair' | 'pigtails' | 'horned' | 'gladiator' | 'plume';
+export type HatKind = 'cowboy' | 'tricorn' | 'crown' | 'laurel' | 'romanHelm' | 'kettle' | 'greatHelm' | 'morion' | 'hardhat' | 'bandana' | 'feathers' | 'straw' | 'bonnet' | 'coif' | 'hood' | 'flatcap' | 'tophat' | 'chef' | 'conductor' | 'sailor' | 'beanie' | 'turban' | 'circlet' | 'fur' | 'headband' | 'bicorne' | 'cap' | 'hair' | 'pigtails' | 'horned' | 'gladiator' | 'plume' | 'spacehelmet' | 'antennae';
 
 function lathe(profile: [number, number][], m: THREE.Material, seg = 24): THREE.Mesh {
   return new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), seg), m);
@@ -483,6 +483,15 @@ export function hat(fit: Fit, kind: HatKind, c1: number, c2 = 0x2b2118, c3 = 0xf
       const brim = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.2, R * 1.3, 0.035, 24), main); brim.position.y = 0.01;
       const bp = brim.geometry.getAttribute('position'); for (let i = 0; i < bp.count; i++) { const z = bp.getZ(i); bp.setY(i, bp.getY(i) + 0.2 * (z / (R * 1.3)) ** 2); } brim.geometry.computeVertexNormals(); wrap.add(brim);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(R * 0.76, 0.02, 5, 20).rotateX(Math.PI / 2), alt); rim.position.y = 0.05; wrap.add(rim); break;
+    }
+    case 'spacehelmet': {                                                                                 // a glass bubble round the head, a ring at the neck and a little antenna
+      const glass = new THREE.Mesh(new THREE.SphereGeometry(R * 1.28, 16, 12), new THREE.MeshToonMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.32, depthWrite: false })); glass.position.y = -0.2; wrap.add(glass);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.0, 0.05, 6, 20).rotateX(Math.PI / 2), main); ring.position.y = -0.52; wrap.add(ring);
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 5), alt); ant.position.set(R * 0.5, 0.44, 0); wrap.add(ant);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: c3 })); bulb.position.set(R * 0.5, 0.62, 0); wrap.add(bulb); break;
+    }
+    case 'antennae': {                                                                                   // two bendy stalks with glowing balls
+      for (const sd of [-1, 1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.55, 5), main); st.position.set(sd * R * 0.42, 0.28, 0); st.rotation.z = -sd * 0.35; wrap.add(st); const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: c2 })); b.position.set(sd * R * 0.42 + sd * 0.1, 0.58, 0); wrap.add(b); } break;
     }
     case 'hardhat': { const dome = lathe([[0.01, 0.3], [R * 0.7, 0.26], [R * 0.78, 0.06], [R * 0.8, 0]], main); wrap.add(dome); const brim = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 1.0, 0.03, 20), main); brim.position.set(0, 0, R * 0.12); wrap.add(brim); const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, R * 1.4), main); ridge.position.y = 0.3; wrap.add(ridge); const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 10).rotateX(Math.PI / 2), third); lamp.position.set(0, 0.2, R * 0.78); wrap.add(lamp); const glass = new THREE.Mesh(new THREE.CircleGeometry(0.07, 10), new THREE.MeshBasicMaterial({ color: 0xffeeaa })); glass.position.set(0, 0.2, R * 0.78 + 0.055); wrap.add(glass); break; }
     case 'bandana': { const cl = lathe([[R * 0.7, 0.0], [R * 0.76, 0.0], [R * 0.76, 0.2], [R * 0.7, 0.24], [0.01, 0.24]], main); wrap.add(cl); const knot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), main); knot.position.set(-R * 0.1, 0.05, -R * 0.8); wrap.add(knot); for (const s of [-1, 1]) { const tl = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.03), main); tl.position.set(s * 0.06 - R * 0.1, -0.12, -R * 0.82); tl.rotation.z = s * 0.2; wrap.add(tl); } break; }

@@ -3,6 +3,7 @@ import letters from '../data/letters.json';
 const LETTER_INFO: Record<string, { name: string; text: string; cd: number; start: string }> = {
   A: { name: 'Stone Smash', text: 'Slam the ground. Enemies close to you are stunned and hurt.', cd: 20, start: 'You begin in the caveman Land of A.' },
   B: { name: 'Bull Rush', text: 'Charge forward like a bull! Everything in your way is hurt and stunned.', cd: 22, start: 'You begin in the Land of A (the Bronze Age land is coming later).' },
+  G: { name: 'Gravity Well', text: 'A pull from space! Everything near you is dragged close, hurt and held still for a moment.', cd: 28, start: 'You begin in the Land of A (the moon base is coming later).' },
   F: { name: 'Fast Draw', text: 'Five quick shots in a fan in front of you. Everything in the fan is hit and staggered.', cd: 22, start: 'You begin in the Land of A (the Wild West is coming later).' },
   E: { name: 'Echo Wave', text: 'A ring of sound rolls out from you. Everything near is hurt, stunned and pushed away.', cd: 26, start: 'You begin in the Land of A (the land of the sailing ships is coming later).' },
   D: { name: 'Dragon Breath', text: 'Breathe a blast of fire in front of you. Enemies in the flames are burned and stunned.', cd: 24, start: 'You begin in the Land of A (the dragon kingdom is coming later).' },
@@ -77,10 +78,11 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false) {
-    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), 'Z'].map((l) => {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false) {
+    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), 'Z'].map((l) => {
       const i = { ...LETTER_INFO[l] };
       if (l === 'B') i.start = 'You begin in the Bronze Age Land of B.';
+      if (l === 'G') i.start = 'You begin in Moon Base Gamma, in the Land of G, up in space.';
       if (l === 'F') i.start = 'You begin in the dusty frontier town of the Land of F, in the Wild West.';
       if (l === 'E') i.start = 'You begin in the harbour town of the Land of E, in the age of the sailing ships.';
       if (l === 'D') i.start = 'You begin in the dragon kingdom, the Land of D.';

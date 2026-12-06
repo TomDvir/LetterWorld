@@ -12,6 +12,7 @@ export type FxEvent =
   | { type: 'shield_start'; duration: number }
   | { type: 'drone_start'; duration: number }
   | { type: 'fan'; x: number; z: number; dx: number; dz: number; range: number }
+  | { type: 'gravity'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
   | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
@@ -94,6 +95,18 @@ export class AbilityManager {
         if (d > p.range || d < 0.01) continue;
         if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
         t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, 3);
+      }
+      return true;
+    }
+    if (id === 'gravity') {
+      // a gravity well: everything near is pulled in towards the hero, hurt and held still for a moment
+      const p = params.gravity;
+      this.ctx.fx({ type: 'gravity', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = t.distanceTo(hero.x, hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, -Math.max(0, Math.min(p.pull, d - 2.2)));
       }
       return true;
     }

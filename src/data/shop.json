@@ -77,6 +77,18 @@
     "cowboy_poncho",
     "horse"
    ]
+  },
+  "G": {
+   "title": "Gwen's space shop",
+   "weapons": [
+    "star_blade",
+    "laser_pistol",
+    "plasma_rifle"
+   ],
+   "gear": [
+    "space_suit",
+    "jetpack"
+   ]
   }
  },
  "gear": {
@@ -127,6 +139,18 @@
    "price": 120,
    "damageTaken": 0.75,
    "text": "Always on. Every hit hurts a quarter less. Works with the other armour too."
+  },
+  "space_suit": {
+   "name": "Space suit",
+   "price": 160,
+   "damageTaken": 0.65,
+   "text": "Always on. Every hit hurts 35% less. Works with the other armour too."
+  },
+  "jetpack": {
+   "name": "Jetpack boots",
+   "price": 110,
+   "damageTaken": 1,
+   "text": "Always on. You jump much higher, like on the moon."
   }
  },
  "sell": {
@@ -144,6 +168,9 @@
   "crab_claw": 3,
   "outlaw_badge": 6,
   "snake_rattle": 3,
-  "coyote_pelt": 4
+  "coyote_pelt": 4,
+  "alien_goo": 6,
+  "bug_leg": 4,
+  "gloop_jelly": 5
  }
 }

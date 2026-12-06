@@ -21,8 +21,8 @@ const MELODY: number[] = [
 ];
 
 /** Every land has its own tune: its own notes, speed and instrument, so you can hear where you are. */
-export type MusicLand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'Z' | 'S';
-export type Drums = 'toms' | 'folk' | 'march' | 'war' | 'chime' | 'techno' | 'flamenco' | 'gallop';
+export type MusicLand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'Z' | 'S';
+export type Drums = 'toms' | 'folk' | 'march' | 'war' | 'chime' | 'techno' | 'flamenco' | 'gallop' | 'blip';
 export interface LandSound { bpm: number; scale: number[]; wave: OscillatorType; pluck: boolean; oct: number; drums: Drums; bass: boolean; vibrato: number }
 /**
  * Five very different tunes (the owner asked for it):
@@ -32,6 +32,7 @@ export interface LandSound { bpm: number; scale: number[]; wave: OscillatorType;
  *  D dragon kingdom: slow and dark: a low organ, a long drone and heavy war drums.
  *  E age of sailing ships: a Spanish guitar tune in a flamenco scale, with hand claps and a rocking bass, like a harbour fiesta.
  *  F Wild West: a twangy guitar tune over galloping hoof-beat drums and a plodding bass, like riding across the desert.
+ *  G Moon Base: a spacey tune: a bright sawtooth synth blipping over a deep slow pulse and soft ticks, like drifting in orbit.
  *  Z modern city: fast techno: a bright square synth, a kick on every beat, hi-hats and a pumping bass.
  */
 export const LAND_MUSIC: Record<MusicLand, LandSound> = {
@@ -41,13 +42,16 @@ export const LAND_MUSIC: Record<MusicLand, LandSound> = {
   D: { bpm: 76, scale: [146.83, 164.81, 174.61, 220.0, 246.94, 293.66, 329.63, 349.23], wave: 'sawtooth', pluck: false, oct: 1, drums: 'war', bass: true, vibrato: 4 },
   E: { bpm: 112, scale: [329.63, 349.23, 415.3, 440.0, 493.88, 523.25, 587.33, 659.25], wave: 'triangle', pluck: true, oct: 1, drums: 'flamenco', bass: true, vibrato: 2 },
   F: { bpm: 94, scale: [196.0, 220.0, 246.94, 293.66, 329.63, 392.0, 440.0, 493.88], wave: 'sawtooth', pluck: true, oct: 1, drums: 'gallop', bass: true, vibrato: 6 },
+  G: { bpm: 104, scale: [220.0, 246.94, 261.63, 329.63, 349.23, 440.0, 493.88, 523.25], wave: 'sawtooth', pluck: true, oct: 2, drums: 'blip', bass: true, vibrato: 9 },
   S: { bpm: 72, scale: [392.0, 440.0, 493.88, 587.33, 659.25, 784.0, 880.0, 987.77], wave: 'sine', pluck: true, oct: 1, drums: 'chime', bass: true, vibrato: 3 },
   Z: { bpm: 136, scale: [220.0, 261.63, 329.63, 392.0, 440.0, 523.25, 659.25, 784.0], wave: 'square', pluck: true, oct: 1, drums: 'techno', bass: true, vibrato: 0 },
 };
 export const stepSecondsOf = (land: MusicLand) => 60 / LAND_MUSIC[land].bpm / 2;
 const ARPEGGIO = [0, 2, 4, 7, 4, 2, 5, 3, 0, 3, 5, 7, 6, 4, 2, 1];
 // One melody of 64 steps per land (degrees into the land's scale, -1 = rest).
-const MELODIES: Record<'B' | 'C' | 'D' | 'E' | 'F', number[]> = {
+const MELODIES: Record<'B' | 'C' | 'D' | 'E' | 'F' | 'G', number[]> = {
+  G: [0, -1, 2, -1, 4, -1, 2, -1, 5, -1, 4, -1, 2, -1, -1, -1, 1, -1, 3, -1, 5, -1, 3, -1, 6, -1, 5, -1, 3, -1, -1, -1,
+      0, 2, 4, 7, 4, 2, 0, -1, 5, 7, 6, 5, 4, -1, 2, -1, 7, -1, 6, -1, 4, -1, 2, 3, 0, -1, -1, -1, 0, -1, -1, -1],
   F: [4, -1, -1, 3, 4, -1, 5, -1, 6, -1, 5, 4, 3, -1, -1, -1, 2, -1, -1, 3, 4, -1, 3, -1, 2, -1, 1, -1, 0, -1, -1, -1,
       4, -1, -1, 3, 4, -1, 5, 6, 7, -1, 6, -1, 5, -1, 4, -1, 3, -1, 2, 3, 4, 3, 2, -1, 1, -1, 0, -1, 0, -1, -1, -1],
   E: [4, -1, 5, 4, 3, -1, 2, 1, 0, -1, 1, 0, -1, -1, 0, -1, 4, -1, 5, 4, 3, -1, 2, 1, 2, 1, 0, 1, 2, -1, -1, -1,
@@ -69,6 +73,7 @@ const melodyOf = (land: MusicLand, i: number): number => {
 const bassOf = (land: MusicLand, i: number, inBar: number): number | null => {
   if (land === 'B') return inBar === 0 ? 0 : inBar === 4 ? 3 : null;                       // a droning root and fifth
   if (land === 'C') return inBar === 0 ? 0 : inBar === 4 ? 4 : null;                       // horn on beats one and three
+  if (land === 'G') return inBar === 0 || inBar === 3 || inBar === 6 ? (Math.floor(i / 8) % 2 ? 3 : 0) : null;       // a deep pulsing bass
   if (land === 'F') return inBar === 0 ? 0 : inBar === 4 ? 2 : null;                       // a plodding root and third
   if (land === 'E') return inBar === 0 ? 0 : inBar === 4 ? 4 : inBar === 6 ? 3 : null;                // a rocking root, fifth and fourth
   if (land === 'D') return inBar === 0 ? (Math.floor(i / 8) % 2 ? 2 : 0) : null;            // one long low note every bar
@@ -80,7 +85,7 @@ const bassOf = (land: MusicLand, i: number, inBar: number): number | null => {
 /** The chords under the tune: for each of the 8 bars, the root degree of a three-note chord (degree, +2, +4). Every land moves differently. */
 const CHORDS: Record<MusicLand, number[]> = {
   A: [0, 0, 3, 3, 0, 0, 4, 0], B: [0, 3, 4, 0, 0, 3, 4, 0], C: [0, 4, 3, 4, 0, 4, 5, 0],
-  D: [0, 0, 2, 1, 0, 0, 3, 1], S: [0, 2, 4, 3, 0, 2, 5, 3], E: [0, 1, 0, 1, 0, 3, 1, 0], F: [0, 0, 3, 3, 4, 3, 0, 0], Z: [0, 5, 3, 4, 0, 5, 3, 4],
+  D: [0, 0, 2, 1, 0, 0, 3, 1], G: [0, 3, 1, 4, 0, 3, 5, 4], S: [0, 2, 4, 3, 0, 2, 5, 3], E: [0, 1, 0, 1, 0, 3, 1, 0], F: [0, 0, 3, 3, 4, 3, 0, 0], Z: [0, 5, 3, 4, 0, 5, 3, 4],
 };
 /** How each land's chords sound: wave, volume and how long they ring (in bars), and the "weather of sound" (a swell of wind or waves). */
 export const PAD: Record<MusicLand, { wave: OscillatorType; vol: number; bars: number; swell: 'wind' | 'waves' | 'hum' | null }> = {
@@ -88,6 +93,7 @@ export const PAD: Record<MusicLand, { wave: OscillatorType; vol: number; bars: n
   C: { wave: 'triangle', vol: 0.045, bars: 1, swell: null }, D: { wave: 'sawtooth', vol: 0.03, bars: 1, swell: 'wind' },
   E: { wave: 'triangle', vol: 0.04, bars: 0.5, swell: 'waves' }, F: { wave: 'sawtooth', vol: 0.02, bars: 1, swell: 'wind' },
   S: { wave: 'sine', vol: 0.05, bars: 1, swell: 'wind' },
+  G: { wave: 'triangle', vol: 0.04, bars: 1, swell: 'hum' },
   Z: { wave: 'square', vol: 0.014, bars: 0.25, swell: 'hum' },
 };
 
@@ -122,6 +128,8 @@ export function stepEvents(step: number, land: MusicLand = 'A'): StepEvents {
     e.tom = inBar === 0 || inBar === 4 ? 'low' : null; e.snare = inBar === 3 || inBar === 6; e.hat = inBar % 2 === 1;
   } else if (L.drums === 'chime') {                    // no drums: a soft shimmer now and then
     e.shaker = inBar === 4 || inBar === 7;
+  } else if (L.drums === 'blip') {                       // a deep pulse on 1 and a soft tick on the off-beats
+    e.kick = inBar === 0 || inBar === 5; e.hat = inBar % 2 === 1;
   } else if (L.drums === 'war') {                        // slow heavy war drums
     e.tom = inBar === 0 ? 'low' : inBar === 3 || inBar === 6 ? 'low' : null;
     e.kick = inBar === 0;

@@ -135,6 +135,18 @@ export function buildWeapon(id: WeaponId): THREE.Group {
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.25, 4), steel); tip.position.y = 1.43; g.add(tip);
     const guard = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.09, 0.12), new THREE.MeshToonMaterial({ color: 0xb08a40 })); guard.position.y = 0.38; g.add(guard);
     g.add(stick(0.4, 0.06));
+  } else if (id === 'laser_pistol' || id === 'plasma_rifle') {
+    const rifle = id === 'plasma_rifle';
+    const body = new THREE.MeshToonMaterial({ color: rifle ? 0x4a3a8a : 0xdfe5f0 }), glow = new THREE.MeshBasicMaterial({ color: rifle ? 0xb07aff : 0x4fe0ff });
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.2), body); grip.position.y = 0.25; g.add(grip);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, rifle ? 1.6 : 0.8, 8), body); barrel.position.y = rifle ? 1.2 : 0.85; g.add(barrel);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), glow); core.position.y = 0.6; g.add(core);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), glow); tip.position.y = rifle ? 2.0 : 1.27; g.add(tip);
+  } else if (id === 'star_blade') {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.2, 0.05), new THREE.MeshBasicMaterial({ color: 0x9ae8ff })); blade.position.y = 1.0; g.add(blade);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), new THREE.MeshBasicMaterial({ color: 0x9ae8ff })); tip.position.y = 1.75; g.add(tip);
+    const guard = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshToonMaterial({ color: 0xf2c230 })); guard.position.y = 0.4; guard.scale.set(1.6, 0.5, 0.6); g.add(guard);
+    g.add(stick(0.4, 0.06));
   } else if (id === 'tusk_spear') {
     g.add(stick(2.4, 0.05));
     const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3, 7), new THREE.MeshToonMaterial({ color: 0xfff3d6 })); t.position.y = 3.0; g.add(t);

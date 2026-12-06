@@ -384,5 +384,62 @@
   "kind": "melee",
   "base": "spear",
   "gem": 16734778
+ },
+ "laser_pistol": {
+  "name": "Laser Pistol",
+  "price": 70,
+  "damage": 17,
+  "range": 34,
+  "swing": 0.36,
+  "kind": "ranged",
+  "speed": 55
+ },
+ "plasma_rifle": {
+  "name": "Plasma Rifle",
+  "price": 150,
+  "damage": 28,
+  "range": 44,
+  "swing": 0.8,
+  "kind": "ranged",
+  "speed": 60
+ },
+ "star_blade": {
+  "name": "Star Blade",
+  "price": 55,
+  "damage": 21,
+  "reach": 2.3,
+  "swing": 0.3,
+  "kind": "melee"
+ },
+ "comet_club": {
+  "name": "Comet Club",
+  "price": 999,
+  "damage": 26,
+  "reach": 2.5,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "club_plus",
+  "gem": 5230847
+ },
+ "ray_gun": {
+  "name": "Ray Gun",
+  "price": 999,
+  "damage": 24,
+  "range": 40,
+  "swing": 0.5,
+  "kind": "ranged",
+  "speed": 58,
+  "base": "pistol",
+  "gem": 6291199
+ },
+ "moon_spear": {
+  "name": "Moon Spear",
+  "price": 999,
+  "damage": 31,
+  "reach": 4.1,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 15204351
  }
 }

@@ -257,6 +257,43 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     reward: { weapon: 'rail_spear', text: 'Railroad Spear' },
   },
   {
+    id: 'garden', land: 'G', title: 'The moon garden', giver: 'gail', giverName: 'Gail', place: SIDE.gail,
+    intro: ['Hello again! I am Gail the gardener. Somebody left three air vents open and the cold is creeping into my moon garden!', 'Run to the three vents and close them, you have 80 seconds. Then guard the garden: moon bugs love tomatoes, so beat two waves of them!', 'Talk to me again for the first part, and be quick!'],
+    reminder: ['Three vents in 80 seconds, then two waves of moon bugs at the garden. Bugs are small. Tomatoes are smaller.'],
+    ready: ['Every tomato is safe and not a single leaf was nibbled! Not even the grumpy one.', 'Take the Comet Club. It is made from a little piece of a real comet. It is cold. And very proud.'],
+    thanks: ['My tomatoes grow bigger every day. They say thank you. In tomato.'],
+    steps: [
+      { kind: 'timed', text: 'Close the three open air vents: 80 seconds!', label: 'Vent', coins: 30, points: SIDE.vents, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: 'Guard the moon garden: beat two waves of moon bugs.', label: 'The moon garden', coins: 30, type: 'moonbug', count: 3, waves: 2, place: SIDE.gardenGuard, radius: 9 },
+    ],
+    reward: { weapon: 'comet_club', text: 'Comet Club' },
+  },
+  {
+    id: 'stargazer', land: 'G', title: 'The lost lenses', giver: 'gordo', giverName: 'Gordo', place: SIDE.gordo,
+    intro: ['Psst, cadet. I am Gordo. My telescope lost its three lenses and I cannot see the stars. Only my own nose.', 'Find my three lenses near the observatory. Gloops wobble around there, beat four of them. Then guard the observatory while I look: two waves of aliens will try to steal the view!', 'Talk to me again and I will tell you where to start.'],
+    reminder: ['Three lenses, four gloops, then guard the observatory: two waves of aliens. And do not look at the sun.'],
+    ready: ['I can see a million stars! One of them waved at me. I waved back. It was rude not to.', 'Take the Ray Gun. It shoots a thin beam of pure starlight. It is very pretty. And very loud.'],
+    thanks: ['I counted the stars again. Still a lot. I will keep counting.'],
+    steps: [
+      { kind: 'visit', text: "Find Gordo's three telescope lenses near the observatory.", label: 'Lens', coins: 15, points: SIDE.lenses, radius: 3.4, start: 'Shiny lenses lie in the moon dust round the observatory!' },
+      { kind: 'kill', text: 'Beat four gloops.', label: 'Gloops', coins: 20, type: 'gloop', count: 4, place: SIDE.lenses[0] },
+      { kind: 'defend', text: 'Guard the observatory: beat two waves of aliens.', label: 'The observatory', coins: 25, type: 'alien', count: 2, waves: 2, place: SIDE.obsPost, radius: 9 },
+    ],
+    reward: { weapon: 'ray_gun', text: 'Ray Gun' },
+  },
+  {
+    id: 'beacons', land: 'G', title: 'The landing beacons', giver: 'gilda', giverName: 'Gilda', place: SIDE.gilda,
+    intro: ['Help! I am Gilda. The aliens are going to steal the landing beacons! Without them the rocket cannot find the launch pad!', 'Run to the three beacons and switch them on, you have 90 seconds. Then hold the pad: three waves of aliens are coming for the rocket!', 'Talk to me again for the first part, and run!'],
+    reminder: ['Three beacons in 90 seconds, then hold the pad: three waves of aliens. And mind the rocket. It is hot.'],
+    ready: ['The rocket landed safely and every beacon is shining! You saved the whole launch pad!', 'Take the Moon Spear. It is a long spike of moon rock from the very first crater. It is heavy. And very proud.'],
+    thanks: ['The rocket blinks its lights whenever you walk by. Look closely. It is saying thank you.'],
+    steps: [
+      { kind: 'timed', text: 'Switch on the three landing beacons: 90 seconds!', label: 'Beacon', coins: 25, points: SIDE.beacons, radius: 3.6, seconds: 90 },
+      { kind: 'defend', text: 'Hold the launch pad: beat three waves of aliens.', label: 'The launch pad', coins: 35, type: 'alien', count: 2, waves: 3, place: SIDE.padGuard, radius: 9 },
+    ],
+    reward: { weapon: 'moon_spear', text: 'Moon Spear' },
+  },
+  {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,
     intro: ['Help! I am Zelda, the station master. The robot driver pressed the wrong button and the train is rolling away!', 'There are three emergency buttons along the platform. Press all three before it reaches the end of the track, in 75 seconds!', 'Talk to me again and the train starts. Be quick!'],
     reminder: ['Three red emergency buttons on the platform. 75 seconds. Do not forget to breathe.'],

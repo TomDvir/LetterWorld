@@ -14,7 +14,7 @@ describe('the people of the Land of Z', () => {
     expect(people.length).toBe(10);
     for (const p of people) { expect(p.letter).toBe('Z'); expect(p.name.replace('Mayor ', '')[0]).toBe('Z'); expect(p.land).toBe('Z'); expect(landAt(p.x, p.z)).toBe('Z'); }
     expect(new Set(people.map((p) => p.id)).size).toBe(10);
-    expect(loadAllNpcs().length).toBe(73);
+    expect(loadAllNpcs().length).toBe(82);
   });
   it('has the four main people with the right jobs', () => {
     const by = (id: string) => people.find((p) => p.id === id)!;

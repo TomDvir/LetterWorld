@@ -1,12 +1,14 @@
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
 import { MARKET_E } from './placesE';
+import { BASE_G, CRATER_G, GARDEN_G, LANDING_G, NEST_G, OBSERVATORY_G, PAD_G } from './terrain';
+import { LAND_G_CENTER, GATE_G } from './lands';
 import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F } from './terrain';
 import { COVE, HARBOUR, JUNGLE, LIGHTHOUSE, NEW_SHORE, PALACE, PIER, TOWN_E, HILL_E } from './terrain';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D } from './terrain';
 import { SIDE } from './sidePlaces';
 import { BEAR_WOODS, FARMS, FORGE, HILLFORT, MOOT, ARENA, BANDIT_CAMP, CAVE_MOUND, CITY_HALL, COLOSSEUM, CONTROL_ROOM, FACTORIES, TOWER, FOREST, FORUM, MEADOW, PARK, STATION, TOWER_PLAZA, VILLAGE, VOLCANO, WOLF_HILLS } from './terrain';
-import { GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_E_CENTER, GATE_D_WEST, GATE_E, GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
+import { GATE_F_WEST, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_E_CENTER, GATE_D_WEST, GATE_E, GATE_B_WEST, GATE_D, LAND_D_CENTER, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_WAKE, LAND_Z_CENTER, type LandId, landAt } from './lands';
 import { factoryFront } from './cityZ';
 import type { EnemyType } from '../combat/enemy';
 
@@ -38,6 +40,15 @@ export const ZONES: Zone[] = [
   ...PONDS.map((p) => ({ id: p.id, name: p.id === 'a_pond' ? 'Mirror Pond' : p.id === 'b_pond' ? 'Reed Pond' : 'Lily Pond', x: p.x, z: p.z, r: p.r + 6 })),
   // second villages
   ...HAMLETS.map((h) => ({ id: h.id, name: h.name, x: h.x, z: h.z, r: h.r + 8 })),
+  // Land of G
+  { id: 'g_nest', name: 'Alien Nest', x: NEST_G.x, z: NEST_G.z, r: NEST_G.r + 22 },
+  { id: 'g_crater', name: 'Big Crater', x: CRATER_G.x, z: CRATER_G.z, r: CRATER_G.r + 12 },
+  { id: 'g_landing', name: 'Comet Landing', x: LANDING_G.x, z: LANDING_G.z, r: LANDING_G.r + 14 },
+  { id: 'g_pad', name: 'Launch Pad', x: PAD_G.x, z: PAD_G.z, r: PAD_G.r + 12 },
+  { id: 'g_obs', name: 'Star Observatory', x: OBSERVATORY_G.x, z: OBSERVATORY_G.z, r: OBSERVATORY_G.r + 18 },
+  { id: 'g_garden', name: 'Moon Garden', x: GARDEN_G.x, z: GARDEN_G.z, r: GARDEN_G.r + 14 },
+  { id: 'g_base', name: 'Moon Base Gamma', x: BASE_G.x, z: BASE_G.z, r: 85 },
+  { id: 'g_land', name: 'Land of G', x: BASE_G.x, z: BASE_G.z, r: 400 },
   // Land of F
   { id: 'f_hideout', name: 'Outlaw Hideout', x: HIDEOUT.x, z: HIDEOUT.z, r: HIDEOUT.r + 22 },
   { id: 'f_canyon', name: 'Gold Canyon', x: CANYON.x, z: CANYON.z, r: CANYON.r + 12 },
@@ -99,12 +110,14 @@ export const SAFE_RADIUS_B = 70;
 export const SAFE_RADIUS_D = 90;
 export const SAFE_RADIUS_E = 85;
 export const SAFE_RADIUS_F = 95;
+export const SAFE_RADIUS_G = 95;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
   if (land === 'S') return true;                                    // nothing bad lives in the sky
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
+  if (land === 'G') return Math.hypot(x - BASE_G.x, z - BASE_G.z) <= SAFE_RADIUS_G;
   if (land === 'F') return Math.hypot(x - TOWN_F.x, z - TOWN_F.z) <= SAFE_RADIUS_F;
   if (land === 'E') return Math.hypot(x - TOWN_E.x, z - TOWN_E.z) <= SAFE_RADIUS_E;
   if (land === 'D') return Math.hypot(x - TOWN_D.x, z - TOWN_D.z) <= SAFE_RADIUS_D;
@@ -185,6 +198,15 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  g_base: { x: BASE_G.x, z: BASE_G.z + 8 },
+  g_pad: { x: PAD_G.x, z: PAD_G.z - 14 },
+  g_crater: { x: CRATER_G.x, z: CRATER_G.z + 30 },
+  g_nest: { x: NEST_G.x, z: NEST_G.z + 18 },
+  g_obs: { x: OBSERVATORY_G.x, z: OBSERVATORY_G.z + 14 },
+  g_garden: { x: GARDEN_G.x, z: GARDEN_G.z },
+  g_landing: { x: LANDING_G.x, z: LANDING_G.z },
+  g_gate: { x: GATE_G.x - 8, z: GATE_G.z },
+  f_gate_west: { x: GATE_F_WEST.x + 8, z: GATE_F_WEST.z },
   f_town: { x: TOWN_F.x, z: TOWN_F.z + 8 },
   f_station: { x: STATION_F.x, z: STATION_F.z - 14 },
   f_canyon: { x: CANYON.x, z: CANYON.z + 30 },
@@ -286,6 +308,40 @@ export const SPAWNS_B: [EnemyType, number, number][] = (() => {
     if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;      // the gate is in the east
     const r = 270 + (i % 3) * 30;
     out.push([(['bear', 'thief', 'boar', 'bear', 'thief'] as EnemyType[])[i % 5], LAND_B_CENTER.x + Math.cos(a) * r, LAND_B_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** Where the story of the Land of G happens. */
+export const PLACES_G = {
+  gus: { x: LAND_G_CENTER.x - 24, z: LAND_G_CENTER.z - 6 },
+  gizmo: { x: PAD_G.x + 4, z: PAD_G.z - 10 },
+  landing: { x: LANDING_G.x, z: LANDING_G.z },
+  nest: { x: NEST_G.x, z: NEST_G.z },
+  dome: { x: LAND_G_CENTER.x - 50, z: LAND_G_CENTER.z - 34 },
+  /** The three power crystals that fell from the sky. */
+  crystals: [
+    { x: LAND_G_CENTER.x - 140, z: LAND_G_CENTER.z - 60 },
+    { x: LAND_G_CENTER.x + 110, z: LAND_G_CENTER.z + 70 },
+    { x: LAND_G_CENTER.x + 40, z: LAND_G_CENTER.z - 125 },
+  ],
+};
+
+/** The creatures of the Land of G: aliens near the dome and in the crater, moon bugs and gloops on the dust. Appended last so old saves still match. */
+export const SPAWNS_G: [EnemyType, number, number][] = (() => {
+  const S = PLACES_G.dome, H = NEST_G, C = CRATER_G, GC = LAND_G_CENTER;
+  const out: [EnemyType, number, number][] = [
+    ['alien', S.x - 14, S.z - 10], ['alien', S.x + 16, S.z - 8], ['alien', S.x - 2, S.z - 22], ['alien', S.x + 28, S.z - 24], ['alien', S.x - 30, S.z - 20], ['alien', S.x + 8, S.z - 36],
+    ['alien', H.x + 6, H.z + 5], ['alien', H.x - 8, H.z + 7], ['alien', H.x + 3, H.z - 9], ['alien', H.x - 5, H.z - 5], ['alien', C.x + 20, C.z + 20], ['alien', C.x - 25, C.z + 5],
+    ['moonbug', GARDEN_G.x + 50, GARDEN_G.z - 40], ['moonbug', OBSERVATORY_G.x + 40, OBSERVATORY_G.z + 30], ['moonbug', PAD_G.x + 70, PAD_G.z + 30], ['moonbug', GC.x + 130, GC.z + 20],
+    ['gloop', GARDEN_G.x - 40, GARDEN_G.z + 30], ['gloop', OBSERVATORY_G.x - 30, OBSERVATORY_G.z + 10], ['gloop', GC.x + 90, GC.z + 110], ['gloop', C.x - 60, C.z + 60],
+  ];
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const a = (i + 0.5) / n * Math.PI * 2;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4) continue;
+    const r = 255 + (i % 3) * 30;
+    out.push([(['moonbug', 'gloop', 'alien', 'gloop', 'moonbug'] as EnemyType[])[i % 5], GC.x + Math.cos(a) * r, GC.z + Math.sin(a) * r]);
   }
   return out;
 })();

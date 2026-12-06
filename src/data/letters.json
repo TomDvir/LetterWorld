@@ -55,7 +55,12 @@
  },
  "G": {
   "color": 4892927,
-  "ability": null
+  "ability": {
+   "name": "Gravity Well",
+   "cooldown": 28,
+   "id": "gravity"
+  },
+  "startable": true
  },
  "H": {
   "color": 13195322,

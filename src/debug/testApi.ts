@@ -72,6 +72,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     waveAlive: () => game.waveCount(),
     killWaveEnemy: () => game.killWaveEnemy(),
     setQuestStepF: (n: number) => { game.questStepF = n; },
+    setQuestStepG: (n: number) => { game.questStepG = n; },
+    hurtGorgax: (n: number) => { game.alienBoss?.takeDamage(n); },
     hurtFargo: (n: number) => { game.outlawBoss?.takeDamage(n); },
     setQuestStepE: (n: number) => { game.questStepE = n; },
     hurtCaptain: (n: number) => { game.captain?.takeDamage(n); },

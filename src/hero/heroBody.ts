@@ -22,6 +22,8 @@ export interface MoveInput {
 export class HeroBody {
   x = 0; y = 0; z = 0;
   vy = 0;
+  /** 1 normally; bigger on the moon and with the jetpack boots. */
+  jumpScale = 1;
   yaw = 0; // direction the hero faces (radians, 0 = looking toward -z)
   grounded = true;
   moving = false;
@@ -92,7 +94,7 @@ export class HeroBody {
       d = Math.atan2(Math.sin(d), Math.cos(d));
       this.yaw += d * Math.min(1, dt * 14);
     }
-    if (inp.jump && this.grounded) { this.vy = JUMP_SPEED; this.grounded = false; }
+    if (inp.jump && this.grounded) { this.vy = JUMP_SPEED * this.jumpScale; this.grounded = false; }
     this.vy -= GRAVITY * dt;
     this.y += this.vy * dt;
     const ground = standHeight(this.x, this.z);

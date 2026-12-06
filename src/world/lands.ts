@@ -1,5 +1,5 @@
 /** The lands of the game. They sit far apart in one world, so every position is a plain world position. */
-export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'Z' | 'S';
+export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'Z' | 'S';
 
 /**
  * Is the Land of C open to players? Yes: since stage C6 the gate in the Land of A opens after the letter A is won,
@@ -37,6 +37,13 @@ export const LAND_E_LIVE = true;
  * `?f=1` forces it on in a test link, `?lands=0` switches every new land off.
  */
 export const LAND_F_LIVE = true;
+/**
+ * Is the Land of G (the Moon Base: space, aliens, a rocket) open to players? Yes: it opens when the letter F is won (the west gate of the Land of F).
+ * `?g=1` forces it on in a test link, `?lands=0` switches every new land off.
+ */
+export const LAND_G_LIVE = true;
+export const LAND_G_CENTER = { x: -7500, z: 0 };
+export const LAND_G_RADIUS = 387;       // invisible wall
 export const LAND_F_CENTER = { x: -6000, z: 0 };
 export const LAND_F_RADIUS = 387;       // invisible wall
 export const LAND_E_CENTER = { x: -4500, z: 0 };
@@ -49,6 +56,7 @@ export const LAND_C_CENTER = { x: 1500, z: 0 };
 export const LAND_Z_CENTER = { x: 3000, z: 0 };
 export const LAND_Z_RADIUS = 387;       // invisible wall (every land is 1.5 times as wide as it first was)
 export const LAND_C_RADIUS = 387;       // invisible wall
+const BORDER_G = -6750;                  // everything west of this belongs to the Land of G
 const BORDER_F = -5250;                  // everything west of this belongs to the Land of F
 const BORDER_E = -3750;                  // everything west of this belongs to the Land of E
 const BORDER_D = -2250;                  // everything west of this belongs to the Land of D
@@ -57,12 +65,13 @@ const BORDER_C = 750;                    // everything east of this belongs to t
 const BORDER_Z = 2250;                   // ... until here: everything east of this is the Land of Z
 
 export const LAND_S_CENTER = { x: 0, z: 3000 };                 // the Sky Realm: high above, north of the Land of A
-export function landAt(x: number, z: number): LandId { return z > 1500 ? 'S' : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
+export function landAt(x: number, z: number): LandId { return z > 1500 ? 'S' : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_G ? 'G' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
 
 export interface LandLook { name: string; fogColor: number; fogNear: number; fogFar: number; background: number }
 export const LAND_LOOK: Record<LandId, LandLook> = {
   A: { name: 'Land of A', fogColor: 0xdff1ff, fogNear: 100, fogFar: 520, background: 0xdff1ff },
   D: { name: 'Land of D', fogColor: 0xcfd6e2, fogNear: 100, fogFar: 540, background: 0xcfd6e2 },
+  G: { name: 'Land of G', fogColor: 0x0c1030, fogNear: 140, fogFar: 760, background: 0x070a22 },
   F: { name: 'Land of F', fogColor: 0xf2dcb8, fogNear: 120, fogFar: 620, background: 0xf2dcb8 },
   E: { name: 'Land of E', fogColor: 0xc6e8f2, fogNear: 120, fogFar: 600, background: 0xc6e8f2 },
   B: { name: 'Land of B', fogColor: 0xf3ecd2, fogNear: 110, fogFar: 560, background: 0xf3ecd2 },
@@ -76,6 +85,7 @@ export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
   A: { x: 0, z: 4.5 },
   B: { x: LAND_B_CENTER.x, z: LAND_B_CENTER.z + 9 },
   D: { x: LAND_D_CENTER.x, z: LAND_D_CENTER.z + 9 },
+  G: { x: LAND_G_CENTER.x, z: LAND_G_CENTER.z + 9 },
   F: { x: LAND_F_CENTER.x, z: LAND_F_CENTER.z + 9 },
   E: { x: LAND_E_CENTER.x, z: LAND_E_CENTER.z + 9 },
   C: { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z + 9 },
@@ -89,6 +99,8 @@ export const GATE_A_WEST = { x: -381, z: -30 };                      // west edg
 export const GATE_B_WEST = { x: LAND_B_CENTER.x - 359, z: LAND_B_CENTER.z };   // west edge of the Land of B (sealed until the letter B is won): leads to the Land of D
 export const GATE_D_WEST = { x: LAND_D_CENTER.x - 359, z: LAND_D_CENTER.z };   // west edge of the Land of D (sealed until the letter D is won): leads to the Land of E
 export const GATE_E_WEST = { x: LAND_E_CENTER.x - 359, z: LAND_E_CENTER.z };   // west edge of the Land of E (sealed until the letter E is won): leads to the Land of F
+export const GATE_F_WEST = { x: LAND_F_CENTER.x - 359, z: LAND_F_CENTER.z };   // west edge of the Land of F (sealed until the letter F is won): leads to the Land of G
+export const GATE_G = { x: LAND_G_CENTER.x + 359, z: LAND_G_CENTER.z };       // east edge of the Land of G (always open: the way back)
 export const GATE_F = { x: LAND_F_CENTER.x + 359, z: LAND_F_CENTER.z };       // east edge of the Land of F (always open: the way back)
 export const GATE_E = { x: LAND_E_CENTER.x + 359, z: LAND_E_CENTER.z };       // east edge of the Land of E (always open: the way back)
 export const GATE_D = { x: LAND_D_CENTER.x + 359, z: LAND_D_CENTER.z };       // east edge of the Land of D (always open: the way back)
@@ -104,6 +116,8 @@ export const ARRIVAL = {
   D: { x: GATE_D.x - 25, z: GATE_D.z, yaw: Math.PI / 2 } as Arrival,            // came from B: looking west into the dragon kingdom
   E: { x: GATE_E.x - 25, z: GATE_E.z, yaw: Math.PI / 2 } as Arrival,             // came from D: looking west into the land of the sea voyages
   F: { x: GATE_F.x - 25, z: GATE_F.z, yaw: Math.PI / 2 } as Arrival,             // came from E: looking west into the Wild West
+  G: { x: GATE_G.x - 25, z: GATE_G.z, yaw: Math.PI / 2 } as Arrival,             // came from F: looking west onto the moon
+  F_FROM_G: { x: GATE_F_WEST.x + 25, z: GATE_F_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from G: looking east into the Wild West
   E_FROM_F: { x: GATE_E_WEST.x + 25, z: GATE_E_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from F: looking east into the land of the sailing ships
   D_FROM_E: { x: GATE_D_WEST.x + 25, z: GATE_D_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from E: looking east into the dragon kingdom
   B_FROM_D: { x: GATE_B_WEST.x + 25, z: GATE_B_WEST.z, yaw: -Math.PI / 2 } as Arrival, // came back from D: looking east into the Bronze Age land

@@ -300,6 +300,22 @@ function build(type: string): { root: THREE.Group; wings: THREE.Object3D[]; legs
       const tnt = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 6), mat(0xb02a2a)); tnt.position.set(0.7, 0.85, -0.35); root.add(tnt);
       root.scale.setScalar(1.7);
     }
+  } else if (type === 'moonbug') {
+    // a round shiny moon beetle: a blue shell with spots, six legs, big glowing eyes and two feelers
+    const shell = mat(0x3a5ad0), spot = mat(0xbfeaff), dk = mat(0x1a2050);
+    root.add(sphere(0.7, shell, 0, 0.85, -0.1, 1, 0.75, 1.3), sphere(0.42, dk, 0, 0.8, 0.85));
+    [[-0.3, 0.1], [0.3, -0.3], [0, 0.5], [-0.25, -0.5]].forEach(([x, z]) => root.add(sphere(0.12, spot, x, 1.35, z, 1, 0.5, 1)));
+    [-1, 1].forEach((k) => {
+      root.add(sphere(0.14, new THREE.MeshBasicMaterial({ color: 0xff5ae0 }), k * 0.2, 0.95, 1.18), sphere(0.06, dark(), k * 0.2, 0.95, 1.3));
+      const feeler = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.6, 5), dk); feeler.position.set(k * 0.18, 1.35, 1.1); feeler.rotation.x = -0.5; root.add(feeler);
+      [0.35, -0.1, -0.5].forEach((z) => { const l = leg(k * 0.55, z, 0.45, dk, 0.05); legs.push(l); root.add(l); });
+    });
+  } else if (type === 'gloop') {
+    // a wobbly green blob of jelly with two big eyes and a wide mouth
+    const jelly = new THREE.MeshToonMaterial({ color: 0x5aff8a, transparent: true, opacity: 0.85 }), inner = mat(0x2ab050);
+    root.add(sphere(0.85, jelly, 0, 0.8, 0, 1, 0.85, 1), sphere(0.35, inner, 0.1, 0.7, -0.15), sphere(0.25, jelly, 0.5, 0.35, 0.3, 1, 0.7, 1), sphere(0.2, jelly, -0.55, 0.3, -0.2, 1, 0.7, 1));
+    [-1, 1].forEach((k) => root.add(sphere(0.2, white(), k * 0.3, 1.15, 0.6), sphere(0.1, dark(), k * 0.3, 1.15, 0.78)));
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 5, 10, Math.PI).rotateZ(Math.PI), dark()); mouth.position.set(0, 0.85, 0.8); root.add(mouth);
   } else if (type === 'snake') {
     // a coiled rattlesnake: stacked rings, a raised head with a tongue and a rattle tail
     const sk = mat(0xb8a05a), dk = mat(0x7a6a30);
@@ -364,8 +380,8 @@ export class EnemyView {
     this.root.add(this.model.root);
     this.model.root.traverse((o) => { const me = o as THREE.Mesh; const m = me.material; if (m instanceof THREE.MeshToonMaterial) { const own = m.clone(); me.material = own; this.mats.push(own); } });   // every fighter has its own materials (they flash when hit)
     this.stars = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 6, 16).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
-    const big = enemy.type === 'trex' ? 3 : enemy.type === 'crassus' ? 1.8 : enemy.type === 'megarobot' ? 3 : enemy.type === 'banditking' ? 1.8 : enemy.type === 'dragon' ? 3 : enemy.type === 'outlawboss' ? 1.8 : enemy.type === 'piratecaptain' ? 1.8 : enemy.type === 'mammoth' ? 2.4 : enemy.type === 'guardrobot' ? 1.4 : 1;
-    this.stars.position.y = enemy.type === 'trex' ? 9 : enemy.type === 'crassus' ? 5.4 : enemy.type === 'megarobot' ? 9 : enemy.type === 'banditking' ? 5.4 : enemy.type === 'dragon' ? 9 : enemy.type === 'outlawboss' ? 5.4 : enemy.type === 'piratecaptain' ? 5.4 : enemy.type === 'mammoth' ? 7 : enemy.type === 'guardrobot' ? 4 : enemy.type === 'drone' ? 0.8 : 2.4; this.stars.visible = false;
+    const big = enemy.type === 'trex' ? 3 : enemy.type === 'crassus' ? 1.8 : enemy.type === 'megarobot' ? 3 : enemy.type === 'banditking' ? 1.8 : enemy.type === 'dragon' ? 3 : enemy.type === 'outlawboss' || enemy.type === 'alienboss' ? 1.8 : enemy.type === 'piratecaptain' ? 1.8 : enemy.type === 'mammoth' ? 2.4 : enemy.type === 'guardrobot' ? 1.4 : 1;
+    this.stars.position.y = enemy.type === 'trex' ? 9 : enemy.type === 'crassus' ? 5.4 : enemy.type === 'megarobot' ? 9 : enemy.type === 'banditking' ? 5.4 : enemy.type === 'dragon' ? 9 : enemy.type === 'outlawboss' || enemy.type === 'alienboss' ? 5.4 : enemy.type === 'piratecaptain' ? 5.4 : enemy.type === 'mammoth' ? 7 : enemy.type === 'guardrobot' ? 4 : enemy.type === 'drone' ? 0.8 : 2.4; this.stars.visible = false;
     if (big > 1) this.stars.scale.setScalar(big);
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
     this.shadow.position.y = 0.03;
@@ -374,7 +390,7 @@ export class EnemyView {
     if (enemy.type === 'megarobot') this.shadow.scale.setScalar(3);
     if (enemy.type === 'banditking') this.shadow.scale.setScalar(2);
     if (enemy.type === 'dragon') this.shadow.scale.setScalar(4);
-    if (enemy.type === 'outlawboss') this.shadow.scale.setScalar(2);
+    if (enemy.type === 'outlawboss' || enemy.type === 'alienboss') this.shadow.scale.setScalar(2);
     if (enemy.type === 'piratecaptain') this.shadow.scale.setScalar(2);
     if (enemy.type === 'mammoth') this.shadow.scale.setScalar(3);
     if (enemy.type === 'bear') this.shadow.scale.setScalar(1.4);
@@ -416,7 +432,7 @@ export class EnemyView {
     // wind-up: lean back a little so the hit is readable
     this.model.root.rotation.x = e.phase === 'windup' ? -0.25 : e.phase === 'stomp' ? 0.22 : e.phase === 'roar' ? -0.3 : 0;
     this.model.spin.forEach((r) => { r.rotation.y = time * 40; });
-    const base = e.type === 'trex' ? 2.1 : e.type === 'crassus' ? 1.7 : e.type === 'megarobot' ? 2.4 : e.type === 'banditking' ? 1.7 : e.type === 'dragon' ? 1.5 : e.type === 'outlawboss' ? 1.7 : e.type === 'piratecaptain' ? 1.7 : e.type === 'mammoth' ? 1.8 : e.type === 'bear' ? 1.25 : e.type === 'guardrobot' ? 1.4 : 0;
+    const base = e.type === 'trex' ? 2.1 : e.type === 'crassus' ? 1.7 : e.type === 'megarobot' ? 2.4 : e.type === 'banditking' ? 1.7 : e.type === 'dragon' ? 1.5 : e.type === 'outlawboss' || e.type === 'alienboss' ? 1.7 : e.type === 'piratecaptain' ? 1.7 : e.type === 'mammoth' ? 1.8 : e.type === 'bear' ? 1.25 : e.type === 'guardrobot' ? 1.4 : 0;
     if (base) { const k = e.phase === 'roar' ? 1 + Math.sin(time * 30) * 0.03 : 1; this.model.root.scale.setScalar((e.dead ? this.model.root.scale.x : base) * k); }
     this.stars.visible = e.stunned && !e.dead;
     this.stars.rotation.y = time * 8;
