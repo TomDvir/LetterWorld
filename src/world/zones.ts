@@ -102,6 +102,7 @@ export const SAFE_RADIUS_F = 95;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
+  if (land === 'S') return true;                                    // nothing bad lives in the sky
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
   if (land === 'F') return Math.hypot(x - TOWN_F.x, z - TOWN_F.z) <= SAFE_RADIUS_F;

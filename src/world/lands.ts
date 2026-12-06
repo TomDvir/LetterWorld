@@ -1,5 +1,5 @@
 /** The lands of the game. They sit far apart in one world, so every position is a plain world position. */
-export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'Z';
+export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'Z' | 'S';
 
 /**
  * Is the Land of C open to players? Yes: since stage C6 the gate in the Land of A opens after the letter A is won,
@@ -56,7 +56,8 @@ const BORDER_B = -750;                   // everything west of this belongs to t
 const BORDER_C = 750;                    // everything east of this belongs to the Land of C ...
 const BORDER_Z = 2250;                   // ... until here: everything east of this is the Land of Z
 
-export function landAt(x: number, _z: number): LandId { return x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
+export const LAND_S_CENTER = { x: 0, z: 3000 };                 // the Sky Realm: high above, north of the Land of A
+export function landAt(x: number, z: number): LandId { return z > 1500 ? 'S' : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
 
 export interface LandLook { name: string; fogColor: number; fogNear: number; fogFar: number; background: number }
 export const LAND_LOOK: Record<LandId, LandLook> = {
@@ -67,6 +68,7 @@ export const LAND_LOOK: Record<LandId, LandLook> = {
   B: { name: 'Land of B', fogColor: 0xf3ecd2, fogNear: 110, fogFar: 560, background: 0xf3ecd2 },
   C: { name: 'Land of C', fogColor: 0xfff0d8, fogNear: 120, fogFar: 580, background: 0xfff0d8 },
   Z: { name: 'Land of Z', fogColor: 0xd6e6f5, fogNear: 130, fogFar: 620, background: 0xd6e6f5 },
+  S: { name: 'Sky Realm', fogColor: 0xbfe0ff, fogNear: 150, fogFar: 700, background: 0x9fd0ff },
 };
 
 /** Where the hero wakes up (start of a game, after a defeat) in each land. */
@@ -78,6 +80,7 @@ export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
   E: { x: LAND_E_CENTER.x, z: LAND_E_CENTER.z + 9 },
   C: { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z + 9 },
   Z: { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z + 9 },
+  S: { x: LAND_S_CENTER.x, z: LAND_S_CENTER.z },
 };
 
 /** The gates. Walking through an open gate takes the hero to the next land. */

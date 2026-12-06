@@ -411,3 +411,6 @@ None yet.
 
 ## Round 18: music and travel (owner request)
 - Chords and air sounds per land; Travel menu in the pause menu. Tests: `tests/e2e/travel.spec.ts`, music unit test.
+
+## Round 19: the Sky Realm (owner request: "teleport also to a higher world")
+- New land S (see decision 101). Tests in `tests/e2e/travel.spec.ts`.

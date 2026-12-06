@@ -1,5 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
-import { GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { LAND_S_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -232,8 +232,10 @@ function flatHamlets(land: 'A' | 'B' | 'C', x: number, z: number, h: number): nu
   return h;
 }
 
+import { skyHeight, SKY_RADIUS } from './skyRealm';
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
+  if (land === 'S') return skyHeight(x, z);
   if (land === 'Z') return heightZ(x, z);
   if (land === 'D') return flatGateD(x, z, heightD(x, z));
   if (land === 'E') return flatGateE(x, z, heightE(x, z));
@@ -257,6 +259,7 @@ export function heightAt(x: number, z: number): number {
 /** Keep a point inside the valley. */
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
+  if (land === 'S') { const dx = x - LAND_S_CENTER.x, dz = z - LAND_S_CENTER.z, d = Math.hypot(dx, dz); return d <= SKY_RADIUS ? [x, z] : [LAND_S_CENTER.x + dx / d * SKY_RADIUS, LAND_S_CENTER.z + dz / d * SKY_RADIUS]; }
   if (land === 'E') {
     const dx = x - LAND_E_CENTER.x, dz = z - LAND_E_CENTER.z;
     const d = Math.hypot(dx, dz);

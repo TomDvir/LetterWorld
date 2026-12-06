@@ -5,6 +5,7 @@ import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
+import { buildLandS, SKY_STARS, SKY_PORTAL, type LandS } from './gfx/landS';
 import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
 import { showDressing } from './ui/dressing';
@@ -214,6 +215,7 @@ export class Game {
   landC!: LandC;
   landId: LandId = 'A';
   landZ!: LandZ;
+  landS!: LandS; skyTaken: boolean[] = SKY_STARS.map(() => false);
   landZEnabled = false;
   landB!: LandB;
   extras!: Extras;
@@ -279,6 +281,7 @@ export class Game {
     this.land = buildLandA(this.scene);
     this.landC = buildLandC(this.scene, font);
     this.landZ = buildLandZ(this.scene);
+    this.landS = buildLandS(this.scene);
     this.landB = buildLandB(this.scene);
     this.landD = buildLandD(this.scene);
     this.landE = buildLandE(this.scene);
@@ -629,6 +632,19 @@ export class Game {
     this.saveGame();
   }
 
+  /** In the Sky Realm: star coins to collect and the glowing ring that leads home. */
+  private stepSky() {
+    if (this.landId !== 'S' || this.travel) return;
+    const h = this.hero;
+    SKY_STARS.forEach((p, i) => {
+      if (!this.skyTaken[i] && Math.hypot(h.x - p.x, h.z - p.z) < 2.8) {
+        this.skyTaken[i] = true; this.landS.setStarTaken(i, true); this.coins += 5; this.effects.confetti(p.x, 2, p.z); this.sfx('coin');
+        this.hud.toast(`Star coin! ${this.skyTaken.filter(Boolean).length}/${SKY_STARS.length}`);
+      }
+    });
+    if (Math.hypot(h.x - SKY_PORTAL.x, h.z - SKY_PORTAL.z) < 3.2) this.startTravel({ x: 0, z: 4.5, yaw: 0 }, 'Welcome home to the Land of A!');
+  }
+
   private stepGates() {
     if (this.travel) return;
     const h = this.hero;
@@ -661,12 +677,14 @@ export class Game {
   }
   /** The lands you may travel to: you need the letter (your belly letter, or one you won), and the land must be open. */
   travelLands(): { id: LandId; name: string; open: boolean; here: boolean }[] {
-    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, Z: this.landZEnabled };
-    return (['A', 'B', 'C', 'D', 'E', 'F', 'Z'] as LandId[]).map((id) => ({
+    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, Z: this.landZEnabled, S: true };
+    return (['A', 'B', 'C', 'D', 'E', 'F', 'Z', 'S'] as LandId[]).map((id) => ({
       id, name: LAND_LOOK[id].name, here: this.landId === id,
-      open: enabled[id] && (this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
+      open: enabled[id] && (id === 'S' ? this.lettersWon() >= 3 : this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
     }));
   }
+  /** How many letters you have: the belly letter and every letter you won. */
+  lettersWon() { return new Set([this.equipment.slots.belly, ...this.equipment.owned].filter(Boolean)).size; }
   openTravel() {
     this.menus.showTravel(this.travelLands(), (id) => {
       if (!this.travelTo(id as LandId)) return;
@@ -1499,8 +1517,11 @@ export class Game {
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
     this.stepGates();
-    const z = zoneAt(this.hero.x, this.hero.z)?.id ?? '';
-    if (z !== this.zoneId) { this.zoneId = z; this.hud.showZone(zoneAt(this.hero.x, this.hero.z)?.name ?? ''); }
+    this.landS.group.visible = this.landId === 'S';       // far away: do not draw it
+    this.stepSky();
+    const zn = this.landId === 'S' ? { id: 'sky', name: 'The Sky Realm' } : zoneAt(this.hero.x, this.hero.z);
+    const z = zn?.id ?? '';
+    if (z !== this.zoneId) { this.zoneId = z; this.hud.showZone(zn?.name ?? ''); }
     this.time += dt;
     i.endFrame();
   }
@@ -1556,14 +1577,14 @@ export class Game {
     this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : tbi >= 0 ? (this.trainOn ? (this.trainPressed[tbi] ? 'Button pressed!' : 'E  Press the emergency button!') : 'Emergency button') : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
-    const obj = hereLand === 'F' ? this.questF.objective() : hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
+    const obj = hereLand === 'S' ? { title: 'The Sky Realm', text: `Collect the star coins (${this.skyTaken.filter(Boolean).length}/${SKY_STARS.length}). The glowing ring takes you home.`, target: undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'F' ? this.questF.objective() : hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     const landQuests = Object.values(this.side).filter((q) => q.def.land === hereLand);
     const sq = landQuests.find((q) => q.started && !q.state.done);   // an extra quest only shows once you have found it (a golden ! over the person)
     const so = sq ? sq.objective() : null;
     const mainDone = hereLand === 'F' ? this.questF.completed : hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
     this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);
-    this.marker.setTarget(mainDone && so ? so.target : obj.target);
+    this.marker.setTarget(mainDone && so ? so.target : (obj.target ?? null));
     this.updateSideMarks(sq);
     if (this.heroChariot && this.heroChariot.visible) {
       this.heroChariot.position.set(h.x, heightAt(h.x, h.z), h.z); this.heroChariot.rotation.y = h.yaw;

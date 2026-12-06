@@ -125,8 +125,8 @@ export class Menus {
   /** The travel list: every land is a button; lands whose letter you do not have yet are locked. */
   showTravel(lands: { id: string; name: string; open: boolean; here: boolean }[], onPick: (id: string) => void, onBack: () => void) {
     this.pause.innerHTML = `<div class="box dress" role="dialog" aria-label="Travel"><h2>Travel to a land</h2>
-      <div class="dmsg">You can go to a land when you have its letter.</div>
-      <div class="drow" style="flex-direction:column">${lands.map((l) => `<button type="button" data-land="${l.id}" ${l.open ? '' : 'disabled'} class="${l.here ? 'on' : ''}" style="font-size:18px;padding:8px 14px;text-align:left"><b style="font-family:'Lilita One',sans-serif;font-size:24px;margin-right:8px">${l.id}</b>${l.name}<small>${l.here ? 'you are here' : l.open ? 'go there now' : 'locked: win the letter ' + l.id}</small></button>`).join('')}</div>
+      <div class="dmsg">You can go to a land when you have its letter. The Sky Realm needs three letters.</div>
+      <div class="drow" style="flex-direction:column">${lands.map((l) => `<button type="button" data-land="${l.id}" ${l.open ? '' : 'disabled'} class="${l.here ? 'on' : ''}" style="font-size:18px;padding:8px 14px;text-align:left"><b style="font-family:'Lilita One',sans-serif;font-size:24px;margin-right:8px">${l.id}</b>${l.name}<small>${l.here ? 'you are here' : l.open ? 'go there now' : l.id === 'S' ? 'locked: you need 3 letters' : 'locked: win the letter ' + l.id}</small></button>`).join('')}</div>
       <button id="travel-back" type="button">Back</button></div>`;
     this.pause.style.display = 'flex';
     this.pause.querySelectorAll<HTMLButtonElement>('[data-land]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) onPick(b.dataset.land!); }));
