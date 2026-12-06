@@ -1555,9 +1555,8 @@ export class Game {
     { const wdt = Math.min(0.1, Math.max(0, this.time - this.weatherAt)); this.weatherAt = this.time; this.weather.update(wdt, this.time, this.camera.position, this.landId);
       // a storm darkens the picture; lightning flashes it white (a see-through layer over the 3D view, under the buttons)
       if (!this.stormLayer) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0'; document.body.appendChild(d); this.stormLayer = d; }
-      const dark = this.weather.kind === 'rain' ? this.weather.intensity * 0.28 : this.weather.kind === 'dust' ? this.weather.intensity * 0.12 : 0;
-      this.stormLayer.style.background = this.weather.flash > 0.05 ? '#ffffff' : this.weather.kind === 'dust' ? '#8a6a3a' : '#1c2433';
-      this.stormLayer.style.opacity = String(this.weather.flash > 0.05 ? this.weather.flash * 0.55 : dark);
+      this.stormLayer.style.background = this.weather.flash > 0.05 ? '#ffffff' : '#' + this.weather.tint.toString(16).padStart(6, '0');
+      this.stormLayer.style.opacity = String(this.weather.flash > 0.05 ? this.weather.flash * 0.55 : this.weather.dark);
       if (this.weather.thunder) { this.weather.thunder = false; this.sfx('stomp'); } }
     this.horseMeshes.forEach((m, i) => { const p = this.horsePos[i]; m.visible = this.questF.step === 2 && !this.questF.state.horses[i]; m.position.set(p.x, heightAt(p.x, p.z), p.z); m.rotation.y = p.yaw; });
     this.sailorMeshes.forEach((m, i) => { m.visible = this.questE.step === 2 && !this.questE.state.sailors[i]; m.rotation.y = this.time * 1.5; m.position.y = heightAt(PLACES_E.sailors[i].x, PLACES_E.sailors[i].z) + 1.4 + Math.sin(this.time * 3 + i) * 0.2; });

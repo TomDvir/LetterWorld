@@ -405,3 +405,6 @@ None yet.
 
 ## Round 16: signal lamps, better weather, better powers (owner request)
 - Signal lamps on the railways of F and Z; storms with lightning; stronger power effects. Dressing room was done in round 14.
+
+## Round 17: different weathers (owner request)
+- Rain, storm, snow, ash, fog, dust and sandstorm, picked per land and per episode. Unit test `tests/unit/weather.test.ts`.

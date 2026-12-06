@@ -94,7 +94,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     cameraInLeaves: () => { const c = game.camera.position; return inCrown(c.x, c.z, c.y - groundAt(c.x, c.z), 0.3); },
     armorPieces: () => game.armorGroup.children.filter((c) => c.userData.piece).length,
     giveGear: (id: string) => { game.gear.add(id); game.refreshArmor(); },
-    setWeather: (v: number | null) => { game.weather.force = v; },
+    setWeather: (v: number | null, kind?: string) => { game.weather.force = v; game.weather.forceKind = (kind as any) ?? null; },
     weatherState: () => ({ on: game.weather.lines.visible, intensity: game.weather.intensity, kind: game.weather.kind }),
     trainX: () => game.landZ.train.getX(),
     musicLand: () => (game.synth as any).land,
