@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F, heightAt, smooth } from '../world/terrain';
-import { GATE_E_WEST, GATE_F, LAND_F_CENTER } from '../world/lands';
+import { GATE_E_WEST, GATE_F, GATE_F_WEST, LAND_F_CENTER } from '../world/lands';
 import { buildGate } from './gates';
 import { buildSceneryF } from './sceneryF';
 import { paintVertexColors } from './cityZ';
@@ -26,6 +26,7 @@ function groundColor(x: number, z: number): number[] {
   c = mix(c, rgb(0xb89868), 1 - smooth(RANCH.r - 10, RANCH.r + 6, dist(x, z, RANCH)));
   c = mix(c, rgb(0xb89868), 1 - smooth(8, 18, dist(x, z, GATE_F)));
   c = mix(c, rgb(0xb89868), 1 - smooth(8, 18, dist(x, z, GATE_E_WEST)));
+  c = mix(c, rgb(0xb89868), 1 - smooth(8, 18, dist(x, z, GATE_F_WEST)));
   c = mix(c, rgb(0xa86a4a), smooth(354, 384, e));
   return c;
 }
@@ -48,6 +49,7 @@ function buildTerrain(): THREE.Mesh {
 
 export interface LandF {
   group: THREE.Group;
+  setFGateOpen: (open: boolean) => void;
   update: (time: number) => void;
   counts: { buildings: number; trees: number; train: number };
 }
@@ -60,8 +62,10 @@ export function buildLandF(scene: THREE.Scene): LandF {
   const scenery = buildSceneryF(group, fixed);
   const east = buildGate({ x: GATE_F.x, z: GATE_F.z, yaw: -Math.PI / 2, open: ['Back to the', 'Land of E', 'walk through the gate'], tag: 'gateWallFE' });
   group.add(east.group);
+  const west = buildGate({ x: GATE_F_WEST.x, z: GATE_F_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter F', 'The Land of G is behind it!'], open: ['Land of G', 'this way!', 'walk through the gate'], tag: 'gateWallFW' });
+  group.add(west.group);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
   scene.add(group);
-  return { group, update: scenery.update, counts: scenery.counts };
+  return { group, setFGateOpen: west.setOpen, update: scenery.update, counts: scenery.counts };
 }

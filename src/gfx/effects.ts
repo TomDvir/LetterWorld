@@ -159,6 +159,12 @@ export class Effects {
         streak.rotation.y = ang;
         this.add(streak, 0.3, (f, k) => { const d = 1 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.4, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k; });
       }
+    } else if (e.type === 'gravity') {
+      for (let i = 0; i < 3; i++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9a6aff : 0x4fe0ff, transparent: true, depthWrite: false }));
+        ring.position.set(e.x, 0.6 + i * 0.25, e.z);
+        this.add(ring, 0.7 + i * 0.12, (f, k) => { f.obj.scale.setScalar(Math.max(0.1, e.radius * (1 - Math.min(1, k * 1.05)))); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 0.35 + 0.6 * k; });
+      }
     } else if (e.type === 'echo') {
       for (let i = 0; i < 3; i++) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd23a : 0xfff3d6, transparent: true, depthWrite: false }));

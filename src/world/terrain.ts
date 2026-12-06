@@ -1,5 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
-import { LAND_S_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { LAND_G_CENTER, LAND_G_RADIUS, GATE_G, GATE_F_WEST, LAND_S_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -117,7 +117,45 @@ function heightF(x: number, z: number): number {
   h *= smooth(DRY_GULCH.r - 4, DRY_GULCH.r + 20, dist(x, z, DRY_GULCH));
   h *= smooth(32, 58, dist(x, z, GATE_F));
   h *= smooth(32, 58, dist(x, z, GATE_E_WEST));
+  h *= smooth(32, 58, dist(x, z, GATE_F_WEST));
   const e = Math.hypot(x - FC.x, z - FC.z);
+  if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);
+  return h;
+}
+
+// ----- Land of G (the Moon Base: a dome town, a launch pad with a rocket, a crater with an alien nest) -----
+const GC = LAND_G_CENTER;
+export const BASE_G = { x: GC.x, z: GC.z, r: 70 };                                   // Moon Base Gamma: the main street runs east-west through it
+export const PAD_G = { x: GC.x - 90, z: GC.z + 115, r: 42 };                         // the launch pad with the rocket
+export const CRATER_G = { x: GC.x + 165, z: GC.z - 150, r: 70 };                     // the big crater: walls of grey rock round a flat floor
+export const NEST_G = { x: GC.x + 165, z: GC.z - 190, r: 30 };                       // the alien nest at the end of the crater
+export const OBSERVATORY_G = { x: GC.x - 185, z: GC.z - 140, r: 30 };               // the star observatory
+export const GARDEN_G = { x: GC.x - 175, z: GC.z + 50, r: 40 };                      // the moon garden under glass
+export const LANDING_G = { x: GC.x + 150, z: GC.z - 95, r: 28 };                    // where the rocket lands: the edge of the crater
+/** Small craters in the moon dust: [dx, dz, radius, depth]. */
+export const MOON_CRATERS: [number, number, number, number][] = [[-60, -200, 26, 3.2], [95, 130, 20, 2.4], [-250, 150, 30, 3.6], [230, 120, 22, 2.6], [20, 250, 28, 3.4], [-120, 190, 18, 2.2], [270, -40, 24, 3.0], [-290, -50, 20, 2.4], [40, -280, 22, 2.8]];
+
+function rollingG(x: number, z: number) {
+  const lx = x - GC.x, lz = z - GC.z;
+  let h = 1.6 * Math.sin(lx * 0.012 + 0.4) * Math.cos(lz * 0.011) + 0.8 * Math.sin(lx * 0.03 + lz * 0.025);
+  for (const [cx, cz, r, d] of MOON_CRATERS) {
+    const t = Math.hypot(lx - cx, lz - cz) / r;
+    if (t < 1.35) h += t < 1 ? -d * (1 - t * t) : 0.35 * d * Math.exp(-Math.pow((t - 1.05) * 6, 2));   // a bowl with a raised rim
+  }
+  return h;
+}
+
+function heightG(x: number, z: number): number {
+  let h = rollingG(x, z);
+  h *= smooth(BASE_G.r + 10, BASE_G.r + 60, dist(x, z, BASE_G));
+  h *= smooth(PAD_G.r - 6, PAD_G.r + 24, dist(x, z, PAD_G));
+  h *= smooth(CRATER_G.r - 4, CRATER_G.r + 22, dist(x, z, CRATER_G));
+  h *= smooth(NEST_G.r - 4, NEST_G.r + 18, dist(x, z, NEST_G));
+  h *= smooth(OBSERVATORY_G.r - 4, OBSERVATORY_G.r + 20, dist(x, z, OBSERVATORY_G));
+  h *= smooth(GARDEN_G.r - 6, GARDEN_G.r + 20, dist(x, z, GARDEN_G));
+  h *= smooth(LANDING_G.r - 4, LANDING_G.r + 20, dist(x, z, LANDING_G));
+  h *= smooth(32, 58, dist(x, z, GATE_G));
+  const e = Math.hypot(x - GC.x, z - GC.z);
   if (e > 364) h += 30 * Math.pow((e - 364) / 30, 2);
   return h;
 }
@@ -239,6 +277,7 @@ export function heightAt(x: number, z: number): number {
   if (land === 'Z') return heightZ(x, z);
   if (land === 'D') return flatGateD(x, z, heightD(x, z));
   if (land === 'E') return flatGateE(x, z, heightE(x, z));
+  if (land === 'G') return heightG(x, z);
   if (land === 'F') return heightF(x, z);
   if (land === 'B') return flatHamlets('B', x, z, heightB(x, z));
   if (land === 'C') return flatHamlets('C', x, z, heightC(x, z));
@@ -273,8 +312,8 @@ export function clampToWorld(x: number, z: number): [number, number] {
     const limit = onPier ? PIER.z + PIER.len / 2 - 1 : coastE(x) - 16;           // the sea is for ships: walk on the pier, not into the water
     return [x, Math.min(z, limit)];
   }
-  const c = land === 'F' ? LAND_F_CENTER : land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };
-  const radius = land === 'F' ? LAND_F_RADIUS : land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : land === 'D' ? LAND_D_RADIUS : WORLD_RADIUS;
+  const c = land === 'G' ? LAND_G_CENTER : land === 'F' ? LAND_F_CENTER : land === 'Z' ? LAND_Z_CENTER : land === 'C' ? LAND_C_CENTER : land === 'B' ? LAND_B_CENTER : land === 'D' ? LAND_D_CENTER : { x: 0, z: 0 };
+  const radius = land === 'G' ? LAND_G_RADIUS : land === 'F' ? LAND_F_RADIUS : land === 'Z' ? LAND_Z_RADIUS : land === 'C' ? LAND_C_RADIUS : land === 'B' ? LAND_B_RADIUS : land === 'D' ? LAND_D_RADIUS : WORLD_RADIUS;
   const dx = x - c.x, dz = z - c.z;
   const d = Math.hypot(dx, dz);
   if (d <= radius) return [x, z];

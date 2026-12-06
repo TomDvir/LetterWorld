@@ -79,7 +79,7 @@ describe('the shop', () => {
     expect(shop.buy('club')).toBe('unknown'); // the first club is free and not sold
   });
   it('buys animal parts: tusk 3, claw 3, tooth 5, wing 2', () => {
-    expect(SELL_PRICES).toEqual({ boar_tusk: 3, raptor_claw: 3, cat_tooth: 5, dragonfly_wing: 2, wolf_pelt: 4, circuit_chip: 6, drone_rotor: 4, robot_gear: 5, bear_claw: 6, goblin_ear: 4, pirate_coin: 5, crab_claw: 3, outlaw_badge: 6, snake_rattle: 3, coyote_pelt: 4 });
+    expect(SELL_PRICES).toEqual({ boar_tusk: 3, raptor_claw: 3, cat_tooth: 5, dragonfly_wing: 2, wolf_pelt: 4, circuit_chip: 6, drone_rotor: 4, robot_gear: 5, bear_claw: 6, goblin_ear: 4, pirate_coin: 5, crab_claw: 3, alien_goo: 6, bug_leg: 4, gloop_jelly: 5, outlaw_badge: 6, snake_rattle: 3, coyote_pelt: 4 });
     const w = wallet(0), shop = new Shop(w);
     w.parts = { boar_tusk: 2, cat_tooth: 1 };
     expect(shop.sell('boar_tusk')).toBe('ok');
@@ -131,7 +131,7 @@ describe('people of the Land of C', () => {
     expect(npcsC.filter((n) => n.role === 'villager').map((n) => n.name).sort()).toEqual(['Cassius', 'Cato the Baker', 'Celia', 'Cleo', 'Cora', 'Cyrus']);
     for (const n of npcsC) { expect(n.land, n.name).toBe('C'); expect(n.letter, n.name).toBe('C'); }
     expect(loadNpcs().every((n) => n.land === 'A' && n.letter === 'A')).toBe(true);
-    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 20 + 3 + 29);   // plus the ten people of the Land of Z, the ten of the Land of B the ten of the Land of D the ten of the Land of E and the nine of the Land of F
+    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 20 + 3 + 38);   // plus the ten people of the Land of Z, the ten of the Land of B the ten of the Land of D the ten of the Land of E, the nine of the Land of F and the nine of the Land of G
   });
   it('every name starts with C (owner rule), and nobody shares an id with the Land of A', () => {
     for (const n of npcsC) expect(n.name.replace(/^Caesar /, '')[0] === 'C' && n.name[0] === 'C', n.name).toBe(true);

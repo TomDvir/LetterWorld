@@ -1,4 +1,5 @@
-import { LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_CENTER as DC, LAND_F_CENTER as FC, LAND_Z_CENTER as ZC } from './lands';
+import { LAND_G_CENTER as GC, LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_CENTER as DC, LAND_F_CENTER as FC, LAND_Z_CENTER as ZC } from './lands';
+import { GARDEN_G, OBSERVATORY_G, PAD_G } from './terrain';
 import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
@@ -74,4 +75,14 @@ export const SIDE = {
   flora: { x: -6000.4, z: -3.4 },                                                          // the train robbery
   signals: [{ x: STATION_F.x - 70, z: STATION_F.z + 40 }, { x: STATION_F.x + 70, z: STATION_F.z + 40 }, { x: STATION_F.x, z: STATION_F.z + 70 }],
   trainGuard: { x: STATION_F.x + 90, z: STATION_F.z + 80 },
+  // Land of G (the Moon Base): three extra storylines
+  gail: { x: GC.x - 3.8, z: 7.4 },                                                          // the moon garden
+  vents: [{ x: GARDEN_G.x - 30, z: GARDEN_G.z - 20 }, { x: GARDEN_G.x + 25, z: GARDEN_G.z + 15 }, { x: GARDEN_G.x - 5, z: GARDEN_G.z + 38 }],
+  gardenGuard: { x: GARDEN_G.x + 40, z: GARDEN_G.z - 30 },
+  gordo: { x: GC.x - 5.2, z: 1 },                                                           // the stargazer's lenses
+  lenses: [{ x: OBSERVATORY_G.x + 40, z: OBSERVATORY_G.z + 40 }, { x: OBSERVATORY_G.x - 40, z: OBSERVATORY_G.z + 30 }, { x: OBSERVATORY_G.x + 5, z: OBSERVATORY_G.z + 62 }],
+  obsPost: { x: OBSERVATORY_G.x + 50, z: OBSERVATORY_G.z + 90 },
+  gilda: { x: GC.x - 0.4, z: -3.4 },                                                        // the beacons
+  beacons: [{ x: PAD_G.x - 70, z: PAD_G.z + 40 }, { x: PAD_G.x + 70, z: PAD_G.z + 40 }, { x: PAD_G.x, z: PAD_G.z + 70 }],
+  padGuard: { x: PAD_G.x + 90, z: PAD_G.z + 80 },
 };

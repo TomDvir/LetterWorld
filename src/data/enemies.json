@@ -429,5 +429,65 @@
    0
   ],
   "part": ""
+ },
+ "alien": {
+  "name": "Little Alien",
+  "hp": 65,
+  "damage": 11,
+  "speed": 5.4,
+  "aggro": 11,
+  "reach": 2.1,
+  "windup": 0.5,
+  "cooldown": 1.9,
+  "coins": [
+   4,
+   7
+  ],
+  "part": "alien_goo"
+ },
+ "moonbug": {
+  "name": "Moon Bug",
+  "hp": 35,
+  "damage": 9,
+  "speed": 6.4,
+  "aggro": 8,
+  "reach": 1.7,
+  "windup": 0.35,
+  "cooldown": 1.5,
+  "coins": [
+   2,
+   4
+  ],
+  "part": "bug_leg"
+ },
+ "gloop": {
+  "name": "Gloop",
+  "hp": 50,
+  "damage": 10,
+  "speed": 5.8,
+  "aggro": 9,
+  "reach": 1.9,
+  "windup": 0.45,
+  "cooldown": 1.7,
+  "coins": [
+   3,
+   5
+  ],
+  "part": "gloop_jelly"
+ },
+ "alienboss": {
+  "name": "Gorgax",
+  "hp": 600,
+  "damage": 16,
+  "speed": 4.8,
+  "aggro": 50,
+  "reach": 3.2,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

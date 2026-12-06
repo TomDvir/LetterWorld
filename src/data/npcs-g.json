@@ -1,0 +1,275 @@
+[
+ {
+  "id": "gus",
+  "name": "Captain Gus",
+  "role": "ruler",
+  "letter": "G",
+  "x": -7524,
+  "z": -6,
+  "color": 4891647,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     1
+    ],
+    "lines": [
+     "Greetings, little letter! I am Captain Gus, the captain of Moon Base Gamma and of the whole Land of G.",
+     "Trouble, cadet! A giant alien called Gorgax lives in the big crater, and his little aliens keep bumping into our dome. Our power crystals fell off the sky and the lights are blinking.",
+     "Help me and the letter G will be yours! First, find our three power crystals on the moon dust."
+    ]
+   },
+   {
+    "steps": [
+     2,
+     2
+    ],
+    "lines": [
+     "Three power crystals, cadet. One is in the west, one is in the south-east and one is in the north. Look for a blue sparkle. And do not jump too high. The moon is bouncy."
+    ]
+   },
+   {
+    "steps": [
+     3,
+     3
+    ],
+    "lines": [
+     "The lights are back on, hooray! But the little aliens are bumping around the dome. Beat five of them and the base is safe."
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "The dome is quiet! Gizmo waits at the launch pad with the rocket. Talk to him and fly to Comet Landing, where the crater starts."
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Gorgax lives at the end of the Big Crater, cadet. Beat him, then come back and tell me the whole story."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You are the hero of the Land of G! The letter G is yours. Wear it with pride, and please never tell the aliens we are scared of space spiders."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gwen",
+  "name": "Gwen",
+  "role": "shop",
+  "letter": "G",
+  "x": -7546,
+  "z": 9,
+  "color": 9067225,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Gwen's space shop! Star blades, laser pistols, plasma rifles and the best space suits on the moon.",
+     "I also buy alien goo, moon bug legs and gloop jelly. Do not ask me what I do with them. It is a sparkly secret."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "gizmo",
+  "name": "Gizmo",
+  "role": "sailor",
+  "letter": "G",
+  "x": -7586,
+  "z": 105,
+  "color": 4182216,
+  "scale": 1.15,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     3
+    ],
+    "lines": [
+     "Beep boop! I am Gizmo, the rocket pilot. My rocket is fuelled and ready.",
+     "Come to me when the dome is quiet and Captain Gus says go. Then we blast off to Comet Landing!"
+    ]
+   },
+   {
+    "steps": [
+     4,
+     4
+    ],
+    "lines": [
+     "Ready for blast off? Count down with me: three, two, one, ZOOM! Hold on to your letter!"
+    ]
+   },
+   {
+    "steps": [
+     5,
+     5
+    ],
+    "lines": [
+     "Comet Landing is the stop for the Big Crater. Beat Gorgax and I will fly you home with the rocket. Or you can walk. Walking is slow, but good for your legs."
+    ]
+   },
+   {
+    "steps": [
+     6,
+     99
+    ],
+    "lines": [
+     "You beat Gorgax! The rocket is shiny and so are you. Beep boop!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gemma",
+  "name": "Gemma",
+  "role": "child",
+  "letter": "G",
+  "x": -7492.8,
+  "z": 4.9,
+  "color": 15764171,
+  "scale": 0.75,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I found a star in my pocket. Is it real? It is shiny. Also it is a very small lamp.",
+     "My robot dog can count to two. After that he just says beep.",
+     "When I grow up I will be an astronaut. Or a robot. Or an astronaut robot."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gabe",
+  "name": "Gabe",
+  "role": "villager",
+  "letter": "G",
+  "x": -7497.6,
+  "z": 9.3,
+  "color": 3125424,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I float a little when I walk. Do not tell my mum. She thinks I am walking normally.",
+     "The moon is great for jumping. I jumped over my own house yesterday. Then I could not find the door."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gail",
+  "name": "Gail",
+  "role": "villager",
+  "letter": "G",
+  "x": -7503.8,
+  "z": 7.4,
+  "color": 9424970,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Hello! I am Gail the gardener. I grow tomatoes under the glass dome in the moon garden. They are very round. Like little planets.",
+     "Sometimes the air vents stay open and the plants get cold. Come back and help me and I will give you something special."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gordo",
+  "name": "Gordo",
+  "role": "villager",
+  "letter": "G",
+  "x": -7505.2,
+  "z": 1.0,
+  "color": 13668394,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Psst, cadet. I am Gordo the stargazer. I look through the big telescope all night and count the stars.",
+     "I lost the three lenses of my telescope near the observatory. Without them I can only see my own nose."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gilda",
+  "name": "Gilda",
+  "role": "villager",
+  "letter": "G",
+  "x": -7500.4,
+  "z": -3.4,
+  "color": 14704730,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Help! I am Gilda, the beacon keeper. Space rocks fly by and the little aliens try to steal the glowing beacons on the landing pad!",
+     "Come back and help me and I will give you something special."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gunnar",
+  "name": "Gunnar",
+  "role": "villager",
+  "letter": "G",
+  "x": -7494.2,
+  "z": -1.4,
+  "color": 8035024,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Do you know why the moon has craters? Because the moon sneezes. Achoo! That is science.",
+     "I am not a real scientist. But I did read half of a book about it."
+    ]
+   }
+  ]
+ }
+]

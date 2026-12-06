@@ -13,7 +13,7 @@ import { weaponInfo, type WeaponId } from '../combat/weapons';
  */
 export type HoldStyle = 'swing' | 'thrust' | 'bow' | 'throw' | 'sling' | 'gun' | 'whip';
 export const HOLD_STYLE: Partial<Record<WeaponId, HoldStyle>> = {
-  club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing', longsword: 'swing', mace: 'swing', dragon_blade: 'swing', cutlass: 'swing', golden_cutlass: 'swing', harpoon: 'thrust', musket: 'gun', revolver: 'gun', rifle: 'gun', bowie_knife: 'swing', fire_club: 'swing', scythe: 'swing', halberd: 'swing', laser_sword: 'swing', trident: 'thrust',
+  club: 'swing', club_plus: 'swing', axe: 'swing', gladius: 'swing', bronze_sword: 'swing', bull_axe: 'swing', longsword: 'swing', mace: 'swing', dragon_blade: 'swing', cutlass: 'swing', golden_cutlass: 'swing', harpoon: 'thrust', musket: 'gun', revolver: 'gun', laser_pistol: 'gun', plasma_rifle: 'gun', ray_gun: 'gun', star_blade: 'swing', rifle: 'gun', bowie_knife: 'swing', fire_club: 'swing', scythe: 'swing', halberd: 'swing', laser_sword: 'swing', trident: 'thrust',
   spear: 'thrust', bronze_spear: 'thrust', tusk_spear: 'thrust', taser: 'thrust', stun_baton: 'thrust',
   bow: 'bow', hunting_bow: 'bow', crossbow: 'bow', pilum: 'throw', sling: 'sling', pistol: 'gun', minigun: 'gun', whip: 'whip',
 };
