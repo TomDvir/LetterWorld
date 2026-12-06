@@ -40,7 +40,7 @@ const CSS = `
 #tutorial .t{display:flex;gap:6px;align-items:center;line-height:1.5}#tutorial .t.done{color:#18a374;text-decoration:line-through}
 `;
 
-export interface TitleHandlers { onNew: () => void; onContinue: () => void }
+export interface TitleHandlers { onNew: () => void; onContinue: () => void; onTrailer?: () => void }
 
 /** Title screen, letter pick, pause menu, fade, mute button and the tutorial panel. */
 export class Menus {
@@ -69,9 +69,11 @@ export class Menus {
     this.title.innerHTML = `<h1 aria-label="Letter World">${word}</h1>
       <p class="sub">A big world where everyone is a letter</p>
       <div class="row"><button id="new-game" type="button">New game</button><button id="continue" type="button" ${hasSave ? '' : 'disabled'}>Continue</button></div>
+      <div class="row"><button id="trailer-btn" type="button" style="font-size:16px;padding:6px 18px">Watch the trailer</button></div>
       <p class="hint">Keyboard and mouse · best in Chrome · your game saves by itself</p>`;
     this.title.style.display = 'flex';
     this.title.querySelector('#new-game')!.addEventListener('click', () => h.onNew());
+    this.title.querySelector('#trailer-btn')!.addEventListener('click', () => h.onTrailer?.());
     this.title.querySelector('#continue')!.addEventListener('click', () => { if (hasSave) h.onContinue(); });
   }
   hideTitle() { this.title.style.display = 'none'; }

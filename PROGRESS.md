@@ -420,3 +420,7 @@ None yet.
 
 ## Round 21: controller, ship, better horse (owner request)
 - Gamepad support, ship to buy in the Land of E (there is no sea in F, so the horse is F's ride), horse upgrades. Tests: `tests/unit/gamepad.test.ts`, `tests/e2e/look-horse.spec.ts`.
+
+## Round 22: controller menus, trailer (owner request)
+- Controller menu navigation finished (decision 104). Trailer added (decision 105), test `tests/e2e/trailer.spec.ts`.
+- Land G: NOT done. Moon-base draft is on branch `wip-land-g-moon` (unreleased). Next: a historical age after Land F.

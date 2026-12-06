@@ -38,6 +38,7 @@ async function start() {
   const font = parseFont(await (await fetch(fontUrl)).arrayBuffer());
 
   const params = new URLSearchParams(location.search);
+  let wantTrailer = false;
   const debug = params.get('debug');
   if (debug !== 'letters') {
     const menus = new Menus();
@@ -56,6 +57,7 @@ async function start() {
       const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD, landE, landF });
       menus.hideTitle();
       installTestApi(game);
+      if (params.get('trailer') === '1' || wantTrailer) game.startTrailer();
       renderer.setAnimationLoop(() => game.frame());
       const hint = document.createElement('div');
       hint.id = 'hint';
@@ -67,6 +69,7 @@ async function start() {
     };
 
     // Test and debug links (?start=A, ?empty=1) go straight into the game. Everyone else sees the title screen.
+    if (params.get('trailer') === '1') { await begin('A', false, null, false); return; }
     if (params.has('start') || params.has('empty')) {
       const start = (params.get('start') ?? 'A').toUpperCase();
       await begin(['A', 'B', 'C', 'D', 'E', 'F', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1', params.get('land') === 'c' ? 'C' : params.get('land') === 'z' ? 'Z' : params.get('land') === 'b' ? 'B' : params.get('land') === 'd' ? 'D' : params.get('land') === 'e' ? 'E' : params.get('land') === 'f' ? 'F' : 'A');
@@ -77,6 +80,7 @@ async function start() {
       menus.hidePick();
       menus.showTitle(saved !== null, {
         onNew: () => menus.showLetterPick(landZ, (letter) => { clearSave(); void begin(letter, true, null, true, letter === 'Z' && landZ ? 'Z' : letter === 'C' && landC ? 'C' : letter === 'B' && landB ? 'B' : letter === 'D' && landD ? 'D' : letter === 'E' && landE ? 'E' : letter === 'F' && landF ? 'F' : 'A'); }, () => { menus.hidePick(); showTitle(); }, landB, landD, landE, landF),
+        onTrailer: () => { wantTrailer = true; void begin('A', false, null, false); },
         onContinue: () => { const s = readSave(); if (s) void begin(s.startLetter, false, s, true); },
       });
     };

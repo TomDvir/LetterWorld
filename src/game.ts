@@ -56,6 +56,7 @@ import { buildLandD, type LandD } from './gfx/landD';
 import { runAnimations } from './gfx/anim';
 import { buildHeroGear } from './gfx/outfits';
 import { buildLandE, type LandE } from './gfx/landE';
+import { SHOTS, TRAILER_SECONDS, TrailerOverlay, shotAt } from './ui/trailer';
 import { buildLandF, type LandF } from './gfx/landF';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
 import { buildLife, type Life } from './gfx/life';
@@ -64,7 +65,7 @@ import { poseWeapon, SHOULDER } from './gfx/weaponHold';
 import { SIDE_QUESTS } from './quests/sideQuestDefs';
 import { SIDE } from './world/sidePlaces';
 import { RaceEngine, RACE_DEFAULT, CHARIOT_SPEED } from './quests/race';
-import { GATE_E_WEST, GATE_F, GATE_B_WEST, GATE_D_WEST, GATE_E, GATE_D, ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_D_CENTER, LAND_Z_CENTER, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
+import { LAND_S_CENTER, GATE_E_WEST, GATE_F, GATE_B_WEST, GATE_D_WEST, GATE_E, GATE_D, ARRIVAL, GATE_A, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_TRIGGER_RADIUS, GATE_Z, LAND_B_CENTER, LAND_C_CENTER, LAND_D_CENTER, LAND_Z_CENTER, LAND_LOOK, LAND_WAKE, landAt, type Arrival, type LandId } from './world/lands';
 import { clampToWorld, heightAt, sailing, standHeight, SEA_LEVEL_E } from './world/terrain';
 import enemyData from './data/enemies.json';
 import { Menus } from './ui/menus';
@@ -140,6 +141,7 @@ export class Game {
   questB!: BronzeQuest;
   questD!: DragonQuest;
   questE!: VoyageQuest;
+  trailer: { t: number; shot: number; overlay: TrailerOverlay } | null = null;
   questF!: GoldQuest;
   weather!: Weather; private weatherAt = 0; private stormLayer?: HTMLDivElement;
   horseMeshes: THREE.Group[] = [];
@@ -1499,6 +1501,7 @@ export class Game {
   step(dt = STEP) {
     const i = this.input;
     this.pad.poll(performance.now() / 1000);
+    if (this.trailer) this.trailer.t += dt;
     if (i.wasPressed('Escape')) this.cancel();
     if (i.wasPressed('KeyM')) this.toggleMute();
     this.stepHorses(dt);
@@ -1713,7 +1716,33 @@ export class Game {
     const c = this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
+    if (this.trailer) this.cameraForTrailer();
     this.land.sky.position.set(c.pos[0], 0, c.pos[2]);   // the sky always surrounds the camera, in every land
+  }
+
+  /** Play the trailer: a film of every land. Any key (or a click) stops it and goes back to the title. */
+  startTrailer() {
+    this.trailer = { t: 0, shot: -1, overlay: new TrailerOverlay() };
+    const stop = () => { location.href = location.pathname; };
+    window.addEventListener('keydown', stop, { once: true }); window.addEventListener('pointerdown', stop, { once: true });
+  }
+  private cameraForTrailer() {
+    const tr = this.trailer!;
+    const at = shotAt(tr.t);
+    if (!at) { location.href = location.pathname; return; }
+    const sh = SHOTS[at.index];
+    if (at.index !== tr.shot) {
+      tr.shot = at.index;
+      if (sh.spot === 'sky') this.hero.teleport(LAND_S_CENTER.x, LAND_S_CENTER.z); else this.teleportTo(sh.spot);
+      this.hero.hp = this.hero.maxHp;
+    }
+    this.hero.hp = this.hero.maxHp;
+    const h = this.hero, a = at.k * sh.seconds * sh.spin + at.index * 1.3, d = sh.dist * (1.15 - 0.3 * at.k);
+    this.camera.position.set(h.x + Math.sin(a) * d, h.y + sh.height + at.k * 1.5, h.z + Math.cos(a) * d);
+    this.camera.lookAt(h.x, h.y + 2.2, h.z);
+    this.land.sky.position.set(this.camera.position.x, 0, this.camera.position.z);
+    tr.overlay.show(sh.caption, sh.sub, at.k);
+    void TRAILER_SECONDS;
   }
 
   /** Glowing rings on the places of a "visit" step of the extra storyline. */
