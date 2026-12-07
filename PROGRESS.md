@@ -449,3 +449,7 @@ None yet.
 - Stalls on the pirate islands, Captain's coat, Pirate sabre (decision 117).
 - Ship paint, sails, flag and figurehead (decision 118).
 - Not done / ideas: music while sailing.
+
+## Round 29: music while sailing (owner request)
+- A voyage tune plays at sea, the land tune returns on shore (decision 119).
+- Not done / ideas: none open.

@@ -227,6 +227,7 @@ export class Game {
   /** Pirate ships on the sea of the Land of E, their cannonballs, and the cannon of your own ship. */
   pirateShips: PirateShip[] = []; seaMonsters: SeaMonster[] = []; shipViews: (THREE.Group | null)[] = []; monsterViews: (MonsterView | null)[] = []; balls: { b: Ball; mesh: THREE.Mesh }[] = []; private cannonCd = 0; crewCd: number[] = [];
   /** Your own ship's hull, cannons, sails and crew. */
+  private musicSailing = false;
   shipUp: ShipUpgrades = freshShip(); shipLook: ShipLook = freshLook(); private heroShipKey = '';
   /** The three robot factories of the Land of Z. */
   factories = new Factories();
@@ -643,7 +644,7 @@ export class Game {
     const look = LAND_LOOK[land];
     this.scene.background = new THREE.Color(look.background);
     this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, look.fogFar);
-    this.synth.setLand(land);
+    this.synth.setLand(this.sailingShip ? 'V' : land);
   }
 
   /** The gate in the Land of A opens when the letter A is won (and the Land of C is open to players). */
@@ -1216,6 +1217,7 @@ export class Game {
     this.shipMesh = buildHeroShip(this.shipUp.hull, this.shipUp.guns, this.shipUp.crew, this.shipLook); this.shipMesh.visible = was; this.heroShipKey = key; this.scene.add(this.shipMesh);
   }
   private stepSailing(dt: number) {
+    if (this.sailingShip !== this.musicSailing) { this.musicSailing = this.sailingShip; this.synth.setLand(this.sailingShip ? 'V' : this.landId); }   // sailing music
     if (!this.sailingShip) return;
     const h = this.hero;
     const here = landAt(h.x, h.z);

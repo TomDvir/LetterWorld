@@ -145,11 +145,13 @@ test('customize your ship and the island shop', async ({ page }) => {
   const r = await page.evaluate(() => {
     const l = (window as any).__lw;
     l.teleportTo('e_pier'); l.giveGear('ship'); l.giveCoins?.(500); l.advance(0.3);
+    const before = l.musicLand();
     const a = l.chooseLook('paint', 2); const b = l.chooseLook('figure', 1); l.chooseLook('sail', 3);
     l.pressH(); for (let i = 0; i < 20; i++) l.advance(0.1);
-    const s = l.state();
-    return { a: a?.ok, b: b?.ok, look: s.shipLook, coins: s.coins };
+    const s = l.state(); const at = l.musicLand(); l.pressH(); l.advance(0.3);
+    return { before, at, after: l.musicLand(), a: a?.ok, b: b?.ok, look: s.shipLook, coins: s.coins };
   });
+  expect(r.before).toBe('E'); expect(r.at).toBe('V'); expect(r.after).toBe('E');   // the sailing tune plays only at sea
   expect(r.a).toBe(true); expect(r.b).toBe(true);
   expect(r.look).toMatchObject({ paint: 2, figure: 1, sail: 3 });
   expect(errors).toEqual([]);
