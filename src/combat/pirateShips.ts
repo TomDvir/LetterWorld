@@ -26,7 +26,7 @@ export const SHIP_SIGHT = 110;
 export const SHIP_FIRE_RANGE = 75;
 export const BALL_SPEED = 16;
 export const BALL_RANGE = 95;
-export const SLEEP_DISTANCE = 650;
+export const SLEEP_DISTANCE = 900;
 
 export interface SeaTarget { x: number; z: number; radius: number; dead: boolean; hurt(n: number, byHero?: boolean): void }
 export interface Ball { x: number; z: number; dx: number; dz: number; speed: number; damage: number; friendly: boolean; travelled: number; done: boolean; /** who fired it (default: the hero's ship if friendly, pirates if not) */ team?: 'hero' | 'pirate' | 'guard'; /** can it hit the hero's ship? */ hitsHero?: boolean }
@@ -183,7 +183,8 @@ export interface ShipUpgrades { hull: number; guns: number; sails: number; crew:
 export const freshShip = (): ShipUpgrades => ({ hull: 0, guns: 0, sails: 0, crew: 0 });
 export const MAX_LEVEL = 3, MAX_CREW = 6;
 export const UPGRADE_PRICE = { hull: [80, 170, 340], guns: [70, 150, 300], sails: [60, 130, 260] } as const;
-export const CREW_PRICE = 45;
+/** A crewmate costs more with every one you hire: 100, 160, 220 ... coins. */
+export const crewPrice = (have: number) => 100 + 60 * have;
 /** Damage that gets through: the hull gets stronger. */
 export const hullFactor = (lvl: number) => [1, 0.75, 0.55, 0.4][Math.max(0, Math.min(3, lvl))];
 export const gunDamage = (lvl: number) => [45, 70, 100, 140][Math.max(0, Math.min(3, lvl))];
@@ -198,8 +199,9 @@ export const CREW_COOLDOWN = 3.4;
 export function buyUpgrade(s: ShipUpgrades, what: 'hull' | 'guns' | 'sails' | 'crew', coins: number): { ok: boolean; cost: number; why?: string } {
   if (what === 'crew') {
     if (s.crew >= MAX_CREW) return { ok: false, cost: 0, why: 'Your ship is full of crew.' };
-    if (coins < CREW_PRICE) return { ok: false, cost: CREW_PRICE, why: 'Not enough Lettercoin.' };
-    s.crew++; return { ok: true, cost: CREW_PRICE };
+    const cost = crewPrice(s.crew);
+    if (coins < cost) return { ok: false, cost, why: 'Not enough Lettercoin.' };
+    s.crew++; return { ok: true, cost };
   }
   const lvl = s[what];
   if (lvl >= MAX_LEVEL) return { ok: false, cost: 0, why: 'Already the best.' };

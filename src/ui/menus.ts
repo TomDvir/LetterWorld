@@ -1,4 +1,4 @@
-import { LOOK_LISTS, type LookKind, type ShipLook } from '../combat/pirateShips';
+import { crewPrice, LOOK_LISTS, type LookKind, type ShipLook } from '../combat/pirateShips';
 import letters from '../data/letters.json';
 
 const LETTER_INFO: Record<string, { name: string; text: string; cd: number; start: string }> = {
@@ -9,6 +9,7 @@ const LETTER_INFO: Record<string, { name: string; text: string; cd: number; star
   E: { name: 'Echo Wave', text: 'A ring of sound rolls out from you. Everything near is hurt, stunned and pushed away.', cd: 26, start: 'You begin in the Land of A (the land of the sailing ships is coming later).' },
   D: { name: 'Dragon Breath', text: 'Breathe a blast of fire in front of you. Enemies in the flames are burned and stunned.', cd: 24, start: 'You begin in the Land of A (the dragon kingdom is coming later).' },
   C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25, start: 'You begin in the Roman Land of C.' },
+  P: { name: 'Broadside', text: 'Your cannons fire out of both sides at once. Great at sea against pirate ships and monsters.', cd: 24, start: 'You begin on the pirate island, the Land of P, with your own ship.' },
   Z: { name: 'Zap Drone', text: 'A little drone zaps the nearest enemies with lightning for 8 seconds.', cd: 30, start: 'You begin in the Land of A (the modern land is coming later).' },
 };
 const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
@@ -81,8 +82,8 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false) {
-    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), 'Z'].map((l) => {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false) {
+    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), 'Z'].map((l) => {
       const i = { ...LETTER_INFO[l] };
       if (l === 'B') i.start = 'You begin in the Bronze Age Land of B.';
       if (l === 'G') i.start = 'You begin in the French town of Grandville in the Land of G, in the age of Napoleon (1805).';
@@ -146,7 +147,7 @@ export class Menus {
       { id: 'hull', name: 'Stronger hull', what: 'a bigger ship that takes less damage', lvl: h.ship.hull, max: 3, price: [80, 170, 340][h.ship.hull] + '' },
       { id: 'guns', name: 'More cannons', what: 'more damage, faster, more cannonballs', lvl: h.ship.guns, max: 3, price: [70, 150, 300][h.ship.guns] + '' },
       { id: 'sails', name: 'Bigger sails', what: 'sail much faster', lvl: h.ship.sails, max: 3, price: [60, 130, 260][h.ship.sails] + '' },
-      { id: 'crew', name: 'Hire a crewmate', what: 'shoots at pirates and monsters by himself', lvl: h.ship.crew, max: 6, price: '45' },
+      { id: 'crew', name: 'Hire a crewmate', what: 'shoots at pirates and monsters by himself', lvl: h.ship.crew, max: 6, price: String(crewPrice(h.ship.crew)) },
     ];
     this.pause.innerHTML = `<div class="box dress" role="dialog" aria-label="Your ship"><h2>Your ship</h2>
       <div class="dmsg">${h.hasShip ? `You have ${h.coins} Lettercoin.` : 'You need a ship first: Eva sells one in the Land of E.'}</div>

@@ -80,11 +80,11 @@ export const LAND_LOOK: Record<LandId, LandLook> = {
   D: { name: 'Land of D', fogColor: 0xcfd6e2, fogNear: 100, fogFar: 540, background: 0xcfd6e2 },
   G: { name: 'Land of G', fogColor: 0xdde3ec, fogNear: 120, fogFar: 620, background: 0xdde3ec },
   F: { name: 'Land of F', fogColor: 0xf2dcb8, fogNear: 120, fogFar: 620, background: 0xf2dcb8 },
-  E: { name: 'Land of E', fogColor: 0xc6e8f2, fogNear: 120, fogFar: 600, background: 0xc6e8f2 },
+  E: { name: 'Land of E', fogColor: 0xc6e8f2, fogNear: 150, fogFar: 850, background: 0xc6e8f2 },
   B: { name: 'Land of B', fogColor: 0xf3ecd2, fogNear: 110, fogFar: 560, background: 0xf3ecd2 },
   C: { name: 'Land of C', fogColor: 0xfff0d8, fogNear: 120, fogFar: 580, background: 0xfff0d8 },
   Z: { name: 'Land of Z', fogColor: 0xd6e6f5, fogNear: 130, fogFar: 620, background: 0xd6e6f5 },
-  P: { name: 'Land of P', fogColor: 0xbfe3ee, fogNear: 120, fogFar: 600, background: 0xbfe3ee },
+  P: { name: 'Land of P', fogColor: 0xbfe3ee, fogNear: 150, fogFar: 850, background: 0xbfe3ee },
   S: { name: 'Sky Realm', fogColor: 0xbfe0ff, fogNear: 150, fogFar: 700, background: 0x9fd0ff },
 };
 

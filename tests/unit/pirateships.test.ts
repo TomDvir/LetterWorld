@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, chooseLook, freshLook, PAINTS, FIGURES, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
+import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, crewPrice, chooseLook, freshLook, PAINTS, FIGURES, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
 import { heightAt, clampToWorld, sailing } from '../../src/world/terrain';
 import { landAt, LAND_E_CENTER, LAND_P_CENTER } from '../../src/world/lands';
 
@@ -111,5 +111,21 @@ describe('customizing your ship, and the island shop', () => {
     const { loadAllNpcs } = await import('../../src/npc/npc');
     expect(SHOPS.I.gear).toContain('captain_coat'); expect(damageTakenFactor(['captain_coat'])).toBeCloseTo(0.8); expect(GEAR.captain_coat.price).toBe(140);
     for (const id of ['erik', 'edda', 'egon']) expect(loadAllNpcs().find((n) => n.id === id)!.dialogueFor(0).shop, id).toBe(true);
+  });
+});
+
+describe('crewmates cost more and more', () => {
+  it('the first costs 100, then 160, 220 ... and you pay it', () => {
+    expect([0, 1, 2, 5].map(crewPrice)).toEqual([100, 160, 220, 400]);
+    const s = freshShip();
+    expect(buyUpgrade(s, 'crew', 99).ok).toBe(false);
+    expect(buyUpgrade(s, 'crew', 100)).toMatchObject({ ok: true, cost: 100 });
+    expect(buyUpgrade(s, 'crew', 159).ok).toBe(false);
+    expect(buyUpgrade(s, 'crew', 160)).toMatchObject({ ok: true, cost: 160 });
+  });
+  it('weapons from side quests are strong', async () => {
+    const { weaponInfo, WEAPON_IDS } = await import('../../src/combat/weapons');
+    for (const id of WEAPON_IDS) if (weaponInfo(id).price >= 999) expect(weaponInfo(id).damage, id).toBeGreaterThanOrEqual(25);
+    expect(weaponInfo('kraken_blade' as any).damage).toBeGreaterThan(60);
   });
 });

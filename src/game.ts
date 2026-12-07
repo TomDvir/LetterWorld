@@ -587,6 +587,7 @@ export class Game {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.saveGame(); });
     window.addEventListener('beforeunload', () => this.saveGame());
     if (opts.enemies !== false) this.spawnDefaultEnemies();
+    if (opts.startLand === 'P' && this.landPEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.P.x, LAND_WAKE.P.z); this.rig.yaw = -Math.PI / 2; this.gear.add('ship'); }   // a pirate starts with a ship
     if (opts.startLand === 'C' && this.landCEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.C.x, LAND_WAKE.C.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.startLand === 'G' && this.landGEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.G.x, LAND_WAKE.G.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.startLand === 'F' && this.landFEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.F.x, LAND_WAKE.F.z); this.rig.yaw = -Math.PI / 2; }
@@ -1157,9 +1158,9 @@ export class Game {
         sh.update(dt, hh, (x, z, dx, dz, dmg, atHero) => this.shootBall(x, z, dx, dz, false, dmg, sh.guard ? 'guard' : 'pirate', atHero), foe);
       }
       let v = this.shipViews[i];
-      if (!v && d < 520) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale, sh.guard); this.scene.add(v); this.shipViews[i] = v; }
+      if (!v && d < 780) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale, sh.guard); this.scene.add(v); this.shipViews[i] = v; }
       if (!v) return;
-      v.visible = d < 560 && (!sh.dead || sh.sinkT < 3);
+      v.visible = d < 820 && (!sh.dead || sh.sinkT < 3);
       const sink = sh.dead ? Math.min(1, sh.sinkT / 3) : 0;
       v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 8 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
       v.rotation.set(Math.sin(this.time * 1.1 + i) * 0.03 + sink * 0.4, sh.yaw + Math.PI / 2, Math.sin(this.time * 1.5 + i) * 0.03);
@@ -1169,9 +1170,9 @@ export class Game {
       const d = Math.hypot(m.x - h.x, m.z - h.z);
       if (d < SLEEP_DISTANCE) m.update(dt, hh, (mm) => { this.hurtAtSea(mm.info.damage); this.effects.damageNumber(h.x, 6, h.z, mm.kind === 'kraken' ? 'SLAM!' : 'CHOMP!', '#ff6a50'); this.sfx('stomp'); });
       let v = this.monsterViews[i];
-      if (!v && d < 420) { v = buildMonster(m.kind); this.scene.add(v.group); this.monsterViews[i] = v; }
+      if (!v && d < 600) { v = buildMonster(m.kind); this.scene.add(v.group); this.monsterViews[i] = v; }
       if (!v) return;
-      v.group.visible = d < 460 && (!m.dead || m.sinkT < 3);
+      v.group.visible = d < 640 && (!m.dead || m.sinkT < 3);
       const sink = m.dead ? Math.min(1, m.sinkT / 3) : 0;
       v.group.position.set(m.x, SEA_LEVEL_E - sink * 14, m.z); v.group.rotation.y = m.yaw - Math.PI / 2;
       v.animate(this.time + i * 3, m.windup, m.hitFlash);

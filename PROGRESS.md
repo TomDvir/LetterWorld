@@ -456,3 +456,6 @@ None yet.
 
 ## Round 30: music quality, letter style, no AI traces (owner request)
 - Decision 120. The game and the README show no AI mention.
+
+## Round 31: crews on ships, prices, quest weapons, start on P (owner request)
+- Decision 121.

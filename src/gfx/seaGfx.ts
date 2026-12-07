@@ -96,8 +96,17 @@ export function buildMonster(kind: MonsterKind): MonsterView { return kind === '
 
 /** A pirate ship picture: black sails and hull, merged into a few meshes. Size 1 is a 20 m sloop. */
 export function buildPirateShip(kind: string, hullCol: number, scale: number, guard = false): THREE.Group {
-  const m = mergeStatic(buildShip(1, hullCol, !guard));
+  const root = new THREE.Group();
+  root.add(buildShip(1, hullCol, !guard));
+  // the crew stands on the deck: pirates in black with red bandanas, guards in blue with white caps
+  const n = ({ sloop: 3, brig: 5, galleon: 8, cutter: 3, frigate: 6 } as Record<string, number>)[kind] ?? 3, deckY = 3.05;
+  for (let i = 0; i < n; i++) {
+    const x = 6 - (i >> 1) * 2.6, z = i % 2 ? 1.9 : -1.9;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.3, 7), mat(guard ? 0x2f56b8 : [0x1c1c22, 0x4a2a2a, 0x2a2a3a][i % 3])); body.position.set(x, deckY + 0.65, z); root.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 7, 5), mat(0xf2c9a0)); head.position.set(x, deckY + 1.6, z); root.add(head);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.2, 7), mat(guard ? 0xf4f4f8 : 0xc22a2a)); hat.position.set(x, deckY + 1.88, z); root.add(hat);
+  }
+  const m = mergeStatic(root);
   m.scale.setScalar(scale);
-  void kind;
   return m;
 }

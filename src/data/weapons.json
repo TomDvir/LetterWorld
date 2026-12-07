@@ -122,7 +122,7 @@
  "tusk_spear": {
   "name": "Mammoth Tusk Spear",
   "price": 999,
-  "damage": 22,
+  "damage": 45,
   "reach": 4.2,
   "swing": 0.6,
   "kind": "melee"
@@ -130,7 +130,7 @@
  "bull_axe": {
   "name": "Golden Bull Axe",
   "price": 999,
-  "damage": 20,
+  "damage": 42,
   "reach": 2.4,
   "swing": 0.5,
   "kind": "melee"
@@ -138,7 +138,7 @@
  "whip": {
   "name": "Charioteer's Whip",
   "price": 999,
-  "damage": 11,
+  "damage": 28,
   "reach": 3.4,
   "swing": 0.3,
   "kind": "melee"
@@ -146,7 +146,7 @@
  "stun_baton": {
   "name": "Stun Baton",
   "price": 999,
-  "damage": 10,
+  "damage": 27,
   "reach": 2.4,
   "swing": 0.4,
   "kind": "melee",
@@ -181,7 +181,7 @@
  "dragon_blade": {
   "name": "Dragon-slayer blade",
   "price": 999,
-  "damage": 28,
+  "damage": 54,
   "reach": 2.8,
   "swing": 0.5,
   "kind": "melee"
@@ -214,7 +214,7 @@
  "golden_cutlass": {
   "name": "Golden cutlass",
   "price": 999,
-  "damage": 30,
+  "damage": 57,
   "reach": 2.8,
   "swing": 0.45,
   "kind": "melee"
@@ -222,7 +222,7 @@
  "fire_club": {
   "name": "Flame Club",
   "price": 999,
-  "damage": 22,
+  "damage": 45,
   "reach": 2.1,
   "swing": 0.5,
   "kind": "melee"
@@ -230,7 +230,7 @@
  "scythe": {
   "name": "Harvest Scythe",
   "price": 999,
-  "damage": 24,
+  "damage": 48,
   "reach": 3.2,
   "swing": 0.6,
   "kind": "melee"
@@ -238,7 +238,7 @@
  "trident": {
   "name": "Centurion's Trident",
   "price": 999,
-  "damage": 26,
+  "damage": 51,
   "reach": 4.0,
   "swing": 0.6,
   "kind": "melee"
@@ -246,7 +246,7 @@
  "halberd": {
   "name": "Champion Halberd",
   "price": 999,
-  "damage": 30,
+  "damage": 57,
   "reach": 3.6,
   "swing": 0.7,
   "kind": "melee"
@@ -254,7 +254,7 @@
  "laser_sword": {
   "name": "Laser Sword",
   "price": 999,
-  "damage": 30,
+  "damage": 57,
   "reach": 2.8,
   "swing": 0.4,
   "kind": "melee"
@@ -262,7 +262,7 @@
  "cub_club": {
   "name": "Cub Club",
   "price": 999,
-  "damage": 24,
+  "damage": 48,
   "reach": 2.2,
   "swing": 0.5,
   "kind": "melee",
@@ -272,7 +272,7 @@
  "river_spear": {
   "name": "River Spear",
   "price": 999,
-  "damage": 26,
+  "damage": 51,
   "reach": 4.0,
   "swing": 0.55,
   "kind": "melee",
@@ -282,7 +282,7 @@
  "aqua_gladius": {
   "name": "Aqua Gladius",
   "price": 999,
-  "damage": 27,
+  "damage": 52,
   "reach": 2.6,
   "swing": 0.42,
   "kind": "melee",
@@ -292,7 +292,7 @@
  "feast_ladle": {
   "name": "Feast Ladle",
   "price": 999,
-  "damage": 28,
+  "damage": 54,
   "reach": 2.5,
   "swing": 0.65,
   "kind": "melee",
@@ -302,7 +302,7 @@
  "pink_zapper": {
   "name": "Pink Zapper",
   "price": 999,
-  "damage": 26,
+  "damage": 51,
   "reach": 2.4,
   "swing": 0.5,
   "kind": "melee",
@@ -312,7 +312,7 @@
  "baker_cutlass": {
   "name": "Baker's Cutlass",
   "price": 999,
-  "damage": 27,
+  "damage": 52,
   "reach": 2.6,
   "swing": 0.45,
   "kind": "melee",
@@ -322,7 +322,7 @@
  "parrot_harpoon": {
   "name": "Parrot Harpoon",
   "price": 999,
-  "damage": 29,
+  "damage": 56,
   "reach": 4.3,
   "swing": 0.6,
   "kind": "melee",
@@ -358,7 +358,7 @@
  "lasso_whip": {
   "name": "Lasso Whip",
   "price": 999,
-  "damage": 25,
+  "damage": 50,
   "reach": 3.4,
   "swing": 0.5,
   "kind": "melee",
@@ -368,7 +368,7 @@
  "miner_pick": {
   "name": "Miner's Pick",
   "price": 999,
-  "damage": 28,
+  "damage": 54,
   "reach": 2.6,
   "swing": 0.55,
   "kind": "melee",
@@ -378,7 +378,7 @@
  "rail_spear": {
   "name": "Railroad Spear",
   "price": 999,
-  "damage": 30,
+  "damage": 57,
   "reach": 4.1,
   "swing": 0.55,
   "kind": "melee",
@@ -414,7 +414,7 @@
  "baguette": {
   "name": "Golden Baguette",
   "price": 999,
-  "damage": 26,
+  "damage": 51,
   "reach": 2.5,
   "swing": 0.5,
   "kind": "melee",
@@ -424,7 +424,7 @@
  "musketoon": {
   "name": "Musketoon",
   "price": 999,
-  "damage": 24,
+  "damage": 48,
   "range": 40,
   "swing": 0.5,
   "kind": "ranged",
@@ -435,7 +435,7 @@
  "lance": {
   "name": "Hussar Lance",
   "price": 999,
-  "damage": 31,
+  "damage": 58,
   "reach": 4.1,
   "swing": 0.55,
   "kind": "melee",
@@ -445,7 +445,7 @@
  "kraken_blade": {
   "name": "Kraken Slayer",
   "price": 999,
-  "damage": 38,
+  "damage": 69,
   "reach": 3.0,
   "swing": 0.5,
   "kind": "melee",
@@ -455,7 +455,7 @@
  "skull_cutlass": {
   "name": "Skull Cutlass",
   "price": 999,
-  "damage": 32,
+  "damage": 60,
   "reach": 2.8,
   "swing": 0.45,
   "kind": "melee",
@@ -465,7 +465,7 @@
  "serpent_fang": {
   "name": "Serpent Fang",
   "price": 999,
-  "damage": 35,
+  "damage": 64,
   "reach": 3.0,
   "swing": 0.45,
   "kind": "melee",
@@ -475,7 +475,7 @@
  "reef_trident": {
   "name": "Reef Trident",
   "price": 999,
-  "damage": 40,
+  "damage": 72,
   "reach": 3.3,
   "swing": 0.55,
   "kind": "melee",

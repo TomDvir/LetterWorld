@@ -100,7 +100,8 @@
    "name": "Broadside",
    "cooldown": 24,
    "id": "broadside"
-  }
+  },
+  "startable": true
  },
  "Q": {
   "color": 15222060,

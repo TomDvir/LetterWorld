@@ -156,3 +156,18 @@ test('customize your ship and the island shop', async ({ page }) => {
   expect(r.look).toMatchObject({ paint: 2, figure: 1, sail: 3 });
   expect(errors).toEqual([]);
 });
+
+test('you can start the game on the pirate island, with a ship', async ({ page }) => {
+  test.setTimeout(100000);
+  const errors = watch(page);
+  await page.goto('/?p=1&e=1&empty=1&start=P&land=p'); await ready(page);
+  const r = await page.evaluate(() => {
+    const l = (window as any).__lw; l.advance(0.5);
+    const s = l.state();
+    return { land: s.land, belly: s.equipment?.belly ?? s.belly ?? null, gear: s.gear, x: s.hero.x, z: s.hero.z, stuck: l.heroStuck() };
+  });
+  expect(r.land).toBe('P'); expect(r.stuck).toBe(false);
+  expect(Math.hypot(r.x - (-4500), r.z - 1900)).toBeLessThan(300);
+  expect(JSON.stringify(r.gear)).toContain('ship');
+  expect(errors).toEqual([]);
+});
