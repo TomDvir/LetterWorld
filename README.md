@@ -2,7 +2,7 @@
 
 A 3D open-world adventure for ages 9+, where everyone is a letter. Each land belongs to one letter. Finish a land's story, win its letter, and wear it on your head, arms or legs to gain its power.
 
-**Two lands so far, built entirely by AI agents:**
+**The lands so far:**
 - **The Land of A**: a caveman valley, 10,000 BC, with a tribe, dinosaurs, a volcano and a T-Rex.
 - **Extra stories:** every land has a second storyline you can start right away: the great mammoth hunt (A, Atlas), the runaway golden bull (B, Bertha), the great chariot race (C, Cassian) and the train station rescue (Z, Zelda). Each pays coins and a special weapon you cannot buy.
 - **The Land of B**: a Bronze Age farmland between the cavemen and the Romans: a stone circle, round huts, a smoking forge, wheat fields, a wooden hillfort and a dark bear woods. Thieves stole the village's bronze: the quest is "The stolen bronze". Weapons: bronze sword, bronze spear, hunting bow and a bronze shield from Brea's market.

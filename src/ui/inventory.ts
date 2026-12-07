@@ -45,10 +45,10 @@ export class InventoryUI {
         #inventory button.sel{border-color:#2f6fed;background:#e8f0ff}
         #inventory button:focus-visible{outline:3px solid #f5b81b}
         #inventory .slot{display:flex;justify-content:space-between;align-items:center}
-        #inventory .sl{font-size:28px;font-weight:900;-webkit-text-stroke:1px #1f2433}
+        #inventory .sl{font-size:30px;font-family:'Lilita One',system-ui,sans-serif;font-weight:400;-webkit-text-stroke:3px #1f2433;paint-order:stroke fill}
         #inventory .sn{font-size:13px}
         #inventory .letters{display:flex;flex-wrap:wrap;gap:8px}
-        #inventory .lt{font-size:28px;font-weight:900;-webkit-text-stroke:1px #1f2433;width:52px;height:52px;padding:0}
+        #inventory .lt{font-size:32px;font-family:'Lilita One',system-ui,sans-serif;font-weight:400;-webkit-text-stroke:3px #1f2433;paint-order:stroke fill;width:52px;height:52px;padding:0}
         #inventory .hint{font-size:13px;color:#5b6275;margin-top:10px}
       </style>
       <div class="box" role="dialog" aria-label="Inventory">

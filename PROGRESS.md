@@ -453,3 +453,6 @@ None yet.
 ## Round 29: music while sailing (owner request)
 - A voyage tune plays at sea, the land tune returns on shore (decision 119).
 - Not done / ideas: none open.
+
+## Round 30: music quality, letter style, no AI traces (owner request)
+- Decision 120. The game and the README show no AI mention.

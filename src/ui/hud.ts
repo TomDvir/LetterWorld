@@ -30,7 +30,7 @@ export class Hud {
       root.dataset.hudSlot = slot;
       root.style.cssText = 'position:relative;width:74px;height:74px;border-radius:14px;background:#fffdf6dd;border:3px solid #1f2433;overflow:hidden;text-align:center';
       root.innerHTML = `<div class="key" style="position:absolute;left:5px;top:2px;font-size:12px;font-weight:800;color:#5b6275">${i + 1}</div>
-        <div class="l" style="font-size:36px;font-weight:900;line-height:50px;-webkit-text-stroke:1.5px #1f2433"></div>
+        <div class="l" style="font-size:38px;font-family:'Lilita One',system-ui,sans-serif;font-weight:400;line-height:50px;-webkit-text-stroke:3.5px #1f2433;paint-order:stroke fill"></div>
         <div class="n" style="font-size:10px;font-weight:700;color:#1f2433;line-height:11px;padding:0 2px"></div>
         <div class="sweep" style="position:absolute;left:0;right:0;bottom:0;background:#1f2433aa;height:0"></div>
         <div class="cd" style="position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff;text-shadow:0 0 4px #000"></div>`;
