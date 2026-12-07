@@ -22,12 +22,12 @@ const talk = (q: SideQuest, giver: string) => { q.dialogue(giver); q.onTalkEnded
 
 describe('the extra storylines: each land has one', () => {
   it('there is one for each of A, B, C, D, E, F and Z with a giver, steps, 60 coins and a special weapon you cannot buy', () => {
-    expect([...new Set(SIDE_QUESTS.map((d) => d.land))].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z']);
+    expect([...new Set(SIDE_QUESTS.map((d) => d.land))].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'P', 'Z']);
     const npcs = loadAllNpcs();
     for (const d of SIDE_QUESTS) {
       const giver = npcs.find((n) => n.id === d.giver)!;
       expect(giver, d.id).toBeTruthy(); expect(giver.land).toBe(d.land); expect(giver.name).toBe(d.giverName);
-      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBe(60);
+      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBe(d.land === 'P' ? 225 : 60);
       expect((WEAPON_IDS as string[]).includes(d.reward.weapon)).toBe(true);
       expect(weaponInfo(d.reward.weapon as any).price).toBeGreaterThanOrEqual(999);          // not for sale
       expect(Math.hypot(giver.x - d.place.x, giver.z - d.place.z)).toBeLessThan(1);
@@ -37,8 +37,9 @@ describe('the extra storylines: each land has one', () => {
   });
   it('the giver of each starts with the first letter of his land', () => {
     for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
-    expect(SIDE_QUESTS.length).toBe(24);
-    for (const land of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);   // three extra quests in every land
+    expect(SIDE_QUESTS.length).toBe(25);
+    for (const land of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);
+    expect(SIDE_QUESTS.filter((d) => d.land === 'P').length).toBe(1);   // the pirate island has its own long storyline   // three extra quests in every land
   });
 });
 

@@ -108,12 +108,13 @@ export class Menus {
 
   // ----- pause -----
   get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
-  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void }) {
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void; onShip?: () => void }) {
     this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
       <h2>Paused</h2>
       <button id="resume" type="button">Back to the game</button>
       <button id="save-now" type="button">Save now</button>
       <button id="travel" type="button">Travel to a land</button>
+      <button id="ship" type="button">Your ship</button>
       <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
@@ -124,6 +125,7 @@ export class Menus {
     this.pause.querySelector('#save-now')!.addEventListener('click', () => { this.pause.querySelector('#pause-msg')!.textContent = h.onSave(); });
     this.pause.querySelector('#pause-mute')!.addEventListener('click', (e) => { (e.target as HTMLElement).textContent = h.onMute() ? 'Sound: off' : 'Sound: on'; });
     this.pause.querySelector('#travel')!.addEventListener('click', () => h.onTravel?.());
+    this.pause.querySelector('#ship')!.addEventListener('click', () => h.onShip?.());
     this.pause.querySelector('#dress')!.addEventListener('click', () => h.onDress?.());
     this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
   }
@@ -136,6 +138,23 @@ export class Menus {
     this.pause.style.display = 'flex';
     this.pause.querySelectorAll<HTMLButtonElement>('[data-land]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) onPick(b.dataset.land!); }));
     this.pause.querySelector('#travel-back')!.addEventListener('click', () => onBack());
+  }
+  /** Your ship: make the hull, cannons and sails better, and hire crewmates who shoot by themselves. */
+  showShipyard(h: { coins: number; ship: { hull: number; guns: number; sails: number; crew: number }; hasShip: boolean; buy: (what: 'hull' | 'guns' | 'sails' | 'crew') => string; back: () => void }, message = '') {
+    const rows: { id: 'hull' | 'guns' | 'sails' | 'crew'; name: string; what: string; lvl: number; max: number; price: string }[] = [
+      { id: 'hull', name: 'Stronger hull', what: 'a bigger ship that takes less damage', lvl: h.ship.hull, max: 3, price: [80, 170, 340][h.ship.hull] + '' },
+      { id: 'guns', name: 'More cannons', what: 'more damage, faster, more cannonballs', lvl: h.ship.guns, max: 3, price: [70, 150, 300][h.ship.guns] + '' },
+      { id: 'sails', name: 'Bigger sails', what: 'sail much faster', lvl: h.ship.sails, max: 3, price: [60, 130, 260][h.ship.sails] + '' },
+      { id: 'crew', name: 'Hire a crewmate', what: 'shoots at pirates and monsters by himself', lvl: h.ship.crew, max: 6, price: '45' },
+    ];
+    this.pause.innerHTML = `<div class="box dress" role="dialog" aria-label="Your ship"><h2>Your ship</h2>
+      <div class="dmsg">${h.hasShip ? `You have ${h.coins} Lettercoin.` : 'You need a ship first: Eva sells one in the Land of E.'}</div>
+      <div class="drow" style="flex-direction:column">${rows.map((r) => `<button type="button" data-up="${r.id}" ${h.hasShip && r.lvl < r.max ? '' : 'disabled'} style="font-size:17px;padding:8px 14px;text-align:left"><b>${r.name}</b> &nbsp;${'★'.repeat(r.lvl)}${'☆'.repeat(r.max - r.lvl)}<small>${r.lvl >= r.max ? 'the best!' : `${r.what} · ${r.price} coins`}</small></button>`).join('')}</div>
+      <div id="ship-msg" class="dmsg" style="min-height:20px">${message}</div>
+      <button id="ship-back" type="button">Back</button></div>`;
+    this.pause.style.display = 'flex';
+    this.pause.querySelectorAll<HTMLButtonElement>('[data-up]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { const m = h.buy(b.dataset.up as 'hull'); const el = this.pause.querySelector('#ship-msg'); if (el) el.textContent = m; } }));
+    this.pause.querySelector('#ship-back')!.addEventListener('click', () => h.back());
   }
   hidePause() { this.pause.style.display = 'none'; }
 

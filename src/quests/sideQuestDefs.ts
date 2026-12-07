@@ -294,6 +294,21 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     reward: { weapon: 'lance', text: 'Cavalry Lance' },
   },
   {
+    id: 'pirate', land: 'P', title: "Blackbeard's treasure", giver: 'pip', giverName: 'Pip', place: SIDE.pip,
+    intro: ['Ahoy, sailor! You sailed all the way to the Land of P. Brave! I am Captain Pip, but everybody says Pip.', 'Blackbeard the pirate king hid a great treasure, and he guards the map. The map is torn in three pieces, hidden on the island!', 'Find the three map pieces. Then beat his pirates, sink three pirate ships at sea, hold the pier, and beat Blackbeard in the Skull Fortress! Talk to me again and we begin!'],
+    reminder: ['Three map pieces, six pirates, three sunk ships, hold the pier, then Blackbeard. Arrr, one thing at a time!'],
+    ready: ['Blackbeard is beaten and the treasure is ours! The whole island is cheering. Even the parrot.', 'Take the Kraken Slayer. It is a blade made from a real kraken tentacle bone. It is cold. And very proud.'],
+    thanks: ['The parrot still says your name. Squawk! Squawk! He cannot stop.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three pieces of the treasure map on the island.', label: 'Map piece', coins: 20, points: SIDE.maps, radius: 3.6, start: 'The map pieces glow gold on the island!' },
+      { kind: 'kill', text: 'Beat six pirates on the island.', label: 'Pirates', coins: 25, type: 'pirate', count: 6, place: SIDE.maps[1] },
+      { kind: 'kill', text: 'Sink three pirate ships at sea. Sail your ship (key H at the pier) and fire your cannon!', label: 'Pirate ships', coins: 40, type: 'pirateship', count: 3, place: SIDE.seaPost },
+      { kind: 'defend', text: 'Hold the pier: beat three waves of pirates.', label: 'The pier', coins: 40, type: 'pirate', count: 2, waves: 3, place: SIDE.pierPost, radius: 9 },
+      { kind: 'boss', text: 'Beat Blackbeard in the Skull Fortress!', label: 'Blackbeard', coins: 100, type: 'blackbeard', place: SIDE.fort },
+    ],
+    reward: { weapon: 'kraken_blade', text: 'Kraken Slayer' },
+  },
+  {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,
     intro: ['Help! I am Zelda, the station master. The robot driver pressed the wrong button and the train is rolling away!', 'There are three emergency buttons along the platform. Press all three before it reaches the end of the track, in 75 seconds!', 'Talk to me again and the train starts. Be quick!'],
     reminder: ['Three red emergency buttons on the platform. 75 seconds. Do not forget to breathe.'],

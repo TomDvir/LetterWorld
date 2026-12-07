@@ -1,71 +1,188 @@
 /**
- * Pirate ships on the sea of the Land of E. They sail back and forth, chase a hero who sails
- * nearby, and fire slow cannonballs. The hero's ship fires back (key/mouse attack while sailing).
+ * The sea of the Land of E and the long voyage to the Land of P: pirate ships (sloops, brigs and galleons) and sea monsters
+ * (serpents and krakens). They patrol, chase a hero who sails nearby, and shoot or bite. Your own ship fires back, and so does your crew.
  * Pure logic: no drawing here.
  */
-import { LAND_E_CENTER } from '../world/lands';
+import { LAND_E_CENTER, LAND_P_CENTER } from '../world/lands';
 
-export const SHIP_RADIUS = 7;
-export const SHIP_HP = 120;
-export const SHIP_RESPAWN = 90;
-export const SHIP_SIGHT = 80;
-export const SHIP_FIRE_RANGE = 55;
-export const BALL_DAMAGE = 9;
+export type ShipKind = 'sloop' | 'brig' | 'galleon';
+export type MonsterKind = 'serpent' | 'kraken';
+export const SHIP_KINDS: Record<ShipKind, { name: string; scale: number; hp: number; speed: number; balls: number; damage: number; cooldown: number; coins: number; hull: number }> = {
+  sloop: { name: 'Pirate sloop', scale: 1.0, hp: 140, speed: 7, balls: 1, damage: 9, cooldown: 3.2, coins: 30, hull: 0x2a2a30 },
+  brig: { name: 'Pirate brig', scale: 1.5, hp: 320, speed: 6, balls: 2, damage: 11, cooldown: 3.6, coins: 70, hull: 0x3a2024 },
+  galleon: { name: 'Pirate galleon', scale: 2.2, hp: 700, speed: 5, balls: 3, damage: 14, cooldown: 4.0, coins: 180, hull: 0x201a14 },
+};
+export const MONSTER_KINDS: Record<MonsterKind, { name: string; hp: number; speed: number; reach: number; damage: number; cooldown: number; coins: number; radius: number; sight: number }> = {
+  serpent: { name: 'Sea serpent', hp: 320, speed: 9, reach: 16, damage: 14, cooldown: 2.6, coins: 80, radius: 6, sight: 80 },
+  kraken: { name: 'Kraken', hp: 850, speed: 4.5, reach: 24, damage: 22, cooldown: 4.2, coins: 220, radius: 12, sight: 70 },
+};
+/** How big a hit target the ship is (ship length is 20 m times the scale). */
+export const shipRadius = (k: ShipKind) => 8 * SHIP_KINDS[k].scale;
+export const SHIP_RESPAWN = 120;
+export const SHIP_SIGHT = 95;
+export const SHIP_FIRE_RANGE = 62;
 export const BALL_SPEED = 16;
-export const BALL_RANGE = 70;
-export const HERO_BALL_DAMAGE = 45;
+export const BALL_RANGE = 80;
+export const SLEEP_DISTANCE = 650;
 
+export interface SeaTarget { x: number; z: number; radius: number; dead: boolean; hurt(n: number): void }
 export interface Ball { x: number; z: number; dx: number; dz: number; speed: number; damage: number; friendly: boolean; travelled: number; done: boolean }
+export interface SeaHero { x: number; z: number; hp: number; sailing: boolean }
 
-export class PirateShip {
-  x: number; z: number; yaw = 0; hp = SHIP_HP; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false;
-  private leg = 0; private cd = 3;
-  constructor(public route: { x: number; z: number }[], public id: number) { this.x = route[0].x; this.z = route[0].z; }
-  hurt(n: number) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN; this.sinkT = 0; } }
-  /** Move, and maybe fire. `fire` gets the start and the direction of a cannonball. */
-  update(dt: number, hero: { x: number; z: number; hp: number; sailing: boolean }, fire: (x: number, z: number, dx: number, dz: number) => void) {
+const turn = (yaw: number, want: number, k: number) => { let d = want - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return yaw + d * Math.min(1, k); };
+
+export class PirateShip implements SeaTarget {
+  x: number; z: number; yaw = 0; hp: number; maxHp: number; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false;
+  private leg = 0; private cd: number;
+  constructor(public kind: ShipKind, public route: { x: number; z: number }[], public id: number) {
+    this.x = route[0].x; this.z = route[0].z; this.maxHp = this.hp = SHIP_KINDS[kind].hp; this.cd = 2 + (id % 4) * 0.7;
+  }
+  get radius() { return shipRadius(this.kind); }
+  get info() { return SHIP_KINDS[this.kind]; }
+  hurt(n: number) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN; this.sinkT = 0; this.paid = false; } }
+  /** Move, and maybe fire. `fire` gets the start, the direction and the damage of a cannonball. */
+  update(dt: number, hero: SeaHero, fire: (x: number, z: number, dx: number, dz: number, dmg: number) => void) {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     if (this.dead) {
       this.sinkT += dt; this.respawnT -= dt;
-      if (this.respawnT <= 0) { this.dead = false; this.hp = SHIP_HP; this.x = this.route[0].x; this.z = this.route[0].z; this.leg = 0; this.sinkT = 0; this.paid = false; }
+      if (this.respawnT <= 0) { this.dead = false; this.hp = this.maxHp; this.x = this.route[0].x; this.z = this.route[0].z; this.leg = 0; this.sinkT = 0; }
       return;
     }
     this.cd -= dt;
-    const hx = hero.x - this.x, hz = hero.z - this.z, d = Math.hypot(hx, hz) || 1e-4;
-    const sees = hero.sailing && hero.hp > 0 && d < SHIP_SIGHT;
-    let tx: number, tz: number, sp = 6;
+    const I = this.info, hx = hero.x - this.x, hz = hero.z - this.z, d = Math.hypot(hx, hz) || 1e-4;
+    const sees = hero.sailing && hero.hp > 0 && d < SHIP_SIGHT + this.radius;
+    let tx: number, tz: number, sp = I.speed * 0.85;
+    const stand = 28 + this.radius;
     if (sees) {
-      // come to about 30 m, then sail round the hero
-      if (d > 32) { tx = hero.x; tz = hero.z; sp = 8; } else { tx = this.x - hz * 0.8 + hx * (d - 30) * 0.05; tz = this.z + hx * 0.8 + hz * (d - 30) * 0.05; sp = 5; }
-      if (d < SHIP_FIRE_RANGE && this.cd <= 0) { this.cd = 3.2; fire(this.x + hx / d * 8, this.z + hz / d * 8, hx / d, hz / d); }
+      // come to a good distance, then sail round the hero
+      if (d > stand + 4) { tx = hero.x; tz = hero.z; sp = I.speed * 1.2; } else { tx = this.x - hz * 0.8 + hx * (d - stand) * 0.05; tz = this.z + hx * 0.8 + hz * (d - stand) * 0.05; sp = I.speed * 0.7; }
+      if (d < SHIP_FIRE_RANGE + this.radius && this.cd <= 0) {
+        this.cd = I.cooldown;
+        for (let k = 0; k < I.balls; k++) {
+          const a = Math.atan2(hz, hx) + (k - (I.balls - 1) / 2) * 0.16;
+          fire(this.x + hx / d * this.radius, this.z + hz / d * this.radius, Math.cos(a), Math.sin(a), I.damage);
+        }
+      }
     } else {
       const w = this.route[this.leg]; tx = w.x; tz = w.z;
-      if (Math.hypot(tx - this.x, tz - this.z) < 8) this.leg = (this.leg + 1) % this.route.length;
+      if (Math.hypot(tx - this.x, tz - this.z) < 10) this.leg = (this.leg + 1) % this.route.length;
     }
     const ex = tx - this.x, ez = tz - this.z, ed = Math.hypot(ex, ez) || 1e-4;
     this.x += ex / ed * sp * dt; this.z += ez / ed * sp * dt;
-    const want = Math.atan2(ex, ez); let dy = want - this.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-    this.yaw += dy * Math.min(1, dt * 1.5);
+    this.yaw = turn(this.yaw, Math.atan2(ex, ez), dt * 1.5);
   }
 }
 
-/** Where the pirates sail: lines across the open sea in the south of the Land of E. */
-export function pirateRoutes(): { x: number; z: number }[][] {
-  const C = LAND_E_CENTER;
-  return [
-    [{ x: C.x - 230, z: C.z + 275 }, { x: C.x - 40, z: C.z + 300 }, { x: C.x - 230, z: C.z + 320 }],
-    [{ x: C.x + 60, z: C.z + 270 }, { x: C.x + 240, z: C.z + 300 }, { x: C.x + 60, z: C.z + 325 }],
-    [{ x: C.x - 100, z: C.z + 330 }, { x: C.x + 120, z: C.z + 335 }],
-  ];
+export class SeaMonster implements SeaTarget {
+  x: number; z: number; yaw = 0; hp: number; maxHp: number; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false;
+  /** 0 while it lurks, grows while it winds up an attack (the picture rears up). */
+  windup = 0; private cd = 2; private ang: number;
+  constructor(public kind: MonsterKind, public home: { x: number; z: number }, public id: number) {
+    this.x = home.x; this.z = home.z; this.maxHp = this.hp = MONSTER_KINDS[kind].hp; this.ang = id * 1.7;
+  }
+  get radius() { return MONSTER_KINDS[this.kind].radius; }
+  get info() { return MONSTER_KINDS[this.kind]; }
+  hurt(n: number) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN * 1.5; this.sinkT = 0; this.paid = false; } }
+  update(dt: number, hero: SeaHero, bite: (m: SeaMonster) => void) {
+    this.hitFlash = Math.max(0, this.hitFlash - dt);
+    if (this.dead) {
+      this.sinkT += dt; this.respawnT -= dt;
+      if (this.respawnT <= 0) { this.dead = false; this.hp = this.maxHp; this.x = this.home.x; this.z = this.home.z; this.sinkT = 0; }
+      return;
+    }
+    this.cd -= dt;
+    const I = this.info, hx = hero.x - this.x, hz = hero.z - this.z, d = Math.hypot(hx, hz) || 1e-4;
+    const sees = hero.sailing && hero.hp > 0 && d < I.sight;
+    if (this.windup > 0) {                                           // rearing up: the hit lands when the wind-up is over
+      this.windup -= dt; this.yaw = turn(this.yaw, Math.atan2(hx, hz), dt * 4);
+      if (this.windup <= 0) { this.windup = 0; if (d <= I.reach + 5 + this.radius * 0.3) bite(this); }
+      return;
+    }
+    if (sees) {
+      if (d > I.reach * 0.8) { this.x += hx / d * I.speed * dt; this.z += hz / d * I.speed * dt; }
+      this.yaw = turn(this.yaw, Math.atan2(hx, hz), dt * 3);
+      if (d <= I.reach && this.cd <= 0) { this.cd = I.cooldown; this.windup = 0.7; }
+    } else {                                                          // lurk in a slow circle round home
+      this.ang += dt * (I.speed * 0.012);
+      const gx = this.home.x + Math.cos(this.ang) * 55, gz = this.home.z + Math.sin(this.ang) * 55, ex = gx - this.x, ez = gz - this.z, ed = Math.hypot(ex, ez) || 1e-4;
+      this.x += ex / ed * I.speed * 0.35 * dt; this.z += ez / ed * I.speed * 0.35 * dt;
+      this.yaw = turn(this.yaw, Math.atan2(ex, ez), dt * 1.5);
+    }
+  }
 }
 
-export function stepBall(b: Ball, dt: number, hero: { x: number; z: number; hp: number; takeDamage: (n: number) => void }, ships: PirateShip[], onShipHit: (s: PirateShip) => void) {
+// ---------- the world's sea ----------
+/** Where the open sea is for the long voyage: a lane from the Land of E to the island of the Land of P. */
+export const SEA_LANE = { x0: LAND_E_CENTER.x - 340, x1: LAND_E_CENTER.x + 340, zMax: LAND_P_CENTER.z + 380 };
+/** The island of P (nothing sails closer than this). */
+export const ISLAND_P_R = 235;
+
+export interface FleetPlan { ships: { kind: ShipKind; route: { x: number; z: number }[] }[]; monsters: { kind: MonsterKind; home: { x: number; z: number } }[] }
+export function fleetPlan(): FleetPlan {
+  const E = LAND_E_CENTER, P = LAND_P_CENTER;
+  const ships: FleetPlan['ships'] = [];
+  // the sea off the Land of E
+  ships.push({ kind: 'sloop', route: [{ x: E.x - 230, z: 285 }, { x: E.x - 40, z: 310 }, { x: E.x - 230, z: 335 }] });
+  ships.push({ kind: 'sloop', route: [{ x: E.x + 60, z: 280 }, { x: E.x + 240, z: 310 }, { x: E.x + 60, z: 335 }] });
+  ships.push({ kind: 'brig', route: [{ x: E.x - 120, z: 345 }, { x: E.x + 140, z: 350 }] });
+  // the long lane: a ship or two every 200 m
+  for (let i = 0; i < 9; i++) {
+    const z = 470 + i * 140, a = i % 2 ? -1 : 1;
+    ships.push({ kind: i % 3 === 1 ? 'sloop' : 'brig', route: [{ x: E.x + a * 230, z }, { x: E.x - a * 230, z: z + 50 }, { x: E.x + a * 60, z: z + 90 }] });
+  }
+  ships.push({ kind: 'galleon', route: [{ x: E.x - 200, z: 760 }, { x: E.x + 200, z: 820 }, { x: E.x, z: 880 }] });
+  ships.push({ kind: 'galleon', route: [{ x: E.x + 220, z: 1240 }, { x: E.x - 220, z: 1290 }, { x: E.x, z: 1180 }] });
+  // round the island of P
+  for (let k = 0; k < 3; k++) {
+    const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((j) => { const a = (j / 8 + k / 3) * Math.PI * 2, r = 285 + (k === 2 ? 40 : 0); return { x: P.x + Math.cos(a) * r, z: P.z + Math.sin(a) * r }; });
+    ships.push({ kind: k === 2 ? 'galleon' : 'brig', route: pts });
+  }
+  const monsters: FleetPlan['monsters'] = [
+    { kind: 'serpent', home: { x: E.x + 120, z: 560 } }, { kind: 'serpent', home: { x: E.x - 150, z: 980 } },
+    { kind: 'serpent', home: { x: E.x + 100, z: 1420 } }, { kind: 'kraken', home: { x: E.x - 60, z: 700 } },
+    { kind: 'kraken', home: { x: E.x + 40, z: 1100 } }, { kind: 'kraken', home: { x: P.x - 230, z: P.z - 250 } },
+  ];
+  return { ships, monsters };
+}
+
+/** A cannonball: friendly ones hit ships and monsters, the others hit the hero's ship. */
+export function stepBall(b: Ball, dt: number, hero: { x: number; z: number; hp: number; takeDamage: (n: number) => void }, targets: SeaTarget[], onHit: (t: SeaTarget) => void) {
   if (b.done) return;
   const steps = Math.max(1, Math.ceil(b.speed * dt / 0.5)), h = b.speed * dt / steps;
   for (let i = 0; i < steps && !b.done; i++) {
     b.x += b.dx * h; b.z += b.dz * h; b.travelled += h;
-    if (b.friendly) { for (const s of ships) if (!s.dead && Math.hypot(s.x - b.x, s.z - b.z) <= SHIP_RADIUS) { s.hurt(b.damage); onShipHit(s); b.done = true; break; } }
-    else if (hero.hp > 0 && Math.hypot(hero.x - b.x, hero.z - b.z) <= 3) { hero.takeDamage(b.damage); b.done = true; }
+    if (b.friendly) { for (const s of targets) if (!s.dead && Math.hypot(s.x - b.x, s.z - b.z) <= s.radius) { s.hurt(b.damage); onHit(s); b.done = true; break; } }
+    else if (hero.hp > 0 && Math.hypot(hero.x - b.x, hero.z - b.z) <= 3.5) { hero.takeDamage(b.damage); b.done = true; }
     if (b.travelled >= BALL_RANGE) b.done = true;
   }
+}
+
+// ---------- your own ship ----------
+export interface ShipUpgrades { hull: number; guns: number; sails: number; crew: number }
+export const freshShip = (): ShipUpgrades => ({ hull: 0, guns: 0, sails: 0, crew: 0 });
+export const MAX_LEVEL = 3, MAX_CREW = 6;
+export const UPGRADE_PRICE = { hull: [80, 170, 340], guns: [70, 150, 300], sails: [60, 130, 260] } as const;
+export const CREW_PRICE = 45;
+/** Damage that gets through: the hull gets stronger. */
+export const hullFactor = (lvl: number) => [1, 0.75, 0.55, 0.4][Math.max(0, Math.min(3, lvl))];
+export const gunDamage = (lvl: number) => [45, 70, 100, 140][Math.max(0, Math.min(3, lvl))];
+export const gunCooldown = (lvl: number) => [0.8, 0.65, 0.5, 0.4][Math.max(0, Math.min(3, lvl))];
+export const sailSpeed = (lvl: number) => [2.2, 2.8, 3.4, 4.0][Math.max(0, Math.min(3, lvl))];
+export const shipScale = (lvl: number) => [0.5, 0.58, 0.66, 0.75][Math.max(0, Math.min(3, lvl))];
+export const crewDamage = (guns: number) => 18 + guns * 8;
+export const hullColour = (lvl: number) => [0x7a4a2a, 0x5a2a24, 0x24242c, 0xc9a040][Math.max(0, Math.min(3, lvl))];
+export const CREW_RANGE = 60;
+export const CREW_COOLDOWN = 3.4;
+
+export function buyUpgrade(s: ShipUpgrades, what: 'hull' | 'guns' | 'sails' | 'crew', coins: number): { ok: boolean; cost: number; why?: string } {
+  if (what === 'crew') {
+    if (s.crew >= MAX_CREW) return { ok: false, cost: 0, why: 'Your ship is full of crew.' };
+    if (coins < CREW_PRICE) return { ok: false, cost: CREW_PRICE, why: 'Not enough Lettercoin.' };
+    s.crew++; return { ok: true, cost: CREW_PRICE };
+  }
+  const lvl = s[what];
+  if (lvl >= MAX_LEVEL) return { ok: false, cost: 0, why: 'Already the best.' };
+  const cost = UPGRADE_PRICE[what][lvl];
+  if (coins < cost) return { ok: false, cost, why: 'Not enough Lettercoin.' };
+  s[what]++; return { ok: true, cost };
 }

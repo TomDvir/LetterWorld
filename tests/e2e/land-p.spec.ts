@@ -1,0 +1,87 @@
+import { test, expect } from '@playwright/test';
+
+const watch = (page: any) => {
+  const errors: string[] = [];
+  page.on('console', (m: any) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e: any) => errors.push(String(e)));
+  return errors;
+};
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
+const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
+const URL = '/?f=1&e=1&d=1&b=1&empty=1&start=A&land=e';
+
+test('the long voyage: pirates, sea monsters, your crew shoots by itself, and the island of P is at the end', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = watch(page);
+  await page.goto(URL); await ready(page);
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('e_pier'); l.giveGear('ship'); l.setShipUp({ hull: 2, guns: 2, sails: 3, crew: 4 }); l.advance(0.3); l.pressH(); l.advance(0.3); });
+  let s = await st(page);
+  expect(s.pirateShips.length).toBeGreaterThanOrEqual(15);
+  expect(s.shipUp).toEqual({ hull: 2, guns: 2, sails: 3, crew: 4 });
+  // a sea serpent bites
+  const hp0 = s.hero.hp;
+  await page.evaluate(() => {
+    const l = (window as any).__lw; const m = l.state().seaMonsters[0];
+    l.teleport(m.x + 12, m.z); l.setCamera(Math.PI / 2, 0.2);
+    for (let i = 0; i < 80; i++) l.advance(0.1);
+  });
+  s = await st(page);
+  expect(s.hero.hp).toBeLessThan(hp0);
+  // the crew shoots by itself: balls fly although nobody pressed attack
+  const balls = await page.evaluate(() => {
+    const l = (window as any).__lw; let most = 0;
+    for (let i = 0; i < 60; i++) { l.advance(0.1); most = Math.max(most, l.state().balls); }
+    return most;
+  });
+  expect(balls).toBeGreaterThan(0);
+  const dead = await page.evaluate(() => { const l = (window as any).__lw; l.hurtSeaMonster(0, 99999); l.advance(0.2); return l.state().seaMonsters[0].dead; });
+  expect(dead).toBe(true);
+  // far into the voyage: still sea, still sailing, the draw calls stay low next to a galleon
+  await page.evaluate(() => { const l = (window as any).__lw; l.heal?.(); const g = l.state().pirateShips.findIndex((p: any) => p.kind === 'galleon'); const p = l.state().pirateShips[g]; l.teleport(p.x + 40, p.z); l.advance(0.5); });
+  await page.waitForTimeout(300);
+  let info = await page.evaluate(() => (window as any).__lw.renderInfo());
+  expect(info.calls).toBeLessThan(300);
+  await page.screenshot({ path: 'test-results/p1-galleon.png' });
+  s = await st(page); expect(s.land).toBe('E'); expect((await page.evaluate(() => (window as any).__lw.sailState())).sailing).toBe(true);
+  // the island of P
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleport(-4500, 1700); l.setCamera(0, 0.25); l.advance(0.5); });
+  s = await st(page); expect(s.land).toBe('P');
+  await page.waitForTimeout(300);
+  info = await page.evaluate(() => (window as any).__lw.renderInfo()); expect(info.calls).toBeLessThan(300);
+  await page.screenshot({ path: 'test-results/p2-island.png' });
+  expect(errors).toEqual([]);
+});
+
+test('the Land of P: Port Skull, the quest of Blackbeard, nobody stuck, and the way home by ship', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = watch(page);
+  await page.goto(URL.replace('land=e', 'land=e')); await ready(page);
+  let worst = 0;
+  for (const spot of ['p_town', 'p_pier', 'p_fort', 'p_bay', 'p_camp']) {
+    await page.evaluate((n) => { const l = (window as any).__lw; l.teleportTo(n); l.setCamera(Math.PI * 0.95, 0.2); l.advance(0.5); }, spot);
+    await page.waitForTimeout(250);
+    const s = await st(page); expect(s.land, spot).toBe('P');
+    const info = await page.evaluate(() => (window as any).__lw.renderInfo()); worst = Math.max(worst, info.calls); expect(info.calls, spot).toBeLessThan(300);
+    await page.screenshot({ path: `test-results/p3-${spot}.png` });
+  }
+  console.log('Land of P worst draw calls', worst);
+  const bad = await page.evaluate(() => {
+    const l = (window as any).__lw; const out: string[] = []; const ps = l.sidePlaces();
+    for (const [name, list] of Object.entries(ps) as [string, any][]) { if (!['pip', 'maps', 'pierPost', 'fort', 'seaPost'].includes(name)) continue; for (const [i, p] of (Array.isArray(list) ? list : [list]).entries()) { if (name !== 'seaPost' && name !== 'fort' && name !== 'pip' && l.blockedAt(p.x, p.z)) out.push(name + i + ' solid'); l.teleport(p.x, p.z); l.advance(0.1); if (name !== 'seaPost' && l.heroStuck()) out.push(name + i + ' stuck'); } }
+    return out;
+  });
+  expect(bad).toEqual([]);
+  // the people of P: Pip gives the storyline
+  await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('p_town'); l.standNear('pip'); l.advance(0.2); });
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('#dialogue')).toBeVisible();
+  for (let i = 0; i < 12 && await page.locator('#dialogue').isVisible(); i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(100); }
+  const s2 = await st(page); expect(s2.npcs.filter((n: any) => n.land === 'P').length).toBe(8);
+  // the boss comes with his story: sink the three ships, kill pirates, then Blackbeard
+  // the way home: board at the pier and sail north into the lane
+  await page.evaluate(() => { const l = (window as any).__lw; l.giveGear('ship'); l.teleportTo('p_pier'); l.advance(0.3); l.pressH(); l.advance(0.3); });
+  expect((await page.evaluate(() => (window as any).__lw.sailState())).sailing).toBe(true);
+  await page.evaluate(() => { const l = (window as any).__lw; l.setCamera(0, 0.2); l.setKey('KeyW', true); for (let i = 0; i < 100; i++) l.advance(0.1); l.setKey('KeyW', false); });
+  const h = (await st(page)).hero; expect(h.z).toBeLessThan(1700);
+  expect(errors).toEqual([]);
+});

@@ -489,5 +489,20 @@
    0
   ],
   "part": ""
+ },
+ "blackbeard": {
+  "name": "Blackbeard",
+  "hp": 800,
+  "damage": 16,
+  "speed": 5.2,
+  "aggro": 55,
+  "reach": 3.3,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

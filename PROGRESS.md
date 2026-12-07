@@ -430,3 +430,7 @@ None yet.
 
 ## Round 24: pirates on the sea (owner request)
 - Pirate ships in the Land of E (decision 108). Tests: `tests/unit/pirateships.test.ts`, `tests/e2e/pirate-ships.spec.ts`. Land of E worst draw calls 183.
+
+## Round 25: pirates, ships, sea monsters, the Land of P (owner request)
+- Decisions 109 to 112. Tests: `tests/unit/pirateships.test.ts`, `tests/e2e/pirate-ships.spec.ts`, `tests/e2e/land-p.spec.ts`. Land of P worst draw calls 92.
+- Not done / ideas: a letter P with its own power, a shop in Port Skull, music while sailing, the hero ship camera could sit further back.

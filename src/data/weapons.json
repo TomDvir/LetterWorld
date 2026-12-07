@@ -441,5 +441,15 @@
   "kind": "melee",
   "base": "spear",
   "gem": 15204351
+ },
+ "kraken_blade": {
+  "name": "Kraken Slayer",
+  "price": 999,
+  "damage": 38,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 3586303
  }
 }

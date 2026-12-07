@@ -1,5 +1,6 @@
 import { LAND_G_CENTER as GC, LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_CENTER as DC, LAND_F_CENTER as FC, LAND_Z_CENTER as ZC } from './lands';
-import { GARDEN_G, OBSERVATORY_G, PAD_G } from './terrain';
+import { GARDEN_G, OBSERVATORY_G, PAD_G, TOWN_P, PIER_P, FORT_P } from './terrain';
+import { LAND_P_CENTER as PCC } from './lands';
 import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
@@ -85,4 +86,10 @@ export const SIDE = {
   gilda: { x: GC.x - 0.4, z: -3.4 },                                                        // the beacons
   beacons: [{ x: PAD_G.x - 70, z: PAD_G.z + 40 }, { x: PAD_G.x + 70, z: PAD_G.z + 40 }, { x: PAD_G.x, z: PAD_G.z + 70 }],
   padGuard: { x: PAD_G.x + 90, z: PAD_G.z + 80 },
+  // Land of P (the pirates): the treasure of Blackbeard
+  pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },
+  pierPost: { x: PIER_P.x, z: PIER_P.z + PIER_P.len / 2 + 8 },
+  fort: { x: FORT_P.x, z: FORT_P.z },
+  seaPost: { x: PIER_P.x, z: PIER_P.z },
+  maps: [{ x: PCC.x - 120, z: PCC.z - 50 }, { x: PCC.x + 130, z: PCC.z - 50 }, { x: PCC.x - 30, z: PCC.z + 120 }],
 };

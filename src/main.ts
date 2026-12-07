@@ -5,7 +5,7 @@ import { LETTERS, buildLetter, parseFont } from './gfx/letterMesh';
 import { Game } from './game';
 import { installTestApi } from './debug/testApi';
 import { Menus } from './ui/menus';
-import { LAND_B_LIVE, LAND_C_LIVE, LAND_D_LIVE, LAND_E_LIVE, LAND_F_LIVE, LAND_G_LIVE, LAND_Z_LIVE } from './world/lands';
+import { LAND_B_LIVE, LAND_C_LIVE, LAND_D_LIVE, LAND_E_LIVE, LAND_F_LIVE, LAND_G_LIVE, LAND_P_LIVE, LAND_Z_LIVE } from './world/lands';
 import { clearSave, readSave, type SaveData } from './core/save';
 
 const PALETTE = [0xe8452c, 0x2f6fed, 0x18a374, 0x8a4fe0, 0xf5b81b, 0xe86fa6, 0x4aa8ff, 0xc9583a];
@@ -49,13 +49,14 @@ async function start() {
     const landE = params.get('lands') === '0' ? false : params.get('e') === '1' || LAND_E_LIVE;
     const landF = params.get('lands') === '0' ? false : params.get('f') === '1' || LAND_F_LIVE;
     const landG = params.get('lands') === '0' ? false : params.get('g') === '1' || LAND_G_LIVE;
+    const landP = params.get('lands') === '0' ? false : params.get('p') === '1' || LAND_P_LIVE;
     const landB = params.get('lands') === '0' ? false : params.get('b') === '1' || LAND_B_LIVE;
     const landZ = params.get('lands') === '0' ? false : params.get('z') === '1' || LAND_Z_LIVE;
     const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'Z' = 'A') => {
       const names: Record<string, string> = { G: 'the Land of G', F: 'the Land of F', E: 'the Land of E', A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z' };
       menus.showLoading(`Loading ${names[save ? save.land : startLand] ?? 'the world'}…`);
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
-      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD, landE, landF, landG });
+      const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD, landE, landF, landG, landP });
       menus.hideTitle();
       installTestApi(game);
       if (params.get('trailer') === '1' || wantTrailer) game.startTrailer();

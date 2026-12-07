@@ -72,6 +72,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     waveAlive: () => game.waveCount(),
     killWaveEnemy: () => game.killWaveEnemy(),
     setQuestStepF: (n: number) => { game.questStepF = n; },
+    hurtSeaMonster: (i: number, n: number) => { game.seaMonsters[i]?.hurt(n); },
+    setShipUp: (u: { hull: number; guns: number; sails: number; crew: number }) => { game.shipUp = { ...u }; },
     hurtPirateShip: (i: number, n: number) => { game.pirateShips[i]?.hurt(n); },
     setQuestStepG: (n: number) => { game.questStepG = n; },
     hurtNapoleon: (n: number) => { game.napoleonBoss?.takeDamage(n); },

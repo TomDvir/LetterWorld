@@ -1,0 +1,179 @@
+[
+ {
+  "id": "pip",
+  "name": "Pip",
+  "role": "ruler",
+  "letter": "P",
+  "x": -4514,
+  "z": 1809,
+  "color": 11545130,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Ahoy, sailor! I am Captain Pip. Welcome to the Land of P, the pirate island! Not many ships make the long voyage.",
+     "Port Skull is a friendly town. The wild pirates are up at the fortress and the camp. Mind your cannons!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "polly",
+  "name": "Polly",
+  "role": "villager",
+  "letter": "P",
+  "x": -4534,
+  "z": 1817,
+  "color": 3119706,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Squawk! Pretty sailor! I am Polly, and this is Captain Pip's parrot. He is shy. Squawk!",
+     "Do you know why pirates love the letter P? Pieces of eight, parrots and pirates!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "percy",
+  "name": "Percy",
+  "role": "sailor",
+  "letter": "P",
+  "x": -4478,
+  "z": 1799,
+  "color": 3108784,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Percy, the shipwright. A good ship is like a good friend: it takes you far.",
+     "Open the pause menu and choose Your ship. There you can make the hull stronger, add cannons, bigger sails and hire crewmates!",
+     "Your crew shoots at pirate ships and sea monsters all by themselves. Very clever people."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "penny",
+  "name": "Penny",
+  "role": "villager",
+  "letter": "P",
+  "x": -4508,
+  "z": 1835,
+  "color": 15232934,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I run the tavern. The Rusty Anchor! The soup is hot. The stories are hotter.",
+     "They say a kraken lives in the deep sea between here and the Land of E. Do not wave at it."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pete",
+  "name": "Pete",
+  "role": "villager",
+  "letter": "P",
+  "x": -4464,
+  "z": 1829,
+  "color": 15245354,
+  "scale": 1.05,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I counted my gold twice. Then I counted it again. Still the same. It is a good feeling.",
+     "If you sail home, keep to the middle of the sea. Brigs on the left, galleons on the right, serpents everywhere!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "patch",
+  "name": "Patch",
+  "role": "villager",
+  "letter": "P",
+  "x": -4526,
+  "z": 1781,
+  "color": 6965898,
+  "scale": 1.05,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Arr! I lost my eye in a fight. Well, I put it down somewhere. I will find it.",
+     "My spyglass sees a ship from far away. A galleon is the biggest. When you see one, aim for the middle."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pearl",
+  "name": "Pearl",
+  "role": "villager",
+  "letter": "P",
+  "x": -4486,
+  "z": 1771,
+  "color": 1614755,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I dive for pearls! The best ones sleep in Treasure Bay, near the cave.",
+     "Blackbeard guards the bay and the whole island from his Skull Fortress. He wants everything. Even my pearls!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pablo",
+  "name": "Pablo",
+  "role": "child",
+  "letter": "P",
+  "x": -4498,
+  "z": 1821,
+  "color": 15909424,
+  "scale": 0.8,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am going to be a captain too! I am already good at saying ARRR.",
+     "Arrrr! See? Captain Pip says I need more practice. And less shouting."
+    ]
+   }
+  ]
+ }
+]

@@ -2,7 +2,8 @@ import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
 import { MARKET_E } from './placesE';
 import { BASE_G, CRATER_G, GARDEN_G, LANDING_G, NEST_G, OBSERVATORY_G, PAD_G } from './terrain';
-import { LAND_G_CENTER, GATE_G } from './lands';
+import { LAND_G_CENTER, GATE_G, LAND_P_CENTER } from './lands';
+import { BAY_P, CAMP_P, FORT_P, ISLAND_P, JUNGLE_P, PIER_P, TOWN_P } from './terrain';
 import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F } from './terrain';
 import { COVE, HARBOUR, JUNGLE, LIGHTHOUSE, NEW_SHORE, PALACE, PIER, TOWN_E, HILL_E } from './terrain';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D } from './terrain';
@@ -48,6 +49,13 @@ export const ZONES: Zone[] = [
   { id: 'g_obs', name: 'Windmill Hill', x: OBSERVATORY_G.x, z: OBSERVATORY_G.z, r: OBSERVATORY_G.r + 18 },
   { id: 'g_garden', name: 'The Vineyard', x: GARDEN_G.x, z: GARDEN_G.z, r: GARDEN_G.r + 14 },
   { id: 'g_base', name: 'Grandville', x: BASE_G.x, z: BASE_G.z, r: 85 },
+  // Land of P
+  { id: 'p_fort', name: 'Skull Fortress', x: FORT_P.x, z: FORT_P.z, r: FORT_P.r + 20 },
+  { id: 'p_bay', name: 'Treasure Bay', x: BAY_P.x, z: BAY_P.z, r: BAY_P.r + 16 },
+  { id: 'p_camp', name: 'Pirate Camp', x: CAMP_P.x, z: CAMP_P.z, r: CAMP_P.r + 14 },
+  { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
+  { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
+  { id: 'p_island', name: 'Land of P', x: ISLAND_P.x, z: ISLAND_P.z, r: ISLAND_P.r + 20 },
   { id: 'g_land', name: 'Land of G', x: BASE_G.x, z: BASE_G.z, r: 400 },
   // Land of F
   { id: 'f_hideout', name: 'Outlaw Hideout', x: HIDEOUT.x, z: HIDEOUT.z, r: HIDEOUT.r + 22 },
@@ -111,6 +119,7 @@ export const SAFE_RADIUS_D = 90;
 export const SAFE_RADIUS_E = 85;
 export const SAFE_RADIUS_F = 95;
 export const SAFE_RADIUS_G = 95;
+export const SAFE_RADIUS_P = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
@@ -118,6 +127,7 @@ export const inSafeZone = (x: number, z: number) => {
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
   if (land === 'G') return Math.hypot(x - BASE_G.x, z - BASE_G.z) <= SAFE_RADIUS_G;
+  if (land === 'P') return Math.hypot(x - TOWN_P.x, z - TOWN_P.z) <= SAFE_RADIUS_P;
   if (land === 'F') return Math.hypot(x - TOWN_F.x, z - TOWN_F.z) <= SAFE_RADIUS_F;
   if (land === 'E') return Math.hypot(x - TOWN_E.x, z - TOWN_E.z) <= SAFE_RADIUS_E;
   if (land === 'D') return Math.hypot(x - TOWN_D.x, z - TOWN_D.z) <= SAFE_RADIUS_D;
@@ -198,6 +208,11 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  p_town: { x: TOWN_P.x, z: TOWN_P.z + 8 },
+  p_pier: { x: PIER_P.x, z: PIER_P.z - PIER_P.len / 2 + 12 },
+  p_fort: { x: FORT_P.x, z: FORT_P.z - 36 },
+  p_bay: { x: BAY_P.x, z: BAY_P.z },
+  p_camp: { x: CAMP_P.x, z: CAMP_P.z },
   g_base: { x: BASE_G.x, z: BASE_G.z + 8 },
   g_pad: { x: PAD_G.x, z: PAD_G.z - 14 },
   g_crater: { x: CRATER_G.x, z: CRATER_G.z + 30 },
@@ -457,5 +472,28 @@ export const SPAWNS_D: [EnemyType, number, number][] = (() => {
     const r = 270 + (i % 3) * 30;
     out.push([(['goblin', 'darkknight', 'wolf', 'goblin', 'boar'] as EnemyType[])[i % 5], LAND_D_CENTER.x + Math.cos(a) * r, LAND_D_CENTER.z + Math.sin(a) * r]);
   }
+  return out;
+})();
+
+/** Where the story of the Land of P happens. */
+export const PLACES_P = {
+  pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },                  // Captain Pip, in front of the tavern
+  fort: { x: FORT_P.x, z: FORT_P.z },
+  bay: { x: BAY_P.x, z: BAY_P.z },
+  camp: { x: CAMP_P.x, z: CAMP_P.z },
+  /** The three pieces of the treasure map. */
+  mapPieces: SIDE.maps,
+};
+
+/** The creatures of the Land of P: pirates in the camp and by the fortress, crabs on the beaches, and Blackbeard comes with his story. Appended last so old saves still match. */
+export const SPAWNS_P: [EnemyType, number, number][] = (() => {
+  const C = CAMP_P, F = FORT_P, B = BAY_P, J = JUNGLE_P, PC = LAND_P_CENTER;
+  const out: [EnemyType, number, number][] = [
+    ['pirate', C.x + 6, C.z + 5], ['pirate', C.x - 8, C.z + 7], ['pirate', C.x + 3, C.z - 9], ['pirate', C.x - 5, C.z - 5], ['pirate', C.x + 20, C.z + 18], ['pirate', C.x - 22, C.z - 12],
+    ['pirate', F.x + 10, F.z + 40], ['pirate', F.x - 12, F.z + 42], ['pirate', F.x + 28, F.z + 30], ['pirate', F.x - 30, F.z + 28], ['pirate', F.x, F.z + 52],
+    ['pirate', B.x + 8, B.z + 6], ['pirate', B.x - 9, B.z + 4], ['pirate', B.x, B.z - 12],
+    ['crab', B.x - 40, B.z + 40], ['crab', C.x + 50, C.z + 40], ['crab', PC.x + 150, PC.z + 80], ['crab', PC.x - 150, PC.z + 100], ['crab', PC.x - 20, PC.z + 170],
+    ['boar', J.x - 15, J.z - 8], ['boar', J.x + 22, J.z + 14], ['wolf', J.x + 5, J.z - 35], ['boar', J.x - 40, J.z + 20],
+  ];
   return out;
 })();

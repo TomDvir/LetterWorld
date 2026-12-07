@@ -1,5 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
-import { LAND_G_CENTER, LAND_G_RADIUS, GATE_G, GATE_F_WEST, LAND_S_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { LAND_P_CENTER, LAND_G_CENTER, LAND_G_RADIUS, GATE_G, GATE_F_WEST, LAND_S_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -160,6 +160,37 @@ function heightG(x: number, z: number): number {
   return h;
 }
 
+
+// ----- Land of P (the pirate island: Port Skull, a skull fortress, a treasure bay, a pirate camp; reached by ship over the sea of the Land of E) -----
+const PC = LAND_P_CENTER;
+export const ISLAND_P = { x: PC.x, z: PC.z, r: 205 };                                 // the walkable island (the beach ends here)
+export const TOWN_P = { x: PC.x, z: PC.z - 95, r: 55 };                              // Port Skull: the tavern, the shipyard, the market
+export const FORT_P = { x: PC.x + 60, z: PC.z + 70, r: 34, h: 16 };                  // Skull Fortress on a hill: Blackbeard
+export const BAY_P = { x: PC.x - 120, z: PC.z + 55, r: 30 };                         // the treasure bay with the cave
+export const CAMP_P = { x: PC.x + 125, z: PC.z - 30, r: 38 };                        // the pirate camp
+export const JUNGLE_P = { x: PC.x - 110, z: PC.z - 55, r: 60 };                      // palm jungle
+export const PIER_P = { x: PC.x, z: PC.z - 215, w: 9, len: 90 };                     // the pier (centre z, from the quay into the sea to the north)
+function rollingP(x: number, z: number) {
+  const lx = x - PC.x, lz = z - PC.z;
+  return 1.6 * Math.sin(lx * 0.015 + 0.8) * Math.cos(lz * 0.013) + 0.9 * Math.sin(lx * 0.035 + lz * 0.03) + 0.4 * Math.cos(lx * 0.07 - lz * 0.06);
+}
+/** The island ground: a dome of land in a deep sea (the sea is -3.2). */
+export function heightPGround(x: number, z: number): number {
+  let h = rollingP(x, z);
+  h *= smooth(TOWN_P.r - 10, TOWN_P.r + 30, dist(x, z, TOWN_P));
+  h *= smooth(CAMP_P.r - 6, CAMP_P.r + 18, dist(x, z, CAMP_P));
+  h *= smooth(BAY_P.r - 6, BAY_P.r + 16, dist(x, z, BAY_P));
+  const df = dist(x, z, FORT_P);
+  h += FORT_P.h * (1 - smooth(8, FORT_P.r + 28, df));
+  const d = dist(x, z, PC);
+  return h * (1 - smooth(176, 208, d)) + (-3.2) * smooth(178, 222, d);
+}
+function heightP(x: number, z: number): number {
+  const h = heightPGround(x, z);
+  const onPier = Math.abs(x - PIER_P.x) < PIER_P.w / 2 + 0.5 && z > PIER_P.z - PIER_P.len / 2 && z < PIER_P.z + PIER_P.len / 2;
+  return onPier ? Math.max(h, PIER_DECK) : h;
+}
+
 // ----- Land of E (the age of the great sea voyages: a harbour town, ships, a jungle, a pirate cove, the sea in the south) -----
 const EC = LAND_E_CENTER;
 export const TOWN_E = { x: EC.x, z: EC.z, r: 60 };                                   // Port Estrella: the market square
@@ -274,6 +305,7 @@ import { skyHeight, SKY_RADIUS } from './skyRealm';
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'S') return skyHeight(x, z);
+  if (land === 'P') return heightP(x, z);
   if (land === 'Z') return heightZ(x, z);
   if (land === 'D') return flatGateD(x, z, heightD(x, z));
   if (land === 'E') return flatGateE(x, z, heightE(x, z));
@@ -303,6 +335,15 @@ export function standHeight(x: number, z: number): number { const h = heightAt(x
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
   if (land === 'S') { const dx = x - LAND_S_CENTER.x, dz = z - LAND_S_CENTER.z, d = Math.hypot(dx, dz); return d <= SKY_RADIUS ? [x, z] : [LAND_S_CENTER.x + dx / d * SKY_RADIUS, LAND_S_CENTER.z + dz / d * SKY_RADIUS]; }
+  if ((land === 'E' || land === 'P') && sailing.on) {                // the long voyage: a lane of open sea from the Land of E to the island of P
+    return [Math.min(LAND_E_CENTER.x + 340, Math.max(LAND_E_CENTER.x - 340, x)), Math.min(z, LAND_P_CENTER.z + 380)];
+  }
+  if (land === 'P') {
+    const onPier = Math.abs(x - PIER_P.x) < PIER_P.w / 2 - 0.6 && z > PIER_P.z - PIER_P.len / 2 - 4 && z < PIER_P.z + PIER_P.len / 2;
+    if (onPier) return [x, z];
+    const dx = x - PC.x, dz = z - PC.z, d = Math.hypot(dx, dz);
+    return d <= ISLAND_P.r ? [x, z] : [PC.x + dx / d * ISLAND_P.r, PC.z + dz / d * ISLAND_P.r];
+  }
   if (land === 'E') {
     const dx = x - LAND_E_CENTER.x, dz = z - LAND_E_CENTER.z;
     const d = Math.hypot(dx, dz);

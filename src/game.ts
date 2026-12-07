@@ -11,7 +11,8 @@ import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
 import { buildShip } from './gfx/sceneryE';
 import { mergeStatic } from './gfx/mergeStatic';
-import { PirateShip, pirateRoutes, stepBall, BALL_DAMAGE, BALL_SPEED, HERO_BALL_DAMAGE, type Ball } from './combat/pirateShips';
+import { PirateShip, SeaMonster, fleetPlan, stepBall, buyUpgrade, freshShip, hullFactor, gunDamage, gunCooldown, sailSpeed, shipScale, crewDamage, BALL_SPEED, CREW_COOLDOWN, CREW_RANGE, SLEEP_DISTANCE, type Ball, type SeaTarget, type ShipUpgrades } from './combat/pirateShips';
+import { buildHeroShip, buildMonster, buildPirateShip, crewSpots, type MonsterView } from './gfx/seaGfx';
 import { HORSE_COATS } from './hero/look';
 import { showDressing } from './ui/dressing';
 import { cleanLook } from './hero/look';
@@ -33,7 +34,7 @@ import { ShopUI } from './ui/shopUi';
 import { GEAR, Shop, damageTakenFactor } from './shop/shop';
 import { addCollider, freeSpot, overlaps, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { BanditKing, Champion, Dragon, OutlawBoss, NapoleonBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
+import { Blackbeard, BanditKing, Champion, Dragon, OutlawBoss, NapoleonBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
 import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
@@ -50,7 +51,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_D, PLACES_E, PLACES_F, PLACES_G, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_B, SPAWNS_D, SPAWNS_E, SPAWNS_F, SPAWNS_G, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_D, PLACES_E, PLACES_F, PLACES_G, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_B, SPAWNS_D, SPAWNS_E, SPAWNS_F, SPAWNS_G, SPAWNS_P, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
@@ -61,6 +62,7 @@ import { buildLandE, type LandE } from './gfx/landE';
 import { SHOTS, TRAILER_SECONDS, TrailerOverlay, shotAt } from './ui/trailer';
 import { buildLandF, type LandF } from './gfx/landF';
 import { buildLandG, type LandG } from './gfx/landG';
+import { buildLandP, type LandP } from './gfx/landP';
 import { EmpireQuest, PICKUP_RADIUS_G } from './quests/empireQuest';
 import { buildExtras, buildChariot, type Extras } from './gfx/extras';
 import { buildLife, type Life } from './gfx/life';
@@ -99,13 +101,14 @@ export interface GameOptions {
   landE?: boolean;
   landF?: boolean;
   landG?: boolean;
+  landP?: boolean;
 }
 
 export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
 /** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
-const BODY_RADIUS: Record<string, number> = { napoleon: 1.2, grenadier: 0.6, crow: 0.6, hound: 0.7, outlawboss: 1.2, outlaw: 0.6, snake: 0.6, coyote: 0.6, piratecaptain: 1.2, pirate: 0.6, crab: 0.7, dragon: 1.8, goblin: 0.5, darkknight: 0.6, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
+const BODY_RADIUS: Record<string, number> = { napoleon: 1.2, grenadier: 0.6, crow: 0.6, hound: 0.7, outlawboss: 1.2, outlaw: 0.6, snake: 0.6, coyote: 0.6, blackbeard: 1.3, piratecaptain: 1.2, pirate: 0.6, crab: 0.7, dragon: 1.8, goblin: 0.5, darkknight: 0.6, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;
@@ -207,6 +210,7 @@ export class Game {
   mega: MegaRobot | null = null;
   king: BanditKing | null = null;
   mammoth: Mammoth | null = null;
+  blackbeard: Blackbeard | null = null;
   bull: Enemy | null = null;
   /** The extra storylines (side quests), by id. */
   side: Record<string, SideQuest> = {};
@@ -221,7 +225,9 @@ export class Game {
   /** Sparks shot by drones. */
   sparks: { s: Spark; mesh: THREE.Mesh }[] = [];
   /** Pirate ships on the sea of the Land of E, their cannonballs, and the cannon of your own ship. */
-  pirateShips: PirateShip[] = []; pirateViews: THREE.Group[] = []; balls: { b: Ball; mesh: THREE.Mesh }[] = []; private cannonCd = 0;
+  pirateShips: PirateShip[] = []; seaMonsters: SeaMonster[] = []; shipViews: (THREE.Group | null)[] = []; monsterViews: (MonsterView | null)[] = []; balls: { b: Ball; mesh: THREE.Mesh }[] = []; private cannonCd = 0; crewCd: number[] = [];
+  /** Your own ship's hull, cannons, sails and crew. */
+  shipUp: ShipUpgrades = freshShip(); private heroShipKey = '';
   /** The three robot factories of the Land of Z. */
   factories = new Factories();
   arena!: ArenaRounds;
@@ -250,7 +256,9 @@ export class Game {
   landF!: LandF;
   landFEnabled = false;
   landG!: LandG;
+  landP!: LandP;
   landGEnabled = false;
+  landPEnabled = false;
   gateFWestOpen = false;
   gateEWestOpen = false;
   gateDWestOpen = false;
@@ -311,6 +319,7 @@ export class Game {
     this.landE = buildLandE(this.scene);
     this.landF = buildLandF(this.scene);
     this.landG = buildLandG(this.scene);
+    this.landP = buildLandP(this.scene);
     this.extras = buildExtras(this.scene);
     this.life = buildLife(this.scene);
     this.landCEnabled = !!opts.landC;
@@ -320,6 +329,7 @@ export class Game {
     this.landEEnabled = !!opts.landE;
     this.landFEnabled = !!opts.landF;
     this.landGEnabled = !!opts.landG;
+    this.landPEnabled = !!opts.landP;
     this.equipment = new Equipment(startLetter);
     this.visual = new HeroVisual(font, this.equipment);
     this.heroMesh = this.visual.root;
@@ -429,7 +439,7 @@ export class Game {
       cheer: () => { this.sfx('fanfare'); this.effects.confetti(PLACES_G.nest.x, heightAt(PLACES_G.nest.x, PLACES_G.nest.z) + 8, PLACES_G.nest.z); this.hud.toast('All of Grandville cheers!'); },
       message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
-    const sideLetter: Record<string, [string, string]> = { G: ['G', '#2f5fd0'], F: ['F', '#c4622a'], E: ['E', '#e8a02a'], A: ['A', '#e8452c'], B: ['B', '#c98a2e'], C: ['C', '#18a374'], D: ['D', '#6a3fb0'], Z: ['Z', '#2f9bdc'] };
+    const sideLetter: Record<string, [string, string]> = { P: ['P', '#b02a2a'], G: ['G', '#2f5fd0'], F: ['F', '#c4622a'], E: ['E', '#e8a02a'], A: ['A', '#e8452c'], B: ['B', '#c98a2e'], C: ['C', '#18a374'], D: ['D', '#6a3fb0'], Z: ['Z', '#2f9bdc'] };
     for (const def of SIDE_QUESTS) {
       this.side[def.id] = new SideQuest(def, {
         giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
@@ -461,7 +471,7 @@ export class Game {
     this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); this.questB.onEnemyKilled(e.type); this.questD.onEnemyKilled(e.type); this.questE.onEnemyKilled(e.type); this.questF.onEnemyKilled(e.type); this.questG.onEnemyKilled(e.type); for (const q of Object.values(this.side)) q.onEnemyKilled(e.type); });
     this.events.on('arenaWon', () => this.questC.onGamesWon());
     this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.questB.onTalkEnded(e.id); this.questD.onTalkEnded(e.id); this.questE.onTalkEnded(e.id); this.questF.onTalkEnded(e.id); this.questG.onTalkEnded(e.id); for (const q of Object.values(this.side)) q.onTalkEnded(e.id); this.updateFactoryLock(); });
-    this.events.on('heroDefeated', () => { for (const q of Object.values(this.side)) q.onHeroDefeated(); this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.arena.onHeroDefeated(); });
+    this.events.on('heroDefeated', () => { for (const q of Object.values(this.side)) q.onHeroDefeated(); this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.blackbeard?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -717,6 +727,7 @@ export class Game {
       onSave: () => (this.saveGame() ? 'Game saved!' : 'Could not save (is the browser blocking storage?)'),
       onMute: () => this.toggleMute(),
       onTravel: () => this.openTravel(),
+      onShip: () => this.openShipyard(),
       onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); if (this.rideMesh && this.visual.look.horse !== this.horseCoat) this.makeHorse(); this.horseCoat = this.visual.look.horse; this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
@@ -724,10 +735,10 @@ export class Game {
   }
   /** The lands you may travel to: you need the letter (your belly letter, or one you won), and the land must be open. */
   travelLands(): { id: LandId; name: string; open: boolean; here: boolean }[] {
-    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, G: this.landGEnabled, Z: this.landZEnabled, S: true };
-    return (['A', 'B', 'C', 'D', 'E', 'F', 'Z', 'S'] as LandId[]).map((id) => ({
+    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, G: this.landGEnabled, P: this.landPEnabled, Z: this.landZEnabled, S: true };
+    return (['A', 'B', 'C', 'D', 'E', 'F', 'Z', 'S', 'P'] as LandId[]).map((id) => ({
       id, name: LAND_LOOK[id].name, here: this.landId === id,
-      open: enabled[id] && (id === 'S' ? this.lettersWon() >= 3 : this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
+      open: enabled[id] && (id === 'S' ? this.lettersWon() >= 3 : id === 'P' ? !!this.side.pirate?.state.done : this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
     }));
   }
   /** How many letters you have: the belly letter and every letter you won. */
@@ -778,6 +789,7 @@ export class Game {
       questF: { ...this.questF.state, horses: [...this.questF.state.horses] }, questFCompleted: this.questF.completed,
       questG: { ...this.questG.state, cannons: [...this.questG.state.cannons] }, questGCompleted: this.questG.completed,
       sideQuests: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, visited: [...q.state.visited] }])),
+      ship: { ...this.shipUp },
       hero: { x: this.sailingShip ? this.shoreSpot.x : h.x, z: this.sailingShip ? this.shoreSpot.z : h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
@@ -805,6 +817,7 @@ export class Game {
     this.refreshWeaponMesh();
     this.inventory.render();
     this.coins = s.coins; this.parts = { ...s.parts };
+    if (s.ship) this.shipUp = { ...s.ship };
     this.gear = new Set(s.gear.filter((g) => g in GEAR));
     this.refreshArmor();
     Object.assign(this.quest.state, s.quest);
@@ -1051,7 +1064,7 @@ export class Game {
   pressH() {
     if (this.sailingShip) { this.disembark(); return; }
     if (this.riding) { this.toggleRide(false); return; }
-    if (this.landId === 'E' && this.gear.has('ship') && this.board()) return;
+    if ((this.landId === 'E' || this.landId === 'P') && this.gear.has('ship') && this.board()) return;
     this.toggleRide();
   }
   /** Step onto your ship from the shore. */
@@ -1067,9 +1080,8 @@ export class Game {
     this.riding = false; if (this.rideMesh) this.rideMesh.visible = false;
     sailing.on = true; this.sailingShip = true;
     h.teleport(best.x, best.z); h.y = standHeight(best.x, best.z);
-    h.speedMul = 2.2;
-    if (!this.shipMesh) { this.shipMesh = buildShip(0.2, 0x7a4a2a); this.scene.add(this.shipMesh); }
-    this.shipMesh.visible = true;
+    h.speedMul = sailSpeed(this.shipUp.sails);
+    this.refreshHeroShip(); this.shipMesh!.visible = true;
     this.hud.toast('Anchors up! Press H near the shore to step off.'); this.sfx('horn');
     return true;
   }
@@ -1085,52 +1097,125 @@ export class Game {
     if (this.shipMesh) this.shipMesh.visible = false;
     if (best) h.teleport(best.x, best.z);
   }
-  private shootBall(x: number, z: number, dx: number, dz: number, friendly: boolean) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ color: friendly ? 0xffe27a : 0x222228 }));
-    mesh.position.set(x, SEA_LEVEL_E + 2.2, z); this.scene.add(mesh);
-    this.balls.push({ b: { x, z, dx, dz, speed: BALL_SPEED * (friendly ? 1.4 : 1), damage: friendly ? HERO_BALL_DAMAGE : BALL_DAMAGE, friendly, travelled: 0, done: false }, mesh });
+  private shootBall(x: number, z: number, dx: number, dz: number, friendly: boolean, damage: number) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(friendly ? 0.6 : 0.9, 8, 6), new THREE.MeshBasicMaterial({ color: friendly ? 0xffe27a : 0x222228 }));
+    mesh.position.set(x, SEA_LEVEL_E + 2.4, z); this.scene.add(mesh);
+    this.balls.push({ b: { x, z, dx, dz, speed: BALL_SPEED * (friendly ? 1.5 : 1), damage, friendly, travelled: 0, done: false }, mesh });
     this.sfx('stomp');
   }
-  /** Your ship fires a cannonball where you look (attack key while sailing). */
+  /** Where a crewmate (or a cannon) of your ship stands in the world. */
+  private deckPoint(lx: number, lz: number) {
+    const ry = this.hero.yaw + Math.PI / 2, s = shipScale(this.shipUp.hull), c = Math.cos(ry), sn = Math.sin(ry);
+    return { x: this.hero.x + (lx * c + lz * sn) * s, z: this.hero.z + (-lx * sn + lz * c) * s };
+  }
+  /** Your ship fires cannonballs where you look (attack key while sailing). */
   private fireHeroCannon(): boolean {
     if (this.cannonCd > 0) return true;
-    this.cannonCd = 0.8;
-    const dx = -Math.sin(this.rig.yaw), dz = -Math.cos(this.rig.yaw);
+    this.cannonCd = gunCooldown(this.shipUp.guns);
+    const dx = -Math.sin(this.rig.yaw), dz = -Math.cos(this.rig.yaw), n = 1 + (this.shipUp.guns >= 2 ? 1 : 0) + (this.shipUp.guns >= 3 ? 1 : 0);
     this.hero.yaw = this.rig.yaw;
-    this.shootBall(this.hero.x + dx * 3, this.hero.z + dz * 3, dx, dz, true);
+    for (let k = 0; k < n; k++) { const a = Math.atan2(dz, dx) + (k - (n - 1) / 2) * 0.12; this.shootBall(this.hero.x + dx * 4, this.hero.z + dz * 4, Math.cos(a), Math.sin(a), true, gunDamage(this.shipUp.guns)); }
     this.hero.combatTimer = 0; this.events.emit('attacked', {});
     return true;
   }
-  /** Pirate ships sail, shoot and sink (only in the Land of E). */
+  /** A hit on your ship: the stronger hull lets less through. */
+  private hurtAtSea(n: number) { this.hero.takeDamage(Math.max(1, Math.round(n * hullFactor(this.shipUp.hull)))); }
+  private seaTargets(): SeaTarget[] { return [...this.pirateShips, ...this.seaMonsters]; }
+  /** Pirate ships and sea monsters (the sea of the Land of E, the long voyage, the waters of the Land of P). */
   private stepPirates(dt: number) {
     this.cannonCd -= dt;
-    if (this.landId !== 'E') return;
-    if (!this.pirateShips.length) pirateRoutes().forEach((r, i) => {
-      this.pirateShips.push(new PirateShip(r, i));
-      const m = mergeStatic(buildShip(1, 0x2a2a30, true)); m.scale.setScalar(0.55); this.scene.add(m); this.pirateViews.push(m);
-    });
+    if (this.landId !== 'E' && this.landId !== 'P') return;
+    if (!this.pirateShips.length) {
+      const plan = fleetPlan();
+      plan.ships.forEach((p, i) => { this.pirateShips.push(new PirateShip(p.kind, p.route, i)); this.shipViews.push(null); });
+      plan.monsters.forEach((m, i) => { this.seaMonsters.push(new SeaMonster(m.kind, m.home, i)); this.monsterViews.push(null); });
+    }
     const h = this.hero;
     const hh = { x: h.x, z: h.z, hp: h.hp, sailing: this.sailingShip };
     this.pirateShips.forEach((sh, i) => {
-      sh.update(dt, hh, (x, z, dx, dz) => this.shootBall(x, z, dx, dz, false));
-      const v = this.pirateViews[i];
-      v.visible = !sh.dead || sh.sinkT < 3;
+      const d = Math.hypot(sh.x - h.x, sh.z - h.z);
+      if (d < SLEEP_DISTANCE) sh.update(dt, hh, (x, z, dx, dz, dmg) => this.shootBall(x, z, dx, dz, false, dmg));
+      let v = this.shipViews[i];
+      if (!v && d < 520) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale); this.scene.add(v); this.shipViews[i] = v; }
+      if (!v) return;
+      v.visible = d < 560 && (!sh.dead || sh.sinkT < 3);
       const sink = sh.dead ? Math.min(1, sh.sinkT / 3) : 0;
-      v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 6 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
+      v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 8 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
       v.rotation.set(Math.sin(this.time * 1.1 + i) * 0.03 + sink * 0.4, sh.yaw + Math.PI / 2, Math.sin(this.time * 1.5 + i) * 0.03);
-      if (sh.dead && !sh.paid) { sh.paid = true; this.effects.poof(sh.x, SEA_LEVEL_E + 2, sh.z); this.coins += 25; this.effects.damageNumber(sh.x, 8, sh.z, 'Pirate ship sunk! +25', '#f5b81b'); this.hud.toast('You sank a pirate ship! +25 coins'); }
+      if (sh.dead && !sh.paid) this.seaKill(sh, 'pirateship');
     });
+    this.seaMonsters.forEach((m, i) => {
+      const d = Math.hypot(m.x - h.x, m.z - h.z);
+      if (d < SLEEP_DISTANCE) m.update(dt, hh, (mm) => { this.hurtAtSea(mm.info.damage); this.effects.damageNumber(h.x, 6, h.z, mm.kind === 'kraken' ? 'SLAM!' : 'CHOMP!', '#ff6a50'); this.sfx('stomp'); });
+      let v = this.monsterViews[i];
+      if (!v && d < 420) { v = buildMonster(m.kind); this.scene.add(v.group); this.monsterViews[i] = v; }
+      if (!v) return;
+      v.group.visible = d < 460 && (!m.dead || m.sinkT < 3);
+      const sink = m.dead ? Math.min(1, m.sinkT / 3) : 0;
+      v.group.position.set(m.x, SEA_LEVEL_E - sink * 14, m.z); v.group.rotation.y = m.yaw - Math.PI / 2;
+      v.animate(this.time + i * 3, m.windup, m.hitFlash);
+      if (m.dead && !m.paid) this.seaKill(m, 'seamonster');
+    });
+    // the crew of your ship shoots all by itself
+    if (this.sailingShip && this.shipUp.crew > 0) {
+      while (this.crewCd.length < this.shipUp.crew) this.crewCd.push(1 + this.crewCd.length * 0.5);
+      const spots = crewSpots(this.shipUp.crew);
+      this.crewCd.forEach((cd, i) => {
+        if (i >= spots.length) return;
+        this.crewCd[i] = cd - dt; if (this.crewCd[i] > 0) return;
+        let best: SeaTarget | null = null, bd = CREW_RANGE;
+        for (const t of this.seaTargets()) { if (t.dead) continue; const d = Math.hypot(t.x - h.x, t.z - h.z) - t.radius; if (d < bd) { best = t; bd = d; } }
+        if (!best) { this.crewCd[i] = 0.5; return; }
+        const p = this.deckPoint(spots[i].x, spots[i].z), dx = best.x - p.x, dz = best.z - p.z, dd = Math.hypot(dx, dz) || 1;
+        this.shootBall(p.x, p.z, dx / dd, dz / dd, true, crewDamage(this.shipUp.guns));
+        this.crewCd[i] = CREW_COOLDOWN * (0.85 + (i % 3) * 0.12);
+      });
+    }
+    const target = { x: h.x, z: h.z, hp: h.hp, takeDamage: (n: number) => this.hurtAtSea(n) };
     for (const o of this.balls) {
-      stepBall(o.b, dt, h, this.pirateShips, (sh) => { this.effects.damageNumber(sh.x, 8, sh.z, `${HERO_BALL_DAMAGE}`, '#ffe27a'); this.effects.poof(o.b.x, SEA_LEVEL_E + 1.5, o.b.z); });
-      o.mesh.position.set(o.b.x, SEA_LEVEL_E + 2.2, o.b.z);
+      stepBall(o.b, dt, target, this.seaTargets(), (t) => { this.effects.damageNumber(t.x, 8, t.z, String(Math.round(o.b.damage)), '#ffe27a'); this.effects.poof(o.b.x, SEA_LEVEL_E + 1.5, o.b.z); });
+      o.mesh.position.set(o.b.x, SEA_LEVEL_E + 2.4, o.b.z);
     }
     this.balls = this.balls.filter((o) => { if (o.b.done) { this.scene.remove(o.mesh); return false; } return true; });
+  }
+  /** A pirate ship or a sea monster went down: coins, a message, and the quests hear about it. */
+  private seaKill(t: PirateShip | SeaMonster, type: 'pirateship' | 'seamonster') {
+    t.paid = true;
+    const coins = t.info.coins;
+    this.effects.poof(t.x, SEA_LEVEL_E + 2, t.z); this.coins += coins;
+    this.effects.damageNumber(t.x, 9, t.z, `${t.info.name} down! +${coins}`, '#f5b81b');
+    this.hud.toast(`You beat a ${t.info.name.toLowerCase()}! +${coins} coins`); this.sfx('coin');
+    this.events.emit('enemyKilled', { type, id: -1 });
+  }
+  /** Make your ship picture match the upgrades (hull, cannons, crew). */
+  private refreshHeroShip() {
+    const key = `${this.shipUp.hull}.${this.shipUp.guns}.${this.shipUp.crew}`;
+    if (this.shipMesh && key === this.heroShipKey) return;
+    const was = this.shipMesh?.visible ?? false;
+    if (this.shipMesh) this.scene.remove(this.shipMesh);
+    this.shipMesh = buildHeroShip(this.shipUp.hull, this.shipUp.guns, this.shipUp.crew); this.shipMesh.visible = was; this.heroShipKey = key; this.scene.add(this.shipMesh);
   }
   private stepSailing(dt: number) {
     if (!this.sailingShip) return;
     const h = this.hero;
-    if (landAt(h.x, h.z) !== 'E' || heightAt(h.x, h.z) >= 0 || h.hp <= 0) { sailing.on = false; this.sailingShip = false; h.speedMul = 1; if (this.shipMesh) this.shipMesh.visible = false; return; }   // teleported or defeated: the ship is gone
-    if (h.moving && Math.floor(this.time * 8) !== Math.floor((this.time - dt) * 8)) this.effects.dust(h.x - Math.sin(h.yaw) * 2.5, h.z - Math.cos(h.yaw) * 2.5, 0xe8f6ff, SEA_LEVEL_E + 0.2);   // foam behind the ship
+    const here = landAt(h.x, h.z);
+    if ((here !== 'E' && here !== 'P') || heightAt(h.x, h.z) >= 0 || h.hp <= 0) { sailing.on = false; this.sailingShip = false; h.speedMul = 1; if (this.shipMesh) this.shipMesh.visible = false; return; }   // teleported, ran aground or defeated: the ship is gone
+    if (h.moving && Math.floor(this.time * 8) !== Math.floor((this.time - dt) * 8)) this.effects.dust(h.x - Math.sin(h.yaw) * 2.5 * shipScale(this.shipUp.hull) * 2, h.z - Math.cos(h.yaw) * 2.5 * shipScale(this.shipUp.hull) * 2, 0xe8f6ff, SEA_LEVEL_E + 0.2);   // foam behind the ship
+  }
+  // ---------- your ship: upgrades and crew ----------
+  /** The shipyard menu (pause menu, "Your ship"). */
+  openShipyard() {
+    const render = () => this.menus.showShipyard({
+      coins: this.coins, ship: { ...this.shipUp }, hasShip: this.gear.has('ship'),
+      buy: (what) => {
+        const r = buyUpgrade(this.shipUp, what, this.coins);
+        if (r.ok) { this.coins -= r.cost; this.sfx('buy'); this.refreshHeroShip(); if (this.sailingShip) this.hero.speedMul = sailSpeed(this.shipUp.sails); this.saveGame(); }
+        else this.sfx('nope');
+        render(); return r.ok ? 'Bought!' : (r.why ?? '');
+      },
+      back: () => this.openPause(),
+    });
+    render();
   }
   /** Get on or off your own horse (key H): faster over the ground. */
   toggleRide(on = !this.riding) {
@@ -1181,7 +1266,7 @@ export class Game {
   /** Callbacks every boss needs: warning ring, sounds, floating words, helpers that arrive. */
   private setupBoss(t: Trex) {
     t.onStompStart = (x, z, r) => { this.effects.telegraphRing(x, z, r, t.moves.stompWindup); this.sfx('stomp_warn'); };
-    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : t.type === 'banditking' ? 'SMASH!' : t.type === 'dragon' ? 'TAIL SWEEP!' : t.type === 'piratecaptain' ? 'BROADSIDE!' : t.type === 'outlawboss' ? 'DYNAMITE!' : t.type === 'napoleon' ? 'CANNON SLAM!' : t.type === 'mammoth' ? 'THUD!' : 'STOMP!', '#ff6a50'); };
+    t.onStompHit = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); this.effects.damageNumber(x, 8, z, t.type === 'crassus' ? 'SWEEP!' : t.type === 'megarobot' ? 'SLAM!' : t.type === 'banditking' ? 'SMASH!' : t.type === 'dragon' ? 'TAIL SWEEP!' : t.type === 'piratecaptain' || t.type === 'blackbeard' ? 'BROADSIDE!' : t.type === 'outlawboss' ? 'DYNAMITE!' : t.type === 'napoleon' ? 'CANNON SLAM!' : t.type === 'mammoth' ? 'THUD!' : 'STOMP!', '#ff6a50'); };
     t.onWarn = (x, z, r, sec) => { this.effects.telegraphRing(x, z, r, sec); };
     t.onBlast = (x, z, r) => { this.sfx('stomp'); this.effects.handle({ type: 'smash', x, z, radius: r }, this.hero); };
     t.onSpecial = (kind, x, z, dx, dz, range, stage) => {
@@ -1224,6 +1309,9 @@ export class Game {
     if (type === 'mammoth' && !this.mammoth) {
       const m = this.addEnemy(new Mammoth()); this.setupBoss(m); this.mammoth = m;
       this.poofAt(m.x, heightAt(m.x, m.z), m.z); this.sfx('roar');
+    } else if (type === 'blackbeard' && !this.blackbeard) {
+      const b = this.addEnemy(new Blackbeard()); this.setupBoss(b); this.blackbeard = b;
+      this.poofAt(b.x, heightAt(b.x, b.z), b.z); this.sfx('horn');
     } else if (type === 'goldbull' && !this.bull) {
       const b = this.addEnemy(new Enemy('goldbull', SIDE.bull.x, SIDE.bull.z)); b.respawns = false; b.leash = 70; this.bull = b;
       this.poofAt(b.x, heightAt(b.x, b.z), b.z); this.sfx('horn');
@@ -1445,7 +1533,7 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B, ...SPAWNS_D, ...SPAWNS_E, ...SPAWNS_F, ...SPAWNS_G].forEach(([t, x, z], i) => {
+    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B, ...SPAWNS_D, ...SPAWNS_E, ...SPAWNS_F, ...SPAWNS_G, ...SPAWNS_P].forEach(([t, x, z], i) => {
       const e = new Enemy(t, x, z);
       const far = [LAND_B_CENTER, LAND_C_CENTER, LAND_Z_CENTER, LAND_D_CENTER, { x: 0, z: 0 }].every((c) => Math.hypot(x - c.x, z - c.z) > 110);
       if (far && e.maxHp <= 200 && ((i * 2654435761) >>> 0) % 100 < 14) e.makeElite();   // now and then a tough one (red glow)
@@ -1708,6 +1796,8 @@ export class Game {
     this.landE.update(this.time);
     this.landF.update(this.time);
     this.landG.update(this.time);
+    this.landP.update(this.time);
+    this.landP.ocean.visible = this.landId === 'E' || this.landId === 'P';
     this.life.update(this.time, this.hero.x, this.hero.z);
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
@@ -1732,7 +1822,7 @@ export class Game {
   private heroLean = 0; private heroTilt = 0; private wasAir = false; private landSquash = 0; private lastVisT = 0;
   syncVisuals() {
     const h = this.hero;
-    this.heroMesh.position.set(h.x, h.y + (this.riding ? 1.35 + this.rideBob : 0) + (this.sailingShip ? 0.85 : 0), h.z);
+    this.heroMesh.position.set(h.x, h.y + (this.riding ? 1.35 + this.rideBob : 0) + (this.sailingShip ? 3.05 * shipScale(this.shipUp.hull) - 0.25 : 0), h.z);
     if (this.rideMesh) { this.rideMesh.position.set(h.x, h.y + this.rideBob, h.z); this.rideMesh.rotation.y = h.yaw + Math.PI; }
     if (this.shipMesh && this.sailingShip) { this.shipMesh.position.set(h.x, SEA_LEVEL_E - 0.25 + Math.sin(this.time * 1.6) * 0.1, h.z); this.shipMesh.rotation.set(Math.sin(this.time * 1.2) * 0.03, h.yaw + Math.PI / 2, Math.sin(this.time * 1.4) * 0.025); }
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
@@ -1773,12 +1863,13 @@ export class Game {
     this.hud.setPrompt(atFire ? 'E  Light the fire with the Spark' : near ? `E  Talk to ${near.name}` : tbi >= 0 ? (this.trainOn ? (this.trainPressed[tbi] ? 'Button pressed!' : 'E  Press the emergency button!') : 'Emergency button') : fbi >= 0 ? (this.factories.rebooted[fbi] ? 'Factory running smoothly' : 'E  Press the reset button') : atGate ? 'E  Read the sign' : null);
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
-    const obj = hereLand === 'G' ? this.questG.objective() : hereLand === 'S' ? { title: 'The Sky Realm', text: `Collect the star coins (${this.skyTaken.filter(Boolean).length}/${SKY_STARS.length}). The glowing ring takes you home.`, target: undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'F' ? this.questF.objective() : hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
+    const pq = this.side.pirate;
+    const obj = hereLand === 'P' ? { title: 'The Pirate Island', text: pq?.state.done ? 'Blackbeard is beaten! Sail home when you are ready: press H at the pier, then sail north.' : 'Talk to Pip in Port Skull (the golden !).', target: pq && !pq.started ? { x: SIDE.pip.x, z: SIDE.pip.z, label: 'Pip' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'G' ? this.questG.objective() : hereLand === 'S' ? { title: 'The Sky Realm', text: `Collect the star coins (${this.skyTaken.filter(Boolean).length}/${SKY_STARS.length}). The glowing ring takes you home.`, target: undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'F' ? this.questF.objective() : hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     const landQuests = Object.values(this.side).filter((q) => q.def.land === hereLand);
     const sq = landQuests.find((q) => q.started && !q.state.done);   // an extra quest only shows once you have found it (a golden ! over the person)
     const so = sq ? sq.objective() : null;
-    const mainDone = hereLand === 'G' ? this.questG.completed : hereLand === 'F' ? this.questF.completed : hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
+    const mainDone = hereLand === 'P' ? true : hereLand === 'G' ? this.questG.completed : hereLand === 'F' ? this.questF.completed : hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
     this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);
     this.marker.setTarget(mainDone && so ? so.target : (obj.target ?? null));
     this.updateSideMarks(sq);
@@ -1812,9 +1903,9 @@ export class Game {
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
-    const bosses = [this.trex, this.champion, this.mega, this.king, this.dragon, this.captain, this.outlawBoss, this.napoleonBoss, this.mammoth].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
+    const bosses = [this.trex, this.champion, this.mega, this.king, this.dragon, this.captain, this.outlawBoss, this.napoleonBoss, this.mammoth, this.blackbeard].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
     const tx = bosses[0] ?? null;
-    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : tx.type === 'dragon' ? 'Dragon' : tx.type === 'piratecaptain' ? 'Captain Ebon' : tx.type === 'outlawboss' ? 'Big Fargo' : tx.type === 'napoleon' ? 'Napoleon' : tx.type === 'mammoth' ? 'Mammoth' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
+    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : tx.type === 'dragon' ? 'Dragon' : tx.type === 'blackbeard' ? 'Blackbeard' : tx.type === 'piratecaptain' ? 'Captain Ebon' : tx.type === 'outlawboss' ? 'Big Fargo' : tx.type === 'napoleon' ? 'Napoleon' : tx.type === 'mammoth' ? 'Mammoth' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
     this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }
@@ -1971,7 +2062,9 @@ export class Game {
       king: this.king ? { hp: this.king.hp, maxHp: this.king.maxHp, phase: this.king.phase, x: this.king.x, z: this.king.z, dead: this.king.dead, roared: this.king.roared } : null,
       mega: this.mega ? { hp: this.mega.hp, maxHp: this.mega.maxHp, phase: this.mega.phase, x: this.mega.x, z: this.mega.z, dead: this.mega.dead, roared: this.mega.roared } : null,
       sparks: this.sparks.length,
-      pirateShips: this.pirateShips.map((p) => ({ x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
+      pirateShips: this.pirateShips.map((p) => ({ kind: p.kind, x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
+      seaMonsters: this.seaMonsters.map((m) => ({ kind: m.kind, x: m.x, z: m.z, hp: m.hp, dead: m.dead })),
+      shipUp: { ...this.shipUp },
       balls: this.balls.length,
       champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,
       arena: { enabled: this.arena.enabled, phase: this.arena.phase, round: this.arena.round, alive: this.enemies.filter((e) => e.temporary && !e.dead).length },

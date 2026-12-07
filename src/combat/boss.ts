@@ -2,6 +2,7 @@ import { Enemy, type EnemyType, type HeroLike } from './enemy';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
 import { NEST_G, ARENA, COLOSSEUM, COVE, HIDEOUT, HILLFORT, LAIR, TOWER } from '../world/terrain';
+import { FORT_P } from '../world/terrain';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -66,6 +67,12 @@ export const DRAGON_MOVES: BossMoves = {
 export const CAPTAIN_MOVES: BossMoves = {
   stompRadius: 7, stompWindup: 1.3, stompDamage: 9, stompStun: 1, stompCooldown: 9,
   callTime: 1.2, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3]], callText: 'PIRATES, TO ME!', leash: 26, firstStompIn: 8, special: 'cannon', specialCooldown: 12,
+};
+
+/** Blackbeard: a heavy cutlass slash (the normal attack), a cannon broadside you jump over, and two pirates at half health. */
+export const BLACKBEARD_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 11, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: 'MY CREW, TO ME!', leash: 30, firstStompIn: 7, special: 'cannon', specialCooldown: 10,
 };
 
 /** Big Fargo: a double revolver pistol-whip (the normal attack), a dynamite blast you jump over, and two outlaws at half health. */
@@ -307,6 +314,11 @@ export class Dragon extends Trex {
 /** Captain Ebon, the pirate boss of the Land of E. Works like the T-Rex with his own numbers; he waits at the Pirate Cove. */
 export class PirateCaptain extends Trex {
   constructor(x: number = COVE.x, z: number = COVE.z) { super(x, z, CAPTAIN_MOVES, 'piratecaptain'); }
+}
+
+/** Blackbeard, the pirate king of the Land of P. Works like the T-Rex with his own numbers; he waits on top of the Skull Fortress. */
+export class Blackbeard extends Trex {
+  constructor(x: number = FORT_P.x, z: number = FORT_P.z) { super(x, z, BLACKBEARD_MOVES, 'blackbeard'); }
 }
 
 /** Big Fargo, the outlaw boss of the Land of F. Works like the T-Rex with his own numbers; he waits at the end of the Gold Canyon. */

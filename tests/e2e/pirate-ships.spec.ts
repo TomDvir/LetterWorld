@@ -8,7 +8,7 @@ test('pirate ships on the sea: they chase and shoot your ship, your cannon sinks
   await page.goto('/?f=1&e=1&d=1&b=1&empty=1&start=A&land=e'); await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
   const st = () => page.evaluate(() => (window as any).__lw.state());
   await page.evaluate(() => { const l = (window as any).__lw; l.teleportTo('e_pier'); l.giveGear('ship'); l.advance(0.3); l.pressH(); l.advance(0.2); });
-  let s = await st(); expect(s.pirateShips.length).toBe(3);
+  let s = await st(); expect(s.pirateShips.length).toBeGreaterThanOrEqual(15); expect(s.seaMonsters.length).toBeGreaterThanOrEqual(5);
   // sail next to the first pirate ship: it fires at us
   const hp0 = s.hero.hp;
   await page.evaluate(() => {
@@ -23,7 +23,7 @@ test('pirate ships on the sea: they chase and shoot your ship, your cannon sinks
   // sink it and the ship is gone, then comes back
   const c0 = s.coins;
   await page.evaluate(() => { const l = (window as any).__lw; l.hurtPirateShip(0, 9999); l.advance(0.2); });
-  s = await st(); expect(s.pirateShips[0].dead).toBe(true); expect(s.coins - c0).toBe(25);
+  s = await st(); expect(s.pirateShips[0].dead).toBe(true); expect(s.coins - c0).toBeGreaterThanOrEqual(30);
   await page.evaluate(() => { const l = (window as any).__lw; for (let i = 0; i < 100; i++) l.advance(1); });
   s = await st(); expect(errors).toEqual([]);
 });

@@ -1,33 +1,72 @@
 import { describe, expect, it } from 'vitest';
-import { PirateShip, pirateRoutes, stepBall, SHIP_HP, SHIP_RADIUS, type Ball } from '../../src/combat/pirateShips';
-import { heightAt } from '../../src/world/terrain';
+import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
+import { heightAt, clampToWorld, sailing } from '../../src/world/terrain';
+import { landAt, LAND_E_CENTER, LAND_P_CENTER } from '../../src/world/lands';
 
-const hero = (x: number, z: number, sailing = true) => ({ x, z, hp: 100, sailing });
-describe('pirate ships', () => {
-  it('sail on real sea, patrol their route, and sink and come back', () => {
-    for (const r of pirateRoutes()) for (const p of r) expect(heightAt(p.x, p.z)).toBeLessThan(-1);
-    const s = new PirateShip(pirateRoutes()[0], 0); const x0 = s.x, z0 = s.z;
+const hero = (x: number, z: number, sailingNow = true) => ({ x, z, hp: 100, sailing: sailingNow });
+describe('pirate fleet and sea monsters', () => {
+  it('has many ships and monsters, all on real sea, with big ships', () => {
+    const plan = fleetPlan();
+    expect(plan.ships.length).toBeGreaterThanOrEqual(15); expect(plan.monsters.length).toBeGreaterThanOrEqual(5);
+    expect(plan.ships.filter((s) => s.kind === 'galleon').length).toBeGreaterThanOrEqual(3);
+    for (const s of plan.ships) for (const p of s.route) expect(heightAt(p.x, p.z), `${s.kind} ${p.x},${p.z}`).toBeLessThan(-1);
+    for (const m of plan.monsters) expect(heightAt(m.home.x, m.home.z)).toBeLessThan(-1);
+    expect(SHIP_KINDS.sloop.scale).toBeGreaterThanOrEqual(1); expect(shipRadius('galleon')).toBeGreaterThan(shipRadius('brig'));
+    expect(plan.monsters.some((m) => m.kind === 'kraken') && plan.monsters.some((m) => m.kind === 'serpent')).toBe(true);
+  });
+  it('patrol, sink and come back', () => {
+    const s = new PirateShip('sloop', fleetPlan().ships[0].route, 0); const x0 = s.x, z0 = s.z;
     for (let i = 0; i < 200; i++) s.update(0.1, hero(0, 0, false), () => { throw new Error('should not fire'); });
     expect(Math.hypot(s.x - x0, s.z - z0)).toBeGreaterThan(30);
-    s.hurt(SHIP_HP); expect(s.dead).toBe(true);
-    for (let i = 0; i < 1000 && s.dead; i++) s.update(0.1, hero(0, 0, false), () => {});
-    expect(s.dead).toBe(false); expect(s.hp).toBe(SHIP_HP);
+    s.hurt(9999); expect(s.dead).toBe(true);
+    for (let i = 0; i < 3000 && s.dead; i++) s.update(0.1, hero(0, 0, false), () => {});
+    expect(s.dead).toBe(false); expect(s.hp).toBe(s.maxHp);
   });
-  it('chase a sailing hero and fire cannonballs; cannonballs hurt', () => {
-    const s = new PirateShip(pirateRoutes()[0], 0); const shots: number[][] = [];
-    const h = hero(s.x + 40, s.z);
-    for (let i = 0; i < 100; i++) s.update(0.1, h, (x, z, dx, dz) => shots.push([x, z, dx, dz]));
-    expect(shots.length).toBeGreaterThan(0);
+  it('chase a sailing hero and fire cannonballs (a galleon fires three)', () => {
+    for (const kind of ['sloop', 'galleon'] as const) {
+      const s = new PirateShip(kind, fleetPlan().ships[0].route, 0); const shots: number[][] = [];
+      const h = hero(s.x + 50, s.z);
+      for (let i = 0; i < 60; i++) s.update(0.1, h, (x, z, dx, dz, dmg) => shots.push([x, z, dx, dz, dmg]));
+      expect(shots.length).toBeGreaterThanOrEqual(SHIP_KINDS[kind].balls);
+    }
     let dmg = 0; const target = { x: 10, z: 0, hp: 100, takeDamage: (n: number) => { dmg += n; } };
     const b: Ball = { x: 0, z: 0, dx: 1, dz: 0, speed: 16, damage: 9, friendly: false, travelled: 0, done: false };
     for (let i = 0; i < 60; i++) stepBall(b, 0.1, target, [], () => {}); expect(dmg).toBe(9);
   });
-  it('the hero cannonball sinks a ship in a few hits', () => {
-    const s = new PirateShip(pirateRoutes()[0], 0); let hits = 0;
-    for (let k = 0; k < 5 && !s.dead; k++) {
-      const b: Ball = { x: s.x - 20, z: s.z, dx: 1, dz: 0, speed: 20, damage: 45, friendly: true, travelled: 0, done: false };
+  it('sea monsters bite when close, after a wind-up', () => {
+    const m = new SeaMonster('serpent', { x: 0, z: 0 }, 1); let bites = 0;
+    for (let i = 0; i < 100; i++) m.update(0.1, hero(14, 0), () => { bites++; });
+    expect(bites).toBeGreaterThan(0);
+    const far = new SeaMonster('kraken', { x: 0, z: 0 }, 2); let b2 = 0;
+    for (let i = 0; i < 100; i++) far.update(0.1, hero(300, 0), () => { b2++; }); expect(b2).toBe(0);
+    expect(MONSTER_KINDS.kraken.hp).toBeGreaterThan(MONSTER_KINDS.serpent.hp);
+  });
+  it('your cannonballs sink ships and kill monsters', () => {
+    const s = new PirateShip('sloop', fleetPlan().ships[0].route, 0); let hits = 0;
+    for (let k = 0; k < 6 && !s.dead; k++) {
+      const b: Ball = { x: s.x - 30, z: s.z, dx: 1, dz: 0, speed: 20, damage: gunDamage(0), friendly: true, travelled: 0, done: false };
       for (let i = 0; i < 40; i++) stepBall(b, 0.1, hero(0, 0) as any, [s], () => { hits++; });
     }
-    expect(s.dead).toBe(true); expect(hits).toBeLessThanOrEqual(4); expect(SHIP_RADIUS).toBeGreaterThan(4);
+    expect(s.dead).toBe(true); expect(hits).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('the long voyage and your ship', () => {
+  it('has a long sea lane from the Land of E to the Land of P, and the island belongs to P', () => {
+    expect(landAt(LAND_P_CENTER.x, LAND_P_CENTER.z)).toBe('P'); expect(landAt(LAND_E_CENTER.x, 800)).toBe('E');
+    expect(LAND_P_CENTER.z - 380).toBeGreaterThan(1000);
+    for (const z of [300, 600, 1000, 1400]) expect(heightAt(LAND_E_CENTER.x, z)).toBeLessThan(-1);
+    sailing.on = true;
+    try { const [x, z] = clampToWorld(LAND_E_CENTER.x + 700, 900); expect(x).toBeLessThanOrEqual(LAND_E_CENTER.x + 340); expect(z).toBe(900); expect(clampToWorld(LAND_E_CENTER.x, 99999)[1]).toBeLessThan(LAND_P_CENTER.z + 400); } finally { sailing.on = false; }
+  });
+  it('upgrades cost coins, make the ship better, and stop at the best', () => {
+    const s = freshShip();
+    expect(buyUpgrade(s, 'hull', 10).ok).toBe(false);
+    expect(buyUpgrade(s, 'hull', 100).ok).toBe(true); expect(s.hull).toBe(1);
+    expect(hullFactor(3)).toBeLessThan(hullFactor(1)); expect(sailSpeed(3)).toBeGreaterThan(sailSpeed(0)); expect(gunDamage(3)).toBeGreaterThan(gunDamage(0));
+    for (let i = 0; i < 10; i++) buyUpgrade(s, 'crew', 999); expect(s.crew).toBe(MAX_CREW);
+    for (let i = 0; i < 5; i++) { buyUpgrade(s, 'guns', 9999); buyUpgrade(s, 'sails', 9999); buyUpgrade(s, 'hull', 9999); }
+    expect(s).toEqual({ hull: 3, guns: 3, sails: 3, crew: 6 });
+    expect(buyUpgrade(s, 'hull', 9999).ok).toBe(false);
   });
 });
