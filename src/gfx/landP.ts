@@ -5,6 +5,7 @@ import { buildSceneryP } from './sceneryP';
 import { paintVertexColors } from './cityZ';
 import { mergeStatic } from './mergeStatic';
 import { registerAnimation } from './anim';
+import { buildIsles } from './isles';
 
 const dist = (x: number, z: number, p: { x: number; z: number }) => Math.hypot(x - p.x, z - p.z);
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
@@ -46,6 +47,8 @@ export interface LandP {
   group: THREE.Group;
   /** The big open sea between the Land of E and the island (always drawn while you sail). */
   ocean: THREE.Mesh;
+  /** The small pirate islands on the voyage (shown with the ocean). */
+  isles: THREE.Group;
   update: (time: number) => void;
   counts: { buildings: number; palms: number; ships: number };
 }
@@ -72,5 +75,6 @@ export function buildLandP(scene: THREE.Scene): LandP {
     pos.needsUpdate = true;
   });
   void heightAt;
-  return { group, ocean, update: scenery.update, counts: scenery.counts };
+  const isles = buildIsles(scene);
+  return { group, ocean, isles, update: scenery.update, counts: scenery.counts };
 }

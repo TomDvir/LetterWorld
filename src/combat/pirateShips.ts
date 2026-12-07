@@ -4,53 +4,64 @@
  * Pure logic: no drawing here.
  */
 import { LAND_E_CENTER, LAND_P_CENTER } from '../world/lands';
+import { PIRATE_ISLETS } from '../world/isles';
 
-export type ShipKind = 'sloop' | 'brig' | 'galleon';
+export type ShipKind = 'sloop' | 'brig' | 'galleon' | 'cutter' | 'frigate';
 export type MonsterKind = 'serpent' | 'kraken';
-export const SHIP_KINDS: Record<ShipKind, { name: string; scale: number; hp: number; speed: number; balls: number; damage: number; cooldown: number; coins: number; hull: number }> = {
-  sloop: { name: 'Pirate sloop', scale: 1.0, hp: 140, speed: 7, balls: 1, damage: 9, cooldown: 3.2, coins: 30, hull: 0x2a2a30 },
-  brig: { name: 'Pirate brig', scale: 1.5, hp: 320, speed: 6, balls: 2, damage: 11, cooldown: 3.6, coins: 70, hull: 0x3a2024 },
-  galleon: { name: 'Pirate galleon', scale: 2.2, hp: 700, speed: 5, balls: 3, damage: 14, cooldown: 4.0, coins: 180, hull: 0x201a14 },
+export const SHIP_KINDS: Record<ShipKind, { name: string; scale: number; hp: number; speed: number; balls: number; damage: number; cooldown: number; coins: number; hull: number; guard?: boolean }> = {
+  sloop: { name: 'Pirate sloop', scale: 1.5, hp: 140, speed: 7, balls: 1, damage: 9, cooldown: 3.2, coins: 30, hull: 0x2a2a30 },
+  brig: { name: 'Pirate brig', scale: 2.3, hp: 320, speed: 6, balls: 2, damage: 11, cooldown: 3.6, coins: 70, hull: 0x3a2024 },
+  galleon: { name: 'Pirate galleon', scale: 3.3, hp: 700, speed: 5, balls: 3, damage: 14, cooldown: 4.0, coins: 180, hull: 0x201a14 },
+  cutter: { name: 'Guard cutter', scale: 1.8, hp: 260, speed: 7, balls: 1, damage: 12, cooldown: 2.8, coins: 0, hull: 0x2a5a9a, guard: true },
+  frigate: { name: 'Guard frigate', scale: 2.8, hp: 620, speed: 6, balls: 2, damage: 14, cooldown: 3.0, coins: 0, hull: 0x1f4a86, guard: true },
 };
 export const MONSTER_KINDS: Record<MonsterKind, { name: string; hp: number; speed: number; reach: number; damage: number; cooldown: number; coins: number; radius: number; sight: number }> = {
-  serpent: { name: 'Sea serpent', hp: 320, speed: 9, reach: 16, damage: 14, cooldown: 2.6, coins: 80, radius: 6, sight: 80 },
-  kraken: { name: 'Kraken', hp: 850, speed: 4.5, reach: 24, damage: 22, cooldown: 4.2, coins: 220, radius: 12, sight: 70 },
+  serpent: { name: 'Sea serpent', hp: 700, speed: 12, reach: 20, damage: 24, cooldown: 2.0, coins: 140, radius: 8, sight: 110 },
+  kraken: { name: 'Kraken', hp: 2200, speed: 6.5, reach: 32, damage: 38, cooldown: 3.0, coins: 400, radius: 15, sight: 100 },
 };
 /** How big a hit target the ship is (ship length is 20 m times the scale). */
-export const shipRadius = (k: ShipKind) => 8 * SHIP_KINDS[k].scale;
+export const shipRadius = (k: ShipKind) => 6 * SHIP_KINDS[k].scale;
 export const SHIP_RESPAWN = 120;
-export const SHIP_SIGHT = 95;
-export const SHIP_FIRE_RANGE = 62;
+export const SHIP_SIGHT = 110;
+export const SHIP_FIRE_RANGE = 75;
 export const BALL_SPEED = 16;
-export const BALL_RANGE = 80;
+export const BALL_RANGE = 95;
 export const SLEEP_DISTANCE = 650;
 
-export interface SeaTarget { x: number; z: number; radius: number; dead: boolean; hurt(n: number): void }
-export interface Ball { x: number; z: number; dx: number; dz: number; speed: number; damage: number; friendly: boolean; travelled: number; done: boolean }
+export interface SeaTarget { x: number; z: number; radius: number; dead: boolean; hurt(n: number, byHero?: boolean): void }
+export interface Ball { x: number; z: number; dx: number; dz: number; speed: number; damage: number; friendly: boolean; travelled: number; done: boolean; /** who fired it (default: the hero's ship if friendly, pirates if not) */ team?: 'hero' | 'pirate' | 'guard'; /** can it hit the hero's ship? */ hitsHero?: boolean }
 export interface SeaHero { x: number; z: number; hp: number; sailing: boolean }
 
 const turn = (yaw: number, want: number, k: number) => { let d = want - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return yaw + d * Math.min(1, k); };
 
 export class PirateShip implements SeaTarget {
   x: number; z: number; yaw = 0; hp: number; maxHp: number; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false;
+  /** Guard ships only: they fight you for a while after you shoot one. */
+  angry = 0;
   private leg = 0; private cd: number;
   constructor(public kind: ShipKind, public route: { x: number; z: number }[], public id: number) {
     this.x = route[0].x; this.z = route[0].z; this.maxHp = this.hp = SHIP_KINDS[kind].hp; this.cd = 2 + (id % 4) * 0.7;
   }
   get radius() { return shipRadius(this.kind); }
+  get guard() { return !!SHIP_KINDS[this.kind].guard; }
   get info() { return SHIP_KINDS[this.kind]; }
-  hurt(n: number) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN; this.sinkT = 0; this.paid = false; } }
+  hurt(n: number, byHero = false) { if (this.dead) return; if (byHero && this.guard) this.angry = 90; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN; this.sinkT = 0; this.paid = false; } }
   /** Move, and maybe fire. `fire` gets the start, the direction and the damage of a cannonball. */
-  update(dt: number, hero: SeaHero, fire: (x: number, z: number, dx: number, dz: number, dmg: number) => void) {
+  update(dt: number, hero: SeaHero, fire: (x: number, z: number, dx: number, dz: number, dmg: number, atHero: boolean) => void, foe: SeaTarget | null = null) {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     if (this.dead) {
       this.sinkT += dt; this.respawnT -= dt;
       if (this.respawnT <= 0) { this.dead = false; this.hp = this.maxHp; this.x = this.route[0].x; this.z = this.route[0].z; this.leg = 0; this.sinkT = 0; }
       return;
     }
-    this.cd -= dt;
-    const I = this.info, hx = hero.x - this.x, hz = hero.z - this.z, d = Math.hypot(hx, hz) || 1e-4;
-    const sees = hero.sailing && hero.hp > 0 && d < SHIP_SIGHT + this.radius;
+    this.cd -= dt; this.angry = Math.max(0, this.angry - dt);
+    const I = this.info, d0 = Math.hypot(hero.x - this.x, hero.z - this.z) || 1e-4;
+    const seesHero = hero.sailing && hero.hp > 0 && d0 < SHIP_SIGHT + this.radius && (!this.guard || this.angry > 0);
+    // the aim: the hero, or the enemy ship that is closer (pirates and guards fight each other)
+    const fd = foe && !foe.dead ? Math.hypot(foe.x - this.x, foe.z - this.z) : Infinity;
+    const atFoe = fd < SHIP_SIGHT + this.radius && (!seesHero || fd < d0);
+    const aim = atFoe ? foe! : hero, hx = aim.x - this.x, hz = aim.z - this.z, d = Math.hypot(hx, hz) || 1e-4;
+    const sees = seesHero || atFoe;
     let tx: number, tz: number, sp = I.speed * 0.85;
     const stand = 28 + this.radius;
     if (sees) {
@@ -60,7 +71,7 @@ export class PirateShip implements SeaTarget {
         this.cd = I.cooldown;
         for (let k = 0; k < I.balls; k++) {
           const a = Math.atan2(hz, hx) + (k - (I.balls - 1) / 2) * 0.16;
-          fire(this.x + hx / d * this.radius, this.z + hz / d * this.radius, Math.cos(a), Math.sin(a), I.damage);
+          fire(this.x + hx / d * this.radius, this.z + hz / d * this.radius, Math.cos(a), Math.sin(a), I.damage, !atFoe);
         }
       }
     } else {
@@ -82,7 +93,7 @@ export class SeaMonster implements SeaTarget {
   }
   get radius() { return MONSTER_KINDS[this.kind].radius; }
   get info() { return MONSTER_KINDS[this.kind]; }
-  hurt(n: number) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN * 1.5; this.sinkT = 0; this.paid = false; } }
+  hurt(n: number, _byHero = false) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN * 1.5; this.sinkT = 0; this.paid = false; } }
   update(dt: number, hero: SeaHero, bite: (m: SeaMonster) => void) {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     if (this.dead) {
@@ -137,22 +148,32 @@ export function fleetPlan(): FleetPlan {
     const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((j) => { const a = (j / 8 + k / 3) * Math.PI * 2, r = 285 + (k === 2 ? 40 : 0); return { x: P.x + Math.cos(a) * r, z: P.z + Math.sin(a) * r }; });
     ships.push({ kind: k === 2 ? 'galleon' : 'brig', route: pts });
   }
+  // the guard ships: they hunt the pirates
+  ships.push({ kind: 'cutter', route: [{ x: E.x - 150, z: 300 }, { x: E.x + 150, z: 330 }] });
+  ships.push({ kind: 'frigate', route: [{ x: E.x - 100, z: 560 }, { x: E.x + 160, z: 640 }, { x: E.x - 160, z: 700 }] });
+  ships.push({ kind: 'cutter', route: [{ x: E.x + 150, z: 960 }, { x: E.x - 150, z: 1010 }] });
+  ships.push({ kind: 'frigate', route: [{ x: E.x - 160, z: 1330 }, { x: E.x + 160, z: 1380 }, { x: E.x, z: 1300 }] });
+  ships.push({ kind: 'frigate', route: [{ x: P.x + 260, z: P.z - 120 }, { x: P.x + 300, z: P.z + 60 }, { x: P.x + 240, z: P.z + 200 }] });
   const monsters: FleetPlan['monsters'] = [
     { kind: 'serpent', home: { x: E.x + 120, z: 560 } }, { kind: 'serpent', home: { x: E.x - 150, z: 980 } },
     { kind: 'serpent', home: { x: E.x + 100, z: 1420 } }, { kind: 'kraken', home: { x: E.x - 60, z: 700 } },
     { kind: 'kraken', home: { x: E.x + 40, z: 1100 } }, { kind: 'kraken', home: { x: P.x - 230, z: P.z - 250 } },
+    ...PIRATE_ISLETS.map((i, k) => ({ kind: (k === 1 ? 'serpent' : 'kraken') as MonsterKind, home: { x: i.x + 90, z: i.z + 60 } })),
   ];
   return { ships, monsters };
 }
 
 /** A cannonball: friendly ones hit ships and monsters, the others hit the hero's ship. */
-export function stepBall(b: Ball, dt: number, hero: { x: number; z: number; hp: number; takeDamage: (n: number) => void }, targets: SeaTarget[], onHit: (t: SeaTarget) => void) {
+export function stepBall(b: Ball, dt: number, hero: { x: number; z: number; hp: number; radius?: number; takeDamage: (n: number) => void }, targets: SeaTarget[], onHit: (t: SeaTarget) => void) {
   if (b.done) return;
   const steps = Math.max(1, Math.ceil(b.speed * dt / 0.5)), h = b.speed * dt / steps;
   for (let i = 0; i < steps && !b.done; i++) {
     b.x += b.dx * h; b.z += b.dz * h; b.travelled += h;
-    if (b.friendly) { for (const s of targets) if (!s.dead && Math.hypot(s.x - b.x, s.z - b.z) <= s.radius) { s.hurt(b.damage); onHit(s); b.done = true; break; } }
-    else if (hero.hp > 0 && Math.hypot(hero.x - b.x, hero.z - b.z) <= 3.5) { hero.takeDamage(b.damage); b.done = true; }
+    if (b.friendly) { for (const s of targets) if (!s.dead && Math.hypot(s.x - b.x, s.z - b.z) <= s.radius) { s.hurt(b.damage, true); onHit(s); b.done = true; break; } }
+    else {
+      for (const s of targets) if (!s.dead && Math.hypot(s.x - b.x, s.z - b.z) <= s.radius) { s.hurt(b.damage); onHit(s); b.done = true; break; }
+      if (!b.done && b.hitsHero !== false && hero.hp > 0 && Math.hypot(hero.x - b.x, hero.z - b.z) <= (hero.radius ?? 3.5)) { hero.takeDamage(b.damage); b.done = true; }
+    }
     if (b.travelled >= BALL_RANGE) b.done = true;
   }
 }
@@ -168,7 +189,7 @@ export const hullFactor = (lvl: number) => [1, 0.75, 0.55, 0.4][Math.max(0, Math
 export const gunDamage = (lvl: number) => [45, 70, 100, 140][Math.max(0, Math.min(3, lvl))];
 export const gunCooldown = (lvl: number) => [0.8, 0.65, 0.5, 0.4][Math.max(0, Math.min(3, lvl))];
 export const sailSpeed = (lvl: number) => [2.2, 2.8, 3.4, 4.0][Math.max(0, Math.min(3, lvl))];
-export const shipScale = (lvl: number) => [0.5, 0.58, 0.66, 0.75][Math.max(0, Math.min(3, lvl))];
+export const shipScale = (lvl: number) => [1.2, 1.45, 1.7, 2.0][Math.max(0, Math.min(3, lvl))];
 export const crewDamage = (guns: number) => 18 + guns * 8;
 export const hullColour = (lvl: number) => [0x7a4a2a, 0x5a2a24, 0x24242c, 0xc9a040][Math.max(0, Math.min(3, lvl))];
 export const CREW_RANGE = 60;

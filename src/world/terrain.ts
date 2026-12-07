@@ -1,4 +1,5 @@
 import { hamletsOf, PONDS } from './hamlets';
+import { isletAt, isletHeight } from './isles';
 import { LAND_P_CENTER, LAND_G_CENTER, LAND_G_RADIUS, GATE_G, GATE_F_WEST, LAND_S_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
@@ -226,6 +227,7 @@ export function heightEGround(x: number, z: number): number {
   if (z > c - 22) h = h * (1 - smooth(c - 22, c, z)) + (-3.2) * smooth(c - 22, c + 14, z);        // the beach slopes down into the sea
   const e = Math.hypot(x - EC.x, z - EC.z);
   if (e > 364 && z < c) h += 30 * Math.pow((e - 364) / 30, 2);
+  if (z > c + 100) { const hi = isletHeight(x, z); if (hi > h) h = hi; }       // the pirate islands in the sea
   return h;
 }
 
@@ -345,6 +347,8 @@ export function clampToWorld(x: number, z: number): [number, number] {
     return d <= ISLAND_P.r ? [x, z] : [PC.x + dx / d * ISLAND_P.r, PC.z + dz / d * ISLAND_P.r];
   }
   if (land === 'E') {
+    const isle = isletAt(x, z, 4);
+    if (isle) { const ix = x - isle.x, iz = z - isle.z, id = Math.hypot(ix, iz), lim = isle.r; return id <= lim ? [x, z] : [isle.x + ix / id * lim, isle.z + iz / id * lim]; }   // walking on a pirate island
     const dx = x - LAND_E_CENTER.x, dz = z - LAND_E_CENTER.z;
     const d = Math.hypot(dx, dz);
     if (d > LAND_E_RADIUS) { const k = LAND_E_RADIUS / d; x = LAND_E_CENTER.x + dx * k; z = LAND_E_CENTER.z + dz * k; }

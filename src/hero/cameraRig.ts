@@ -8,6 +8,8 @@ export const CAM_MAX_PITCH = 1.2;
 export class CameraRig {
   yaw = 0;
   pitch = 0.35;
+  /** How far back the camera sits (1 on foot; much more on a big ship) and how high it looks. */
+  distMul = 1; lift = 0;
 
   look(dx: number, dy: number) {
     this.yaw -= dx * 0.0025;
@@ -16,12 +18,12 @@ export class CameraRig {
 
   /** Position of the camera and the point it looks at, for a hero at (hx, hy, hz). */
   compute(hx: number, hy: number, hz: number) {
-    const tx = hx, ty = hy + 1.6, tz = hz;
+    const tx = hx, ty = hy + 1.6 + this.lift, tz = hz;
     const cp = Math.cos(this.pitch);
     let cx = 0, cy = 0, cz = 0;
     // Try the usual distance first. If trees or rocks leave no clean spot, move the camera closer to the hero (never inside leaves).
     for (const k of [1, 0.75, 0.5, 0.3]) {
-      const dist = CAM_DISTANCE * k;
+      const dist = CAM_DISTANCE * this.distMul * k;
       cx = tx + Math.sin(this.yaw) * cp * dist;
       cy = ty + Math.sin(this.pitch) * dist;
       cz = tz + Math.cos(this.yaw) * cp * dist;

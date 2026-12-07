@@ -37,8 +37,9 @@ describe('the extra storylines: each land has one', () => {
   });
   it('the giver of each starts with the first letter of his land', () => {
     for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
-    expect(SIDE_QUESTS.length).toBe(25);
-    for (const land of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);
+    expect(SIDE_QUESTS.length).toBe(28);
+    for (const land of ['A', 'B', 'C', 'D', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);
+    expect(SIDE_QUESTS.filter((d) => d.land === 'E').length).toBe(6);   // and three more on the pirate islands of the sea
     expect(SIDE_QUESTS.filter((d) => d.land === 'P').length).toBe(1);   // the pirate island has its own long storyline   // three extra quests in every land
   });
 });

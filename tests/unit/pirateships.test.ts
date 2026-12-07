@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
+import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
 import { heightAt, clampToWorld, sailing } from '../../src/world/terrain';
 import { landAt, LAND_E_CENTER, LAND_P_CENTER } from '../../src/world/lands';
 
+import { PIRATE_ISLETS, isletHeight } from '../../src/world/isles';
 const hero = (x: number, z: number, sailingNow = true) => ({ x, z, hp: 100, sailing: sailingNow });
 describe('pirate fleet and sea monsters', () => {
   it('has many ships and monsters, all on real sea, with big ships', () => {
@@ -68,5 +69,30 @@ describe('the long voyage and your ship', () => {
     for (let i = 0; i < 5; i++) { buyUpgrade(s, 'guns', 9999); buyUpgrade(s, 'sails', 9999); buyUpgrade(s, 'hull', 9999); }
     expect(s).toEqual({ hull: 3, guns: 3, sails: 3, crew: 6 });
     expect(buyUpgrade(s, 'hull', 9999).ok).toBe(false);
+  });
+});
+
+describe('guard ships and the pirate islands', () => {
+  const far = { x: 99999, z: 99999, hp: 100, sailing: true };
+  it('guard ships fight pirate ships, and pirate ships fight them', () => {
+    const g = new PirateShip('cutter', [{ x: 0, z: 0 }], 1), p = new PirateShip('sloop', [{ x: 60, z: 0 }], 2);
+    let shotsG = 0, shotsP = 0;
+    for (let i = 0; i < 300; i++) { g.update(0.1, far, () => { shotsG++; }, p); p.update(0.1, far, () => { shotsP++; }, g); }
+    expect(shotsG).toBeGreaterThan(0); expect(shotsP).toBeGreaterThan(0);
+  });
+  it('a guard ship ignores you until you shoot it; then it fights you for a while', () => {
+    const g = new PirateShip('cutter', [{ x: 0, z: 0 }], 1), hero = { x: 40, z: 0, hp: 100, sailing: true };
+    let atHero = 0;
+    for (let i = 0; i < 100; i++) g.update(0.1, hero, (_x, _z, _dx, _dz, _d, h) => { if (h) atHero++; });
+    expect(atHero).toBe(0);
+    g.hurt(5, true); expect(g.angry).toBeGreaterThan(0);
+    for (let i = 0; i < 100; i++) g.update(0.1, hero, (_x, _z, _dx, _dz, _d, h) => { if (h) atHero++; });
+    expect(atHero).toBeGreaterThan(0);
+  });
+  it('the ships are big, the monsters are hard, and the three pirate islands are on the voyage', () => {
+    expect(SHIP_KINDS.galleon.scale).toBeGreaterThanOrEqual(3); expect(shipScale(0)).toBeGreaterThanOrEqual(1.2);
+    expect(MONSTER_KINDS.kraken.hp).toBeGreaterThanOrEqual(2000);
+    expect(PIRATE_ISLETS.length).toBe(3);
+    for (const i of PIRATE_ISLETS) { expect(isletHeight(i.x, i.z)).toBeGreaterThan(1); expect(heightAt(i.x, i.z)).toBeGreaterThan(1); }
   });
 });

@@ -102,3 +102,38 @@ test('the letter P: Broadside hits pirate ships on both sides of your ship', asy
   expect(r.ok).toBe(true); expect(r.hp1).toBeLessThan(r.hp0);
   expect(errors).toEqual([]);
 });
+
+test('the pirate islands and the guard ships', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watch(page);
+  await page.goto(URL); await ready(page);
+  const r = await page.evaluate(() => {
+    const l = (window as any).__lw;
+    l.teleportTo('e_pier'); l.giveGear('ship'); l.advance(0.3);
+    const out: any = {};
+    // the camera sits far back on the big ship
+    l.pressH(); for (let i = 0; i < 60; i++) l.advance(0.1);
+    out.camDist = l.cameraDistance?.() ?? null;
+    // a guard ship is peaceful until you shoot it
+    const gi = l.state().pirateShips.findIndex((s: any) => s.kind === 'cutter' || s.kind === 'frigate');
+    out.guardIndex = gi;
+    const g = l.state().pirateShips[gi];
+    l.teleport(g.x + 40, g.z); for (let i = 0; i < 20; i++) l.advance(0.1);
+    out.angryBefore = l.state().pirateShips[gi].angry;
+    l.hurtPirateShip(gi, 5); l.advance(0.1);
+    out.angryAfter = l.state().pirateShips[gi].angry;
+    return out;
+  });
+  expect(r.guardIndex).toBeGreaterThanOrEqual(0);
+  expect(r.angryBefore).toBe(0); expect(r.angryAfter).toBeGreaterThan(0);
+  // walk on Skull Rock
+  const q = await page.evaluate(() => {
+    const l = (window as any).__lw; l.pressH(); l.advance(0.2);
+    const ex = -4500 + 292, ez = 730;
+    l.teleport(ex, ez); l.advance(0.3);
+    const s = l.state();
+    return { x: s.hero.x, z: s.hero.z, stuck: l.heroStuck(), npcs: s.npcsNearby ?? null };
+  });
+  expect(Math.hypot(q.x - (-4500 + 292), q.z - 730)).toBeLessThan(2); expect(q.stuck).toBe(false);
+  expect(errors).toEqual([]);
+});

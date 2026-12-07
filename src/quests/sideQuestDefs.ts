@@ -294,6 +294,43 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     reward: { weapon: 'lance', text: 'Cavalry Lance' },
   },
   {
+    id: 'isle_skull', land: 'E', title: 'The chest of Skull Rock', giver: 'erik', giverName: 'Erik', place: SIDE.erik,
+    intro: ['Ahoy, sailor! I am Erik of Skull Rock. Pirates stole my chest and buried it right here on my own island. Rude!', 'Find the chest by the palms, then sink three pirate ships so they leave me alone. Talk to me again to begin!'],
+    reminder: ['The chest is near the palms. Then three pirate ships. Use your cannons!'],
+    ready: ['My chest is back and the pirates are gone! You are a hero of the sea.', 'Take the Skull Cutlass. It is a pirate sword. It used to be mine.'],
+    thanks: ['The island is quiet. I can hear the waves again. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the chest by the palms on Skull Rock.', label: 'The chest', coins: 15, points: [SIDE.chest], radius: 3.6, start: 'The chest glows gold!' },
+      { kind: 'kill', text: 'Sink three pirate ships. Sail your ship (key H near the sea) and fire your cannon!', label: 'Pirate ships', coins: 45, type: 'pirateship', count: 3, place: SIDE.erik },
+    ],
+    reward: { weapon: 'skull_cutlass', text: 'Skull Cutlass' },
+  },
+  {
+    id: 'isle_serpent', land: 'E', title: 'The sea serpent', giver: 'edda', giverName: 'Edda', place: SIDE.edda,
+    intro: ['Hello! I am Edda. A sea serpent lives round this island. It ate my fishing boat. Twice!', 'Collect two magic shells on the beach. They glow. Then beat the sea serpent, or any other sea monster. Talk to me again to begin!'],
+    reminder: ['Two shells on the beach, then a sea monster. Be careful: they bite hard!'],
+    ready: ['The sea is calm! The fish are back. I could kiss you. Please do not tell the serpent.', 'Take the Serpent Fang. It is a tooth of a sea serpent, made into a blade.'],
+    thanks: ['I caught a fish today. A small one. It is the best day of my life.'],
+    steps: [
+      { kind: 'visit', text: 'Find two magic shells on the beach of Serpent Isle.', label: 'Magic shell', coins: 20, points: SIDE.shells, radius: 3.6, start: 'The shells glow on the beach!' },
+      { kind: 'kill', text: 'Beat a sea monster! Sail out and fire your cannons.', label: 'Sea monster', coins: 40, type: 'seamonster', count: 1, place: SIDE.edda },
+    ],
+    reward: { weapon: 'serpent_fang', text: 'Serpent Fang' },
+  },
+  {
+    id: 'isle_kraken', land: 'E', title: 'The Kraken of the reef', giver: 'egon', giverName: 'Egon', place: SIDE.egon,
+    intro: ['Egon. Of Kraken Reef. I watch the Kraken every day. It watches me too. We are not friends.', 'Find the old cannon cache behind the palms. Then sink two pirate ships and beat the Kraken. A real one! You will need a strong ship. Talk to me again to begin.'],
+    reminder: ['The cache, two pirate ships, then the Kraken. Upgrade your ship first! Percy in the Land of P can help.'],
+    ready: ['You beat the Kraken?! I must sit down. Nobody believes me. I must tell everyone.', 'Take the Reef Trident. It is the best thing on the sea.'],
+    thanks: ['The reef is quiet. Too quiet. I miss the Kraken a little.'],
+    steps: [
+      { kind: 'visit', text: 'Find the old cannon cache on Kraken Reef.', label: 'Cannon cache', coins: 10, points: [SIDE.cache], radius: 3.6, start: 'The cache glows gold!' },
+      { kind: 'kill', text: 'Sink two pirate ships.', label: 'Pirate ships', coins: 20, type: 'pirateship', count: 2, place: SIDE.egon },
+      { kind: 'kill', text: 'Beat the Kraken!', label: 'Kraken', coins: 30, type: 'seamonster', count: 1, place: SIDE.egon },
+    ],
+    reward: { weapon: 'reef_trident', text: 'Reef Trident' },
+  },
+  {
     id: 'pirate', land: 'P', title: "Blackbeard's treasure", giver: 'pip', giverName: 'Pip', place: SIDE.pip,
     intro: ['Ahoy, sailor! You sailed all the way to the Land of P. Brave! I am Captain Pip, but everybody says Pip.', 'Blackbeard the pirate king hid a great treasure, and he guards the map. The map is torn in three pieces, hidden on the island!', 'Find the three map pieces. Then beat his pirates, sink three pirate ships at sea, hold the pier, and beat Blackbeard in the Skull Fortress! Talk to me again and we begin!'],
     reminder: ['Three map pieces, six pirates, three sunk ships, hold the pier, then Blackbeard. Arrr, one thing at a time!'],

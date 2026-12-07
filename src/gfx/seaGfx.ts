@@ -88,8 +88,8 @@ function kraken(): MonsterView {
 export function buildMonster(kind: MonsterKind): MonsterView { return kind === 'serpent' ? serpent() : kraken(); }
 
 /** A pirate ship picture: black sails and hull, merged into a few meshes. Size 1 is a 20 m sloop. */
-export function buildPirateShip(kind: 'sloop' | 'brig' | 'galleon', hullCol: number, scale: number): THREE.Group {
-  const m = mergeStatic(buildShip(1, hullCol, true));
+export function buildPirateShip(kind: string, hullCol: number, scale: number, guard = false): THREE.Group {
+  const m = mergeStatic(buildShip(1, hullCol, !guard));
   m.scale.setScalar(scale);
   void kind;
   return m;

@@ -1,3 +1,4 @@
+import { PIRATE_ISLETS } from './isles';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
 import { MARKET_E } from './placesE';
@@ -50,6 +51,7 @@ export const ZONES: Zone[] = [
   { id: 'g_garden', name: 'The Vineyard', x: GARDEN_G.x, z: GARDEN_G.z, r: GARDEN_G.r + 14 },
   { id: 'g_base', name: 'Grandville', x: BASE_G.x, z: BASE_G.z, r: 85 },
   // Land of P
+  ...PIRATE_ISLETS.map((i) => ({ id: 'isle_' + i.id, name: i.name, x: i.x, z: i.z, r: i.r })),
   { id: 'p_fort', name: 'Skull Fortress', x: FORT_P.x, z: FORT_P.z, r: FORT_P.r + 20 },
   { id: 'p_bay', name: 'Treasure Bay', x: BAY_P.x, z: BAY_P.z, r: BAY_P.r + 16 },
   { id: 'p_camp', name: 'Pirate Camp', x: CAMP_P.x, z: CAMP_P.z, r: CAMP_P.r + 14 },

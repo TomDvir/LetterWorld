@@ -1099,10 +1099,10 @@ export class Game {
     if (this.shipMesh) this.shipMesh.visible = false;
     if (best) h.teleport(best.x, best.z);
   }
-  private shootBall(x: number, z: number, dx: number, dz: number, friendly: boolean, damage: number) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(friendly ? 0.6 : 0.9, 8, 6), new THREE.MeshBasicMaterial({ color: friendly ? 0xffe27a : 0x222228 }));
+  private shootBall(x: number, z: number, dx: number, dz: number, friendly: boolean, damage: number, team: 'hero' | 'pirate' | 'guard' = friendly ? 'hero' : 'pirate', atHero = true) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(friendly ? 0.6 : 0.9, 8, 6), new THREE.MeshBasicMaterial({ color: friendly ? 0xffe27a : team === 'guard' ? 0x66aaff : 0x222228 }));
     mesh.position.set(x, SEA_LEVEL_E + 2.4, z); this.scene.add(mesh);
-    this.balls.push({ b: { x, z, dx, dz, speed: BALL_SPEED * (friendly ? 1.5 : 1), damage, friendly, travelled: 0, done: false }, mesh });
+    this.balls.push({ b: { x, z, dx, dz, speed: BALL_SPEED * (friendly ? 1.5 : 1), damage, friendly, travelled: 0, done: false, team, hitsHero: team === 'guard' ? atHero : true }, mesh });
     this.sfx('stomp');
   }
   /** Where a crewmate (or a cannon) of your ship stands in the world. */
@@ -1116,7 +1116,7 @@ export class Game {
     this.cannonCd = gunCooldown(this.shipUp.guns);
     const dx = -Math.sin(this.rig.yaw), dz = -Math.cos(this.rig.yaw), n = 1 + (this.shipUp.guns >= 2 ? 1 : 0) + (this.shipUp.guns >= 3 ? 1 : 0);
     this.hero.yaw = this.rig.yaw;
-    for (let k = 0; k < n; k++) { const a = Math.atan2(dz, dx) + (k - (n - 1) / 2) * 0.12; this.shootBall(this.hero.x + dx * 4, this.hero.z + dz * 4, Math.cos(a), Math.sin(a), true, gunDamage(this.shipUp.guns)); }
+    for (let k = 0; k < n; k++) { const a = Math.atan2(dz, dx) + (k - (n - 1) / 2) * 0.12; this.shootBall(this.hero.x + dx * 4 * shipScale(this.shipUp.hull) * 1.5, this.hero.z + dz * 4 * shipScale(this.shipUp.hull) * 1.5, Math.cos(a), Math.sin(a), true, gunDamage(this.shipUp.guns)); }
     this.hero.combatTimer = 0; this.events.emit('attacked', {});
     return true;
   }
@@ -1131,7 +1131,7 @@ export class Game {
         const tx = t.x - e.x, tz = t.z - e.z, d = Math.hypot(tx, tz) - t.radius;
         if (d > e.range * 2.2 || d < -t.radius) continue;
         if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / (Math.hypot(tx, tz) || 1)))) > e.halfAngle + t.radius / Math.max(10, Math.hypot(tx, tz))) continue;
-        t.hurt(e.damage * 3); this.effects.damageNumber(t.x, 8, t.z, String(e.damage * 3), '#ffe27a'); this.effects.poof(t.x, SEA_LEVEL_E + 1.5, t.z);
+        t.hurt(e.damage * 3, true); this.effects.damageNumber(t.x, 8, t.z, String(e.damage * 3), '#ffe27a'); this.effects.poof(t.x, SEA_LEVEL_E + 1.5, t.z);
       }
     }
   }
@@ -1149,15 +1149,19 @@ export class Game {
     const hh = { x: h.x, z: h.z, hp: h.hp, sailing: this.sailingShip };
     this.pirateShips.forEach((sh, i) => {
       const d = Math.hypot(sh.x - h.x, sh.z - h.z);
-      if (d < SLEEP_DISTANCE) sh.update(dt, hh, (x, z, dx, dz, dmg) => this.shootBall(x, z, dx, dz, false, dmg));
+      if (d < SLEEP_DISTANCE) {
+        let foe: SeaTarget | null = null, fd = Infinity;                                  // pirates fight guards, guards fight pirates
+        for (const o of this.pirateShips) if (o !== sh && !o.dead && o.guard !== sh.guard) { const dd = Math.hypot(o.x - sh.x, o.z - sh.z); if (dd < fd) { foe = o; fd = dd; } }
+        sh.update(dt, hh, (x, z, dx, dz, dmg, atHero) => this.shootBall(x, z, dx, dz, false, dmg, sh.guard ? 'guard' : 'pirate', atHero), foe);
+      }
       let v = this.shipViews[i];
-      if (!v && d < 520) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale); this.scene.add(v); this.shipViews[i] = v; }
+      if (!v && d < 520) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale, sh.guard); this.scene.add(v); this.shipViews[i] = v; }
       if (!v) return;
       v.visible = d < 560 && (!sh.dead || sh.sinkT < 3);
       const sink = sh.dead ? Math.min(1, sh.sinkT / 3) : 0;
       v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 8 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
       v.rotation.set(Math.sin(this.time * 1.1 + i) * 0.03 + sink * 0.4, sh.yaw + Math.PI / 2, Math.sin(this.time * 1.5 + i) * 0.03);
-      if (sh.dead && !sh.paid) this.seaKill(sh, 'pirateship');
+      if (sh.dead && !sh.paid) { if (sh.guard) { sh.paid = true; this.effects.poof(sh.x, SEA_LEVEL_E + 2, sh.z); if (sh.angry > 0) this.hud.toast('You sank a guard ship! The guards are angry.'); } else this.seaKill(sh, 'pirateship'); }
     });
     this.seaMonsters.forEach((m, i) => {
       const d = Math.hypot(m.x - h.x, m.z - h.z);
@@ -1179,14 +1183,14 @@ export class Game {
         if (i >= spots.length) return;
         this.crewCd[i] = cd - dt; if (this.crewCd[i] > 0) return;
         let best: SeaTarget | null = null, bd = CREW_RANGE;
-        for (const t of this.seaTargets()) { if (t.dead) continue; const d = Math.hypot(t.x - h.x, t.z - h.z) - t.radius; if (d < bd) { best = t; bd = d; } }
+        for (const t of this.seaTargets()) { if (t.dead || (t instanceof PirateShip && t.guard && t.angry <= 0)) continue; const d = Math.hypot(t.x - h.x, t.z - h.z) - t.radius; if (d < bd) { best = t; bd = d; } }
         if (!best) { this.crewCd[i] = 0.5; return; }
         const p = this.deckPoint(spots[i].x, spots[i].z), dx = best.x - p.x, dz = best.z - p.z, dd = Math.hypot(dx, dz) || 1;
         this.shootBall(p.x, p.z, dx / dd, dz / dd, true, crewDamage(this.shipUp.guns));
         this.crewCd[i] = CREW_COOLDOWN * (0.85 + (i % 3) * 0.12);
       });
     }
-    const target = { x: h.x, z: h.z, hp: h.hp, takeDamage: (n: number) => this.hurtAtSea(n) };
+    const target = { x: h.x, z: h.z, hp: h.hp, radius: 3 + shipScale(this.shipUp.hull) * 4, takeDamage: (n: number) => this.hurtAtSea(n) };
     for (const o of this.balls) {
       stepBall(o.b, dt, target, this.seaTargets(), (t) => { this.effects.damageNumber(t.x, 8, t.z, String(Math.round(o.b.damage)), '#ffe27a'); this.effects.poof(o.b.x, SEA_LEVEL_E + 1.5, o.b.z); });
       o.mesh.position.set(o.b.x, SEA_LEVEL_E + 2.4, o.b.z);
@@ -1812,7 +1816,7 @@ export class Game {
     this.landF.update(this.time);
     this.landG.update(this.time);
     this.landP.update(this.time);
-    this.landP.ocean.visible = this.landId === 'E' || this.landId === 'P';
+    this.landP.ocean.visible = this.landId === 'E' || this.landId === 'P'; this.landP.isles.visible = this.landP.ocean.visible;
     this.life.update(this.time, this.hero.x, this.hero.z);
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
@@ -1925,6 +1929,7 @@ export class Game {
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
+    { const sh = shipScale(this.shipUp.hull), wantD = this.sailingShip ? sh * 3.2 : 1, wantL = this.sailingShip ? sh * 3.0 : 0; this.rig.distMul += (wantD - this.rig.distMul) * 0.06; this.rig.lift += (wantL - this.rig.lift) * 0.06; }   // on the big ship the camera sits far back
     const c = this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
@@ -2077,7 +2082,7 @@ export class Game {
       king: this.king ? { hp: this.king.hp, maxHp: this.king.maxHp, phase: this.king.phase, x: this.king.x, z: this.king.z, dead: this.king.dead, roared: this.king.roared } : null,
       mega: this.mega ? { hp: this.mega.hp, maxHp: this.mega.maxHp, phase: this.mega.phase, x: this.mega.x, z: this.mega.z, dead: this.mega.dead, roared: this.mega.roared } : null,
       sparks: this.sparks.length,
-      pirateShips: this.pirateShips.map((p) => ({ kind: p.kind, x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
+      pirateShips: this.pirateShips.map((p) => ({ kind: p.kind, angry: p.angry, x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
       seaMonsters: this.seaMonsters.map((m) => ({ kind: m.kind, x: m.x, z: m.z, hp: m.hp, dead: m.dead })),
       shipUp: { ...this.shipUp },
       balls: this.balls.length,

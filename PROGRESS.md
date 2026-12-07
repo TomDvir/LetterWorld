@@ -438,3 +438,9 @@ None yet.
 ## Round 26: the letter P with its own power (owner request)
 - Letter P, power "Broadside": cannons to both sides, big damage to ships and sea monsters. Won from Pip at the end of Blackbeard's treasure (decision 113).
 - Tests: unit (abilities, sidequest), e2e in land-p.spec.ts. Build and all unit tests pass.
+
+## Round 27: big ships, guard ships, pirate islands (owner request)
+- Camera far back at sea; ships much bigger (hero ship and pirates).
+- Guard ships fight pirates, and you if you shoot them.
+- Harder monsters; three pirate islands with quests (decisions 114-116).
+- Not done / ideas: a shop on the islands, music while sailing.

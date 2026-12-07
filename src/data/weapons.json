@@ -451,5 +451,35 @@
   "kind": "melee",
   "base": "longsword",
   "gem": 3586303
+ },
+ "skull_cutlass": {
+  "name": "Skull Cutlass",
+  "price": 999,
+  "damage": 32,
+  "reach": 2.8,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 15790320
+ },
+ "serpent_fang": {
+  "name": "Serpent Fang",
+  "price": 999,
+  "damage": 35,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 3066986
+ },
+ "reef_trident": {
+  "name": "Reef Trident",
+  "price": 999,
+  "damage": 40,
+  "reach": 3.3,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 2861567
  }
 }
