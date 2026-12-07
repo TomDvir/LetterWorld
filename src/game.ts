@@ -645,7 +645,8 @@ export class Game {
   private applyLandLook(land: LandId) {
     const look = LAND_LOOK[land];
     this.scene.background = new THREE.Color(look.background);
-    this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, look.fogFar);
+    const far = this.sailingShip && (land === 'E' || land === 'P') ? 850 : look.fogFar;      // at sea you see far, so the ships and monsters show
+    this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, far);
     this.synth.setLand(this.sailingShip ? 'V' : land);
   }
 
@@ -1159,9 +1160,9 @@ export class Game {
         sh.update(dt, hh, (x, z, dx, dz, dmg, atHero) => this.shootBall(x, z, dx, dz, false, dmg, sh.guard ? 'guard' : 'pirate', atHero), foe);
       }
       let v = this.shipViews[i];
-      if (!v && d < 780) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale, sh.guard); this.scene.add(v); this.shipViews[i] = v; }
+      if (!v && d < (this.sailingShip ? 780 : 480)) { v = buildPirateShip(sh.kind, sh.info.hull, sh.info.scale, sh.guard); this.scene.add(v); this.shipViews[i] = v; }
       if (!v) return;
-      v.visible = d < 820 && (!sh.dead || sh.sinkT < 3);
+      v.visible = d < (this.sailingShip ? 820 : 500) && (!sh.dead || sh.sinkT < 3);
       const sink = sh.dead ? Math.min(1, sh.sinkT / 3) : 0;
       v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 8 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
       v.rotation.set(Math.sin(this.time * 1.1 + i) * 0.03 + sink * 0.4, sh.yaw + Math.PI / 2, Math.sin(this.time * 1.5 + i) * 0.03);
@@ -1219,7 +1220,7 @@ export class Game {
     this.shipMesh = buildHeroShip(this.shipUp.hull, this.shipUp.guns, this.shipUp.crew, this.shipLook); this.shipMesh.visible = was; this.heroShipKey = key; this.scene.add(this.shipMesh);
   }
   private stepSailing(dt: number) {
-    if (this.sailingShip !== this.musicSailing) { this.musicSailing = this.sailingShip; this.synth.setLand(this.sailingShip ? 'V' : this.landId); }   // sailing music
+    if (this.sailingShip !== this.musicSailing) { this.musicSailing = this.sailingShip; this.applyLandLook(this.landId); }   // sailing music
     if (!this.sailingShip) return;
     const h = this.hero;
     const here = landAt(h.x, h.z);
