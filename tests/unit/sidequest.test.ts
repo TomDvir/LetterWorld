@@ -27,7 +27,7 @@ describe('the extra storylines: each land has one', () => {
     for (const d of SIDE_QUESTS) {
       const giver = npcs.find((n) => n.id === d.giver)!;
       expect(giver, d.id).toBeTruthy(); expect(giver.land).toBe(d.land); expect(giver.name).toBe(d.giverName);
-      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBe(d.land === 'P' ? 225 : 60);
+      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBe(d.id === 'pirate' ? 225 : 60);
       expect((WEAPON_IDS as string[]).includes(d.reward.weapon)).toBe(true);
       expect(weaponInfo(d.reward.weapon as any).price).toBeGreaterThanOrEqual(999);          // not for sale
       expect(Math.hypot(giver.x - d.place.x, giver.z - d.place.z)).toBeLessThan(1);
@@ -37,10 +37,10 @@ describe('the extra storylines: each land has one', () => {
   });
   it('the giver of each starts with the first letter of his land', () => {
     for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
-    expect(SIDE_QUESTS.length).toBe(28);
+    expect(SIDE_QUESTS.length).toBe(31);
     for (const land of ['A', 'B', 'C', 'D', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);
     expect(SIDE_QUESTS.filter((d) => d.land === 'E').length).toBe(6);   // and three more on the pirate islands of the sea
-    expect(SIDE_QUESTS.filter((d) => d.land === 'P').length).toBe(1);   // the pirate island has its own long storyline   // three extra quests in every land
+    expect(SIDE_QUESTS.filter((d) => d.land === 'P').length).toBe(4);   // the pirate island has its own long storyline   // three extra quests in every land
   });
 });
 
@@ -203,5 +203,30 @@ describe("Blackbeard's treasure (P)", () => {
     expect(q.step).toBe(5); expect(log.bosses).toEqual(['blackbeard']);
     q.onEnemyKilled('blackbeard'); expect(q.ready).toBe(true); expect(log.coins).toBe(225);
     talk(q, 'pip'); expect(log.weapons).toEqual(['kraken_blade']); expect(letters).toEqual(['P']);
+  });
+});
+
+describe('more storylines of the pirate island (P)', () => {
+  it("Polly's golden feathers: three feathers, five pirates, the Parrot Sabre", () => {
+    const { q, log } = make('p_parrot');
+    talk(q, 'polly'); expect(q.step).toBe(1);
+    for (const p of SIDE.goldFeathers) q.onPosition(p.x, p.z);
+    expect(q.step).toBe(2); expect(log.coins).toBe(20);
+    for (let i = 0; i < 5; i++) q.onEnemyKilled('pirate');
+    expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    talk(q, 'polly'); expect(q.state.done).toBe(true); expect(log.weapons).toEqual(['parrot_sabre']);
+  });
+  it('The ghost ship: three pirate ships and a sea monster, the Ghost Blade', () => {
+    const { q, log } = make('p_ghost');
+    talk(q, 'percy');
+    for (let i = 0; i < 3; i++) q.onEnemyKilled('pirateship');
+    expect(q.step).toBe(2); q.onEnemyKilled('seamonster');
+    expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    talk(q, 'percy'); expect(log.weapons).toEqual(['ghost_blade']);
+  });
+  it("Pearl's pearls: a timed run, then two waves, the Pearl Rapier", () => {
+    const { q } = make('p_pearls');
+    talk(q, 'pearl'); expect(q.step).toBe(1);
+    expect(q.state.done).toBe(false);
   });
 });

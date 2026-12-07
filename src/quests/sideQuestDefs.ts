@@ -346,6 +346,42 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     reward: { weapon: 'kraken_blade', text: 'Kraken Slayer and the letter P', letter: 'P' },
   },
   {
+    id: 'p_parrot', land: 'P', title: "Polly's golden feathers", giver: 'polly', giverName: 'Polly', place: SIDE.polly,
+    intro: ['Squawk! I am Polly. My cousin, the golden parrot, lost three golden feathers. The wild pirates picked them up!', 'Find the three golden feathers on the island, then beat five pirates to be sure they leave my cousin alone. Squawk! Talk to me again to begin!'],
+    reminder: ['Three golden feathers, then five pirates. Squawk! Squawk! You can do it!'],
+    ready: ['My cousin has his feathers back! He is so happy he is flying in circles.', 'Take the Parrot Sabre. It has a golden feather on the handle. Very fashionable.'],
+    thanks: ['Squawk! Pretty sailor! Squawk!'],
+    steps: [
+      { kind: 'visit', text: 'Find three golden feathers on the island.', label: 'Golden feather', coins: 20, points: SIDE.goldFeathers, radius: 3.6, start: 'The golden feathers glow on the island!' },
+      { kind: 'kill', text: 'Beat five pirates.', label: 'Pirates', coins: 40, type: 'pirate', count: 5, place: SIDE.polly },
+    ],
+    reward: { weapon: 'parrot_sabre', text: 'Parrot Sabre' },
+  },
+  {
+    id: 'p_ghost', land: 'P', title: 'The ghost ship', giver: 'percy', giverName: 'Percy', place: SIDE.percy,
+    intro: ['Percy the shipwright here. At night a ghost ship sails past the pier. I know, I know. It is only pirate ships in the fog. Probably.', 'Sink three pirate ships and one sea monster, and the sea will be quiet again. Take your own ship from the pier! Talk to me again to begin.'],
+    reminder: ['Three pirate ships and one sea monster. Upgrade your ship first, it helps!'],
+    ready: ['The fog is gone and the sea is quiet. Maybe it was a ghost. Maybe not. You were brave!', 'Take the Ghost Blade. It is made from the planks of a wrecked ship. It is a little bit cold.'],
+    thanks: ['The sea is quiet tonight. I miss the ghost a little.'],
+    steps: [
+      { kind: 'kill', text: 'Sink three pirate ships. Sail your ship from the pier (key H) and fire your cannon!', label: 'Pirate ships', coins: 25, type: 'pirateship', count: 3, place: SIDE.ghostPost },
+      { kind: 'kill', text: 'Beat a sea monster!', label: 'Sea monster', coins: 35, type: 'seamonster', count: 1, place: SIDE.ghostPost },
+    ],
+    reward: { weapon: 'ghost_blade', text: 'Ghost Blade' },
+  },
+  {
+    id: 'p_pearls', land: 'P', title: "Pearl's pearls", giver: 'pearl', giverName: 'Pearl', place: SIDE.pearl,
+    intro: ['Hello, I am Pearl! I keep my pearls in a chest, and the chest broke. The pearls rolled all over the beach and the tide is coming!', 'Run to all three pearls in 70 seconds, before the waves take them. Then hold the beach: pirates always come for pearls. Talk to me again and the clock starts!'],
+    reminder: ['Three pearls in 70 seconds, then two waves of pirates. Hurry, hurry!'],
+    ready: ['All my pearls are safe, and the pirates went home with wet feet! Thank you so much!', 'Take the Pearl Rapier. It is a thin, shiny sword. It is the best one on the island.'],
+    thanks: ['I counted my pearls twice. All there. You are wonderful!'],
+    steps: [
+      { kind: 'timed', text: 'Run to all three pearls before the tide: 70 seconds!', label: 'Pearl', coins: 30, points: SIDE.pearls, radius: 3.6, seconds: 70 },
+      { kind: 'defend', text: 'Hold the beach: beat two waves of pirates.', label: 'The beach', coins: 30, type: 'pirate', count: 2, waves: 2, place: SIDE.pearlGuard, radius: 9 },
+    ],
+    reward: { weapon: 'pearl_rapier', text: 'Pearl Rapier' },
+  },
+  {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,
     intro: ['Help! I am Zelda, the station master. The robot driver pressed the wrong button and the train is rolling away!', 'There are three emergency buttons along the platform. Press all three before it reaches the end of the track, in 75 seconds!', 'Talk to me again and the train starts. Be quick!'],
     reminder: ['Three red emergency buttons on the platform. 75 seconds. Do not forget to breathe.'],

@@ -91,6 +91,9 @@ export const SIDE = {
   erik: { x: ISL[0].x + 3, z: ISL[0].z - 6 }, chest: { x: ISL[0].x + 2, z: ISL[0].z + 7 },                 // the pirate islands on the voyage
   edda: { x: ISL[1].x + 3, z: ISL[1].z - 6 }, shells: [{ x: ISL[1].x - 20, z: ISL[1].z + 10 }, { x: ISL[1].x + 18, z: ISL[1].z - 14 }],
   egon: { x: ISL[2].x + 3, z: ISL[2].z - 6 }, cache: { x: ISL[2].x - 5, z: ISL[2].z + 20 },
+  polly: { x: -4534, z: 1817 }, goldFeathers: [{ x: PCC.x - 75, z: PCC.z - 20 }, { x: PCC.x + 70, z: PCC.z - 15 }, { x: PCC.x - 5, z: PCC.z + 25 }],     // more storylines of the pirate island
+  percy: { x: -4478, z: 1799 }, ghostPost: { x: PIER_P.x, z: PIER_P.z },
+  pearl: { x: -4486, z: 1771 }, pearls: [{ x: PCC.x - 95, z: PCC.z + 15 }, { x: PCC.x - 70, z: PCC.z + 75 }, { x: PCC.x - 130, z: PCC.z + 100 }], pearlGuard: { x: PCC.x - 95, z: PCC.z + 40 },
   pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },
   pierPost: { x: PIER_P.x, z: PIER_P.z + PIER_P.len / 2 + 8 },
   fort: { x: FORT_P.x, z: FORT_P.z },

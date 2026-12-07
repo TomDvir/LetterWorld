@@ -459,3 +459,6 @@ None yet.
 
 ## Round 31: crews on ships, prices, quest weapons, start on P (owner request)
 - Decision 121.
+
+## Round 32: more storylines for the Land of P (owner request)
+- Decision 122.

@@ -491,5 +491,35 @@
   "kind": "melee",
   "base": "longsword",
   "gem": 12603946
+ },
+ "parrot_sabre": {
+  "name": "Parrot Sabre",
+  "price": 999,
+  "damage": 58,
+  "reach": 2.9,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 3066986
+ },
+ "ghost_blade": {
+  "name": "Ghost Blade",
+  "price": 999,
+  "damage": 64,
+  "reach": 3.1,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 10930928
+ },
+ "pearl_rapier": {
+  "name": "Pearl Rapier",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.2,
+  "swing": 0.4,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 16250871
  }
 }
