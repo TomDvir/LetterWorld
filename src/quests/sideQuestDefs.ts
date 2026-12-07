@@ -297,7 +297,7 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     id: 'pirate', land: 'P', title: "Blackbeard's treasure", giver: 'pip', giverName: 'Pip', place: SIDE.pip,
     intro: ['Ahoy, sailor! You sailed all the way to the Land of P. Brave! I am Captain Pip, but everybody says Pip.', 'Blackbeard the pirate king hid a great treasure, and he guards the map. The map is torn in three pieces, hidden on the island!', 'Find the three map pieces. Then beat his pirates, sink three pirate ships at sea, hold the pier, and beat Blackbeard in the Skull Fortress! Talk to me again and we begin!'],
     reminder: ['Three map pieces, six pirates, three sunk ships, hold the pier, then Blackbeard. Arrr, one thing at a time!'],
-    ready: ['Blackbeard is beaten and the treasure is ours! The whole island is cheering. Even the parrot.', 'Take the Kraken Slayer. It is a blade made from a real kraken tentacle bone. It is cold. And very proud.'],
+    ready: ['Blackbeard is beaten and the treasure is ours! The whole island is cheering. Even the parrot.', 'Take the Kraken Slayer. It is a blade made from a real kraken tentacle bone. It is cold. And very proud.', 'And take the letter P! Wear it and your cannons fire out of both sides at once. A real pirate broadside!'],
     thanks: ['The parrot still says your name. Squawk! Squawk! He cannot stop.'],
     steps: [
       { kind: 'visit', text: 'Find the three pieces of the treasure map on the island.', label: 'Map piece', coins: 20, points: SIDE.maps, radius: 3.6, start: 'The map pieces glow gold on the island!' },
@@ -306,7 +306,7 @@ export const SIDE_QUESTS: SideQuestDef[] = [
       { kind: 'defend', text: 'Hold the pier: beat three waves of pirates.', label: 'The pier', coins: 40, type: 'pirate', count: 2, waves: 3, place: SIDE.pierPost, radius: 9 },
       { kind: 'boss', text: 'Beat Blackbeard in the Skull Fortress!', label: 'Blackbeard', coins: 100, type: 'blackbeard', place: SIDE.fort },
     ],
-    reward: { weapon: 'kraken_blade', text: 'Kraken Slayer' },
+    reward: { weapon: 'kraken_blade', text: 'Kraken Slayer and the letter P', letter: 'P' },
   },
   {
     id: 'train', land: 'Z', title: 'The train station rescue', giver: 'zelda', giverName: 'Zelda', place: SIDE.zelda,

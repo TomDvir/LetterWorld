@@ -116,3 +116,16 @@ describe('Space (data only in version 1)', () => {
     expect(mgr.use('head')).toEqual({ ok: false, reason: 'not_implemented', letter: 'S' });
   });
 });
+
+describe('the letter P: Broadside', () => {
+  it('fires out of both sides at once: hurts and stuns the left and the right, not the front or the back', () => {
+    const { mgr, targets, events } = setup('P');
+    const left = new Target('dummy', -8, 0, 200), right = new Target('dummy', 8, 0, 200), front = new Target('dummy', 0, -8, 200), back = new Target('dummy', 0, 8, 200), far = new Target('dummy', 30, 0, 200);
+    targets.push(left, right, front, back, far);
+    expect(mgr.use('belly').ok).toBe(true);
+    expect(left.hp).toBe(170); expect(right.hp).toBe(170); expect(front.hp).toBe(200); expect(back.hp).toBe(200); expect(far.hp).toBe(200);
+    expect(left.stunned && right.stunned).toBe(true);
+    expect(events.some((e) => e.type === 'broadside')).toBe(true);
+    expect(mgr.use('belly')).toMatchObject({ ok: false, reason: 'cooldown' });
+  });
+});

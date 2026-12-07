@@ -433,4 +433,8 @@ None yet.
 
 ## Round 25: pirates, ships, sea monsters, the Land of P (owner request)
 - Decisions 109 to 112. Tests: `tests/unit/pirateships.test.ts`, `tests/e2e/pirate-ships.spec.ts`, `tests/e2e/land-p.spec.ts`. Land of P worst draw calls 92.
-- Not done / ideas: a letter P with its own power, a shop in Port Skull, music while sailing, the hero ship camera could sit further back.
+- Not done / ideas: a shop in Port Skull, music while sailing, the hero ship camera could sit further back.
+
+## Round 26: the letter P with its own power (owner request)
+- Letter P, power "Broadside": cannons to both sides, big damage to ships and sea monsters. Won from Pip at the end of Blackbeard's treasure (decision 113).
+- Tests: unit (abilities, sidequest), e2e in land-p.spec.ts. Build and all unit tests pass.

@@ -13,6 +13,7 @@ export type FxEvent =
   | { type: 'drone_start'; duration: number }
   | { type: 'fan'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'gravity'; x: number; z: number; radius: number }
+  | { type: 'broadside'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number; damage: number }
   | { type: 'echo'; x: number; z: number; radius: number }
   | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
@@ -95,6 +96,23 @@ export class AbilityManager {
         if (d > p.range || d < 0.01) continue;
         if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
         t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, 3);
+      }
+      return true;
+    }
+    if (id === 'broadside') {
+      // a ship's broadside: cannons fire out of both sides at once, hurting and stunning everything in the two cones
+      const p = params.broadside;
+      const fx = -Math.sin(hero.yaw), fz = -Math.cos(hero.yaw);
+      this.ctx.fx({ type: 'broadside', x: hero.x, z: hero.z, dx: fx, dz: fz, range: p.range, halfAngle: p.halfAngle, damage: p.damage });
+      for (const side of [-1, 1]) {
+        const dx = -fz * side, dz = fx * side;
+        for (const t of this.ctx.targets()) {
+          if (t.dead) continue;
+          const tx = t.x - hero.x, tz = t.z - hero.z, d = Math.hypot(tx, tz);
+          if (d > p.range || d < 0.01) continue;
+          if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
+          t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+        }
       }
       return true;
     }

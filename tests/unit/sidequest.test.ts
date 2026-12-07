@@ -185,3 +185,22 @@ describe('new kinds of missions: timed runs and defending a place', () => {
   });
 });
 
+
+describe("Blackbeard's treasure (P)", () => {
+  it('goes maps, pirates, ships, pier, Blackbeard; pays 225 coins; gives the sword and the letter P', () => {
+    const letters: string[] = [];
+    const log = { coins: 0, weapons: [] as string[], bosses: [] as string[] };
+    const def = SIDE_QUESTS.find((d) => d.id === 'pirate')!;
+    const q = new SideQuest(def, { giveCoins: (n) => { log.coins += n; }, giveWeapon: (w) => log.weapons.push(w), giveLetter: (l) => letters.push(l), message: () => {}, celebrate: () => {}, spawnBoss: (t) => log.bosses.push(t), startRace: () => {}, startTrain: () => {}, spawnWave: () => {} });
+    talk(q, 'pip'); expect(q.step).toBe(1);
+    for (const m of SIDE.maps) q.onPosition(m.x, m.z);
+    expect(q.step).toBe(2);
+    for (let i = 0; i < 6; i++) q.onEnemyKilled('pirate'); expect(q.step).toBe(3);
+    for (let i = 0; i < 3; i++) q.onEnemyKilled('pirateship'); expect(q.step).toBe(4);
+    q.onPosition(SIDE.pierPost.x, SIDE.pierPost.z);
+    for (let w = 0; w < 3; w++) for (let i = 0; i < 2; i++) q.onEnemyKilled('pirate');
+    expect(q.step).toBe(5); expect(log.bosses).toEqual(['blackbeard']);
+    q.onEnemyKilled('blackbeard'); expect(q.ready).toBe(true); expect(log.coins).toBe(225);
+    talk(q, 'pip'); expect(log.weapons).toEqual(['kraken_blade']); expect(letters).toEqual(['P']);
+  });
+});

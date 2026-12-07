@@ -85,3 +85,20 @@ test('the Land of P: Port Skull, the quest of Blackbeard, nobody stuck, and the 
   const h = (await st(page)).hero; expect(h.z).toBeLessThan(1700);
   expect(errors).toEqual([]);
 });
+
+test('the letter P: Broadside hits pirate ships on both sides of your ship', async ({ page }) => {
+  test.setTimeout(100000);
+  const errors = watch(page);
+  await page.goto(URL); await ready(page);
+  const r = await page.evaluate(() => {
+    const l = (window as any).__lw;
+    l.teleportTo('e_pier'); l.giveGear('ship'); l.giveLetter('P'); l.equip('head', 'P'); l.advance(0.3); l.pressH(); l.advance(0.3);
+    const p = l.state().pirateShips[0];
+    l.teleport(p.x + 25, p.z); l.setCamera(0, 0.2);                       // the ship lies to the left of a hero who looks north
+    const hp0 = l.state().pirateShips[0].hp;
+    const use = l.useKey(2); l.advance(0.2);
+    return { ok: use.ok, hp0, hp1: l.state().pirateShips[0].hp };
+  });
+  expect(r.ok).toBe(true); expect(r.hp1).toBeLessThan(r.hp0);
+  expect(errors).toEqual([]);
+});

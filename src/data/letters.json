@@ -96,7 +96,11 @@
  },
  "P": {
   "color": 13195322,
-  "ability": null
+  "ability": {
+   "name": "Broadside",
+   "cooldown": 24,
+   "id": "broadside"
+  }
  },
  "Q": {
   "color": 15222060,

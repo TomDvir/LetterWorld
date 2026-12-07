@@ -365,7 +365,8 @@ export class Game {
       targets: () => this.targets,
       fx: (e) => {
         this.effects.handle(e, this.hero);
-        const snd: Partial<Record<string, SfxName>> = { smash: 'smash', horn: 'horn', drone_start: 'drone', zap: 'zap', dash: 'smash', breath: 'fire' };
+        if (e.type === 'broadside') this.seaBroadside(e);
+        const snd: Partial<Record<string, SfxName>> = { smash: 'smash', horn: 'horn', drone_start: 'drone', zap: 'zap', dash: 'smash', breath: 'fire', broadside: 'stomp' };
         if (snd[e.type]) this.sfx(snd[e.type]!);
       },
     });
@@ -444,6 +445,7 @@ export class Game {
       this.side[def.id] = new SideQuest(def, {
         giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
         giveWeapon: (id) => { this.giveWeapon(id as WeaponId); this.holdWeapon(id as WeaponId); },
+        giveLetter: (l) => this.giveLetter(l),
         message: (t) => { this.hud.toast(t); this.sfx('quest'); },
         celebrate: (t) => { this.hud.celebrate(t, sideLetter[def.land][0], sideLetter[def.land][1]); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.sfx('fanfare'); this.saveGame(); },
         spawnBoss: (type) => this.spawnSideBoss(type),
@@ -1120,6 +1122,19 @@ export class Game {
   }
   /** A hit on your ship: the stronger hull lets less through. */
   private hurtAtSea(n: number) { this.hero.takeDamage(Math.max(1, Math.round(n * hullFactor(this.shipUp.hull)))); }
+  /** The letter P's power at sea: both sides of your ship hit every pirate ship and sea monster in the two cones. */
+  private seaBroadside(e: { x: number; z: number; dx: number; dz: number; range: number; halfAngle: number; damage: number }) {
+    for (const side of [-1, 1]) {
+      const dx = -e.dz * side, dz = e.dx * side;
+      for (const t of this.seaTargets()) {
+        if (t.dead) continue;
+        const tx = t.x - e.x, tz = t.z - e.z, d = Math.hypot(tx, tz) - t.radius;
+        if (d > e.range * 2.2 || d < -t.radius) continue;
+        if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / (Math.hypot(tx, tz) || 1)))) > e.halfAngle + t.radius / Math.max(10, Math.hypot(tx, tz))) continue;
+        t.hurt(e.damage * 3); this.effects.damageNumber(t.x, 8, t.z, String(e.damage * 3), '#ffe27a'); this.effects.poof(t.x, SEA_LEVEL_E + 1.5, t.z);
+      }
+    }
+  }
   private seaTargets(): SeaTarget[] { return [...this.pirateShips, ...this.seaMonsters]; }
   /** Pirate ships and sea monsters (the sea of the Land of E, the long voyage, the waters of the Land of P). */
   private stepPirates(dt: number) {

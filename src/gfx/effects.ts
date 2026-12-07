@@ -159,6 +159,13 @@ export class Effects {
         streak.rotation.y = ang;
         this.add(streak, 0.3, (f, k) => { const d = 1 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.4, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k; });
       }
+    } else if (e.type === 'broadside') {
+      for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+        const base = Math.atan2(-e.dz * side, e.dx * side) , ang = base + (i - 1.5) * 0.28;
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshBasicMaterial({ color: 0x2a2a30, transparent: true, depthWrite: false }));
+        this.add(ball, 0.5, (f, k) => { const d = 1.5 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.5 + Math.sin(k * Math.PI) * 0.8, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * 0.6; });
+        this.flash(e.x + Math.sin(ang) * 2, 0.1, e.z + Math.cos(ang) * 2, 0xffa63a, 2.4, 0.3); this.sparks(e.x + Math.sin(ang) * 2.4, 1.5, e.z + Math.cos(ang) * 2.4, 0xcfd5e2, 6, 2, 0.5, 1);
+      }
     } else if (e.type === 'gravity') {
       for (let i = 0; i < 3; i++) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd02a2a : 0x2f5fd0, transparent: true, depthWrite: false }));

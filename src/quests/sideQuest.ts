@@ -43,13 +43,15 @@ export interface SideQuestDef {
   ready: string[];
   thanks: string[];
   steps: SideStep[];
-  reward: { weapon: string; text: string };
+  reward: { weapon: string; text: string; letter?: string };
   place: Point;      // where the giver stands (marker)
 }
 
 export interface SideHooks {
   giveCoins(n: number): void;
   giveWeapon(id: string): void;
+  /** The reward can also be a letter (the pirate storyline gives the letter P). */
+  giveLetter?(letter: string): void;
   message(text: string): void;
   celebrate(text: string): void;
   spawnBoss(type: string): void;
@@ -217,6 +219,7 @@ export class SideQuest {
     if (this.ready) {
       st.done = true;
       this.hooks.giveWeapon(this.def.reward.weapon);
+      if (this.def.reward.letter) this.hooks.giveLetter?.(this.def.reward.letter);
       this.hooks.celebrate(this.def.reward.text);
       return;
     }
