@@ -462,3 +462,6 @@ None yet.
 
 ## Round 32: more storylines for the Land of P (owner request)
 - Decision 122.
+
+## Round 33: more sorts of monsters (owner request)
+- Decision 123.

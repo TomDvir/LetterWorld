@@ -7,7 +7,7 @@ import { LAND_E_CENTER, LAND_P_CENTER } from '../world/lands';
 import { PIRATE_ISLETS } from '../world/isles';
 
 export type ShipKind = 'sloop' | 'brig' | 'galleon' | 'cutter' | 'frigate';
-export type MonsterKind = 'serpent' | 'kraken';
+export type MonsterKind = 'serpent' | 'kraken' | 'shark' | 'jellyfish' | 'crab' | 'leviathan';
 export const SHIP_KINDS: Record<ShipKind, { name: string; scale: number; hp: number; speed: number; balls: number; damage: number; cooldown: number; coins: number; hull: number; guard?: boolean }> = {
   sloop: { name: 'Pirate sloop', scale: 1.5, hp: 140, speed: 7, balls: 1, damage: 9, cooldown: 3.2, coins: 30, hull: 0x2a2a30 },
   brig: { name: 'Pirate brig', scale: 2.3, hp: 320, speed: 6, balls: 2, damage: 11, cooldown: 3.6, coins: 70, hull: 0x3a2024 },
@@ -17,6 +17,10 @@ export const SHIP_KINDS: Record<ShipKind, { name: string; scale: number; hp: num
 };
 export const MONSTER_KINDS: Record<MonsterKind, { name: string; hp: number; speed: number; reach: number; damage: number; cooldown: number; coins: number; radius: number; sight: number }> = {
   serpent: { name: 'Sea serpent', hp: 700, speed: 12, reach: 20, damage: 24, cooldown: 2.0, coins: 140, radius: 8, sight: 110 },
+  shark: { name: 'Giant shark', hp: 300, speed: 17, reach: 13, damage: 18, cooldown: 1.6, coins: 70, radius: 6, sight: 120 },
+  jellyfish: { name: 'Storm jellyfish', hp: 220, speed: 6, reach: 15, damage: 14, cooldown: 1.4, coins: 50, radius: 6, sight: 90 },
+  crab: { name: 'Giant crab', hp: 1100, speed: 5, reach: 24, damage: 32, cooldown: 2.4, coins: 200, radius: 11, sight: 90 },
+  leviathan: { name: 'The Leviathan', hp: 5000, speed: 7, reach: 44, damage: 60, cooldown: 3.2, coins: 900, radius: 22, sight: 140 },
   kraken: { name: 'Kraken', hp: 2200, speed: 6.5, reach: 32, damage: 38, cooldown: 3.0, coins: 400, radius: 15, sight: 100 },
 };
 /** How big a hit target the ship is (ship length is 20 m times the scale). */
@@ -158,6 +162,10 @@ export function fleetPlan(): FleetPlan {
     { kind: 'serpent', home: { x: E.x + 120, z: 560 } }, { kind: 'serpent', home: { x: E.x - 150, z: 980 } },
     { kind: 'serpent', home: { x: E.x + 100, z: 1420 } }, { kind: 'kraken', home: { x: E.x - 60, z: 700 } },
     { kind: 'kraken', home: { x: E.x + 40, z: 1100 } }, { kind: 'kraken', home: { x: P.x - 230, z: P.z - 250 } },
+    { kind: 'shark', home: { x: E.x - 130, z: 380 } }, { kind: 'shark', home: { x: E.x + 160, z: 860 } }, { kind: 'shark', home: { x: E.x - 100, z: 1200 } }, { kind: 'shark', home: { x: P.x + 250, z: P.z - 330 } },
+    { kind: 'jellyfish', home: { x: E.x + 60, z: 440 } }, { kind: 'jellyfish', home: { x: E.x - 180, z: 800 } }, { kind: 'jellyfish', home: { x: E.x + 120, z: 1160 } }, { kind: 'jellyfish', home: { x: E.x + 200, z: 1490 } },
+    { kind: 'crab', home: { x: E.x - 40, z: 900 } }, { kind: 'crab', home: { x: E.x + 60, z: 1280 } },
+    { kind: 'leviathan', home: { x: E.x - 110, z: 1390 } },
     ...PIRATE_ISLETS.map((i, k) => ({ kind: (k === 1 ? 'serpent' : 'kraken') as MonsterKind, home: { x: i.x + 90, z: i.z + 60 } })),
   ];
   return { ships, monsters };

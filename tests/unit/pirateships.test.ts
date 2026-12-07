@@ -129,3 +129,21 @@ describe('crewmates cost more and more', () => {
     expect(weaponInfo('kraken_blade' as any).damage).toBeGreaterThan(60);
   });
 });
+
+describe('more sorts of sea monsters', () => {
+  it('there are six kinds: serpent, kraken, shark, jellyfish, crab and the Leviathan; all of them live in the plan on real sea', () => {
+    expect(Object.keys(MONSTER_KINDS).sort()).toEqual(['crab', 'jellyfish', 'kraken', 'leviathan', 'serpent', 'shark']);
+    const plan = fleetPlan();
+    for (const k of Object.keys(MONSTER_KINDS)) expect(plan.monsters.some((m) => m.kind === k), k).toBe(true);
+    for (const m of plan.monsters) expect(heightAt(m.home.x, m.home.z), `${m.kind} ${m.home.x},${m.home.z}`).toBeLessThan(-1);
+    expect(MONSTER_KINDS.leviathan.hp).toBeGreaterThan(MONSTER_KINDS.kraken.hp);
+    expect(MONSTER_KINDS.shark.speed).toBeGreaterThan(MONSTER_KINDS.serpent.speed);
+  });
+  it('every kind attacks a hero who sails close', () => {
+    for (const k of Object.keys(MONSTER_KINDS) as (keyof typeof MONSTER_KINDS)[]) {
+      const m = new SeaMonster(k, { x: 0, z: 0 }, 1); let hits = 0;
+      for (let i = 0; i < 600; i++) m.update(0.1, { x: MONSTER_KINDS[k].reach * 0.6, z: 0, hp: 100, sailing: true }, () => { hits++; });
+      expect(hits, k).toBeGreaterThan(0);
+    }
+  });
+});

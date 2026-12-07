@@ -1168,7 +1168,7 @@ export class Game {
     });
     this.seaMonsters.forEach((m, i) => {
       const d = Math.hypot(m.x - h.x, m.z - h.z);
-      if (d < SLEEP_DISTANCE) m.update(dt, hh, (mm) => { this.hurtAtSea(mm.info.damage); this.effects.damageNumber(h.x, 6, h.z, mm.kind === 'kraken' ? 'SLAM!' : 'CHOMP!', '#ff6a50'); this.sfx('stomp'); });
+      if (d < SLEEP_DISTANCE) m.update(dt, hh, (mm) => { this.hurtAtSea(mm.info.damage); this.effects.damageNumber(h.x, 6, h.z, ({ kraken: 'SLAM!', jellyfish: 'ZAP!', crab: 'SNIP!', shark: 'CHOMP!', leviathan: 'CRUSH!', serpent: 'CHOMP!' } as Record<string, string>)[mm.kind] ?? 'CHOMP!', '#ff6a50'); this.sfx('stomp'); });
       let v = this.monsterViews[i];
       if (!v && d < 600) { v = buildMonster(m.kind); this.scene.add(v.group); this.monsterViews[i] = v; }
       if (!v) return;
