@@ -1,4 +1,4 @@
-import { crewPrice, LOOK_LISTS, type LookKind, type ShipLook } from '../combat/pirateShips';
+import { crewPrice, upgradePrice, lookPrice, LOOK_LISTS, type LookKind, type ShipLook } from '../combat/pirateShips';
 import letters from '../data/letters.json';
 
 const LETTER_INFO: Record<string, { name: string; text: string; cd: number; start: string }> = {
@@ -144,16 +144,16 @@ export class Menus {
   /** Your ship: make the hull, cannons and sails better, and hire crewmates who shoot by themselves. */
   showShipyard(h: { coins: number; ship: { hull: number; guns: number; sails: number; crew: number }; hasShip: boolean; buy: (what: 'hull' | 'guns' | 'sails' | 'crew') => string; look: ShipLook; choose: (kind: LookKind, idx: number) => string; back: () => void }, message = '') {
     const rows: { id: 'hull' | 'guns' | 'sails' | 'crew'; name: string; what: string; lvl: number; max: number; price: string }[] = [
-      { id: 'hull', name: 'Stronger hull', what: 'a bigger ship that takes less damage', lvl: h.ship.hull, max: 3, price: [80, 170, 340][h.ship.hull] + '' },
-      { id: 'guns', name: 'More cannons', what: 'more damage, faster, more cannonballs', lvl: h.ship.guns, max: 3, price: [70, 150, 300][h.ship.guns] + '' },
-      { id: 'sails', name: 'Bigger sails', what: 'sail much faster', lvl: h.ship.sails, max: 3, price: [60, 130, 260][h.ship.sails] + '' },
+      { id: 'hull', name: 'Stronger hull', what: 'a bigger ship that takes less damage', lvl: h.ship.hull, max: 3, price: upgradePrice('hull', h.ship.hull) + '' },
+      { id: 'guns', name: 'More cannons', what: 'more damage, faster, more cannonballs', lvl: h.ship.guns, max: 3, price: upgradePrice('guns', h.ship.guns) + '' },
+      { id: 'sails', name: 'Bigger sails', what: 'sail much faster', lvl: h.ship.sails, max: 3, price: upgradePrice('sails', h.ship.sails) + '' },
       { id: 'crew', name: 'Hire a crewmate', what: 'shoots at pirates and monsters by himself', lvl: h.ship.crew, max: 6, price: String(crewPrice(h.ship.crew)) },
     ];
     this.pause.innerHTML = `<div class="box dress" role="dialog" aria-label="Your ship"><h2>Your ship</h2>
       <div class="dmsg">${h.hasShip ? `You have ${h.coins} Lettercoin.` : 'You need a ship first: Eva sells one in the Land of E.'}</div>
       <div class="drow" style="flex-direction:column">${rows.map((r) => `<button type="button" data-up="${r.id}" ${h.hasShip && r.lvl < r.max ? '' : 'disabled'} style="font-size:17px;padding:8px 14px;text-align:left"><b>${r.name}</b> &nbsp;${'★'.repeat(r.lvl)}${'☆'.repeat(r.max - r.lvl)}<small>${r.lvl >= r.max ? 'the best!' : `${r.what} · ${r.price} coins`}</small></button>`).join('')}</div>
       <h3 style="margin:10px 0 4px">Make it yours</h3>
-      ${(['paint', 'sail', 'flag', 'figure'] as LookKind[]).map((k) => `<div class="dmsg" style="margin-top:4px">${{ paint: 'Hull paint', sail: 'Sails', flag: 'Flag', figure: 'Figurehead' }[k]}</div><div class="drow" style="flex-wrap:wrap;gap:4px">${LOOK_LISTS[k].map((o, i) => { const own = o.price === 0 || h.look.owned.includes(k + i); return `<button type="button" data-look="${k}:${i}" ${h.hasShip ? '' : 'disabled'} style="font-size:14px;padding:5px 9px;${h.look[k] === i ? 'outline:3px solid #f5b81b;' : ''}${o.color ? `border-left:10px solid #${o.color.toString(16).padStart(6, '0')};` : ''}">${o.name}${own ? '' : ` · ${o.price}`}</button>`; }).join('')}</div>`).join('')}
+      ${(['paint', 'sail', 'flag', 'figure'] as LookKind[]).map((k) => `<div class="dmsg" style="margin-top:4px">${{ paint: 'Hull paint', sail: 'Sails', flag: 'Flag', figure: 'Figurehead' }[k]}</div><div class="drow" style="flex-wrap:wrap;gap:4px">${LOOK_LISTS[k].map((o, i) => { const own = o.price === 0 || h.look.owned.includes(k + i); return `<button type="button" data-look="${k}:${i}" ${h.hasShip ? '' : 'disabled'} style="font-size:14px;padding:5px 9px;${h.look[k] === i ? 'outline:3px solid #f5b81b;' : ''}${o.color ? `border-left:10px solid #${o.color.toString(16).padStart(6, '0')};` : ''}">${o.name}${own ? '' : ` · ${lookPrice(o)}`}</button>`; }).join('')}</div>`).join('')}
       <div id="ship-msg" class="dmsg" style="min-height:20px">${message}</div>
       <button id="ship-back" type="button">Back</button></div>`;
     this.pause.style.display = 'flex';

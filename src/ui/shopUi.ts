@@ -26,14 +26,14 @@ export class ShopUI {
     const parts = this.getParts();
     const rows = this.tab === 'buy'
       ? this.shop.weapons.map((id) => {
-          const w = weaponInfo(id), owned = this.weapons.owned.has(id), poor = coins < w.price;
+          const w = weaponInfo(id), owned = this.weapons.owned.has(id), poor = coins < this.shop.price(id);
           const stat = w.kind === 'ranged' ? `${w.damage} dmg, range ${w.range} m` : `${w.damage} dmg, reach ${w.reach} m, swing ${w.swing}s`;
           return `<div class="row"><div><b>${w.name}</b><br><span class="sub">${stat}</span></div>
-            <button data-buy="${id}" ${owned || poor ? 'class="off"' : ''}>${owned ? 'Owned' : `🪙 ${w.price}`}</button></div>`;
+            <button data-buy="${id}" ${owned || poor ? 'class="off"' : ''}>${owned ? 'Owned' : `🪙 ${this.shop.price(id)}`}</button></div>`;
         }).join('') + this.shop.gear.map((id) => {
-          const g = GEAR[id], owned = this.getGear().has(id), poor = coins < g.price;
+          const g = GEAR[id], owned = this.getGear().has(id), poor = coins < this.shop.gearPrice(id);
           return `<div class="row"><div><b>${g.name}</b><br><span class="sub">${g.text}</span></div>
-            <button data-buy="${id}" ${owned || poor ? 'class="off"' : ''}>${owned ? 'Owned' : `🪙 ${g.price}`}</button></div>`;
+            <button data-buy="${id}" ${owned || poor ? 'class="off"' : ''}>${owned ? 'Owned' : `🪙 ${this.shop.gearPrice(id)}`}</button></div>`;
         }).join('')
       : Object.keys(SELL_PRICES).map((id) => {
           const n = parts[id] ?? 0;

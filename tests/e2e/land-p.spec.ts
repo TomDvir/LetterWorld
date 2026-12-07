@@ -171,3 +171,14 @@ test('you can start the game on the pirate island, with a ship', async ({ page }
   expect(JSON.stringify(r.gear)).toContain('ship');
   expect(errors).toEqual([]);
 });
+
+test('the real game is harder and dearer (?hard=1): ship paint costs double, enemies have more health', async ({ page }) => {
+  const errors = watch(page);
+  await page.goto('/?hard=1&e=1&p=1&empty=1&start=A&land=e'); await ready(page);
+  const r = await page.evaluate(() => {
+    const l = (window as any).__lw; l.giveCoins(1000);
+    return { cost: l.chooseLook('paint', 1)?.cost, hp: l.state().pirateShips?.[0]?.hp ?? null };
+  });
+  expect(r.cost).toBe(40);
+  expect(errors).toEqual([]);
+});

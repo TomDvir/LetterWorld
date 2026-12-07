@@ -465,3 +465,6 @@ None yet.
 
 ## Round 33: more sorts of monsters (owner request)
 - Decision 123.
+
+## Round 34: dearer, harder, longer (owner request)
+- Decision 124. The main land stories are unchanged (they have many tests); the extra stories are longer.

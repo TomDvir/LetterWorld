@@ -1,10 +1,10 @@
 import { SIDE } from '../world/sidePlaces';
 import { PLACES_D } from '../world/zones';
 import { BEAR_WOODS } from '../world/terrain';
-import type { SideQuestDef } from './sideQuest';
+import type { SideQuestDef, SideStep } from './sideQuest';
 
 /** The four extra storylines (decisions 62 to 65). */
-export const SIDE_QUESTS: SideQuestDef[] = [
+const BASE_QUESTS: SideQuestDef[] = [
   {
     id: 'mammoth', land: 'A', title: 'The great mammoth hunt', giver: 'atlas', giverName: 'Atlas', place: SIDE.atlas,
     intro: ['Psst! I am Atlas, the best tracker in the valley. Last night the ground shook. Giant footprints!', 'It is a MAMMOTH. It is big, hairy and probably hungry. Help me hunt it and I will give you my best spear.', 'First, find three giant footprints. Walk into each one.'],
@@ -333,7 +333,7 @@ export const SIDE_QUESTS: SideQuestDef[] = [
   {
     id: 'pirate', land: 'P', title: "Blackbeard's treasure", giver: 'pip', giverName: 'Pip', place: SIDE.pip,
     intro: ['Ahoy, sailor! You sailed all the way to the Land of P. Brave! I am Captain Pip, but everybody says Pip.', 'Blackbeard the pirate king hid a great treasure, and he guards the map. The map is torn in three pieces, hidden on the island!', 'Find the three map pieces. Then beat his pirates, sink three pirate ships at sea, hold the pier, and beat Blackbeard in the Skull Fortress! Talk to me again and we begin!'],
-    reminder: ['Three map pieces, six pirates, three sunk ships, hold the pier, then Blackbeard. Arrr, one thing at a time!'],
+    reminder: ['Three map pieces, six pirates, three sunk ships, hold the pier, two sea monsters, eight camp pirates, then Blackbeard. Arrr, one thing at a time!'],
     ready: ['Blackbeard is beaten and the treasure is ours! The whole island is cheering. Even the parrot.', 'Take the Kraken Slayer. It is a blade made from a real kraken tentacle bone. It is cold. And very proud.', 'And take the letter P! Wear it and your cannons fire out of both sides at once. A real pirate broadside!'],
     thanks: ['The parrot still says your name. Squawk! Squawk! He cannot stop.'],
     steps: [
@@ -341,6 +341,8 @@ export const SIDE_QUESTS: SideQuestDef[] = [
       { kind: 'kill', text: 'Beat six pirates on the island.', label: 'Pirates', coins: 25, type: 'pirate', count: 6, place: SIDE.maps[1] },
       { kind: 'kill', text: 'Sink three pirate ships at sea. Sail your ship (key H at the pier) and fire your cannon!', label: 'Pirate ships', coins: 40, type: 'pirateship', count: 3, place: SIDE.seaPost },
       { kind: 'defend', text: 'Hold the pier: beat three waves of pirates.', label: 'The pier', coins: 40, type: 'pirate', count: 2, waves: 3, place: SIDE.pierPost, radius: 9 },
+      { kind: 'kill', text: 'Beat two sea monsters that guard the cove. Sail out and fire your cannons!', label: 'Sea monsters', coins: 40, type: 'seamonster', count: 2, place: SIDE.seaPost },
+      { kind: 'kill', text: "Beat eight of Blackbeard's pirates at the camp.", label: 'Camp pirates', coins: 30, type: 'pirate', count: 8, place: SIDE.maps[1] },
       { kind: 'boss', text: 'Beat Blackbeard in the Skull Fortress!', label: 'Blackbeard', coins: 100, type: 'blackbeard', place: SIDE.fort },
     ],
     reward: { weapon: 'kraken_blade', text: 'Kraken Slayer and the letter P', letter: 'P' },
@@ -393,3 +395,18 @@ export const SIDE_QUESTS: SideQuestDef[] = [
     reward: { weapon: 'stun_baton', text: 'Stun Baton' },
   },
 ];
+
+/**
+ * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
+ * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
+ */
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate']);
+function longer(d: SideQuestDef): SideQuestDef {
+  if (HAND_MADE.has(d.id)) return d;
+  const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);
+  if (!fight || !fight.type) return d;
+  const count = Math.max(4, (fight.count ?? 3) + 2);
+  const more: SideStep = { kind: 'kill', text: `The trouble is not over! Beat ${count} more ${fight.label.toLowerCase()}.`, label: `More ${fight.label.toLowerCase()}`, coins: 20, type: fight.type, count, place: fight.place ?? d.place };
+  return { ...d, reminder: [...d.reminder, 'And then there is one more chapter: the trouble is not over yet!'], steps: [...d.steps, more] };
+}
+export const SIDE_QUESTS: SideQuestDef[] = BASE_QUESTS.map(longer);

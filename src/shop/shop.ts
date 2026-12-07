@@ -1,4 +1,5 @@
 import shopData from '../data/shop.json';
+import { scaledPrice } from '../core/balance';
 import { weaponInfo, type Weapons, type WeaponId } from '../combat/weapons';
 
 export type BuyResult = 'ok' | 'owned' | 'poor' | 'unknown';
@@ -32,12 +33,13 @@ export class Shop {
     this.title = SHOPS[id].title; this.weapons = SHOPS[id].weapons; this.gear = SHOPS[id].gear;
   }
 
-  price(id: WeaponId) { return weaponInfo(id).price; }
+  price(id: WeaponId) { return scaledPrice(weaponInfo(id).price); }
+  gearPrice(id: string) { return scaledPrice(GEAR[id].price); }
 
   buy(id: string): BuyResult {
     if (this.gear.includes(id)) {
       if (this.w.gear.has(id)) return 'owned';
-      const gp = GEAR[id].price;
+      const gp = this.gearPrice(id);
       if (this.w.coins < gp) return 'poor';
       this.w.coins -= gp;
       this.w.gear.add(id);

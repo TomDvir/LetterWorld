@@ -1,3 +1,4 @@
+import { scaledPrice } from '../core/balance';
 import { HORSE_COATS, FACES, LOOK_COLORS, LOOK_ITEMS, cleanLook, type Look } from '../hero/look';
 
 const FACE_NAMES: Record<Look['face'], string> = { none: 'Clean face', moustache: 'Moustache', goatee: 'Goatee', beard: 'Beard', bigbeard: 'Big beard' };
@@ -11,7 +12,7 @@ export function showDressing(screen: HTMLElement, host: DressingHost) {
     const l = host.look;
     const sec = (kind: keyof typeof LOOK_ITEMS) => `<div class="dsec"><b>${KIND_NAMES[kind]}</b><div class="drow">
       <button type="button" data-k="${kind}" data-id="none" class="${l[kind] === 'none' ? 'on' : ''}">None</button>
-      ${LOOK_ITEMS[kind].map((it) => { const own = l.owned.includes(`${kind}:${it.id}`); return `<button type="button" data-k="${kind}" data-id="${it.id}" class="${l[kind] === it.id ? 'on' : ''}">${it.label}<small>${own ? 'yours' : it.price + ' coins'}</small></button>`; }).join('')}</div></div>`;
+      ${LOOK_ITEMS[kind].map((it) => { const own = l.owned.includes(`${kind}:${it.id}`); return `<button type="button" data-k="${kind}" data-id="${it.id}" class="${l[kind] === it.id ? 'on' : ''}">${it.label}<small>${own ? 'yours' : scaledPrice(it.price) + ' coins'}</small></button>`; }).join('')}</div></div>`;
     screen.innerHTML = `<div class="box dress" role="dialog" aria-label="Dressing room">
       <h2>Dressing room</h2><div class="dmsg" id="dmsg">You have ${host.coins()} coins.</div>
       <div class="dsec"><b>Your name</b><input id="dname" maxlength="12" placeholder="Type a name" value="${l.name.replace(/"/g, '')}"></div>
@@ -32,8 +33,8 @@ export function showDressing(screen: HTMLElement, host: DressingHost) {
       const kind = b.dataset.k as keyof typeof LOOK_ITEMS, id = b.dataset.id!;
       if (id !== 'none' && !l.owned.includes(`${kind}:${id}`)) {
         const it = LOOK_ITEMS[kind].find((i) => i.id === id)!;
-        if (host.coins() < it.price) { msg.textContent = `You need ${it.price} coins for that. You have ${host.coins()}.`; msg.style.color = '#c23a2b'; return; }
-        host.spend(it.price); l.owned.push(`${kind}:${id}`);
+        if (host.coins() < scaledPrice(it.price)) { msg.textContent = `You need ${scaledPrice(it.price)} coins for that. You have ${host.coins()}.`; msg.style.color = '#c23a2b'; return; }
+        host.spend(scaledPrice(it.price)); l.owned.push(`${kind}:${id}`);
       }
       l[kind] = id; host.changed(); render();
     }));

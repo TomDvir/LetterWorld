@@ -4,6 +4,7 @@
  * Pure logic: no drawing here.
  */
 import { LAND_E_CENTER, LAND_P_CENTER } from '../world/lands';
+import { scaledDamage, scaledHp, scaledPrice } from '../core/balance';
 import { PIRATE_ISLETS } from '../world/isles';
 
 export type ShipKind = 'sloop' | 'brig' | 'galleon' | 'cutter' | 'frigate';
@@ -44,7 +45,7 @@ export class PirateShip implements SeaTarget {
   angry = 0;
   private leg = 0; private cd: number;
   constructor(public kind: ShipKind, public route: { x: number; z: number }[], public id: number) {
-    this.x = route[0].x; this.z = route[0].z; this.maxHp = this.hp = SHIP_KINDS[kind].hp; this.cd = 2 + (id % 4) * 0.7;
+    this.x = route[0].x; this.z = route[0].z; this.maxHp = this.hp = scaledHp(SHIP_KINDS[kind].hp); this.cd = 2 + (id % 4) * 0.7;
   }
   get radius() { return shipRadius(this.kind); }
   get guard() { return !!SHIP_KINDS[this.kind].guard; }
@@ -75,7 +76,7 @@ export class PirateShip implements SeaTarget {
         this.cd = I.cooldown;
         for (let k = 0; k < I.balls; k++) {
           const a = Math.atan2(hz, hx) + (k - (I.balls - 1) / 2) * 0.16;
-          fire(this.x + hx / d * this.radius, this.z + hz / d * this.radius, Math.cos(a), Math.sin(a), I.damage, !atFoe);
+          fire(this.x + hx / d * this.radius, this.z + hz / d * this.radius, Math.cos(a), Math.sin(a), scaledDamage(I.damage), !atFoe);
         }
       }
     } else {
@@ -93,7 +94,7 @@ export class SeaMonster implements SeaTarget {
   /** 0 while it lurks, grows while it winds up an attack (the picture rears up). */
   windup = 0; private cd = 2; private ang: number;
   constructor(public kind: MonsterKind, public home: { x: number; z: number }, public id: number) {
-    this.x = home.x; this.z = home.z; this.maxHp = this.hp = MONSTER_KINDS[kind].hp; this.ang = id * 1.7;
+    this.x = home.x; this.z = home.z; this.maxHp = this.hp = scaledHp(MONSTER_KINDS[kind].hp); this.ang = id * 1.7;
   }
   get radius() { return MONSTER_KINDS[this.kind].radius; }
   get info() { return MONSTER_KINDS[this.kind]; }
@@ -192,7 +193,11 @@ export const freshShip = (): ShipUpgrades => ({ hull: 0, guns: 0, sails: 0, crew
 export const MAX_LEVEL = 3, MAX_CREW = 6;
 export const UPGRADE_PRICE = { hull: [80, 170, 340], guns: [70, 150, 300], sails: [60, 130, 260] } as const;
 /** A crewmate costs more with every one you hire: 100, 160, 220 ... coins. */
-export const crewPrice = (have: number) => 100 + 60 * have;
+export const crewPrice = (have: number) => scaledPrice(100 + 60 * have);
+/** What the next level of hull, guns or sails costs. */
+export const upgradePrice = (what: 'hull' | 'guns' | 'sails', lvl: number) => scaledPrice(UPGRADE_PRICE[what][lvl] ?? 0);
+/** What a paint, sail cloth, flag or figurehead costs. */
+export const lookPrice = (o: { price: number }) => scaledPrice(o.price);
 /** Damage that gets through: the hull gets stronger. */
 export const hullFactor = (lvl: number) => [1, 0.75, 0.55, 0.4][Math.max(0, Math.min(3, lvl))];
 export const gunDamage = (lvl: number) => [45, 70, 100, 140][Math.max(0, Math.min(3, lvl))];
@@ -213,7 +218,7 @@ export function buyUpgrade(s: ShipUpgrades, what: 'hull' | 'guns' | 'sails' | 'c
   }
   const lvl = s[what];
   if (lvl >= MAX_LEVEL) return { ok: false, cost: 0, why: 'Already the best.' };
-  const cost = UPGRADE_PRICE[what][lvl];
+  const cost = upgradePrice(what, lvl);
   if (coins < cost) return { ok: false, cost, why: 'Not enough Lettercoin.' };
   s[what]++; return { ok: true, cost };
 }
@@ -235,6 +240,7 @@ export function chooseLook(l: ShipLook, kind: LookKind, idx: number, coins: numb
   if (!opt) return { ok: false, cost: 0, why: 'No such thing.' };
   const key = kind + idx;
   if (opt.price === 0 || l.owned.includes(key)) { l[kind] = idx; return { ok: true, cost: 0 }; }
-  if (coins < opt.price) return { ok: false, cost: opt.price, why: 'Not enough Lettercoin.' };
-  l.owned.push(key); l[kind] = idx; return { ok: true, cost: opt.price };
+  const cost = lookPrice(opt);
+  if (coins < cost) return { ok: false, cost, why: 'Not enough Lettercoin.' };
+  l.owned.push(key); l[kind] = idx; return { ok: true, cost };
 }

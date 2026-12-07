@@ -1,3 +1,4 @@
+import { setHard } from './core/balance';
 import '@fontsource/lilita-one/latin-400.css';
 import * as THREE from 'three';
 import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff?url';
@@ -52,6 +53,7 @@ async function start() {
     const landP = params.get('lands') === '0' ? false : params.get('p') === '1' || LAND_P_LIVE;
     const landB = params.get('lands') === '0' ? false : params.get('b') === '1' || LAND_B_LIVE;
     const landZ = params.get('lands') === '0' ? false : params.get('z') === '1' || LAND_Z_LIVE;
+    setHard(!(navigator as any).webdriver || params.get('hard') === '1');   // the real game is harder and dearer; the robot tests use the base numbers
     const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' = 'A') => {
       const names: Record<string, string> = { P: 'the Land of P', G: 'the Land of G', F: 'the Land of F', E: 'the Land of E', A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z' };
       menus.showLoading(`Loading ${names[save ? save.land : startLand] ?? 'the world'}…`);

@@ -2,6 +2,7 @@ import enemyData from '../data/enemies.json';
 import { Target } from './target';
 import type { Rng } from '../core/rng';
 import { inSafeZone } from '../world/zones';
+import { scaledDamage, scaledHp } from '../core/balance';
 
 export type EnemyType = keyof typeof enemyData;
 /** A shot that flies by itself (the drone's spark). Called with where it starts, where it goes and how hard it hits. */
@@ -44,9 +45,9 @@ export class Enemy extends Target {
   onShoot?: ShootFn;
 
   constructor(type: EnemyType, x: number, z: number) {
-    super(type, x, z, enemyData[type].hp);
+    super(type, x, z, scaledHp(enemyData[type].hp));
     this.type = type;
-    this.cfg = enemyData[type];
+    this.cfg = { ...enemyData[type], damage: scaledDamage(enemyData[type].damage) } as (typeof enemyData)[EnemyType];
     this.homeX = x; this.homeZ = z;
     if ((this.cfg as any).flying) this.flyY = (this.cfg as any).hover ?? 1.4;
   }

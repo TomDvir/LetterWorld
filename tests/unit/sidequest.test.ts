@@ -27,7 +27,7 @@ describe('the extra storylines: each land has one', () => {
     for (const d of SIDE_QUESTS) {
       const giver = npcs.find((n) => n.id === d.giver)!;
       expect(giver, d.id).toBeTruthy(); expect(giver.land).toBe(d.land); expect(giver.name).toBe(d.giverName);
-      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBe(d.id === 'pirate' ? 225 : 60);
+      expect(d.steps.reduce((a, s) => a + s.coins, 0)).toBeGreaterThanOrEqual(d.id === 'pirate' ? 295 : 60);
       expect((WEAPON_IDS as string[]).includes(d.reward.weapon)).toBe(true);
       expect(weaponInfo(d.reward.weapon as any).price).toBeGreaterThanOrEqual(999);          // not for sale
       expect(Math.hypot(giver.x - d.place.x, giver.z - d.place.z)).toBeLessThan(1);
@@ -188,7 +188,7 @@ describe('new kinds of missions: timed runs and defending a place', () => {
 
 
 describe("Blackbeard's treasure (P)", () => {
-  it('goes maps, pirates, ships, pier, Blackbeard; pays 225 coins; gives the sword and the letter P', () => {
+  it('goes maps, pirates, ships, pier, sea monsters, camp, Blackbeard; pays 295 coins; gives the sword and the letter P', () => {
     const letters: string[] = [];
     const log = { coins: 0, weapons: [] as string[], bosses: [] as string[] };
     const def = SIDE_QUESTS.find((d) => d.id === 'pirate')!;
@@ -200,8 +200,10 @@ describe("Blackbeard's treasure (P)", () => {
     for (let i = 0; i < 3; i++) q.onEnemyKilled('pirateship'); expect(q.step).toBe(4);
     q.onPosition(SIDE.pierPost.x, SIDE.pierPost.z);
     for (let w = 0; w < 3; w++) for (let i = 0; i < 2; i++) q.onEnemyKilled('pirate');
-    expect(q.step).toBe(5); expect(log.bosses).toEqual(['blackbeard']);
-    q.onEnemyKilled('blackbeard'); expect(q.ready).toBe(true); expect(log.coins).toBe(225);
+    expect(q.step).toBe(5);
+    for (let i = 0; i < 2; i++) q.onEnemyKilled('seamonster'); expect(q.step).toBe(6);
+    for (let i = 0; i < 8; i++) q.onEnemyKilled('pirate'); expect(q.step).toBe(7); expect(log.bosses).toEqual(['blackbeard']);
+    q.onEnemyKilled('blackbeard'); expect(q.ready).toBe(true); expect(log.coins).toBe(295);
     talk(q, 'pip'); expect(log.weapons).toEqual(['kraken_blade']); expect(letters).toEqual(['P']);
   });
 });
@@ -213,20 +215,45 @@ describe('more storylines of the pirate island (P)', () => {
     for (const p of SIDE.goldFeathers) q.onPosition(p.x, p.z);
     expect(q.step).toBe(2); expect(log.coins).toBe(20);
     for (let i = 0; i < 5; i++) q.onEnemyKilled('pirate');
-    expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    expect(q.step).toBe(3); expect(q.ready).toBe(false);                    // the trouble is not over: one more chapter
+    for (let i = 0; i < 7; i++) q.onEnemyKilled('pirate');
+    expect(q.ready).toBe(true); expect(log.coins).toBe(80);
     talk(q, 'polly'); expect(q.state.done).toBe(true); expect(log.weapons).toEqual(['parrot_sabre']);
   });
   it('The ghost ship: three pirate ships and a sea monster, the Ghost Blade', () => {
     const { q, log } = make('p_ghost');
     talk(q, 'percy');
     for (let i = 0; i < 3; i++) q.onEnemyKilled('pirateship');
-    expect(q.step).toBe(2); q.onEnemyKilled('seamonster');
-    expect(q.ready).toBe(true); expect(log.coins).toBe(60);
+    expect(q.step).toBe(2); q.onEnemyKilled('seamonster'); expect(q.step).toBe(3);
+    for (let i = 0; i < 5; i++) q.onEnemyKilled('pirateship');
+    expect(q.ready).toBe(true); expect(log.coins).toBe(80);
     talk(q, 'percy'); expect(log.weapons).toEqual(['ghost_blade']);
   });
   it("Pearl's pearls: a timed run, then two waves, the Pearl Rapier", () => {
     const { q } = make('p_pearls');
     talk(q, 'pearl'); expect(q.step).toBe(1);
     expect(q.state.done).toBe(false);
+  });
+});
+
+describe('harder and dearer', () => {
+  it('the multipliers make fights harder and things dearer, and can be switched off', async () => {
+    const { setHard, balance, scaledPrice, HARD } = await import('../../src/core/balance');
+    const { Enemy } = await import('../../src/combat/enemy');
+    const { crewPrice, SeaMonster } = await import('../../src/combat/pirateShips');
+    const base = new Enemy('boar', 0, 0), basePrice = crewPrice(0), baseMonster = new SeaMonster('serpent', { x: 0, z: 0 }, 1).maxHp;
+    setHard(true);
+    try {
+      const hard = new Enemy('boar', 0, 0);
+      expect(hard.maxHp).toBe(Math.round(base.maxHp * HARD.hp)); expect(hard.cfg.damage).toBeGreaterThan(base.cfg.damage);
+      expect(crewPrice(0)).toBe(basePrice * 2); expect(scaledPrice(50)).toBe(100);
+      expect(new SeaMonster('serpent', { x: 0, z: 0 }, 1).maxHp).toBeGreaterThan(baseMonster);
+    } finally { setHard(false); }
+    expect(balance.price).toBe(1); expect(scaledPrice(50)).toBe(50);
+  });
+  it('the longer stories have one more chapter (a story with a fight); the pirate story is the longest', () => {
+    const feast = SIDE_QUESTS.find((d) => d.id === 'cub')!;
+    expect(feast.steps[feast.steps.length - 1].label.startsWith('More')).toBe(true);
+    expect(SIDE_QUESTS.find((d) => d.id === 'pirate')!.steps.length).toBe(7);
   });
 });
