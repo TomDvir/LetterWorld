@@ -11,7 +11,7 @@ import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
 import { buildShip } from './gfx/sceneryE';
 import { mergeStatic } from './gfx/mergeStatic';
-import { PirateShip, SeaMonster, fleetPlan, stepBall, buyUpgrade, freshShip, hullFactor, gunDamage, gunCooldown, sailSpeed, shipScale, crewDamage, BALL_SPEED, CREW_COOLDOWN, CREW_RANGE, SLEEP_DISTANCE, type Ball, type SeaTarget, type ShipUpgrades } from './combat/pirateShips';
+import { chooseLook, freshLook, type ShipLook, type LookKind, PirateShip, SeaMonster, fleetPlan, stepBall, buyUpgrade, freshShip, hullFactor, gunDamage, gunCooldown, sailSpeed, shipScale, crewDamage, BALL_SPEED, CREW_COOLDOWN, CREW_RANGE, SLEEP_DISTANCE, type Ball, type SeaTarget, type ShipUpgrades } from './combat/pirateShips';
 import { buildHeroShip, buildMonster, buildPirateShip, crewSpots, type MonsterView } from './gfx/seaGfx';
 import { HORSE_COATS } from './hero/look';
 import { showDressing } from './ui/dressing';
@@ -199,7 +199,7 @@ export class Game {
   shopZ!: Shop;
   shopB!: Shop;
   shopD!: Shop;
-  shopE!: Shop;
+  shopE!: Shop; shopI!: Shop;
   shopF!: Shop;
   shopG!: Shop;
   shopUi: ShopUI;
@@ -227,7 +227,7 @@ export class Game {
   /** Pirate ships on the sea of the Land of E, their cannonballs, and the cannon of your own ship. */
   pirateShips: PirateShip[] = []; seaMonsters: SeaMonster[] = []; shipViews: (THREE.Group | null)[] = []; monsterViews: (MonsterView | null)[] = []; balls: { b: Ball; mesh: THREE.Mesh }[] = []; private cannonCd = 0; crewCd: number[] = [];
   /** Your own ship's hull, cannons, sails and crew. */
-  shipUp: ShipUpgrades = freshShip(); private heroShipKey = '';
+  shipUp: ShipUpgrades = freshShip(); shipLook: ShipLook = freshLook(); private heroShipKey = '';
   /** The three robot factories of the Land of Z. */
   factories = new Factories();
   arena!: ArenaRounds;
@@ -350,7 +350,7 @@ export class Game {
     this.shopZ = new Shop(this.wallet(), onShop, 'Z');
     this.shopB = new Shop(this.wallet(), onShop, 'B');
     this.shopD = new Shop(this.wallet(), onShop, 'D');
-    this.shopE = new Shop(this.wallet(), onShop, 'E');
+    this.shopE = new Shop(this.wallet(), onShop, 'E'); this.shopI = new Shop(this.wallet(), onShop, 'I');
     this.shopF = new Shop(this.wallet(), onShop, 'F');
     this.shopG = new Shop(this.wallet(), onShop, 'G');
     this.shopUi = new ShopUI(this.shop, this.weapons, () => this.coins, () => this.parts, () => this.gear, () => this.closeShop());
@@ -791,7 +791,7 @@ export class Game {
       questF: { ...this.questF.state, horses: [...this.questF.state.horses] }, questFCompleted: this.questF.completed,
       questG: { ...this.questG.state, cannons: [...this.questG.state.cannons] }, questGCompleted: this.questG.completed,
       sideQuests: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, visited: [...q.state.visited] }])),
-      ship: { ...this.shipUp },
+      ship: { ...this.shipUp }, shipLook: { ...this.shipLook, owned: [...this.shipLook.owned] },
       hero: { x: this.sailingShip ? this.shoreSpot.x : h.x, z: this.sailingShip ? this.shoreSpot.z : h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
@@ -820,6 +820,7 @@ export class Game {
     this.inventory.render();
     this.coins = s.coins; this.parts = { ...s.parts };
     if (s.ship) this.shipUp = { ...s.ship };
+    if (s.shipLook) this.shipLook = { ...s.shipLook, owned: [...s.shipLook.owned] };
     this.gear = new Set(s.gear.filter((g) => g in GEAR));
     this.refreshArmor();
     Object.assign(this.quest.state, s.quest);
@@ -866,7 +867,7 @@ export class Game {
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
     this.dialogue.start(npc.name, lines, choices, (id) => {
       this.dialogue.close();
-      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : npc.id === 'zara' ? this.shopZ : npc.id === 'brea' ? this.shopB : npc.id === 'dara' ? this.shopD : npc.id === 'eva' ? this.shopE : npc.id === 'gwen' ? this.shopG : npc.id === 'fiona' ? this.shopF : this.shop); this.shopUi.setOpen(true); }
+      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : npc.id === 'zara' ? this.shopZ : npc.id === 'brea' ? this.shopB : npc.id === 'dara' ? this.shopD : npc.id === 'eva' ? this.shopE : npc.id === 'gwen' ? this.shopG : npc.id === 'fiona' ? this.shopF : (npc.id === 'erik' || npc.id === 'edda' || npc.id === 'egon') ? this.shopI : this.shop); this.shopUi.setOpen(true); }
       else this.endTalk(true);
     });
     this.events.emit('talked', { id: npc.id });
@@ -1208,11 +1209,11 @@ export class Game {
   }
   /** Make your ship picture match the upgrades (hull, cannons, crew). */
   private refreshHeroShip() {
-    const key = `${this.shipUp.hull}.${this.shipUp.guns}.${this.shipUp.crew}`;
+    const L = this.shipLook, key = `${this.shipUp.hull}.${this.shipUp.guns}.${this.shipUp.crew}.${L.paint}.${L.sail}.${L.flag}.${L.figure}`;
     if (this.shipMesh && key === this.heroShipKey) return;
     const was = this.shipMesh?.visible ?? false;
     if (this.shipMesh) this.scene.remove(this.shipMesh);
-    this.shipMesh = buildHeroShip(this.shipUp.hull, this.shipUp.guns, this.shipUp.crew); this.shipMesh.visible = was; this.heroShipKey = key; this.scene.add(this.shipMesh);
+    this.shipMesh = buildHeroShip(this.shipUp.hull, this.shipUp.guns, this.shipUp.crew, this.shipLook); this.shipMesh.visible = was; this.heroShipKey = key; this.scene.add(this.shipMesh);
   }
   private stepSailing(dt: number) {
     if (!this.sailingShip) return;
@@ -1231,6 +1232,12 @@ export class Game {
         if (r.ok) { this.coins -= r.cost; this.sfx('buy'); this.refreshHeroShip(); if (this.sailingShip) this.hero.speedMul = sailSpeed(this.shipUp.sails); this.saveGame(); }
         else this.sfx('nope');
         render(); return r.ok ? 'Bought!' : (r.why ?? '');
+      },
+      look: { ...this.shipLook, owned: [...this.shipLook.owned] },
+      choose: (kind, idx) => {
+        const r = chooseLook(this.shipLook, kind, idx, this.coins);
+        if (r.ok) { this.coins -= r.cost; this.sfx(r.cost ? 'buy' : 'click'); this.refreshHeroShip(); this.saveGame(); } else this.sfx('nope');
+        render(); return r.ok ? (r.cost ? 'Bought and painted!' : 'Done!') : (r.why ?? '');
       },
       back: () => this.openPause(),
     });
@@ -2084,7 +2091,7 @@ export class Game {
       sparks: this.sparks.length,
       pirateShips: this.pirateShips.map((p) => ({ kind: p.kind, angry: p.angry, x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
       seaMonsters: this.seaMonsters.map((m) => ({ kind: m.kind, x: m.x, z: m.z, hp: m.hp, dead: m.dead })),
-      shipUp: { ...this.shipUp },
+      shipUp: { ...this.shipUp }, shipLook: { ...this.shipLook },
       balls: this.balls.length,
       champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,
       arena: { enabled: this.arena.enabled, phase: this.arena.phase, round: this.arena.round, alive: this.enemies.filter((e) => e.temporary && !e.dead).length },

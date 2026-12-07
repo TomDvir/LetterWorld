@@ -444,3 +444,8 @@ None yet.
 - Guard ships fight pirates, and you if you shoot them.
 - Harder monsters; three pirate islands with quests (decisions 114-116).
 - Not done / ideas: a shop on the islands, music while sailing.
+
+## Round 28: island shop and ship customizing (owner request)
+- Stalls on the pirate islands, Captain's coat, Pirate sabre (decision 117).
+- Ship paint, sails, flag and figurehead (decision 118).
+- Not done / ideas: music while sailing.

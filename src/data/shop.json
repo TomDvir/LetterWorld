@@ -89,6 +89,18 @@
     "grenadier_coat",
     "spring_boots"
    ]
+  },
+  "I": {
+   "title": "Island trader's stall",
+   "weapons": [
+    "cutlass",
+    "harpoon",
+    "pirate_sabre"
+   ],
+   "gear": [
+    "explorer_coat",
+    "captain_coat"
+   ]
   }
  },
  "gear": {
@@ -151,6 +163,12 @@
    "price": 110,
    "damageTaken": 1,
    "text": "Always on. Springy boots: you jump much higher."
+  },
+  "captain_coat": {
+   "name": "Captain's coat",
+   "price": 140,
+   "damageTaken": 0.8,
+   "text": "Always on. Every hit hurts a fifth less, on land and at sea."
   }
  },
  "sell": {

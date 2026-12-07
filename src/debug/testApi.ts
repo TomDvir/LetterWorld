@@ -1,3 +1,4 @@
+import { chooseLook } from '../combat/pirateShips';
 import { SKY_STARS, SKY_PORTAL } from '../gfx/landS';
 import * as THREE from 'three';
 import type { Game } from '../game';
@@ -73,6 +74,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     killWaveEnemy: () => game.killWaveEnemy(),
     setQuestStepF: (n: number) => { game.questStepF = n; },
     hurtSeaMonster: (i: number, n: number) => { game.seaMonsters[i]?.hurt(n); },
+    chooseLook: (kind: any, idx: number) => game.shipLook && (() => { const r = chooseLook(game.shipLook, kind, idx, game.coins); game.coins -= r.cost; (game as any).refreshHeroShip?.(); return r; })(),
     setShipUp: (u: { hull: number; guns: number; sails: number; crew: number }) => { game.shipUp = { ...u }; },
     hurtPirateShip: (i: number, n: number) => { game.pirateShips[i]?.hurt(n, true); },
     setQuestStepG: (n: number) => { game.questStepG = n; },

@@ -340,8 +340,10 @@
     ],
     "lines": [
      "Ahoy! I am Erik. I live alone on Skull Rock. The pirates leave me alone. Mostly. They only take my chest.",
-     "Few ships stop here. Welcome!"
-    ]
+     "Few ships stop here. Welcome!",
+     "Psst! I sell things from my stall. Cutlasses, sabres and a very fine coat."
+    ],
+    "shop": true
    }
   ]
  },
@@ -361,8 +363,10 @@
      99
     ],
     "lines": [
-     "I am Edda. Do you hear that splashing? That is the sea serpent of Serpent Isle. It does not like visitors."
-    ]
+     "I am Edda. Do you hear that splashing? That is the sea serpent of Serpent Isle. It does not like visitors.",
+     "I also keep a little stall. Fish not included. The serpent ate them."
+    ],
+    "shop": true
    }
   ]
  },
@@ -382,8 +386,10 @@
      99
     ],
     "lines": [
-     "Egon is my name. I watch the Kraken from this reef. It is as big as a house. A big house. With arms."
-    ]
+     "Egon is my name. I watch the Kraken from this reef. It is as big as a house. A big house. With arms.",
+     "Want to buy something? My stall is full of sea things. Not the Kraken. It is not for sale."
+    ],
+    "shop": true
    }
   ]
  }

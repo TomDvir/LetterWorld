@@ -481,5 +481,15 @@
   "kind": "melee",
   "base": "longsword",
   "gem": 2861567
+ },
+ "pirate_sabre": {
+  "name": "Pirate sabre",
+  "price": 120,
+  "damage": 28,
+  "reach": 2.8,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 12603946
  }
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildShip } from './sceneryE';
 import { mergeStatic } from './mergeStatic';
-import { hullColour, shipScale, type MonsterKind } from '../combat/pirateShips';
+import { hullColour, shipScale, PAINTS, SAILS, FLAGS, FIGURES, freshLook, type MonsterKind, type ShipLook } from '../combat/pirateShips';
 
 const mats = new Map<number, THREE.MeshToonMaterial>();
 const mat = (c: number) => { let m = mats.get(c); if (!m) { m = new THREE.MeshToonMaterial({ color: c }); mats.set(c, m); } return m; };
@@ -17,9 +17,9 @@ export function crewSpots(n: number): { x: number; z: number }[] {
  * Your own ship: the hull colour and size grow with the hull level, the sides get cannons with the gun level,
  * and every crewmate stands on the deck. One merged mesh (a few draw calls). The ship floats at y = 0 (its keel is just under).
  */
-export function buildHeroShip(hull: number, guns: number, crew: number): THREE.Group {
+export function buildHeroShip(hull: number, guns: number, crew: number, look: ShipLook = freshLook()): THREE.Group {
   const root = new THREE.Group();
-  const ship = buildShip(1, hullColour(hull));
+  const ship = buildShip(1, PAINTS[look.paint]?.color || hullColour(hull), false, SAILS[look.sail]?.color, FLAGS[look.flag]?.color);
   root.add(ship);
   const deckY = 3.05;
   for (let k = 0; k < guns * 2; k++) {                                                                // cannons along both sides
@@ -33,6 +33,13 @@ export function buildHeroShip(hull: number, guns: number, crew: number): THREE.G
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), mat(0xf2c9a0)); head.position.set(p.x, deckY + 1.6, p.z); root.add(head);
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.18, 8), mat(0x14141a)); band.position.set(p.x, deckY + 1.85, p.z); root.add(band);
   });
+  if (look.figure > 0) {                                                                                // the figurehead on the bow
+    const c = FIGURES[look.figure].color, m = mat(c);
+    const body = new THREE.Mesh(look.figure === 2 ? new THREE.ConeGeometry(0.9, 2.6, 8) : new THREE.SphereGeometry(look.figure === 1 ? 1.0 : 0.8, 10, 8), m); body.position.set(11.4, 2.9, 0); if (look.figure === 2) body.rotation.z = -1.2; root.add(body);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 4), mat(0x101014)); eye.position.set(12.0, 3.2, 0.5); root.add(eye); const eye2 = eye.clone(); eye2.position.z = -0.5; root.add(eye2);
+    if (look.figure === 1) { const mane = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.35, 6, 12), mat(0x8a5a1a)); mane.position.set(11.3, 2.9, 0); mane.rotation.y = Math.PI / 2; root.add(mane); }
+    if (look.figure === 3) { const tail = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 6), mat(0x2fa8d0)); tail.position.set(10.3, 2.1, 0); tail.rotation.z = 2.2; root.add(tail); }
+  }
   const merged = mergeStatic(root);
   merged.scale.setScalar(shipScale(hull));
   return merged;

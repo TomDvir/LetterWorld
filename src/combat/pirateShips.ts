@@ -207,3 +207,24 @@ export function buyUpgrade(s: ShipUpgrades, what: 'hull' | 'guns' | 'sails' | 'c
   if (coins < cost) return { ok: false, cost, why: 'Not enough Lettercoin.' };
   s[what]++; return { ok: true, cost };
 }
+
+// ---------- customizing your ship ----------
+export interface LookOption { name: string; color: number; price: number }
+/** Hull paint (the first is your hull's own colour for its level), sail cloth, flag and figurehead. */
+export const PAINTS: LookOption[] = [{ name: 'Wood', color: 0, price: 0 }, { name: 'Red', color: 0xb02a2a, price: 20 }, { name: 'Blue', color: 0x2a5ab0, price: 20 }, { name: 'Green', color: 0x2a8a4a, price: 20 }, { name: 'White', color: 0xeeeef2, price: 25 }, { name: 'Purple', color: 0x7a3fb0, price: 25 }, { name: 'Gold', color: 0xd9a82a, price: 60 }];
+export const SAILS: LookOption[] = [{ name: 'Cream', color: 0xf4ecd6, price: 0 }, { name: 'Red', color: 0xc23a2b, price: 15 }, { name: 'Blue', color: 0x3a6ac2, price: 15 }, { name: 'Black', color: 0x1c1c22, price: 20 }, { name: 'Green', color: 0x3aa05a, price: 15 }, { name: 'Pink', color: 0xe86fa6, price: 20 }];
+export const FLAGS: LookOption[] = [{ name: 'Yellow', color: 0xe8b020, price: 0 }, { name: 'Black', color: 0x1c1c22, price: 10 }, { name: 'Red', color: 0xd02a2a, price: 10 }, { name: 'Rainbow', color: 0xff66cc, price: 30 }];
+export const FIGURES: LookOption[] = [{ name: 'None', color: 0, price: 0 }, { name: 'Lion', color: 0xd9a030, price: 50 }, { name: 'Dragon', color: 0x2fa86a, price: 80 }, { name: 'Mermaid', color: 0x4fc3e8, price: 80 }];
+export const LOOK_LISTS = { paint: PAINTS, sail: SAILS, flag: FLAGS, figure: FIGURES } as const;
+export type LookKind = keyof typeof LOOK_LISTS;
+export interface ShipLook { paint: number; sail: number; flag: number; figure: number; owned: string[] }
+export const freshLook = (): ShipLook => ({ paint: 0, sail: 0, flag: 0, figure: 0, owned: [] });
+/** Choose a look. Things you already own are free to switch back to; new things cost coins. */
+export function chooseLook(l: ShipLook, kind: LookKind, idx: number, coins: number): { ok: boolean; cost: number; why?: string } {
+  const opt = LOOK_LISTS[kind][idx];
+  if (!opt) return { ok: false, cost: 0, why: 'No such thing.' };
+  const key = kind + idx;
+  if (opt.price === 0 || l.owned.includes(key)) { l[kind] = idx; return { ok: true, cost: 0 }; }
+  if (coins < opt.price) return { ok: false, cost: opt.price, why: 'Not enough Lettercoin.' };
+  l.owned.push(key); l[kind] = idx; return { ok: true, cost: opt.price };
+}

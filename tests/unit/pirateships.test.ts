@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
+import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, chooseLook, freshLook, PAINTS, FIGURES, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
 import { heightAt, clampToWorld, sailing } from '../../src/world/terrain';
 import { landAt, LAND_E_CENTER, LAND_P_CENTER } from '../../src/world/lands';
 
@@ -94,5 +94,22 @@ describe('guard ships and the pirate islands', () => {
     expect(MONSTER_KINDS.kraken.hp).toBeGreaterThanOrEqual(2000);
     expect(PIRATE_ISLETS.length).toBe(3);
     for (const i of PIRATE_ISLETS) { expect(isletHeight(i.x, i.z)).toBeGreaterThan(1); expect(heightAt(i.x, i.z)).toBeGreaterThan(1); }
+  });
+});
+
+describe('customizing your ship, and the island shop', () => {
+  it('a new look costs coins once; things you own are free to switch back to', () => {
+    const l = freshLook();
+    expect(chooseLook(l, 'paint', 1, 5).ok).toBe(false);
+    const r = chooseLook(l, 'paint', 1, 100); expect(r).toMatchObject({ ok: true, cost: PAINTS[1].price }); expect(l.paint).toBe(1);
+    expect(chooseLook(l, 'paint', 0, 0)).toMatchObject({ ok: true, cost: 0 });                 // the plain wood is free
+    expect(chooseLook(l, 'paint', 1, 0)).toMatchObject({ ok: true, cost: 0 }); expect(l.paint).toBe(1);   // already bought
+    expect(chooseLook(l, 'figure', 3, FIGURES[3].price).ok).toBe(true); expect(l.owned).toContain('figure3');
+  });
+  it('the island traders sell weapons and the captain coat; erik, edda and egon have a shop', async () => {
+    const { SHOPS, GEAR, damageTakenFactor } = await import('../../src/shop/shop');
+    const { loadAllNpcs } = await import('../../src/npc/npc');
+    expect(SHOPS.I.gear).toContain('captain_coat'); expect(damageTakenFactor(['captain_coat'])).toBeCloseTo(0.8); expect(GEAR.captain_coat.price).toBe(140);
+    for (const id of ['erik', 'edda', 'egon']) expect(loadAllNpcs().find((n) => n.id === id)!.dialogueFor(0).shop, id).toBe(true);
   });
 });

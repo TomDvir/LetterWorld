@@ -137,3 +137,20 @@ test('the pirate islands and the guard ships', async ({ page }) => {
   expect(Math.hypot(q.x - (-4500 + 292), q.z - 730)).toBeLessThan(2); expect(q.stuck).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('customize your ship and the island shop', async ({ page }) => {
+  test.setTimeout(100000);
+  const errors = watch(page);
+  await page.goto(URL); await ready(page);
+  const r = await page.evaluate(() => {
+    const l = (window as any).__lw;
+    l.teleportTo('e_pier'); l.giveGear('ship'); l.giveCoins?.(500); l.advance(0.3);
+    const a = l.chooseLook('paint', 2); const b = l.chooseLook('figure', 1); l.chooseLook('sail', 3);
+    l.pressH(); for (let i = 0; i < 20; i++) l.advance(0.1);
+    const s = l.state();
+    return { a: a?.ok, b: b?.ok, look: s.shipLook, coins: s.coins };
+  });
+  expect(r.a).toBe(true); expect(r.b).toBe(true);
+  expect(r.look).toMatchObject({ paint: 2, figure: 1, sail: 3 });
+  expect(errors).toEqual([]);
+});
