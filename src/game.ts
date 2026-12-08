@@ -60,7 +60,7 @@ import { buildLandD, type LandD } from './gfx/landD';
 import { runAnimations } from './gfx/anim';
 import { buildHeroGear } from './gfx/outfits';
 import { buildLandE, type LandE } from './gfx/landE';
-import { SHOTS, TRAILER_SECONDS, TrailerOverlay, shotAt } from './ui/trailer';
+import { SHOTS, TRAILER_SECONDS, TrailerOverlay, shotAt, trailerCamera } from './ui/trailer';
 import { buildLandF, type LandF } from './gfx/landF';
 import { buildLandG, type LandG } from './gfx/landG';
 import { buildLandP, type LandP } from './gfx/landP';
@@ -647,7 +647,7 @@ export class Game {
     this.scene.background = new THREE.Color(look.background);
     const far = this.sailingShip && (land === 'E' || land === 'P') ? 850 : look.fogFar;      // at sea you see far, so the ships and monsters show
     this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, far);
-    this.synth.setLand(this.sailingShip ? 'V' : land);
+    if (!this.trailer) this.synth.setLand(this.sailingShip ? 'V' : land);       // (the trailer chooses its own tunes)
   }
 
   /** The gate in the Land of A opens when the letter A is won (and the Land of C is open to players). */
@@ -1952,6 +1952,7 @@ export class Game {
   /** Play the trailer: a film of every land. Any key (or a click) stops it and goes back to the title. */
   startTrailer() {
     this.trailer = { t: 0, shot: -1, overlay: new TrailerOverlay() };
+    this.weather.force = 0;                                                       // a trailer always has fine weather
     const stop = () => { location.href = location.pathname; };
     window.addEventListener('keydown', stop, { once: true }); window.addEventListener('pointerdown', stop, { once: true });
   }
@@ -1964,14 +1965,16 @@ export class Game {
       tr.shot = at.index;
       if (sh.spot === 'sky') this.hero.teleport(LAND_S_CENTER.x, LAND_S_CENTER.z); else this.teleportTo(sh.spot);
       this.hero.hp = this.hero.maxHp;
+      this.synth.setLand(sh.music as any);                                              // every shot has the tune of its land
+      this.musicSailing = false;
     }
     this.hero.hp = this.hero.maxHp;
-    const h = this.hero, a = at.k * sh.seconds * sh.spin + at.index * 1.3, d = sh.dist * (1.15 - 0.3 * at.k);
-    this.camera.position.set(h.x + Math.sin(a) * d, h.y + sh.height + at.k * 1.5, h.z + Math.cos(a) * d);
-    this.camera.lookAt(h.x, h.y + 2.2, h.z);
+    const h = this.hero, c = trailerCamera(sh, at.k, at.index, tr.t);
+    this.camera.position.set(h.x + Math.sin(c.angle) * c.dist, h.y + c.height + Math.sin(tr.t * 0.7) * 0.15, h.z + Math.cos(c.angle) * c.dist);
+    this.camera.lookAt(h.x, h.y + c.lookY, h.z);
+    this.camera.rotation.z += c.sway;
     this.land.sky.position.set(this.camera.position.x, 0, this.camera.position.z);
-    tr.overlay.show(sh.caption, sh.sub, at.k);
-    void TRAILER_SECONDS;
+    tr.overlay.show(sh, at.index, at.k, Math.min(1, tr.t / TRAILER_SECONDS));
   }
 
   /** Glowing rings on the places of a "visit" step of the extra storyline. */

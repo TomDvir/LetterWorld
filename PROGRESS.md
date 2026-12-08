@@ -480,3 +480,6 @@ None yet.
 
 ## Round 38: more storylines for the pirate islands (owner request)
 - Decision 128.
+
+## Round 39: professional trailer (owner request)
+- Decision 129.
