@@ -257,3 +257,14 @@ describe('harder and dearer', () => {
     expect(SIDE_QUESTS.find((d) => d.id === 'pirate')!.steps.length).toBe(7);
   });
 });
+
+describe('the price of a ship and a horse', () => {
+  it('in the real game a ship costs 1000 and a horse 200; in the robot tests the base prices', async () => {
+    const { setHard, gearCost } = await import('../../src/core/balance');
+    const { GEAR } = await import('../../src/shop/shop');
+    expect(gearCost('ship', GEAR.ship.price)).toBe(GEAR.ship.price);
+    setHard(true);
+    try { expect(gearCost('ship', GEAR.ship.price)).toBe(1000); expect(gearCost('horse', GEAR.horse.price)).toBe(200); expect(gearCost('shield', GEAR.shield.price)).toBe(GEAR.shield.price * 2); }
+    finally { setHard(false); }
+  });
+});

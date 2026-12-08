@@ -468,3 +468,6 @@ None yet.
 
 ## Round 34: dearer, harder, longer (owner request)
 - Decision 124. The main land stories are unchanged (they have many tests); the extra stories are longer.
+
+## Round 35: ship 1000, horse 200 (owner request)
+- Decision 125.
