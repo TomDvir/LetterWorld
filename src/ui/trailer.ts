@@ -28,7 +28,7 @@ export const SHOTS: Shot[] = [
   { spot: 'p_town', seconds: 5.2, dist: 32, height: 9, spin: 0.3, move: 'crane', music: 'P', letter: 'P', caption: 'Pirates, sea monsters and treasure', sub: 'The Land of P · reached only by ship' },
   { spot: 'p_pier', seconds: 4.4, dist: 34, height: 8, spin: -0.25, move: 'orbit', music: 'V', letter: 'P', caption: 'Fight at sea with your own crew', sub: 'Upgrade your ship. Hire your crew.' },
   { spot: 'z_tower', seconds: 4.8, dist: 28, height: 10, spin: -0.3, move: 'crane', music: 'Z', letter: 'Z', caption: 'Robots in a city of tomorrow', sub: 'The Land of Z · the future' },
-  { spot: 'sky', seconds: 4.8, dist: 18, height: 5, spin: 0.3, move: 'push', music: 'S', caption: 'And a realm above the clouds', sub: 'Win three letters to find the Sky Realm' },
+  { spot: 'i_air', seconds: 4.8, dist: 30, height: 8, spin: 0.3, move: 'push', music: 'I', letter: 'I', caption: 'Trenches, tanks and biplanes', sub: 'The Land of I · the First World War' },
   { spot: 'village', seconds: 7, dist: 10, height: 2.4, spin: 0.2, move: 'push', music: 'A', card: 'end', caption: 'LETTER WORLD', sub: 'Pick your letter. Win them all.' },
 ];
 export const TRAILER_SECONDS = SHOTS.reduce((a, s) => a + s.seconds, 0);

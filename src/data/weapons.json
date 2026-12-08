@@ -561,5 +561,87 @@
   "kind": "melee",
   "base": "longsword",
   "gem": 16766720
+ },
+ "trench_mace": {
+  "name": "Trench Mace",
+  "price": 130,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.65,
+  "kind": "melee",
+  "stun": 0.5,
+  "base": "mace",
+  "gem": 9080698
+ },
+ "officer_sabre": {
+  "name": "Officer's Sabre",
+  "price": 170,
+  "damage": 48,
+  "reach": 2.9,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 13213760
+ },
+ "ace_sabre": {
+  "name": "Ace Sabre",
+  "price": 999,
+  "damage": 86,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 14694970
+ },
+ "cross_blade": {
+  "name": "Cross Blade",
+  "price": 999,
+  "damage": 72,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 16730698
+ },
+ "propeller_blade": {
+  "name": "Propeller Blade",
+  "price": 999,
+  "damage": 75,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 10146047
+ },
+ "tank_hammer": {
+  "name": "Tank Hammer",
+  "price": 999,
+  "damage": 80,
+  "reach": 2.7,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 9080698,
+  "stun": 0.6
+ },
+ "iron_ladle": {
+  "name": "Iron Ladle",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.7,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 14729328
+ },
+ "lookout_halberd": {
+  "name": "Lookout Halberd",
+  "price": 999,
+  "damage": 74,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 7002367
  }
 }

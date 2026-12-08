@@ -7,6 +7,7 @@ import npcDataE from '../data/npcs-e.json';
 import npcDataF from '../data/npcs-f.json';
 import npcDataG from '../data/npcs-g.json';
 import npcDataP from '../data/npcs-p.json';
+import npcDataI from '../data/npcs-i.json';
 import { landAt, type LandId } from '../world/lands';
 
 export interface Dialogue { steps: number[]; lines: string[]; shop?: boolean }
@@ -55,7 +56,9 @@ export function loadNpcsF(): Npc[] { return (npcDataF as NpcData[]).map((d) => n
 export function loadNpcsG(): Npc[] { return (npcDataG as NpcData[]).map((d) => new Npc(d)); }
 /** The people of the Land of P (every name starts with P). */
 export function loadNpcsP(): Npc[] { return (npcDataP as NpcData[]).map((d) => new Npc(d)); }
-export function loadAllNpcs(): Npc[] { return [...loadNpcs(), ...loadNpcsC(), ...loadNpcsZ(), ...loadNpcsB(), ...loadNpcsD(), ...loadNpcsE(), ...loadNpcsF(), ...loadNpcsG(), ...loadNpcsP()]; }
+/** The people of the Land of I (every name starts with I). */
+export function loadNpcsI(): Npc[] { return (npcDataI as NpcData[]).map((d) => new Npc(d)); }
+export function loadAllNpcs(): Npc[] { return [...loadNpcs(), ...loadNpcsC(), ...loadNpcsZ(), ...loadNpcsB(), ...loadNpcsD(), ...loadNpcsE(), ...loadNpcsF(), ...loadNpcsG(), ...loadNpcsP(), ...loadNpcsI()]; }
 
 /** The nearest person within talking distance, if any. */
 export function nearestTalkable(npcs: Npc[], x: number, z: number): Npc | null {

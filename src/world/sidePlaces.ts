@@ -2,6 +2,8 @@ import { LAND_G_CENTER as GC, LAND_B_CENTER as BC, LAND_C_CENTER as CC, LAND_D_C
 import { GARDEN_G, OBSERVATORY_G, PAD_G, TOWN_P, PIER_P, FORT_P } from './terrain';
 import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
+import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
+import { LAND_I_CENTER as IC } from './lands';
 import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
@@ -98,6 +100,15 @@ export const SIDE = {
   elsa: { x: ISL[1].x + 14, z: ISL[1].z - 10 }, singers: [{ x: ISL[1].x + 22, z: ISL[1].z + 8 }, { x: ISL[1].x - 8, z: ISL[1].z + 24 }, { x: ISL[1].x + 10, z: ISL[1].z - 24 }],
   eli: { x: ISL[2].x + 14, z: ISL[2].z - 10 }, anchors: [{ x: ISL[2].x + 20, z: ISL[2].z - 14 }, { x: ISL[2].x - 24, z: ISL[2].z - 2 }],
   esme: { x: ISL[0].x - 14, z: ISL[0].z + 12 }, captainSpots: [{ x: ISL[0].x - 26, z: ISL[0].z - 2 }, { x: ISL[1].x + 4, z: ISL[1].z + 30 }, { x: ISL[2].x + 26, z: ISL[2].z + 8 }],
+  // Land of I (the First World War): the Great Push and five more stories
+  ivor: { x: CAMP_I.x - 8, z: CAMP_I.z - 12 }, dispatches: [{ x: NO_MANS_LAND_I.x - 48, z: NO_MANS_LAND_I.z + 12 }, { x: NO_MANS_LAND_I.x + 44, z: NO_MANS_LAND_I.z - 18 }, { x: NO_MANS_LAND_I.x + 4, z: NO_MANS_LAND_I.z + 30 }],
+  frontFlag: { x: FRONT_I.x, z: FRONT_I.z + 10 }, bunker: { x: BUNKER_I.x, z: BUNKER_I.z + 14 }, campGuard: { x: CAMP_I.x, z: CAMP_I.z - 34 }, hillGuard: { x: HILL_I.x, z: HILL_I.z },
+  ida: { x: CAMP_I.x + 24, z: CAMP_I.z - 3 }, crates: [{ x: CAMP_I.x - 44, z: CAMP_I.z - 40 }, { x: CAMP_I.x + 48, z: CAMP_I.z - 36 }, { x: CAMP_I.x + 6, z: CAMP_I.z - 62 }], hospitalGuard: { x: CAMP_I.x + 24, z: CAMP_I.z - 22 },
+  ingrid: { x: AIRFIELD_I.x - 10, z: AIRFIELD_I.z + 6 }, wrecks: [{ x: IC.x + 185, z: IC.z - 10 }, { x: IC.x + 100, z: IC.z - 95 }, { x: IC.x + 70, z: IC.z + 150 }], airGuard: { x: AIRFIELD_I.x + 16, z: AIRFIELD_I.z - 6 },
+  igor: { x: TANK_PARK_I.x + 8, z: TANK_PARK_I.z + 9 }, fuel: [{ x: TANK_PARK_I.x - 46, z: TANK_PARK_I.z - 22 }, { x: TANK_PARK_I.x - 18, z: TANK_PARK_I.z - 62 }, { x: TANK_PARK_I.x + 34, z: TANK_PARK_I.z - 44 }], tankGuard: { x: TANK_PARK_I.x, z: TANK_PARK_I.z - 20 },
+  ike: { x: CAMP_I.x - 22, z: CAMP_I.z + 10 }, sacks: [{ x: VILLAGE_I.x + 20, z: VILLAGE_I.z + 14 }, { x: VILLAGE_I.x - 22, z: VILLAGE_I.z + 18 }, { x: VILLAGE_I.x + 4, z: VILLAGE_I.z - 24 }], villageGuard: { x: VILLAGE_I.x + 8, z: VILLAGE_I.z - 12 },
+  ian: { x: HILL_I.x - 18, z: HILL_I.z + 26 }, lampPosts: [{ x: HILL_I.x + 4, z: HILL_I.z - 4 }, { x: VILLAGE_I.x + 30, z: VILLAGE_I.z - 30 }, { x: NO_MANS_LAND_I.x + 70, z: NO_MANS_LAND_I.z - 10 }],
+  iris: { x: CAMP_I.x + 12, z: CAMP_I.z + 18 }, ivan: { x: CAMP_I.x - 4, z: CAMP_I.z - 28 },
   pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },
   pierPost: { x: PIER_P.x, z: PIER_P.z + PIER_P.len / 2 + 8 },
   fort: { x: FORT_P.x, z: FORT_P.z },

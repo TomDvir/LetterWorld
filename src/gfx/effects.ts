@@ -166,6 +166,17 @@ export class Effects {
         this.add(ball, 0.5, (f, k) => { const d = 1.5 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.5 + Math.sin(k * Math.PI) * 0.8, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * 0.6; });
         this.flash(e.x + Math.sin(ang) * 2, 0.1, e.z + Math.cos(ang) * 2, 0xffa63a, 2.4, 0.3); this.sparks(e.x + Math.sin(ang) * 2.4, 1.5, e.z + Math.cos(ang) * 2.4, 0xcfd5e2, 6, 2, 0.5, 1);
       }
+    } else if (e.type === 'barrage') {
+      this.flash(e.x, 0.1, e.z, 0xff8a3a, e.radius * 2.2, 0.5);
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4, r = i === 0 ? 0 : Math.sqrt(i / 8) * e.radius * 0.9, sx = e.x + Math.cos(a) * r, sz = e.z + Math.sin(a) * r;
+        const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.1, 8), new THREE.MeshBasicMaterial({ color: 0x3a3a40, transparent: true, depthWrite: false }));
+        let boomed = false;
+        this.add(shell, 0.35 + i * 0.09, (f, k) => {
+          f.obj.position.set(sx, 36 * (1 - k * k) + 0.4, sz);
+          if (k > 0.9 && !boomed) { boomed = true; f.obj.visible = false; this.flash(sx, 0.1, sz, 0xffb84a, 5, 0.35); this.sparks(sx, 1, sz, 0xffa63a, 10, 3, 0.5, 2); this.poof(sx, 0, sz); }
+        });
+      }
     } else if (e.type === 'gravity') {
       for (let i = 0; i < 3; i++) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xd02a2a : 0x2f5fd0, transparent: true, depthWrite: false }));

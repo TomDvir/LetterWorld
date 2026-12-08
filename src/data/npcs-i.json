@@ -1,0 +1,201 @@
+[
+ {
+  "id": "ivor",
+  "name": "Ivor",
+  "role": "ruler",
+  "letter": "I",
+  "x": -8,
+  "z": 3036,
+  "color": 10128474,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Welcome to Camp Ivor, soldier! It is 1914 and this is the Great War: the First World War. Trenches, mud and more mud.",
+     "Camp Ivor is safe: the troopers never come inside the barbed wire. Out in no-man's land it is another story."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ike",
+  "name": "Ike",
+  "role": "shop",
+  "letter": "I",
+  "x": -22,
+  "z": 3058,
+  "color": 14729328,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Ike's supply store! Trench maces, officer sabres, cavalry carbines, steel helmets and warm field coats.",
+     "I also buy trooper and hound bits. Do not ask. It is for the soup."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "ida",
+  "name": "Ida",
+  "role": "villager",
+  "letter": "I",
+  "x": 24,
+  "z": 3045,
+  "color": 16054010,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Ida, the nurse. Stay on the cots and drink the tea. Wait, you are not hurt. Then please stay out of my hospital!",
+     "The red cross on the tent means everyone is welcome. Even the enemy. Especially if they say sorry."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ingrid",
+  "name": "Ingrid",
+  "role": "villager",
+  "letter": "I",
+  "x": 115,
+  "z": 3076,
+  "color": 9062954,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Hello! I fly the little red biplane. Two wings, one propeller and a very big scarf. That is all you need.",
+     "Planes in 1914 were made of wood and cloth. They go up. They come down. Mostly the way you want!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "igor",
+  "name": "Igor",
+  "role": "villager",
+  "letter": "I",
+  "x": -112,
+  "z": 3064,
+  "color": 6974042,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Hello! I am Igor the engineer. A tank is a big steel box on caterpillar tracks. It rolls over barbed wire. It is so loud!",
+     "Tanks were brand new in 1916. Everybody ran. Even the horses. Even my cat."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ian",
+  "name": "Ian",
+  "role": "villager",
+  "letter": "I",
+  "x": 117,
+  "z": 2981,
+  "color": 9079402,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Ian, the lookout. From the tower on Hill 60 I can see the whole front line. It is mostly mud.",
+     "The best trick of a lookout: never wave. Waving is what the other lookout does."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "iris",
+  "name": "Iris",
+  "role": "child",
+  "letter": "I",
+  "x": 12,
+  "z": 3066,
+  "color": 15259832,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Iris! I live in the camp with my uncle the cook. I am not allowed in the trench but I know every secret path.",
+     "Pssst! The soldiers write letters home. I carry them to the post box. I am a very important mail person!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ivan",
+  "name": "Ivan",
+  "role": "villager",
+  "letter": "I",
+  "x": -4,
+  "z": 3020,
+  "color": 9076304,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Ivan, the sentry. Halt! Who goes there? Oh, it is you. Carry on.",
+     "I have been standing here since Tuesday. Nobody told me to stop. Please tell me to stop."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ilse",
+  "name": "Ilse",
+  "role": "villager",
+  "letter": "I",
+  "x": 34,
+  "z": 3062,
+  "color": 6970932,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Ilse. I write the camp newspaper. Today's news: it rained. Yesterday's news: it rained. Tomorrow's news: I have a good feeling about rain.",
+     "Everybody thinks a war is only fighting. It is also waiting, writing letters and singing in the evening."
+    ]
+   }
+  ]
+ }
+]

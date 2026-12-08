@@ -483,3 +483,7 @@ None yet.
 
 ## Round 39: professional trailer (owner request)
 - Decision 129.
+
+## Round 40: delete the Sky Realm, make the Land of I (owner request)
+- Decision 130. New: `src/world/landI.ts` (ground, trenches, craters, places), `src/gfx/landI.ts` (scenery, merged to a few draw calls: at most 91 in the land), `src/data/npcs-i.json`, six stories in `sideQuestDefs.ts`, enemies `trooper`, `stormtrooper`, `baron` (boss class `Baron`), letter power Barrage, shop W, music for the land 'I'. Removed: `skyRealm.ts`, `landS.ts`, star coins. Tests: `tests/unit/land-i.test.ts`, `tests/e2e/land-i.spec.ts`; travel, side-quest, NPC and save tests updated.
+- The trailer's last land shot now shows the airfield of the Land of I.

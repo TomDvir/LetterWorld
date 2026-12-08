@@ -54,8 +54,8 @@ async function start() {
     const landB = params.get('lands') === '0' ? false : params.get('b') === '1' || LAND_B_LIVE;
     const landZ = params.get('lands') === '0' ? false : params.get('z') === '1' || LAND_Z_LIVE;
     setHard(!(navigator as any).webdriver || params.get('hard') === '1');   // the real game is harder and dearer; the robot tests use the base numbers
-    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' = 'A') => {
-      const names: Record<string, string> = { P: 'the Land of P', G: 'the Land of G', F: 'the Land of F', E: 'the Land of E', A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z' };
+    const begin = async (letter: string, tutorial: boolean, save: SaveData | null, enemies: boolean, startLand: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' = 'A') => {
+      const names: Record<string, string> = { P: 'the Land of P', G: 'the Land of G', F: 'the Land of F', E: 'the Land of E', A: 'the Land of A', B: 'the Land of B', C: 'the Land of C', D: 'the Land of D', Z: 'the Land of Z', I: 'the Land of I' };
       menus.showLoading(`Loading ${names[save ? save.land : startLand] ?? 'the world'}…`);
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
       const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD, landE, landF, landG, landP });
@@ -76,14 +76,14 @@ async function start() {
     if (params.get('trailer') === '1') { await begin('A', false, null, false); return; }
     if (params.has('start') || params.has('empty')) {
       const start = (params.get('start') ?? 'A').toUpperCase();
-      await begin(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'P', 'Z'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1', params.get('land') === 'c' ? 'C' : params.get('land') === 'z' ? 'Z' : params.get('land') === 'b' ? 'B' : params.get('land') === 'd' ? 'D' : params.get('land') === 'e' ? 'E' : params.get('land') === 'g' ? 'G' : params.get('land') === 'p' ? 'P' : params.get('land') === 'f' ? 'F' : 'A');
+      await begin(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'P', 'Z', 'I'].includes(start) ? start : 'A', false, null, params.get('empty') !== '1', params.get('land') === 'c' ? 'C' : params.get('land') === 'z' ? 'Z' : params.get('land') === 'b' ? 'B' : params.get('land') === 'd' ? 'D' : params.get('land') === 'e' ? 'E' : params.get('land') === 'g' ? 'G' : params.get('land') === 'p' ? 'P' : params.get('land') === 'i' ? 'I' : params.get('land') === 'f' ? 'F' : 'A');
       return;
     }
     const showTitle = () => {
       const saved = readSave();
       menus.hidePick();
       menus.showTitle(saved !== null, {
-        onNew: () => menus.showLetterPick(landZ, (letter) => { clearSave(); void begin(letter, letter !== 'P', null, true, letter === 'P' && landP ? 'P' : letter === 'Z' && landZ ? 'Z' : letter === 'C' && landC ? 'C' : letter === 'B' && landB ? 'B' : letter === 'D' && landD ? 'D' : letter === 'E' && landE ? 'E' : letter === 'G' && landG ? 'G' : letter === 'F' && landF ? 'F' : 'A'); }, () => { menus.hidePick(); showTitle(); }, landB, landD, landE, landF, landG, landP),
+        onNew: () => menus.showLetterPick(landZ, (letter) => { clearSave(); void begin(letter, letter !== 'P' && letter !== 'I', null, true, letter === 'I' ? 'I' : letter === 'P' && landP ? 'P' : letter === 'Z' && landZ ? 'Z' : letter === 'C' && landC ? 'C' : letter === 'B' && landB ? 'B' : letter === 'D' && landD ? 'D' : letter === 'E' && landE ? 'E' : letter === 'G' && landG ? 'G' : letter === 'F' && landF ? 'F' : 'A'); }, () => { menus.hidePick(); showTitle(); }, landB, landD, landE, landF, landG, landP, true),
         onTrailer: () => { wantTrailer = true; void begin('A', false, null, false); },
         onContinue: () => { const s = readSave(); if (s) void begin(s.startLetter, false, s, true); },
       });

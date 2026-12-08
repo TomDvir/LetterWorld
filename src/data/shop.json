@@ -101,6 +101,18 @@
     "explorer_coat",
     "captain_coat"
    ]
+  },
+  "W": {
+   "title": "Ike's supply store",
+   "weapons": [
+    "trench_mace",
+    "officer_sabre",
+    "carbine"
+   ],
+   "gear": [
+    "trench_helmet",
+    "field_coat"
+   ]
   }
  },
  "gear": {
@@ -169,6 +181,18 @@
    "price": 140,
    "damageTaken": 0.8,
    "text": "Always on. Every hit hurts a fifth less, on land and at sea."
+  },
+  "trench_helmet": {
+   "name": "Steel helmet",
+   "price": 170,
+   "damageTaken": 0.7,
+   "text": "Always on. A round steel helmet: every hit hurts 30% less. Works with the other armour too."
+  },
+  "field_coat": {
+   "name": "Field coat",
+   "price": 210,
+   "damageTaken": 0.65,
+   "text": "Always on. A thick khaki coat with deep pockets: every hit hurts 35% less. Works with the other armour too."
   }
  },
  "sell": {

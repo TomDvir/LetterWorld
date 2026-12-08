@@ -68,7 +68,11 @@
  },
  "I": {
   "color": 15222060,
-  "ability": null
+  "ability": {
+   "name": "Barrage",
+   "cooldown": 26,
+   "id": "barrage"
+  }
  },
  "J": {
   "color": 3108845,

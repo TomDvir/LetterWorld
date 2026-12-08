@@ -444,13 +444,91 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'stun_baton', text: 'Stun Baton' },
   },
+  {
+    id: 'war', land: 'I', title: 'The Great Push', giver: 'ivor', giverName: 'Ivor', place: SIDE.ivor,
+    intro: ['Welcome to Camp Ivor, soldier! I am Captain Ivor. It is the year 1914 and this is the Great War. The front line is a long, muddy trench.', 'Baron Ironwing, the flying ace, hides in his bunker at the far end of no-man\'s land. His troopers have us pinned down.', 'First find the three lost dispatch bags in the field. Then we push: beat the troopers, hold the camp, take their trench, hold Hill 60, and beat the Baron! Talk to me again and we begin!'],
+    reminder: ['Three dispatch bags, six troopers, hold the camp, four stormtroopers, take their trench, hold Hill 60, then the Baron. Keep your head down, soldier!'],
+    ready: ['The Baron is beaten and the guns are quiet! Listen. It is so quiet. Everybody is cheering.', 'Take the Ace Sabre. It is the Baron\'s own, and it still smells of engine oil.', 'And take the letter I! Wear it and a rain of shells falls on your enemies. A real artillery barrage!'],
+    thanks: ['The war is over, soldier. I am going to sleep for a week. In a bed. With a pillow.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three lost dispatch bags in no-man\'s land.', label: 'Dispatch bag', coins: 25, points: SIDE.dispatches, radius: 3.6, start: 'The dispatch bags glow gold in the field!' },
+      { kind: 'kill', text: 'Beat six enemy troopers in the field and the village.', label: 'Troopers', coins: 30, type: 'trooper', count: 6, place: SIDE.dispatches[0] },
+      { kind: 'defend', text: 'Hold the camp: beat three waves of troopers.', label: 'The camp', coins: 45, type: 'trooper', count: 2, waves: 3, place: SIDE.campGuard, radius: 9 },
+      { kind: 'kill', text: 'Beat four stormtroopers near the bunker.', label: 'Stormtroopers', coins: 45, type: 'stormtrooper', count: 4, place: SIDE.bunker },
+      { kind: 'visit', text: 'Take the enemy trench: run to the flag.', label: 'Enemy trench', coins: 35, points: [SIDE.frontFlag], radius: 5 },
+      { kind: 'defend', text: 'Hold Hill 60: beat two waves of troopers.', label: 'Hill 60', coins: 45, type: 'trooper', count: 3, waves: 2, place: SIDE.hillGuard, radius: 10 },
+      { kind: 'boss', text: 'Beat Baron Ironwing in his bunker!', label: 'Baron Ironwing', coins: 110, type: 'baron', place: SIDE.bunker, start: 'Baron Ironwing climbs out of his bunker!' },
+    ],
+    reward: { weapon: 'ace_sabre', text: 'Ace Sabre and the letter I', letter: 'I' },
+  },
+  {
+    id: 'i_nurse', land: 'I', title: "Ida's medicine run", giver: 'ida', giverName: 'Ida', place: SIDE.ida,
+    intro: ['Hello, soldier! I am Ida, the nurse at the field hospital. We have run out of bandages and the supply crates are lying out in the mud!', 'Run to all three crates in 80 seconds, before it gets dark. Then hold the hospital: the troopers do not respect the red cross. Talk to me again and the clock starts!'],
+    reminder: ['Three supply crates in 80 seconds, then two waves of troopers at the hospital. Hurry, hurry!'],
+    ready: ['All the bandages are here! The whole hospital cheered. Even the patients who were asleep.', 'Take the Cross Blade. It is a bright red sword. It is very good at cheering up a battlefield.'],
+    thanks: ['Everybody is bandaged and fed. You are a hero. Now sit down and let me look at that knee.'],
+    steps: [
+      { kind: 'timed', text: 'Run to all three supply crates: 80 seconds!', label: 'Supply crate', coins: 35, points: SIDE.crates, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: 'Hold the hospital: beat two waves of troopers.', label: 'The hospital', coins: 40, type: 'trooper', count: 2, waves: 2, place: SIDE.hospitalGuard, radius: 9 },
+    ],
+    reward: { weapon: 'cross_blade', text: 'Cross Blade' },
+  },
+  {
+    id: 'i_pilot', land: 'I', title: "Ingrid's lost biplane", giver: 'ingrid', giverName: 'Ingrid', place: SIDE.ingrid,
+    intro: ['Hello! I am Ingrid, the pilot. My little red biplane took a few holes and bits of it fell all over the battlefield!', 'Find the three pieces of the plane, and beat five troopers so they leave my airfield alone. Talk to me again to begin!'],
+    reminder: ['Three plane pieces, then five troopers. Look for the big shiny gold glow!'],
+    ready: ['The plane is flying again! Loop-the-loop! Look at me! Whee!', 'Take the Propeller Blade. It was a bit of the old propeller. It is light, it is fast and it hums.'],
+    thanks: ['Up in the sky, nobody is a soldier. Only birds. Come up with me one day!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three pieces of the biplane.', label: 'Plane piece', coins: 30, points: SIDE.wrecks, radius: 3.6, start: 'The plane pieces glow gold!' },
+      { kind: 'kill', text: 'Beat five troopers at the airfield.', label: 'Troopers', coins: 45, type: 'trooper', count: 5, place: SIDE.airGuard },
+    ],
+    reward: { weapon: 'propeller_blade', text: 'Propeller Blade' },
+  },
+  {
+    id: 'i_tank', land: 'I', title: "Igor's stuck tank", giver: 'igor', giverName: 'Igor', place: SIDE.igor,
+    intro: ['Hello! I am Igor the engineer. Our big new tank is stuck and it has no fuel. These tanks are brand new: 1917!', 'Find the three fuel cans, beat four stormtroopers who want to steal it, and hold the tank park. Talk to me again and I start the engine!'],
+    reminder: ['Three fuel cans, four stormtroopers, and hold the tank park. Do not stand in front of the tank. Never.'],
+    ready: ['The tank starts! RUMBLE RUMBLE! You are an engineer too now, a little bit!', 'Take the Tank Hammer. It is heavy as a tank. Well, a small one.'],
+    thanks: ['The tank rolls like a dream. A very loud dream. Thanks again!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three fuel cans.', label: 'Fuel can', coins: 30, points: SIDE.fuel, radius: 3.4, start: 'The fuel cans glow gold!' },
+      { kind: 'kill', text: 'Beat four stormtroopers.', label: 'Stormtroopers', coins: 45, type: 'stormtrooper', count: 4, place: SIDE.tankGuard },
+      { kind: 'defend', text: 'Hold the tank park: beat two waves of troopers.', label: 'The tank park', coins: 45, type: 'trooper', count: 3, waves: 2, place: SIDE.tankGuard, radius: 9 },
+    ],
+    reward: { weapon: 'tank_hammer', text: 'Tank Hammer' },
+  },
+  {
+    id: 'i_cook', land: 'I', title: "Ike's big soup", giver: 'ike', giverName: 'Ike', place: SIDE.ike,
+    intro: ['Hello, soldier! I am Ike the cook. A soldier marches on his stomach, and mine is empty because my soup sacks are lost!', 'The sacks lie in the ruined village of Ivry. The wolfhounds there like soup too! Get the three sacks and beat three hounds. Talk to me again to begin!'],
+    reminder: ['Three soup sacks from the village, then three hounds. They bark when they are hungry. So do I.'],
+    ready: ['SOUP! Hot soup for everybody! The army is happy again!', 'Take the Iron Ladle. It is my favourite. It is also a very good mace. Do not tell the soup.'],
+    thanks: ['Best soup in the whole war. And the only soup in the whole war. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three soup sacks in the ruined village.', label: 'Soup sack', coins: 25, points: SIDE.sacks, radius: 3.4, start: 'The soup sacks glow gold in the village!' },
+      { kind: 'kill', text: 'Beat three wolfhounds.', label: 'Hounds', coins: 40, type: 'hound', count: 3, place: SIDE.villageGuard },
+    ],
+    reward: { weapon: 'iron_ladle', text: 'Iron Ladle' },
+  },
+  {
+    id: 'i_lookout', land: 'I', title: "Ian's signal posts", giver: 'ian', giverName: 'Ian', place: SIDE.ian,
+    intro: ['Hello! I am Ian, the lookout on Hill 60. My signal flags blew away and now I cannot warn the camp!', 'Run to the three signal posts and light the lamps, then hold the hill against two waves of troopers. Talk to me again and we start!'],
+    reminder: ['Three signal posts, then hold the hill against two waves. I will watch from the tower. With my eyes closed. No wait, open.'],
+    ready: ['The lamps are lit! The camp can see everything now!', 'Take the Lookout Halberd. It is long, so you can see the enemy before it sees you.'],
+    thanks: ['From up here I can see the whole war. It is very muddy.'],
+    steps: [
+      { kind: 'visit', text: 'Light the three signal posts.', label: 'Signal post', coins: 30, points: SIDE.lampPosts, radius: 3.8, start: 'The signal posts glow gold!' },
+      { kind: 'defend', text: 'Hold Hill 60: beat two waves of troopers.', label: 'Hill 60', coins: 45, type: 'trooper', count: 3, waves: 2, place: SIDE.hillGuard, radius: 10 },
+    ],
+    reward: { weapon: 'lookout_halberd', text: 'Lookout Halberd' },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

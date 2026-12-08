@@ -1,5 +1,5 @@
 import { chooseLook } from '../combat/pirateShips';
-import { SKY_STARS, SKY_PORTAL } from '../gfx/landS';
+import { PORTAL_I } from '../world/landI';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -52,6 +52,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     setQuestStepC: (n: number) => { game.questStepC = n; },
     setSideStep: (id: string, n: number) => { game.side[id].jumpTo(n); },
     hurtMammoth: (n: number) => { game.mammoth?.takeDamage(n); },
+    baron: () => game.baron ? { hp: game.baron.hp, dead: game.baron.dead, x: game.baron.x, z: game.baron.z } : null,
+    hurtBaron: (n: number) => { game.baron?.takeDamage(n); },
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },
     setQuestStepD: (n: number) => { game.questStepD = n; },
@@ -107,8 +109,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     setWeather: (v: number | null, kind?: string) => { game.weather.force = v; game.weather.forceKind = (kind as any) ?? null; },
     weatherState: () => ({ on: game.weather.lines.visible, intensity: game.weather.intensity, kind: game.weather.kind }),
     trainX: () => game.landZ.train.getX(),
-    skyStars: () => SKY_STARS,
-    skyPortal: () => SKY_PORTAL,
+    portalI: () => PORTAL_I,
     travelLands: () => game.travelLands(),
     travelTo: (id: string) => game.travelTo(id as any),
     musicLand: () => (game.synth as any).land,

@@ -504,5 +504,50 @@
    0
   ],
   "part": ""
+ },
+ "trooper": {
+  "name": "Trooper",
+  "hp": 70,
+  "damage": 12,
+  "speed": 5.3,
+  "aggro": 13,
+  "reach": 2.2,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   5,
+   8
+  ],
+  "part": ""
+ },
+ "stormtrooper": {
+  "name": "Stormtrooper",
+  "hp": 110,
+  "damage": 16,
+  "speed": 5.6,
+  "aggro": 15,
+  "reach": 2.3,
+  "windup": 0.5,
+  "cooldown": 1.7,
+  "coins": [
+   8,
+   12
+  ],
+  "part": ""
+ },
+ "baron": {
+  "name": "Baron Ironwing",
+  "hp": 950,
+  "damage": 18,
+  "speed": 5.4,
+  "aggro": 55,
+  "reach": 3.3,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

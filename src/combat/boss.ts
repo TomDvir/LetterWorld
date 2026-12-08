@@ -3,6 +3,7 @@ import { Target } from './target';
 import type { Rng } from '../core/rng';
 import { NEST_G, ARENA, COLOSSEUM, COVE, HIDEOUT, HILLFORT, LAIR, TOWER } from '../world/terrain';
 import { FORT_P } from '../world/terrain';
+import { BUNKER_I } from '../world/landI';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -73,6 +74,12 @@ export const CAPTAIN_MOVES: BossMoves = {
 export const BLACKBEARD_MOVES: BossMoves = {
   stompRadius: 8, stompWindup: 1.2, stompDamage: 11, stompStun: 1, stompCooldown: 8,
   callTime: 1.1, callType: 'pirate', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: 'MY CREW, TO ME!', leash: 30, firstStompIn: 7, special: 'cannon', specialCooldown: 10,
+};
+
+/** Baron Ironwing: a heavy sword slash (the normal attack), a cannon barrage you jump over or run from, and three troopers at half health. */
+export const BARON_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 12, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'trooper', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: 'TROOPERS, ADVANCE!', leash: 30, firstStompIn: 7, special: 'cannon', specialCooldown: 10,
 };
 
 /** Big Fargo: a double revolver pistol-whip (the normal attack), a dynamite blast you jump over, and two outlaws at half health. */
@@ -319,6 +326,11 @@ export class PirateCaptain extends Trex {
 /** Blackbeard, the pirate king of the Land of P. Works like the T-Rex with his own numbers; he waits on top of the Skull Fortress. */
 export class Blackbeard extends Trex {
   constructor(x: number = FORT_P.x, z: number = FORT_P.z) { super(x, z, BLACKBEARD_MOVES, 'blackbeard'); }
+}
+
+/** Baron Ironwing, the flying ace and general of the Land of I. Works like the T-Rex with his own numbers; he waits in his bunker. */
+export class Baron extends Trex {
+  constructor(x: number = BUNKER_I.x, z: number = BUNKER_I.z + 12) { super(x, z, BARON_MOVES, 'baron'); }
 }
 
 /** Big Fargo, the outlaw boss of the Land of F. Works like the T-Rex with his own numbers; he waits at the end of the Gold Canyon. */

@@ -14,6 +14,7 @@ export type FxEvent =
   | { type: 'fan'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'gravity'; x: number; z: number; radius: number }
   | { type: 'broadside'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number; damage: number }
+  | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
   | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'dash'; fromX: number; fromZ: number; toX: number; toZ: number }
@@ -96,6 +97,19 @@ export class AbilityManager {
         if (d > p.range || d < 0.01) continue;
         if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
         t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, 3);
+      }
+      return true;
+    }
+    if (id === 'barrage') {
+      // an artillery barrage: shells fall on a big circle ahead of the hero, hurting and stunning everything in it
+      const p = params.barrage;
+      const cx = hero.x - Math.sin(hero.yaw) * p.ahead, cz = hero.z - Math.cos(hero.yaw) * p.ahead;
+      this.ctx.fx({ type: 'barrage', x: cx, z: cz, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - cx, t.z - cz);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(cx, cz, p.push);
       }
       return true;
     }

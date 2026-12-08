@@ -1,9 +1,10 @@
 import { PIRATE_ISLETS } from './isles';
+import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
 import { MARKET_E } from './placesE';
 import { BASE_G, CRATER_G, GARDEN_G, LANDING_G, NEST_G, OBSERVATORY_G, PAD_G } from './terrain';
-import { LAND_G_CENTER, GATE_G, LAND_P_CENTER } from './lands';
+import { LAND_G_CENTER, GATE_G, LAND_P_CENTER, LAND_I_CENTER } from './lands';
 import { BAY_P, CAMP_P, FORT_P, ISLAND_P, JUNGLE_P, PIER_P, TOWN_P } from './terrain';
 import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F } from './terrain';
 import { COVE, HARBOUR, JUNGLE, LIGHTHOUSE, NEW_SHORE, PALACE, PIER, TOWN_E, HILL_E } from './terrain';
@@ -57,6 +58,15 @@ export const ZONES: Zone[] = [
   { id: 'p_camp', name: 'Pirate Camp', x: CAMP_P.x, z: CAMP_P.z, r: CAMP_P.r + 14 },
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
+  // Land of I
+  { id: 'i_bunker', name: "Baron's Bunker", x: BUNKER_I.x, z: BUNKER_I.z, r: BUNKER_I.r + 12 },
+  { id: 'i_front', name: 'Enemy Trench', x: FRONT_I.x, z: FRONT_I.z, r: FRONT_I.r },
+  { id: 'i_hill', name: 'Hill 60', x: HILL_I.x, z: HILL_I.z, r: HILL_I.r },
+  { id: 'i_village', name: 'Ivry (ruins)', x: VILLAGE_I.x, z: VILLAGE_I.z, r: VILLAGE_I.r },
+  { id: 'i_air', name: 'Airfield', x: AIRFIELD_I.x, z: AIRFIELD_I.z, r: AIRFIELD_I.r },
+  { id: 'i_tanks', name: 'Tank Park', x: TANK_PARK_I.x, z: TANK_PARK_I.z, r: TANK_PARK_I.r },
+  { id: 'i_nml', name: "No-Man's Land", x: NO_MANS_LAND_I.x, z: NO_MANS_LAND_I.z, r: NO_MANS_LAND_I.r },
+  { id: 'i_camp', name: 'Camp Ivor', x: CAMP_I.x, z: CAMP_I.z, r: CAMP_I.r + 30 },
   { id: 'p_island', name: 'Land of P', x: ISLAND_P.x, z: ISLAND_P.z, r: ISLAND_P.r + 20 },
   { id: 'g_land', name: 'Land of G', x: BASE_G.x, z: BASE_G.z, r: 400 },
   // Land of F
@@ -122,10 +132,11 @@ export const SAFE_RADIUS_E = 85;
 export const SAFE_RADIUS_F = 95;
 export const SAFE_RADIUS_G = 95;
 export const SAFE_RADIUS_P = 85;
+export const SAFE_RADIUS_I = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
-  if (land === 'S') return true;                                    // nothing bad lives in the sky
+  if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
   if (land === 'G') return Math.hypot(x - BASE_G.x, z - BASE_G.z) <= SAFE_RADIUS_G;
@@ -210,6 +221,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  i_camp: { x: CAMP_I.x, z: CAMP_I.z + 6 },
+  i_field: { x: NO_MANS_LAND_I.x, z: NO_MANS_LAND_I.z },
+  i_front: { x: FRONT_I.x, z: FRONT_I.z + 14 },
+  i_hill: { x: HILL_I.x, z: HILL_I.z + 20 },
+  i_village: { x: VILLAGE_I.x, z: VILLAGE_I.z + 12 },
+  i_air: { x: AIRFIELD_I.x, z: AIRFIELD_I.z + 8 },
+  i_tanks: { x: TANK_PARK_I.x, z: TANK_PARK_I.z + 8 },
+  i_bunker: { x: BUNKER_I.x, z: BUNKER_I.z + 40 },
   p_town: { x: TOWN_P.x, z: TOWN_P.z + 8 },
   p_pier: { x: PIER_P.x, z: PIER_P.z - PIER_P.len / 2 + 12 },
   p_fort: { x: FORT_P.x, z: FORT_P.z - 36 },
@@ -497,5 +516,29 @@ export const SPAWNS_P: [EnemyType, number, number][] = (() => {
     ['crab', B.x - 40, B.z + 40], ['crab', C.x + 50, C.z + 40], ['crab', PC.x + 150, PC.z + 80], ['crab', PC.x - 150, PC.z + 100], ['crab', PC.x - 20, PC.z + 170],
     ['boar', J.x - 15, J.z - 8], ['boar', J.x + 22, J.z + 14], ['wolf', J.x + 5, J.z - 35], ['boar', J.x - 40, J.z + 20],
   ];
+  return out;
+})();
+
+/**
+ * The creatures of the Land of I: enemy troopers in their trench, at the bunker and in the ruined village, stormtroopers by the bunker,
+ * messenger hounds and ravens on the field. Appended last so old saves still match.
+ */
+export const SPAWNS_I: [EnemyType, number, number][] = (() => {
+  const F = FRONT_I, B = BUNKER_I, V = VILLAGE_I, N = NO_MANS_LAND_I, H = HILL_I;
+  const out: [EnemyType, number, number][] = [
+    ['trooper', F.x - 50, F.z + 6], ['trooper', F.x - 20, F.z - 5], ['trooper', F.x + 10, F.z + 8], ['trooper', F.x + 40, F.z - 6], ['trooper', F.x + 70, F.z + 6], ['trooper', F.x - 80, F.z - 4], ['trooper', F.x + 100, F.z - 6],
+    ['trooper', V.x + 10, V.z + 10], ['trooper', V.x - 14, V.z + 4], ['trooper', V.x + 2, V.z - 16], ['trooper', V.x + 24, V.z - 6],
+    ['stormtrooper', B.x - 12, B.z + 18], ['stormtrooper', B.x + 14, B.z + 16], ['stormtrooper', B.x - 24, B.z + 6], ['stormtrooper', B.x + 26, B.z + 4], ['stormtrooper', B.x, B.z + 28],
+    ['trooper', N.x - 60, N.z - 10], ['trooper', N.x + 55, N.z + 12], ['trooper', H.x - 10, H.z - 30], ['trooper', H.x + 20, H.z - 22],
+    ['hound', N.x - 30, N.z + 20], ['hound', N.x + 30, N.z - 15], ['hound', V.x + 40, V.z + 30], ['hound', H.x - 30, H.z + 30],
+    ['crow', N.x - 80, N.z + 40], ['crow', N.x + 80, N.z + 30], ['crow', F.x + 20, F.z + 40], ['crow', V.x - 30, V.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {                                    // the far edges of the front
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);       // along the north half of the land
+    const r = 300 + (i % 3) * 20;
+    out.push([(['trooper', 'hound', 'trooper', 'crow', 'stormtrooper'] as EnemyType[])[i % 5], LAND_I_CENTER.x + Math.cos(a) * r, LAND_I_CENTER.z + Math.sin(a) * r]);
+  }
+  void LAND_I_RADIUS;
   return out;
 })();
