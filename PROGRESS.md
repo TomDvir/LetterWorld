@@ -471,3 +471,6 @@ None yet.
 
 ## Round 35: ship 1000, horse 200 (owner request)
 - Decision 125.
+
+## Round 36: guards and pirates (owner request)
+- Decision 126.

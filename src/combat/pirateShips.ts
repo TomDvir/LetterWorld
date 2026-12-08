@@ -6,6 +6,7 @@
 import { LAND_E_CENTER, LAND_P_CENTER } from '../world/lands';
 import { scaledDamage, scaledHp, scaledPrice } from '../core/balance';
 import { PIRATE_ISLETS } from '../world/isles';
+import { heightAt } from '../world/terrain';
 
 export type ShipKind = 'sloop' | 'brig' | 'galleon' | 'cutter' | 'frigate';
 export type MonsterKind = 'serpent' | 'kraken' | 'shark' | 'jellyfish' | 'crab' | 'leviathan';
@@ -31,6 +32,12 @@ export const SHIP_SIGHT = 110;
 export const SHIP_FIRE_RANGE = 75;
 export const BALL_SPEED = 16;
 export const BALL_RANGE = 95;
+/** Is a point close to land (a shore, a pier or an island)? Pirate ships and guard ships do not fight each other there. */
+export function nearLand(x: number, z: number, r = 70): boolean {
+  if (heightAt(x, z) > -1.5) return true;
+  for (let a = 0; a < 8; a++) if (heightAt(x + Math.cos(a * Math.PI / 4) * r, z + Math.sin(a * Math.PI / 4) * r) > -1.5) return true;
+  return false;
+}
 export const SLEEP_DISTANCE = 900;
 
 export interface SeaTarget { x: number; z: number; radius: number; dead: boolean; hurt(n: number, byHero?: boolean): void }
@@ -41,6 +48,9 @@ const turn = (yaw: number, want: number, k: number) => { let d = want - yaw; whi
 
 export class PirateShip implements SeaTarget {
   x: number; z: number; yaw = 0; hp: number; maxHp: number; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false;
+  /** Who sank it: true when your own cannons (or your crew) hit it last. Only then you get the coins. */
+  byHero = false;
+  private landCheckT = 0; private onLand = false;
   /** Guard ships only: they fight you for a while after you shoot one. */
   angry = 0;
   private leg = 0; private cd: number;
@@ -50,7 +60,7 @@ export class PirateShip implements SeaTarget {
   get radius() { return shipRadius(this.kind); }
   get guard() { return !!SHIP_KINDS[this.kind].guard; }
   get info() { return SHIP_KINDS[this.kind]; }
-  hurt(n: number, byHero = false) { if (this.dead) return; if (byHero && this.guard) this.angry = 90; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN; this.sinkT = 0; this.paid = false; } }
+  hurt(n: number, byHero = false) { if (this.dead) return; this.byHero = byHero; if (byHero && this.guard) this.angry = 90; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN; this.sinkT = 0; this.paid = false; } }
   /** Move, and maybe fire. `fire` gets the start, the direction and the damage of a cannonball. */
   update(dt: number, hero: SeaHero, fire: (x: number, z: number, dx: number, dz: number, dmg: number, atHero: boolean) => void, foe: SeaTarget | null = null) {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
@@ -63,7 +73,8 @@ export class PirateShip implements SeaTarget {
     const I = this.info, d0 = Math.hypot(hero.x - this.x, hero.z - this.z) || 1e-4;
     const seesHero = hero.sailing && hero.hp > 0 && d0 < SHIP_SIGHT + this.radius && (!this.guard || this.angry > 0);
     // the aim: the hero, or the enemy ship that is closer (pirates and guards fight each other)
-    const fd = foe && !foe.dead ? Math.hypot(foe.x - this.x, foe.z - this.z) : Infinity;
+    this.landCheckT -= dt; if (this.landCheckT <= 0) { this.landCheckT = 0.6; this.onLand = nearLand(this.x, this.z); }
+    const fd = foe && !foe.dead && !this.onLand && !nearLand(foe.x, foe.z) ? Math.hypot(foe.x - this.x, foe.z - this.z) : Infinity;   // no fighting between the ships near land
     const atFoe = fd < SHIP_SIGHT + this.radius && (!seesHero || fd < d0);
     const aim = atFoe ? foe! : hero, hx = aim.x - this.x, hz = aim.z - this.z, d = Math.hypot(hx, hz) || 1e-4;
     const sees = seesHero || atFoe;
@@ -90,7 +101,7 @@ export class PirateShip implements SeaTarget {
 }
 
 export class SeaMonster implements SeaTarget {
-  x: number; z: number; yaw = 0; hp: number; maxHp: number; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false;
+  x: number; z: number; yaw = 0; hp: number; maxHp: number; dead = false; respawnT = 0; hitFlash = 0; sinkT = 0; paid = false; byHero = true;
   /** 0 while it lurks, grows while it winds up an attack (the picture rears up). */
   windup = 0; private cd = 2; private ang: number;
   constructor(public kind: MonsterKind, public home: { x: number; z: number }, public id: number) {
@@ -98,7 +109,7 @@ export class SeaMonster implements SeaTarget {
   }
   get radius() { return MONSTER_KINDS[this.kind].radius; }
   get info() { return MONSTER_KINDS[this.kind]; }
-  hurt(n: number, _byHero = false) { if (this.dead) return; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN * 1.5; this.sinkT = 0; this.paid = false; } }
+  hurt(n: number, byHero = false) { if (this.dead) return; this.byHero = byHero; this.hp = Math.max(0, this.hp - n); this.hitFlash = 0.2; if (this.hp === 0) { this.dead = true; this.respawnT = SHIP_RESPAWN * 1.5; this.sinkT = 0; this.paid = false; } }
   update(dt: number, hero: SeaHero, bite: (m: SeaMonster) => void) {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     if (this.dead) {

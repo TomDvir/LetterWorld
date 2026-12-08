@@ -1166,7 +1166,7 @@ export class Game {
       const sink = sh.dead ? Math.min(1, sh.sinkT / 3) : 0;
       v.position.set(sh.x, SEA_LEVEL_E - 0.3 - sink * 8 + Math.sin(this.time * 1.3 + i) * 0.12, sh.z);
       v.rotation.set(Math.sin(this.time * 1.1 + i) * 0.03 + sink * 0.4, sh.yaw + Math.PI / 2, Math.sin(this.time * 1.5 + i) * 0.03);
-      if (sh.dead && !sh.paid) { if (sh.guard) { sh.paid = true; this.effects.poof(sh.x, SEA_LEVEL_E + 2, sh.z); if (sh.angry > 0) this.hud.toast('You sank a guard ship! The guards are angry.'); } else this.seaKill(sh, 'pirateship'); }
+      if (sh.dead && !sh.paid) { if (sh.guard || !sh.byHero) { sh.paid = true; this.effects.poof(sh.x, SEA_LEVEL_E + 2, sh.z); if (sh.guard && sh.angry > 0) this.hud.toast('You sank a guard ship! The guards are angry.'); } else this.seaKill(sh, 'pirateship'); }
     });
     this.seaMonsters.forEach((m, i) => {
       const d = Math.hypot(m.x - h.x, m.z - h.z);

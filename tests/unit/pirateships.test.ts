@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, crewPrice, chooseLook, freshLook, PAINTS, FIGURES, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
+import { PirateShip, SeaMonster, fleetPlan, stepBall, shipRadius, buyUpgrade, freshShip, hullFactor, sailSpeed, gunDamage, MAX_CREW, nearLand, crewPrice, chooseLook, freshLook, PAINTS, FIGURES, shipScale, SHIP_KINDS, MONSTER_KINDS, type Ball } from '../../src/combat/pirateShips';
 import { heightAt, clampToWorld, sailing } from '../../src/world/terrain';
 import { landAt, LAND_E_CENTER, LAND_P_CENTER } from '../../src/world/lands';
 
@@ -75,7 +75,7 @@ describe('the long voyage and your ship', () => {
 describe('guard ships and the pirate islands', () => {
   const far = { x: 99999, z: 99999, hp: 100, sailing: true };
   it('guard ships fight pirate ships, and pirate ships fight them', () => {
-    const g = new PirateShip('cutter', [{ x: 0, z: 0 }], 1), p = new PirateShip('sloop', [{ x: 60, z: 0 }], 2);
+    const Ex = LAND_E_CENTER.x, g = new PirateShip('cutter', [{ x: Ex, z: 1000 }], 1), p = new PirateShip('sloop', [{ x: Ex + 60, z: 1000 }], 2);
     let shotsG = 0, shotsP = 0;
     for (let i = 0; i < 300; i++) { g.update(0.1, far, () => { shotsG++; }, p); p.update(0.1, far, () => { shotsP++; }, g); }
     expect(shotsG).toBeGreaterThan(0); expect(shotsP).toBeGreaterThan(0);
@@ -145,5 +145,26 @@ describe('more sorts of sea monsters', () => {
       for (let i = 0; i < 600; i++) m.update(0.1, { x: MONSTER_KINDS[k].reach * 0.6, z: 0, hp: 100, sailing: true }, () => { hits++; });
       expect(hits, k).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('guards and pirates: no money for you when a guard wins; no fighting near land', () => {
+  const far = { x: 99999, z: 99999, hp: 100, sailing: true };
+  it('only your own hits count as your kill', () => {
+    const p = new PirateShip('sloop', [{ x: 0, z: 0 }], 1);
+    p.hurt(1000, false); expect(p.dead).toBe(true); expect(p.byHero).toBe(false);      // a guard sank it
+    const q = new PirateShip('sloop', [{ x: 0, z: 0 }], 2);
+    q.hurt(10, false); q.hurt(1000, true); expect(q.byHero).toBe(true);                 // you gave the last hit
+  });
+  it('near land the ships do not fight each other, in open sea they do', () => {
+    const E = LAND_E_CENTER;
+    const shots = (x: number, z: number) => {
+      const g = new PirateShip('cutter', [{ x, z }], 1), p = new PirateShip('sloop', [{ x: x + 50, z }], 2); let n = 0;
+      for (let i = 0; i < 200; i++) { g.update(0.1, far, () => { n++; }, p); p.update(0.1, far, () => { n++; }, g); }
+      return n;
+    };
+    expect(nearLand(E.x, 150)).toBe(true); expect(nearLand(E.x, 1000)).toBe(false);
+    expect(shots(E.x, 200)).toBe(0);
+    expect(shots(E.x, 1000)).toBeGreaterThan(0);
   });
 });
