@@ -37,9 +37,9 @@ describe('the extra storylines: each land has one', () => {
   });
   it('the giver of each starts with the first letter of his land', () => {
     for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
-    expect(SIDE_QUESTS.length).toBe(31);
+    expect(SIDE_QUESTS.length).toBe(35);
     for (const land of ['A', 'B', 'C', 'D', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);
-    expect(SIDE_QUESTS.filter((d) => d.land === 'E').length).toBe(6);   // and three more on the pirate islands of the sea
+    expect(SIDE_QUESTS.filter((d) => d.land === 'E').length).toBe(10);   // and three more on the pirate islands of the sea
     expect(SIDE_QUESTS.filter((d) => d.land === 'P').length).toBe(4);   // the pirate island has its own long storyline   // three extra quests in every land
   });
 });
@@ -266,5 +266,25 @@ describe('the price of a ship and a horse', () => {
     setHard(true);
     try { expect(gearCost('ship', GEAR.ship.price)).toBe(1000); expect(gearCost('horse', GEAR.horse.price)).toBe(200); expect(gearCost('shield', GEAR.shield.price)).toBe(GEAR.shield.price * 2); }
     finally { setHard(false); }
+  });
+});
+
+describe('more storylines of the pirate islands (E)', () => {
+  it("the island captain: a flag on each of the three islands, two sea monsters, six ships, then one more chapter", () => {
+    const { q, log } = make('isle_captain');
+    talk(q, 'esme'); expect(q.step).toBe(1);
+    for (const p of SIDE.captainSpots) q.onPosition(p.x, p.z);
+    expect(q.step).toBe(2);
+    for (let i = 0; i < 2; i++) q.onEnemyKilled('seamonster'); expect(q.step).toBe(3);
+    for (let i = 0; i < 6; i++) q.onEnemyKilled('pirateship');
+    expect(q.step).toBe(4);                                                        // the longer story: one more chapter
+    for (let i = 0; i < 4; i++) q.onEnemyKilled('seamonster');
+    expect(q.ready).toBe(true); expect(log.coins).toBe(80);
+    talk(q, 'esme'); expect(log.weapons).toEqual(['captain_cutlass']);
+  });
+  it('every pirate island has two people with a story: three islands, seven stories, all with a weapon of their own', () => {
+    const isles = SIDE_QUESTS.filter((d) => d.id.startsWith('isle_'));
+    expect(isles.length).toBe(7);
+    expect(new Set(isles.map((d) => d.reward.weapon)).size).toBe(7);
   });
 });

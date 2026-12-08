@@ -477,3 +477,6 @@ None yet.
 
 ## Round 37: scroll the letter pick screen (owner request)
 - Decision 127.
+
+## Round 38: more storylines for the pirate islands (owner request)
+- Decision 128.

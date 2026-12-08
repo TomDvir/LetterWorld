@@ -94,6 +94,10 @@ export const SIDE = {
   polly: { x: -4534, z: 1817 }, goldFeathers: [{ x: PCC.x - 75, z: PCC.z - 20 }, { x: PCC.x + 70, z: PCC.z - 15 }, { x: PCC.x - 5, z: PCC.z + 25 }],     // more storylines of the pirate island
   percy: { x: -4478, z: 1799 }, ghostPost: { x: PIER_P.x, z: PIER_P.z },
   pearl: { x: -4486, z: 1771 }, pearls: [{ x: PCC.x - 95, z: PCC.z + 15 }, { x: PCC.x - 70, z: PCC.z + 75 }, { x: PCC.x - 130, z: PCC.z + 100 }], pearlGuard: { x: PCC.x - 95, z: PCC.z + 40 },
+  edmund: { x: ISL[0].x + 14, z: ISL[0].z - 10 }, fires: [{ x: ISL[0].x - 22, z: ISL[0].z + 12 }, { x: ISL[0].x + 20, z: ISL[0].z + 14 }, { x: ISL[0].x + 4, z: ISL[0].z - 26 }],
+  elsa: { x: ISL[1].x + 14, z: ISL[1].z - 10 }, singers: [{ x: ISL[1].x + 22, z: ISL[1].z + 8 }, { x: ISL[1].x - 8, z: ISL[1].z + 24 }, { x: ISL[1].x + 10, z: ISL[1].z - 24 }],
+  eli: { x: ISL[2].x + 14, z: ISL[2].z - 10 }, anchors: [{ x: ISL[2].x + 20, z: ISL[2].z - 14 }, { x: ISL[2].x - 24, z: ISL[2].z - 2 }],
+  esme: { x: ISL[0].x - 14, z: ISL[0].z + 12 }, captainSpots: [{ x: ISL[0].x - 26, z: ISL[0].z - 2 }, { x: ISL[1].x + 4, z: ISL[1].z + 30 }, { x: ISL[2].x + 26, z: ISL[2].z + 8 }],
   pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },
   pierPost: { x: PIER_P.x, z: PIER_P.z + PIER_P.len / 2 + 8 },
   fort: { x: FORT_P.x, z: FORT_P.z },

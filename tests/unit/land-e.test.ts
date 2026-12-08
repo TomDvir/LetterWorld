@@ -67,9 +67,9 @@ describe('the Land of E: the world', () => {
     for (const h of houses) { expect(roadDistanceE(h.x, h.z)).toBeGreaterThanOrEqual(11); expect(Math.abs(heightAt(h.x, h.z))).toBeLessThan(1.0); expect(landAt(h.x, h.z)).toBe('E'); }
     expect(SHIPS.length).toBe(3);
   });
-  it('has thirteen people, all the letter E, all names start with E; the king-like roles are there; Eva sells cutlass, harpoon, musket and the coat', () => {
+  it('has seventeen people, all the letter E, all names start with E; the king-like roles are there; Eva sells cutlass, harpoon, musket and the coat', () => {
     const people = loadNpcsE();
-    expect(people.length).toBe(13);
+    expect(people.length).toBe(17);
     for (const p of people) { expect(p.letter).toBe('E'); expect(p.name.replace(/^(Queen|Chief) /, '')[0]).toBe('E'); expect(landAt(p.x, p.z)).toBe('E'); for (let s = 0; s <= 6; s++) expect(p.dialogueFor(s).lines.length).toBeGreaterThan(0); }
     const by = (id: string) => people.find((p) => p.id === id)!;
     expect(by('elena').role).toBe('ruler'); expect(by('eva').role).toBe('shop'); expect(by('esteban').role).toBe('sailor'); expect(by('elan').role).toBe('chief');

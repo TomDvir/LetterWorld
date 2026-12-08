@@ -392,5 +392,91 @@
     "shop": true
    }
   ]
+ },
+ {
+  "id": "edmund",
+  "name": "Edmund",
+  "role": "sailor",
+  "letter": "E",
+  "x": -4194,
+  "z": 720,
+  "color": 12745258,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Edmund, lighthouse keeper of nothing. My lighthouse fell into the sea. I keep the fires instead.",
+     "The ships need my fires to find the rock. Pirates keep putting them out."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elsa",
+  "name": "Elsa",
+  "role": "sailor",
+  "letter": "E",
+  "x": -4778,
+  "z": 1020,
+  "color": 8014512,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Elsa. I listen to the shells all day. They sing, you know. Very badly, but with feeling."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eli",
+  "name": "Eli",
+  "role": "sailor",
+  "letter": "E",
+  "x": -4194,
+  "z": 1330,
+  "color": 2787994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Eli. I fish near the Kraken. It only took my boat twice, so I call us friends."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "esme",
+  "name": "Esme",
+  "role": "sailor",
+  "letter": "E",
+  "x": -4222,
+  "z": 742,
+  "color": 11545194,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Esme, captain of the islands. All three islands are my islands. Nobody asked me, I just decided.",
+     "If you really want to be a sailor of the islands, come and talk to me."
+    ]
+   }
+  ]
  }
 ]

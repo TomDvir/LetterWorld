@@ -521,5 +521,45 @@
   "kind": "melee",
   "base": "longsword",
   "gem": 16250871
+ },
+ "ember_cutlass": {
+  "name": "Ember Cutlass",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 15885344
+ },
+ "siren_blade": {
+  "name": "Siren Blade",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 5227240
+ },
+ "anchor_hammer": {
+  "name": "Anchor Hammer",
+  "price": 999,
+  "damage": 70,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 8421504
+ },
+ "captain_cutlass": {
+  "name": "Captain Cutlass",
+  "price": 999,
+  "damage": 78,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 16766720
  }
 }
