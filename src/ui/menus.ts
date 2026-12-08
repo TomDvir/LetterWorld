@@ -16,7 +16,7 @@ const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const COLORS = ['#e8452c', '#f5b81b', '#2f6fed', '#18a374', '#8a4fe0', '#e86fa6', '#4aa8ff', '#c9583a'];
 
 const CSS = `
-.screen{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(#8fd0ff,#dff1ff 60%,#bfe9b0);color:#1f2433;overflow:auto}
+.screen{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:18px;padding:16px;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(#8fd0ff,#dff1ff 60%,#bfe9b0);color:#1f2433;overflow:auto}
 .screen h1{font-family:'Lilita One','Trebuchet MS',sans-serif;font-weight:400;font-size:clamp(44px,11vw,110px);margin:0;line-height:1;letter-spacing:.02em}
 .screen h1 span{display:inline-block;-webkit-text-stroke:5px #1f2433;paint-order:stroke fill;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
@@ -96,7 +96,7 @@ export class Menus {
     this.pick.innerHTML = `<h1 style="font-size:clamp(34px,7vw,64px)">Pick your first letter</h1>
       <p class="sub">It becomes your belly. Win more letters to wear on your head, arms and legs.</p>
       <div class="row">${cards}</div><div class="row"><button id="pick-back" type="button" style="font-size:16px;padding:6px 18px">Back</button></div>`;
-    this.pick.style.display = 'flex';
+    this.pick.style.display = 'flex'; this.pick.scrollTop = 0;
     this.pick.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.pick!)));
     this.pick.querySelector('#pick-back')!.addEventListener('click', () => onBack());
   }

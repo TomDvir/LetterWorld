@@ -474,3 +474,6 @@ None yet.
 
 ## Round 36: guards and pirates (owner request)
 - Decision 126.
+
+## Round 37: scroll the letter pick screen (owner request)
+- Decision 127.
