@@ -10,6 +10,8 @@ import { PORTAL_I } from './world/landI';
 import { GamepadInput } from './core/gamepad';
 import { Weather } from './gfx/weather';
 import { buildHorse } from './gfx/horse';
+import { buildTank } from './gfx/tank';
+import { HORSE_OPTIONS, TANK_OPTIONS, freshRides, chooseRide, type RideLooks } from './hero/rides';
 import { buildShip } from './gfx/sceneryE';
 import { mergeStatic } from './gfx/mergeStatic';
 import { scaledDamage } from './core/balance';
@@ -162,6 +164,8 @@ export class Game {
   horsePos = PLACES_F.horses.map((p) => ({ x: p.x, z: p.z, yaw: 0 }));
   rideMesh?: ReturnType<typeof buildHorse>;
   horseCoat = 'brown';
+  /** Your tank (key T), and how you dressed your horse and tank. */
+  driving = false; tankMesh?: ReturnType<typeof buildTank>; rides: RideLooks = freshRides(); private tankKey = ''; private tankCd = 0; private tankDustT = 0;
   riding = false; rideBob = 0; private dustT = 0; private rearT = 0;
   sailingShip = false; shipMesh?: THREE.Group; private shoreSpot = { x: 0, z: 0 };
   outlawBoss: OutlawBoss | null = null;
@@ -732,6 +736,7 @@ export class Game {
       onMute: () => this.toggleMute(),
       onTravel: () => this.openTravel(),
       onShip: () => this.openShipyard(),
+      onGarage: () => this.openGarage(),
       onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); if (this.rideMesh && this.visual.look.horse !== this.horseCoat) this.makeHorse(); this.horseCoat = this.visual.look.horse; this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
@@ -793,7 +798,7 @@ export class Game {
       questF: { ...this.questF.state, horses: [...this.questF.state.horses] }, questFCompleted: this.questF.completed,
       questG: { ...this.questG.state, cannons: [...this.questG.state.cannons] }, questGCompleted: this.questG.completed,
       sideQuests: Object.fromEntries(Object.entries(this.side).map(([id, q]) => [id, { ...q.state, visited: [...q.state.visited] }])),
-      ship: { ...this.shipUp }, shipLook: { ...this.shipLook, owned: [...this.shipLook.owned] },
+      ship: { ...this.shipUp }, shipLook: { ...this.shipLook, owned: [...this.shipLook.owned] }, rides: { horse: { ...this.rides.horse }, tank: { ...this.rides.tank }, owned: [...this.rides.owned] },
       hero: { x: this.sailingShip ? this.shoreSpot.x : h.x, z: this.sailingShip ? this.shoreSpot.z : h.z, hp: h.hp },
       aba: { x: aba.x, z: aba.z },
       defeated: this.defaultEnemies.map((e, i) => ({ e, i })).filter(({ e }) => e.dead).map(({ e, i }) => ({ i, respawnIn: Math.max(0, e.respawnTimer) })),
@@ -823,6 +828,7 @@ export class Game {
     this.coins = s.coins; this.parts = { ...s.parts };
     if (s.ship) this.shipUp = { ...s.ship };
     if (s.shipLook) this.shipLook = { ...s.shipLook, owned: [...s.shipLook.owned] };
+    if (s.rides) { this.rides = { horse: { ...s.rides.horse }, tank: { ...s.rides.tank }, owned: [...s.rides.owned] }; this.rideMesh = undefined; this.tankKey = ''; }
     this.gear = new Set(s.gear.filter((g) => g in GEAR));
     this.refreshArmor();
     Object.assign(this.quest.state, s.quest);
@@ -992,7 +998,7 @@ export class Game {
 
   /** The big Roman shield takes a quarter off every hit. */
   refreshArmor() {
-    this.hero.armor = damageTakenFactor(this.gear);
+    this.hero.armor = damageTakenFactor(this.gear) * (this.driving ? 0.5 : 1);
     this.hero.jumpScale = (this.gear.has('spring_boots') ? 1.4 : 1);
     // show what you wear
     const g = this.armorGroup; g.clear();
@@ -1056,6 +1062,7 @@ export class Game {
       if (this.rearT > 0) { this.rearT -= dt; if (this.rideMesh) this.rideMesh.rotation.x = -0.55 * Math.sin(Math.min(1, (0.7 - this.rearT) / 0.7) * Math.PI); }
       else if (this.rideMesh) this.rideMesh.rotation.x = 0;
     } else this.rideBob = 0;
+    this.stepTank(dt);
     this.stepSailing(dt);
     this.stepPirates(dt);
   }
@@ -1063,10 +1070,12 @@ export class Game {
   makeHorse() {
     if (this.rideMesh) this.scene.remove(this.rideMesh);
     const c = HORSE_COATS[this.visual.look.horse] ?? HORSE_COATS.brown;
-    this.rideMesh = buildHorse(c.coat, c.mane); this.rideMesh.scale.setScalar(0.85); this.rideMesh.rotation.order = 'YXZ'; this.rideMesh.visible = this.riding; this.scene.add(this.rideMesh);
+    const hl = this.rides.horse, mane = HORSE_OPTIONS.mane[hl.mane].color || c.mane;
+    this.rideMesh = buildHorse(c.coat, mane, { blanket: HORSE_OPTIONS.blanket[hl.blanket].color, saddle: HORSE_OPTIONS.saddle[hl.saddle].color, charm: hl.charm }); this.rideMesh.scale.setScalar(0.85); this.rideMesh.rotation.order = 'YXZ'; this.rideMesh.visible = this.riding; this.scene.add(this.rideMesh);
   }
   /** Key H: get off the ship or the horse, or get on the ship (by the sea) or the horse. */
   pressH() {
+    if (this.driving) { this.toggleTank(false); return; }
     if (this.sailingShip) { this.disembark(); return; }
     if (this.riding) { this.toggleRide(false); return; }
     if ((this.landId === 'E' || this.landId === 'P') && this.gear.has('ship') && this.board()) return;
@@ -1246,11 +1255,72 @@ export class Game {
     });
     render();
   }
+  // ---------- your own tank ----------
+  /** Builds your tank in the paint you chose in the garage. */
+  makeTank() {
+    const L = this.rides.tank, key = `${L.paint}.${L.stripe}.${L.flag}.${L.gun}.${L.tracks}`;
+    if (this.tankMesh && key === this.tankKey) return;
+    if (this.tankMesh) this.scene.remove(this.tankMesh);
+    this.tankMesh = buildTank(L); this.tankMesh.scale.setScalar(0.9); this.tankMesh.rotation.order = 'YXZ'; this.tankMesh.visible = this.driving; this.scene.add(this.tankMesh); this.tankKey = key;
+  }
+  /** Key T: climb into your tank or out of it. Faster than a horse, takes half the damage, and fires big shells. */
+  toggleTank(on = !this.driving) {
+    if (on && !this.gear.has('tank')) { this.hud.toast('You need a tank! Buy one at Ike\'s store in the Land of I.'); return; }
+    if (on && (this.sailingShip || this.race?.active)) return;
+    if (on && this.riding) this.toggleRide(false);
+    this.driving = on;
+    if (on) this.makeTank();
+    if (this.tankMesh) this.tankMesh.visible = on;
+    this.hero.speedMul = on ? 1.5 : 1;
+    this.refreshArmor();
+    if (on) { this.hud.toast('Rumble! You are in your tank. Click to fire. Press T to climb out.'); this.sfx('stomp'); }
+  }
+  private stepTank(dt: number) {
+    if (this.tankCd > 0) this.tankCd -= dt;
+    if (!this.driving) return;
+    if (!this.gear.has('tank') || this.sailingShip || this.race?.active || this.hero.hp <= 0) { this.toggleTank(false); return; }
+    const mv = this.hero.moving;
+    this.tankMesh?.roll(this.time, mv ? 1 : 0);
+    this.tankDustT -= dt;
+    if (mv && this.tankDustT <= 0) { this.tankDustT = 0.14; this.effects.dust(this.hero.x + Math.sin(this.hero.yaw) * 2.6, this.hero.z + Math.cos(this.hero.yaw) * 2.6, 0xb8aa8a); }
+  }
+  /** The tank gun: a big shell that hurts everything in a short line ahead. */
+  private fireTank(): boolean {
+    if (this.tankCd > 0) return true;
+    this.tankCd = 1.1;
+    const h = this.hero, dx = -Math.sin(this.rig.yaw), dz = -Math.cos(this.rig.yaw);
+    h.yaw = this.rig.yaw;
+    const reach = 30, long = this.rides.tank.gun === 1 ? 8 : 0, two = this.rides.tank.gun === 3;
+    const sx = h.x + dx * 4, sz = h.z + dz * 4;
+    this.effects.poof(sx, heightAt(sx, sz) + 2.2, sz); this.sfx('stomp');
+    for (const t of this.targets) {
+      if (t.dead) continue;
+      const tx = t.x - h.x, tz = t.z - h.z, along = tx * dx + tz * dz, side = Math.abs(tx * dz - tz * dx);
+      if (along < 0 || along > reach + long || side > 2.6) continue;
+      t.takeDamage(two ? 70 : 55); t.knock(h.x, h.z, 3); this.effects.damageNumber(t.x, heightAt(t.x, t.z) + 3, t.z, String(two ? 70 : 55), '#ffe27a'); this.effects.poof(t.x, heightAt(t.x, t.z) + 1.5, t.z);
+    }
+    h.combatTimer = 0; this.events.emit('attacked', {});
+    return true;
+  }
+  /** The garage (pause menu): dress your horse and your tank. */
+  openGarage() {
+    const render = () => this.menus.showGarage({
+      coins: this.coins, hasHorse: this.gear.has('horse'), hasTank: this.gear.has('tank'),
+      look: { horse: { ...this.rides.horse }, tank: { ...this.rides.tank }, owned: [...this.rides.owned] },
+      choose: (ride, kind, idx) => {
+        const r = chooseRide(this.rides, ride, kind, idx, this.coins);
+        if (r.ok) { this.coins -= r.cost; this.sfx(r.cost ? 'buy' : 'click'); if (ride === 'horse') { this.makeHorse(); } else { this.tankKey = ''; if (this.driving) this.makeTank(); } this.saveGame(); } else this.sfx('nope');
+        render(); return r.ok ? (r.cost ? 'Bought and fitted!' : 'Done!') : (r.why ?? '');
+      },
+      back: () => this.openPause(),
+    });
+    render();
+  }
   /** Get on or off your own horse (key H): faster over the ground. */
   toggleRide(on = !this.riding) {
     if (on && !this.gear.has('horse')) { this.hud.toast('You need a horse! Buy one at Fiona\'s store in the Land of F.'); return; }
     this.riding = on;
-    if (on && this.sailingShip) { this.riding = false; return; }
+    if (on && (this.sailingShip || this.driving)) { this.riding = false; return; }
     if (on && !this.rideMesh) this.makeHorse();
     if (this.rideMesh) this.rideMesh.visible = on;
     if (on) this.rearT = 0.7;                                          // the horse rears up when you get on
@@ -1584,6 +1654,7 @@ export class Game {
   /** Swing or shoot toward where the camera looks. */
   attack(aimAtNearest = false) {
     if (this.sailingShip) return this.fireHeroCannon();
+    if (this.driving) return this.fireTank();
     if (aimAtNearest) {
       let best: Target | null = null, bd = Infinity;
       for (const t of this.targets) { if (t.dead) continue; const d = t.distanceTo(this.hero.x, this.hero.z); if (d < bd) { best = t; bd = d; } }
@@ -1730,6 +1801,7 @@ export class Game {
     if (i.wasPressed('KeyM')) this.toggleMute();
     this.stepHorses(dt);
     if (i.wasPressed('KeyH')) this.pressH();
+    if (i.wasPressed('KeyT')) this.toggleTank();
     if (i.wasPressed('KeyE')) this.interact();
     if (i.wasPressed('KeyI') && !this.dialogue.open && !this.shopUi.open && !this.menus.pauseOpen) { this.inventory.toggle(); this.sfx('click'); }
     if (this.paused) { i.endFrame(); return; }
@@ -1854,7 +1926,8 @@ export class Game {
   private heroLean = 0; private heroTilt = 0; private wasAir = false; private landSquash = 0; private lastVisT = 0;
   syncVisuals() {
     const h = this.hero;
-    this.heroMesh.position.set(h.x, h.y + (this.riding ? 1.35 + this.rideBob : 0) + (this.sailingShip ? 3.05 * shipScale(this.shipUp.hull) - 0.25 : 0), h.z);
+    this.heroMesh.position.set(h.x, h.y + (this.driving ? 2.15 : 0) + (this.riding ? 1.35 + this.rideBob : 0) + (this.sailingShip ? 3.05 * shipScale(this.shipUp.hull) - 0.25 : 0), h.z);
+    if (this.tankMesh && this.driving) { this.tankMesh.position.set(h.x, h.y, h.z); this.tankMesh.rotation.y = h.yaw + Math.PI; }
     if (this.rideMesh) { this.rideMesh.position.set(h.x, h.y + this.rideBob, h.z); this.rideMesh.rotation.y = h.yaw + Math.PI; }
     if (this.shipMesh && this.sailingShip) { this.shipMesh.position.set(h.x, SEA_LEVEL_E - 0.25 + Math.sin(this.time * 1.6) * 0.1, h.z); this.shipMesh.rotation.set(Math.sin(this.time * 1.2) * 0.03, h.yaw + Math.PI / 2, Math.sin(this.time * 1.4) * 0.025); }
     this.heroMesh.rotation.y = h.yaw + Math.PI; // letter front (+z) faces the walking direction
@@ -2101,7 +2174,7 @@ export class Game {
       sparks: this.sparks.length,
       pirateShips: this.pirateShips.map((p) => ({ kind: p.kind, angry: p.angry, x: p.x, z: p.z, hp: p.hp, dead: p.dead })),
       seaMonsters: this.seaMonsters.map((m) => ({ kind: m.kind, x: m.x, z: m.z, hp: m.hp, dead: m.dead })),
-      shipUp: { ...this.shipUp }, shipLook: { ...this.shipLook },
+      shipUp: { ...this.shipUp }, shipLook: { ...this.shipLook }, rides: { horse: { ...this.rides.horse }, tank: { ...this.rides.tank }, owned: [...this.rides.owned] }, driving: this.driving,
       balls: this.balls.length,
       champion: this.champion ? { hp: this.champion.hp, maxHp: this.champion.maxHp, phase: this.champion.phase, x: this.champion.x, z: this.champion.z, dead: this.champion.dead, roared: this.champion.roared } : null,
       arena: { enabled: this.arena.enabled, phase: this.arena.phase, round: this.arena.round, alive: this.enemies.filter((e) => e.temporary && !e.dead).length },

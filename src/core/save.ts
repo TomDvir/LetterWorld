@@ -6,6 +6,7 @@ import type { GoldState } from '../quests/goldQuest';
 import type { EmpireState } from '../quests/empireQuest';
 import { freshSide, type SideState } from '../quests/sideQuest';
 import { cleanLook, type Look } from '../hero/look';
+import { cleanRides, type RideLooks } from '../hero/rides';
 import type { QuestState } from '../quests/questEngine';
 import type { GladiatorState } from '../quests/gladiatorQuest';
 
@@ -56,6 +57,7 @@ export interface SaveData {
   /** Your own ship: hull, cannons, sails (0 to 3) and how many crewmates (0 to 6). Old saves have none. */
   ship?: { hull: number; guns: number; sails: number; crew: number };
   /** How your ship looks: paint, sails, flag, figurehead (choices) and what you bought. */
+  rides?: RideLooks;
   shipLook?: { paint: number; sail: number; flag: number; figure: number; owned: string[] };
   hero: { x: number; z: number; hp: number };
   aba: { x: number; z: number };
@@ -162,7 +164,7 @@ export function parseSave(text: string | null): SaveData | null {
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,
-    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, questE: parseQuestE(d.questE), questECompleted: !!d.questECompleted, questF: parseQuestF(d.questF), questFCompleted: !!d.questFCompleted, questG: parseQuestG(d.questG), questGCompleted: !!d.questGCompleted, sideQuests: parseSide(d.sideQuests), ship: parseShip(d.ship), shipLook: parseLook(d.shipLook),
+    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, questE: parseQuestE(d.questE), questECompleted: !!d.questECompleted, questF: parseQuestF(d.questF), questFCompleted: !!d.questFCompleted, questG: parseQuestG(d.questG), questGCompleted: !!d.questGCompleted, sideQuests: parseSide(d.sideQuests), ship: parseShip(d.ship), shipLook: parseLook(d.shipLook), rides: cleanRides(d.rides),
     hero: { x: d.hero.x, z: d.hero.z, hp: d.hero.hp },
     aba: isNum(d.aba?.x) && isNum(d.aba?.z) ? { x: d.aba.x, z: d.aba.z } : { x: -45, z: 146 },
     defeated, tutorialDone: !!d.tutorialDone, muted: !!d.muted, playTime: isNum(d.playTime) ? d.playTime : 0, defeats: isNum(d.defeats) ? d.defeats : 0,

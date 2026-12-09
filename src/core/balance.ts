@@ -9,6 +9,6 @@ export const scaledPrice = (n: number) => Math.round(n * balance.price);
 export const scaledHp = (n: number) => Math.round(n * balance.hp);
 export const scaledDamage = (n: number) => Math.max(1, Math.round(n * balance.damage));
 
-/** Things with a fixed price in the real game: a ship costs 1000 coins and a horse 200 (a pirate who starts in the Land of P gets the ship free). */
-export const FIXED_PRICE: Record<string, number> = { ship: 1000, horse: 200 };
+/** Things with a fixed price in the real game: a ship costs 1000 coins and a horse 200 and a tank 600 (a pirate who starts in the Land of P gets the ship free). */
+export const FIXED_PRICE: Record<string, number> = { ship: 1000, horse: 200, tank: 600 };
 export const gearCost = (id: string, base: number) => balance.price > 1 && FIXED_PRICE[id] !== undefined ? FIXED_PRICE[id] : scaledPrice(base);

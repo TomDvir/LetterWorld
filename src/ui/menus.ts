@@ -1,3 +1,4 @@
+import { HORSE_OPTIONS, TANK_OPTIONS, ridePrice, type RideLooks } from '../hero/rides';
 import { crewPrice, upgradePrice, lookPrice, LOOK_LISTS, type LookKind, type ShipLook } from '../combat/pirateShips';
 import letters from '../data/letters.json';
 
@@ -111,13 +112,14 @@ export class Menus {
 
   // ----- pause -----
   get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
-  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void; onShip?: () => void }) {
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void; onShip?: () => void; onGarage?: () => void }) {
     this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
       <h2>Paused</h2>
       <button id="resume" type="button">Back to the game</button>
       <button id="save-now" type="button">Save now</button>
       <button id="travel" type="button">Travel to a land</button>
       <button id="ship" type="button">Your ship</button>
+      <button id="garage" type="button">Tank and horse</button>
       <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
@@ -129,6 +131,7 @@ export class Menus {
     this.pause.querySelector('#pause-mute')!.addEventListener('click', (e) => { (e.target as HTMLElement).textContent = h.onMute() ? 'Sound: off' : 'Sound: on'; });
     this.pause.querySelector('#travel')!.addEventListener('click', () => h.onTravel?.());
     this.pause.querySelector('#ship')!.addEventListener('click', () => h.onShip?.());
+    this.pause.querySelector('#garage')!.addEventListener('click', () => h.onGarage?.());
     this.pause.querySelector('#dress')!.addEventListener('click', () => h.onDress?.());
     this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
   }
@@ -161,6 +164,20 @@ export class Menus {
     this.pause.querySelectorAll<HTMLButtonElement>('[data-up]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { const m = h.buy(b.dataset.up as 'hull'); const el = this.pause.querySelector('#ship-msg'); if (el) el.textContent = m; } }));
     this.pause.querySelectorAll<HTMLButtonElement>('[data-look]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { const [k, i] = b.dataset.look!.split(':'); const m = h.choose(k as LookKind, Number(i)); const el = this.pause.querySelector('#ship-msg'); if (el) el.textContent = m; } }));
     this.pause.querySelector('#ship-back')!.addEventListener('click', () => h.back());
+  }
+  /** The garage: make your horse and your tank look the way you like. */
+  showGarage(h: { coins: number; hasHorse: boolean; hasTank: boolean; look: RideLooks; choose: (ride: 'horse' | 'tank', kind: string, idx: number) => string; back: () => void }, message = '') {
+    const names: Record<string, string> = { mane: 'Mane and tail', blanket: 'Blanket', saddle: 'Saddle', charm: 'Special', paint: 'Paint', stripe: 'Stripe', flag: 'Flag', gun: 'Gun', tracks: 'Tracks' };
+    const part = (ride: 'horse' | 'tank', has: boolean, opts: Record<string, readonly { name: string; color: number; price: number }[]>) => Object.keys(opts).map((k) => `<div class="dmsg" style="margin-top:4px">${names[k]}</div><div class="drow" style="flex-wrap:wrap;gap:4px">${opts[k].map((o, i) => { const own = o.price === 0 || h.look.owned.includes(`${ride}.${k}${i}`); const on = (h.look[ride] as unknown as Record<string, number>)[k] === i; return `<button type="button" data-ride="${ride}:${k}:${i}" ${has ? '' : 'disabled'} style="font-size:14px;padding:5px 9px;${on ? 'outline:3px solid #f5b81b;' : ''}${o.color ? `border-left:10px solid #${o.color.toString(16).padStart(6, '0')};` : ''}">${o.name}${own ? '' : ` · ${ridePrice(o)}`}</button>`; }).join('')}</div>`).join('');
+    this.pause.innerHTML = `<div class="box dress" role="dialog" aria-label="Tank and horse"><h2>Your tank and your horse</h2>
+      <div class="dmsg">You have ${h.coins} Lettercoin. ${h.hasTank ? 'Press T to drive your tank.' : 'You need a tank first: Ike sells one in the Land of I.'} ${h.hasHorse ? 'Press H to ride your horse.' : 'You need a horse first: Fiona sells one in the Land of F.'}</div>
+      <h3 style="margin:10px 0 4px">Your tank</h3>${part('tank', h.hasTank, TANK_OPTIONS)}
+      <h3 style="margin:10px 0 4px">Your horse</h3>${part('horse', h.hasHorse, HORSE_OPTIONS)}
+      <div id="garage-msg" class="dmsg" style="min-height:20px">${message}</div>
+      <button id="garage-back" type="button">Back</button></div>`;
+    this.pause.style.display = 'flex';
+    this.pause.querySelectorAll<HTMLButtonElement>('[data-ride]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { const [r, k, i] = b.dataset.ride!.split(':'); const m = h.choose(r as 'horse' | 'tank', k, Number(i)); const el = this.pause.querySelector('#garage-msg'); if (el) el.textContent = m; } }));
+    this.pause.querySelector('#garage-back')!.addEventListener('click', () => h.back());
   }
   hidePause() { this.pause.style.display = 'none'; }
 

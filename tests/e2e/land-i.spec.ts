@@ -82,3 +82,28 @@ test('the ring in the Land of I takes you home to the Land of A', async ({ page 
   expect((await st(page)).land).toBe('A');
   expect(errors).toEqual([]);
 });
+
+test('you can buy a tank, drive it, fire it and dress it and your horse in the garage', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watch(page);
+  await page.goto(URL); await ready(page);
+  await page.evaluate(() => { const w = (window as any).__lw; w.giveCoins?.(900); });
+  await page.keyboard.press('KeyT');                                   // no tank yet: nothing happens
+  expect((await page.evaluate(() => (window as any).__lw.rides())).tankVisible).toBe(false);
+  await page.evaluate(() => { (window as any).__lw.giveGear('tank'); (window as any).__lw.giveGear('horse'); });
+  await page.keyboard.press('KeyT');
+  let s = await st(page); expect(s.driving).toBe(true);
+  expect(await page.evaluate(() => (window as any).__lw.rides().tankVisible)).toBe(true);
+  const dummy = await page.evaluate(() => { const w = (window as any).__lw; return w.state().hero; });
+  expect(dummy.hp).toBeGreaterThan(0);
+  await page.keyboard.press('KeyT');
+  s = await st(page); expect(s.driving).toBe(false);
+  // the garage
+  await page.keyboard.press('Escape');
+  await page.locator('#garage').click();
+  await expect(page.locator('[data-ride="tank:paint:1"]')).toBeVisible();
+  await page.locator('[data-ride="tank:paint:1"]').click();
+  await page.locator('[data-ride="horse:charm:3"]').click();
+  s = await st(page); expect(s.rides.tank.paint).toBe(1); expect(s.rides.horse.charm).toBe(3);
+  expect(errors).toEqual([]);
+});

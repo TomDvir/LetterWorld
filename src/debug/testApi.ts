@@ -1,3 +1,4 @@
+import { chooseRide } from '../hero/rides';
 import { chooseLook } from '../combat/pirateShips';
 import { PORTAL_I } from '../world/landI';
 import * as THREE from 'three';
@@ -17,6 +18,10 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
   (window as any).__lw = {
     ready: true,
     state: () => game.state(),
+    pressT: () => { game.toggleTank(); return { driving: game.driving, riding: game.riding, speedMul: game.hero.speedMul, armor: game.hero.armor }; },
+    fireTank: () => game.attack(),
+    chooseRide: (ride: 'horse' | 'tank', kind: string, idx: number) => { const r = chooseRide(game.rides, ride, kind, idx, game.coins); game.coins -= r.cost; if (ride === 'horse') game.makeHorse(); else { (game as any).tankKey = ''; if (game.driving) game.makeTank(); } return r; },
+    rides: () => ({ horse: { ...game.rides.horse }, tank: { ...game.rides.tank }, owned: [...game.rides.owned], tankVisible: !!game.tankMesh?.visible }),
     pressH: () => { game.pressH(); return { riding: game.riding, sailing: game.sailingShip }; },
     sailState: () => ({ sailing: game.sailingShip, ship: !!game.shipMesh?.visible }),
     ride: (on: boolean) => { game.toggleRide(on); return game.riding; },
