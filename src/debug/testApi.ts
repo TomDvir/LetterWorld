@@ -20,7 +20,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     state: () => game.state(),
     pressT: () => { game.toggleTank(); return { driving: game.driving, riding: game.riding, speedMul: game.hero.speedMul, armor: game.hero.armor }; },
     fireTank: () => game.attack(),
-    chooseRide: (ride: 'horse' | 'tank', kind: string, idx: number) => { const r = chooseRide(game.rides, ride, kind, idx, game.coins); game.coins -= r.cost; if (ride === 'horse') game.makeHorse(); else { (game as any).tankKey = ''; if (game.driving) game.makeTank(); } return r; },
+    chooseRide: (ride: 'horse' | 'tank', kind: string, idx: number) => { const r = chooseRide(game.rides, ride, kind, idx, game.coins); if (r.ok) game.coins -= r.cost; if (ride === 'horse') game.makeHorse(); else { (game as any).tankKey = ''; if (game.driving) game.makeTank(); } return r; },
     rides: () => ({ horse: { ...game.rides.horse }, tank: { ...game.rides.tank }, owned: [...game.rides.owned], tankVisible: !!game.tankMesh?.visible }),
     pressH: () => { game.pressH(); return { riding: game.riding, sailing: game.sailingShip }; },
     sailState: () => ({ sailing: game.sailingShip, ship: !!game.shipMesh?.visible }),
