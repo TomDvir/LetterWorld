@@ -277,6 +277,112 @@ export function buildLandI(scene: THREE.Scene): LandI {
     poppy.count = n; poppy.instanceMatrix.needsUpdate = true; group.add(poppy);
   }
 
+  // ---------- duckboards (wooden walkways) and ladders in the trenches, little shelters, signposts ----------
+  for (const line of TRENCHES_I) {
+    for (let i = 0; i + 1 < line.length; i++) {
+      const a = line[i], b = line[i + 1], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
+      const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, len), i % 2 ? wood : woodDk); at(plank, fixed, mx, gy(mx, mz) + 0.12, mz); plank.rotation.y = ang;
+      if (i % 4 === 1) {                                                                           // a ladder up the wall
+        const nx = dz / len, nz = -dx / len, lx = mx + nx * 1.9, lz = mz + nz * 1.9, ly = gy(lx, lz);
+        for (const sd of [-0.4, 0.4]) { const rail = cyl(0.05, 0.05, 3, woodDk, fixed, lx + (dz / len) * sd * 0 + Math.cos(ang) * sd, ly + 0.2, lz - Math.sin(ang) * sd, 4); rail.rotation.z = nx * 0.35; rail.rotation.x = nz * 0.35; }
+      }
+    }
+  }
+  for (let i = 0; i < 6; i++) {                                                                    // a dugout with a roof of logs behind the home trench
+    const x = C.x - 180 + i * 72, z = C.z + 12, y = gy(x, z);
+    box(5, 2.2, 4, woodDk, fixed, x, y + 1.1, z); box(5.6, 0.5, 4.6, sandDk, fixed, x, y + 2.4, z); box(1.2, 1.6, 0.2, black, fixed, x, y + 0.9, z - 2.05); addRectCollider(x, z, 5.4, 4.4, 0, 1);
+  }
+  const post = (x: number, z: number, text: string, ry = 0) => { const y = gy(x, z); cyl(0.1, 0.12, 2.6, woodDk, fixed, x, y + 1.3, z, 5); sign(fixed, text, 3.4, 0.9, x, y + 2.7, z + 0.15, '#2a2a22', '#f2e8c0', '#9aa05a').rotation.y = ry; };
+  post(CAMP_I.x + 6, CAMP_I.z - 46, 'Front line  >'); post(C.x - 60, C.z + 2, 'Trench 1'); post(C.x + 60, C.z - 142, 'Enemy trench!', Math.PI); post(PORTAL_I.x + 5, PORTAL_I.z - 4, 'Home  <');
+
+  // ---------- supply trucks and a horse cart at the camp ----------
+  {
+    const truck = (x: number, z: number, ry: number, col: THREE.Material) => {
+      const g = new THREE.Group(); g.position.set(x, gy(x, z), z); g.rotation.y = ry; fixed.add(g);
+      box(7, 1.3, 3, col, g, 0, 1.4, 0); box(2.4, 2, 3, col, g, 2.6, 2.4, 0); box(2.3, 0.7, 2.6, black, g, 2.8, 2.9, 0); box(4.6, 1.8, 3, canvas, g, -1, 2.9, 0);
+      for (const [wx, wz] of [[-2.4, 1.6], [-2.4, -1.6], [2.4, 1.6], [2.4, -1.6]]) cyl(0.75, 0.75, 0.5, black, g, wx, 0.75, wz, 10).rotation.x = Math.PI / 2;
+      addCollider(x, z, 3.2); addCollider(x + Math.cos(ry) * 3, z - Math.sin(ry) * 3, 2.2); addCollider(x - Math.cos(ry) * 3, z + Math.sin(ry) * 3, 2.2);
+    };
+    truck(CAMP_I.x + 26, CAMP_I.z + 34, 0.5, olive); truck(CAMP_I.x - 36, CAMP_I.z + 30, -0.4, oliveDk);
+    const cart = new THREE.Group(); cart.position.set(CAMP_I.x - 4, gy(CAMP_I.x - 4, CAMP_I.z + 36), CAMP_I.z + 36); cart.rotation.y = 0.3; fixed.add(cart);
+    box(4, 0.8, 2.2, wood, cart, 0, 1.2, 0); box(4, 1, 0.2, woodDk, cart, 0, 1.9, 1.1); box(4, 1, 0.2, woodDk, cart, 0, 1.9, -1.1);
+    for (const sz of [-1.2, 1.2]) cyl(0.9, 0.9, 0.25, woodDk, cart, 0, 0.9, sz, 12).rotation.x = Math.PI / 2;
+    addCollider(cart.position.x, cart.position.z, 2.4);
+  }
+
+  // ---------- allied soldiers on guard in the home trench (they look out at the enemy) ----------
+  {
+    const man = (x: number, z: number, ry: number, shade: THREE.Material) => {
+      const y = gy(x, z); const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; fixed.add(g);
+      cyl(0.32, 0.38, 1.1, shade, g, 0, 1.2, 0, 8); at(new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), matP(0xe8c9a0)), g, 0, 2, 0);
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), matP(0x6a7058)); at(helm, g, 0, 2.05, 0);
+      cyl(0.04, 0.04, 1.5, black, g, 0.28, 1.6, -0.35, 5).rotation.x = Math.PI / 2 + 0.2;
+    };
+    for (let i = 0; i < 26; i++) { const p = TRENCHES_I[0][1 + (i % 22)]; const x = p.x + (i % 3 - 1) * 2.4, z = p.z + 0.4; man(x + 1.5, z, Math.PI, i % 2 ? olive : oliveDk); }
+  }
+
+  // ---------- puddles in the craters ----------
+  {
+    const pud = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6f8a96, transparent: true, opacity: 0.7, depthWrite: false }), CRATERS_I.length);
+    const o = new THREE.Object3D(); let n = 0;
+    CRATERS_I.forEach((k, i) => { if (i % 2) return; o.position.set(k.x, gy(k.x, k.z) + 0.06, k.z); o.scale.setScalar(k.r * 0.5); o.updateMatrix(); pud.setMatrixAt(n++, o.matrix); });
+    pud.count = n; pud.instanceMatrix.needsUpdate = true; group.add(pud);
+  }
+
+  // ---------- life in the sky: dark clouds, a circling biplane, a tethered balloon, searchlights, flashes of far guns ----------
+  {
+    const o = new THREE.Object3D();
+    const clouds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0x8d8b86, transparent: true, opacity: 0.8, depthWrite: false, fog: false }), 46);
+    clouds.frustumCulled = false; group.add(clouds);
+    const seeds = Array.from({ length: 46 }, (_, i) => ({ a: i * 2.399, r: 120 + (i * 53) % 330, y: 95 + (i % 5) * 9, s: 22 + (i % 4) * 8, sp: 0.0025 + (i % 7) * 0.0006 }));
+    animated.push((t) => {
+      seeds.forEach((q, i) => { const a = q.a + t * q.sp; o.position.set(C.x + Math.cos(a) * q.r, q.y, C.z + Math.sin(a) * q.r); o.scale.set(q.s * 1.9, q.s * 0.45, q.s); o.rotation.set(0, 0, 0); o.updateMatrix(); clouds.setMatrixAt(i, o.matrix); });
+      clouds.instanceMatrix.needsUpdate = true;
+    });
+    // two biplanes that circle over the front (a red one and a blue one)
+    for (const [k, col] of [[0, 0xc03030], [1, 0x3a5aa8]] as [number, number][]) {
+      const g = new THREE.Group(); const body = new THREE.MeshToonMaterial({ color: col }), wingM = new THREE.MeshToonMaterial({ color: 0xe8e0c8 });
+      const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.35, 6, 8), body); fus.rotation.x = Math.PI / 2; g.add(fus);
+      const part = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); g.add(me); };
+      for (const wy of [0.1, 1.5]) part(new THREE.BoxGeometry(9, 0.14, 1.6), wingM, 0, wy, 0.4);
+      part(new THREE.BoxGeometry(2.6, 0.12, 0.9), wingM, 0, 0.3, -2.8); part(new THREE.BoxGeometry(0.12, 1.2, 0.9), body, 0, 0.8, -2.8);
+      const prop = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 0.08), new THREE.MeshToonMaterial({ color: 0x4e3320 })); prop.position.z = 3.1; g.add(prop);
+      g.scale.setScalar(1.6); g.frustumCulled = false; group.add(g);
+      animated.push((t) => {
+        const a = t * (0.22 + k * 0.07) + k * 3, r = 120 + k * 90;
+        g.position.set(C.x + Math.cos(a) * r, 52 + k * 12 + Math.sin(t * 0.5 + k) * 3, C.z - 60 + Math.sin(a) * r * 0.7);
+        g.rotation.set(0, -a - Math.PI / 2 * (k ? -1 : 1) * 0 + (k ? Math.PI : 0), (k ? 0.3 : -0.3)); prop.rotation.z = t * 25;
+      });
+    }
+    // an observation balloon on a long rope over the camp
+    const bx = CAMP_I.x - 60, bz = CAMP_I.z - 20, by = gy(bx, bz);
+    const bal = new THREE.Group(); bal.position.set(bx, by + 60, bz); group.add(bal);
+    const env = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshToonMaterial({ color: 0x8a9068 })); env.scale.set(4, 4, 11); env.rotation.y = 0.4; bal.add(env);
+    for (const sx of [-1, 1]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3, 4), new THREE.MeshToonMaterial({ color: 0x5a6048 })); fin.position.set(sx * 1.4, 0, -4.4); fin.rotation.z = sx * 0.9; env.add(fin); }
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(2, 1.4, 2), new THREE.MeshToonMaterial({ color: 0x7a5230 })); basket.position.y = -6; bal.add(basket);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 60, 4), new THREE.MeshBasicMaterial({ color: 0x2a2a2e })); rope.position.set(bx, by + 30, bz); group.add(rope);
+    animated.push((t) => { bal.position.y = by + 60 + Math.sin(t * 0.7) * 1.6; bal.position.x = bx + Math.sin(t * 0.3) * 2; bal.rotation.y = Math.sin(t * 0.25) * 0.3; });
+    // searchlights at the enemy bunker sweep the sky and the field
+    for (const [k, sx] of [[0, -16], [1, 16]] as [number, number][]) {
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(7, 90, 12, 1, true).translate(0, 45, 0), new THREE.MeshBasicMaterial({ color: 0xfff3c0, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+      beam.position.set(BUNKER_I.x + sx, gy(BUNKER_I.x + sx, BUNKER_I.z + 14) + 1, BUNKER_I.z + 14); group.add(beam);
+      animated.push((t) => { beam.rotation.set(0.9 + Math.sin(t * 0.5 + k * 2) * 0.35, 0, Math.sin(t * 0.37 + k) * 0.8); });
+    }
+    // flashes of far guns on the horizon (an orange glow, now and then)
+    const flashes: THREE.Mesh[] = [];
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI * 0.2 - i * 0.55, f = new THREE.Mesh(new THREE.CircleGeometry(26, 14), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      f.position.set(C.x + Math.cos(a) * 400, 16, C.z + Math.sin(a) * 400 - 40); f.lookAt(C.x, 16, C.z); group.add(f); flashes.push(f);
+    }
+    animated.push((t) => { flashes.forEach((f, i) => { const ph = (t * 0.45 + i * 1.37) % 3.4; (f.material as THREE.MeshBasicMaterial).opacity = ph < 0.25 ? 0.75 * (1 - ph / 0.25) : 0; }); });
+  }
+
+  // ---------- fires at the wrecks ----------
+  for (const [fx, fz] of [[NO_MANS_LAND_I.x - 20, NO_MANS_LAND_I.z - 20], [NO_MANS_LAND_I.x + 40, NO_MANS_LAND_I.z + 20], [VILLAGE_I.x - 26, VILLAGE_I.z + 4]]) {
+    const f = cone(0.9, 2.4, new THREE.MeshBasicMaterial({ color: 0xff8a2a }), group, fx, gy(fx, fz) + 2.6, fz, 7); f.userData.keep = true; flicker(f, fx);
+  }
+
   // ---------- the glowing ring that leads home ----------
   const portal = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.TorusGeometry(3, 0.35, 10, 36), new THREE.MeshBasicMaterial({ color: 0xffd23a }));
