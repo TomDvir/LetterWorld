@@ -496,3 +496,6 @@ None yet.
 
 ## Round 43: a tank to buy and dress, and a horse to dress (owner request)
 - Decision 133. New: `src/hero/rides.ts` (options, prices, `chooseRide`, `cleanRides`), `src/gfx/tank.ts`, horse extras in `src/gfx/horse.ts`, `Game.toggleTank/fireTank/openGarage`, `Menus.showGarage`, tank gear in shop W, `rides` in the save. Tests: `tests/unit/rides.test.ts`, one e2e in `tests/e2e/land-i.spec.ts`.
+
+## Round 44: phones (owner request)
+- Decision 134. New `src/core/touch.ts`, `Input.stickX/stickY`, `tests/e2e/touch.spec.ts`. Not done yet: a portrait-phone layout (landscape is best), a "turn your phone sideways" hint.

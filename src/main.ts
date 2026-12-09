@@ -1,3 +1,4 @@
+import { isTouchDevice, attachTouchControls } from './core/touch';
 import { setHard } from './core/balance';
 import '@fontsource/lilita-one/latin-400.css';
 import * as THREE from 'three';
@@ -68,6 +69,7 @@ async function start() {
       hint.textContent = 'Click to look around. W A S D to walk, Space to jump, I for your letters. Esc pauses.';
       hint.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
       document.body.appendChild(hint);
+      if (isTouchDevice()) attachTouchControls(game.input);
       document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
       if (tutorial) game.startIntro();
     };

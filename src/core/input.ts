@@ -4,6 +4,9 @@ export class Input {
   private pressed = new Set<string>();
   mouseDX = 0;
   mouseDY = 0;
+  /** Walk stick of the touch controls (-1 to 1). */
+  stickX = 0;
+  stickY = 0;
   locked = false;
   /** Called when the mouse is let go (the player pressed Esc). */
   onLockLost?: () => void;

@@ -1817,8 +1817,8 @@ export class Game {
     if (this.pad.connected) this.rig.look(this.pad.rx * 620 * dt, this.pad.ry * 420 * dt);    // right stick: look around
     i.mouseDX = 0; i.mouseDY = 0;
     const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
-    const forward = clamp1((i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0) - this.pad.ly);
-    const right = clamp1((i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0) + this.pad.lx);
+    const forward = clamp1((i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0) - this.pad.ly - i.stickY);
+    const right = clamp1((i.isDown('KeyD') ? 1 : 0) - (i.isDown('KeyA') ? 1 : 0) + this.pad.lx + i.stickX);
     this.wasGrounded = this.hero.grounded;
     this.hero.update(dt, { forward, right, jump: i.isDown('Space') }, this.rig.yaw);
     this.separateBodies();
