@@ -1,0 +1,179 @@
+[
+ {
+  "id": "jiro",
+  "name": "Jiro",
+  "role": "ruler",
+  "letter": "J",
+  "x": 1492,
+  "z": 3036,
+  "color": 15253568,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Welcome to Jiro Village, traveller! It is Japan, long ago, about the year 1600. The time of the samurai and the shoguns.",
+     "Our village is safe: the samurai never come through the red gate. Out on the Cherry Road it is another story."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jun",
+  "name": "Jun",
+  "role": "shop",
+  "letter": "J",
+  "x": 1478,
+  "z": 3058,
+  "color": 15764026,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Jun's shop! Wakizashi, naginata, yari spears, samurai armour and straw hats.",
+     "I also buy samurai and ninja bits. Do not ask. It is for the tea."
+    ],
+    "shop": true
+   }
+  ]
+ },
+ {
+  "id": "junko",
+  "name": "Junko",
+  "role": "villager",
+  "letter": "J",
+  "x": 1524,
+  "z": 3045,
+  "color": 15239848,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Hello! I am Junko. I grow the tea. Green tea, hot tea, and tea so strong the cups stand up by themselves.",
+     "Drink some, then go and see the cherry blossom. It only lasts a few days. Everybody stops to look."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jubei",
+  "name": "Jubei",
+  "role": "villager",
+  "letter": "J",
+  "x": 1370,
+  "z": 3061,
+  "color": 11545130,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Jubei, master of the dojo. A samurai trains every day. Rain, snow or a very loud neighbour.",
+     "The way of the sword is patience. And a good breakfast. Mostly breakfast."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jin",
+  "name": "Jin",
+  "role": "villager",
+  "letter": "J",
+  "x": 1615,
+  "z": 3076,
+  "color": 13142602,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Hello! I am Jin the potter. Plates, bowls, cups and teapots. If it breaks, I made it. If it does not break, I made it better.",
+     "The rice paddies are my neighbours. The frogs are my customers. They do not pay."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jiko",
+  "name": "Jiko",
+  "role": "villager",
+  "letter": "J",
+  "x": 1617,
+  "z": 2981,
+  "color": 14256431,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Peace, traveller. I am Jiko, the monk of Temple Hill. I ring the big bell every morning.",
+     "If you are quiet, you can hear the cherry petals fall. Try it. Not too quiet. Just a bit."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jade",
+  "name": "Jade",
+  "role": "child",
+  "letter": "J",
+  "x": 1512,
+  "z": 3066,
+  "color": 4892810,
+  "scale": 0.8,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Hello! I am Jade! I have a red kite with a long, long tail!",
+     "The wind took it. Please, please find it! It is somewhere out in the bamboo."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jomon",
+  "name": "Jomon",
+  "role": "villager",
+  "letter": "J",
+  "x": 1496,
+  "z": 3020,
+  "color": 2764618,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "I am Jomon, guard of the red gate. Nothing gets past me. Except the cat. The cat gets past everybody.",
+     "The Shogun's castle is far to the north, past the Castle Gate. Be careful, traveller."
+    ]
+   }
+  ]
+ }
+]

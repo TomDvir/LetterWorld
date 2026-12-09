@@ -14,6 +14,7 @@ export type FxEvent =
   | { type: 'fan'; x: number; z: number; dx: number; dz: number; range: number }
   | { type: 'gravity'; x: number; z: number; radius: number }
   | { type: 'broadside'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number; damage: number }
+  | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
   | { type: 'breath'; x: number; z: number; dx: number; dz: number; range: number }
@@ -97,6 +98,20 @@ export class AbilityManager {
         if (d > p.range || d < 0.01) continue;
         if (Math.acos(Math.min(1, Math.max(-1, (tx * dx + tz * dz) / d))) > p.halfAngle) continue;
         t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, 3);
+      }
+      return true;
+    }
+    if (id === 'shuriken') {
+      // a storm of throwing stars: a wide fan ahead of the hero hurts and stuns everything in it
+      const p = params.shuriken;
+      const fx = -Math.sin(hero.yaw), fz = -Math.cos(hero.yaw);
+      this.ctx.fx({ type: 'shuriken', x: hero.x, z: hero.z, dx: fx, dz: fz, range: p.range, halfAngle: p.halfAngle });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const tx = t.x - hero.x, tz = t.z - hero.z, d = Math.hypot(tx, tz);
+        if (d > p.range || d < 0.01) continue;
+        if (Math.acos(Math.min(1, Math.max(-1, (tx * fx + tz * fz) / d))) > p.halfAngle + 1.2 / Math.max(3, d)) continue;
+        t.takeDamage(p.damage); t.stun(p.stun);
       }
       return true;
     }

@@ -114,6 +114,18 @@
     "field_coat",
     "tank"
    ]
+  },
+  "J": {
+   "title": "Jun's shop",
+   "weapons": [
+    "wakizashi",
+    "naginata",
+    "yari"
+   ],
+   "gear": [
+    "samurai_armor",
+    "straw_hat"
+   ]
   }
  },
  "gear": {
@@ -200,6 +212,18 @@
    "price": 210,
    "damageTaken": 0.65,
    "text": "Always on. A thick khaki coat with deep pockets: every hit hurts 35% less. Works with the other armour too."
+  },
+  "samurai_armor": {
+   "name": "Samurai armour",
+   "price": 210,
+   "damageTaken": 0.65,
+   "text": "Always on. Red and blue plates tied with silk cords: every hit hurts 35% less. Works with the other armour too."
+  },
+  "straw_hat": {
+   "name": "Wide straw hat",
+   "price": 120,
+   "damageTaken": 0.8,
+   "text": "Always on. A wide, tough straw hat: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

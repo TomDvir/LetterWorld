@@ -1,6 +1,6 @@
 import { hamletsOf, PONDS } from './hamlets';
 import { isletAt, isletHeight } from './isles';
-import { LAND_P_CENTER, LAND_G_CENTER, LAND_G_RADIUS, GATE_G, GATE_F_WEST, LAND_I_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
+import { LAND_P_CENTER, LAND_G_CENTER, LAND_G_RADIUS, GATE_G, GATE_F_WEST, LAND_I_CENTER, LAND_J_CENTER, GATE_E_WEST, GATE_F, LAND_F_CENTER, LAND_F_RADIUS, GATE_B_WEST, GATE_D, GATE_D_WEST, GATE_E, LAND_E_CENTER, LAND_E_RADIUS, LAND_D_CENTER, LAND_D_RADIUS, LAND_B_CENTER, LAND_B_RADIUS, LAND_C_CENTER, LAND_C_RADIUS, LAND_Z_CENTER, LAND_Z_RADIUS, GATE_A_WEST, GATE_B, GATE_C, GATE_C_EAST, GATE_Z, landAt } from './lands';
 
 /** The shape of the lands. Pure functions (no graphics), so they can be tested. x = east, z = south. */
 export const WORLD_RADIUS = 428; // invisible wall
@@ -304,9 +304,11 @@ function flatHamlets(land: 'A' | 'B' | 'C', x: number, z: number, h: number): nu
 }
 
 import { heightI, LAND_I_RADIUS } from './landI';
+import { heightJ, LAND_J_RADIUS } from './landJ';
 export function heightAt(x: number, z: number): number {
   const land = landAt(x, z);
   if (land === 'I') return heightI(x, z);
+  if (land === 'J') return heightJ(x, z);
   if (land === 'P') return heightP(x, z);
   if (land === 'Z') return heightZ(x, z);
   if (land === 'D') return flatGateD(x, z, heightD(x, z));
@@ -337,6 +339,7 @@ export function standHeight(x: number, z: number): number { const h = heightAt(x
 export function clampToWorld(x: number, z: number): [number, number] {
   const land = landAt(x, z);
   if (land === 'I') { const dx = x - LAND_I_CENTER.x, dz = z - LAND_I_CENTER.z, d = Math.hypot(dx, dz); return d <= LAND_I_RADIUS ? [x, z] : [LAND_I_CENTER.x + dx / d * LAND_I_RADIUS, LAND_I_CENTER.z + dz / d * LAND_I_RADIUS]; }
+  if (land === 'J') { const dx = x - LAND_J_CENTER.x, dz = z - LAND_J_CENTER.z, d = Math.hypot(dx, dz); return d <= LAND_J_RADIUS ? [x, z] : [LAND_J_CENTER.x + dx / d * LAND_J_RADIUS, LAND_J_CENTER.z + dz / d * LAND_J_RADIUS]; }
   if ((land === 'E' || land === 'P') && sailing.on) {                // the long voyage: a lane of open sea from the Land of E to the island of P
     return [Math.min(LAND_E_CENTER.x + 340, Math.max(LAND_E_CENTER.x - 340, x)), Math.min(z, LAND_P_CENTER.z + 380)];
   }

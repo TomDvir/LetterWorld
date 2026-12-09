@@ -11,6 +11,7 @@ const LETTER_INFO: Record<string, { name: string; text: string; cd: number; star
   D: { name: 'Dragon Breath', text: 'Breathe a blast of fire in front of you. Enemies in the flames are burned and stunned.', cd: 24, start: 'You begin in the Land of A (the dragon kingdom is coming later).' },
   C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25, start: 'You begin in the Roman Land of C.' },
   P: { name: 'Broadside', text: 'Your cannons fire out of both sides at once. Great at sea against pirate ships and monsters.', cd: 24, start: 'You begin on the pirate island, the Land of P, with your own ship.' },
+  J: { name: 'Shuriken Storm', text: 'A fan of sharp throwing stars flies out in front of you. Everything in it is hurt and stunned.', cd: 22, start: 'You begin in Jiro Village in the Land of J, in Japan long ago (about 1600).' },
   I: { name: 'Barrage', text: 'A rain of artillery shells falls on a big circle ahead of you. Everything in it is hurt and stunned.', cd: 26, start: 'You begin in Camp Ivor in the Land of I, in the First World War (1914).' },
   Z: { name: 'Zap Drone', text: 'A little drone zaps the nearest enemies with lightning for 8 seconds.', cd: 30, start: 'You begin in the Land of A (the modern land is coming later).' },
 };
@@ -84,8 +85,8 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false, landI = false) {
-    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), ...(landI ? ['I'] : []), 'Z'].map((l) => {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false, landI = false, landJ = false) {
+    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), ...(landI ? ['I'] : []), ...(landJ ? ['J'] : []), 'Z'].map((l) => {
       const i = { ...LETTER_INFO[l] };
       if (l === 'B') i.start = 'You begin in the Bronze Age Land of B.';
       if (l === 'G') i.start = 'You begin in the French town of Grandville in the Land of G, in the age of Napoleon (1805).';

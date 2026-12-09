@@ -25,7 +25,7 @@ test('every new mission place can be reached: nobody is stuck at the pieces, mar
   const bad = await page.evaluate(() => {
     const l = (window as any).__lw; const out: string[] = [];
     const ps = l.sidePlaces();
-    for (const [name, list] of Object.entries(ps) as [string, any][]) for (const [i, p] of (Array.isArray(list) ? list : [list]).entries()) { if (typeof p?.x !== 'number') continue; if (!['ivor','ida','ingrid','igor','ike','ian','iris','ivan','atlas','bertha','cassian','duncan','zelda','buttons','ayla','boris','cleo','dale','zane','eduardo','ando','bela','cora','doris','zoe','emilia','enzo','fay','floyd','flora','gail','gordo','gilda','pip','erik','edda','egon','edmund','elsa','eli','esme','captainSpots','polly','percy','pearl'].includes(name) && l.blockedAt(p.x, p.z)) out.push(name + i + ' is inside something solid'); l.teleport(p.x, p.z); l.advance(0.1); if (l.heroStuck()) out.push(name + i); }
+    for (const [name, list] of Object.entries(ps) as [string, any][]) for (const [i, p] of (Array.isArray(list) ? list : [list]).entries()) { if (typeof p?.x !== 'number') continue; if (!['jiro','junko','jubei','jin','jiko','jade','jomon','ivor','ida','ingrid','igor','ike','ian','iris','ivan','atlas','bertha','cassian','duncan','zelda','buttons','ayla','boris','cleo','dale','zane','eduardo','ando','bela','cora','doris','zoe','emilia','enzo','fay','floyd','flora','gail','gordo','gilda','pip','erik','edda','egon','edmund','elsa','eli','esme','captainSpots','polly','percy','pearl'].includes(name) && l.blockedAt(p.x, p.z)) out.push(name + i + ' is inside something solid'); l.teleport(p.x, p.z); l.advance(0.1); if (l.heroStuck()) out.push(name + i); }
     return out;
   });
   expect(bad).toEqual([]);

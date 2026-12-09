@@ -76,7 +76,11 @@
  },
  "J": {
   "color": 3108845,
-  "ability": null
+  "ability": {
+   "name": "Shuriken Storm",
+   "cooldown": 22,
+   "id": "shuriken"
+  }
  },
  "K": {
   "color": 1614708,

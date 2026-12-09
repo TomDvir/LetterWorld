@@ -549,5 +549,65 @@
    0
   ],
   "part": ""
+ },
+ "samurai": {
+  "name": "Samurai",
+  "hp": 75,
+  "damage": 13,
+  "speed": 5.3,
+  "aggro": 13,
+  "reach": 2.3,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   5,
+   8
+  ],
+  "part": ""
+ },
+ "ronin": {
+  "name": "Ronin",
+  "hp": 115,
+  "damage": 17,
+  "speed": 5.6,
+  "aggro": 15,
+  "reach": 2.4,
+  "windup": 0.5,
+  "cooldown": 1.8,
+  "coins": [
+   8,
+   12
+  ],
+  "part": ""
+ },
+ "ninja": {
+  "name": "Ninja",
+  "hp": 55,
+  "damage": 10,
+  "speed": 7.4,
+  "aggro": 16,
+  "reach": 2.0,
+  "windup": 0.4,
+  "cooldown": 1.4,
+  "coins": [
+   6,
+   10
+  ],
+  "part": ""
+ },
+ "shogun": {
+  "name": "Shogun Jakuro",
+  "hp": 1000,
+  "damage": 19,
+  "speed": 5.4,
+  "aggro": 55,
+  "reach": 3.3,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

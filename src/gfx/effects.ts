@@ -166,6 +166,14 @@ export class Effects {
         this.add(ball, 0.5, (f, k) => { const d = 1.5 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.5 + Math.sin(k * Math.PI) * 0.8, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * 0.6; });
         this.flash(e.x + Math.sin(ang) * 2, 0.1, e.z + Math.cos(ang) * 2, 0xffa63a, 2.4, 0.3); this.sparks(e.x + Math.sin(ang) * 2.4, 1.5, e.z + Math.cos(ang) * 2.4, 0xcfd5e2, 6, 2, 0.5, 1);
       }
+    } else if (e.type === 'shuriken') {
+      const base = Math.atan2(e.dx, e.dz);
+      for (let i = 0; i < 9; i++) {
+        const ang = base + (i - 4) * (e.halfAngle / 4);
+        const star = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.12, 3, 4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe8ecf4 : 0xb8c0d0, transparent: true, depthWrite: false }));
+        this.add(star, 0.55, (f, k) => { const d = 1.2 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.4 + Math.sin(k * 6) * 0.1, e.z + Math.cos(ang) * d); f.obj.rotation.set(Math.PI / 2, 0, k * 40); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * 0.5; });
+      }
+      this.flash(e.x + e.dx * 2, 0.1, e.z + e.dz * 2, 0xdde6ff, 3, 0.3);
     } else if (e.type === 'barrage') {
       this.flash(e.x, 0.1, e.z, 0xff8a3a, e.radius * 2.2, 0.5);
       for (let i = 0; i < 9; i++) {

@@ -522,13 +522,91 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'lookout_halberd', text: 'Lookout Halberd' },
   },
+  {
+    id: 'shogun', land: 'J', title: "The Shogun's Gate", giver: 'jiro', giverName: 'Jiro', place: SIDE.jiro,
+    intro: ['Welcome to Jiro Village, traveller! I am Jiro, the village elder. It is Japan, long ago, about the year 1600.', 'Shogun Jakuro, the warlord, sits in his castle at the far end of the Cherry Road. His samurai and ronin keep the whole valley afraid.', 'First find the three lost scrolls on the Cherry Road. Then we march: beat the samurai, protect the village, break through the Castle Gate, hold Temple Hill, and beat the Shogun! Talk to me again and we begin!'],
+    reminder: ['Three scrolls, six samurai, protect the village, four ronin, the Castle Gate, hold Temple Hill, then the Shogun. Walk with a calm heart, traveller!'],
+    ready: ['The Shogun is beaten and the valley is quiet! Listen. Only the wind and the bell. Everybody is bowing to you.', 'Take the Jade Katana. It was the Shogun\'s own, and it is as green as the bamboo.', 'And take the letter J! Wear it and a fan of sharp shuriken stars flies at your enemies!'],
+    thanks: ['The war is over, traveller. I am going to drink tea for a week. Under a cherry tree.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three lost scrolls on the Cherry Road.', label: 'Scroll', coins: 25, points: SIDE.scrolls, radius: 3.6, start: 'The scrolls glow gold on the road!' },
+      { kind: 'kill', text: 'Beat six samurai on the Cherry Road and in the bamboo.', label: 'Samurai', coins: 30, type: 'samurai', count: 6, place: SIDE.scrolls[0] },
+      { kind: 'defend', text: 'Protect the village: beat three waves of samurai.', label: 'The village', coins: 45, type: 'samurai', count: 2, waves: 3, place: SIDE.jVillageGuard, radius: 9 },
+      { kind: 'kill', text: 'Beat four ronin near the castle.', label: 'Ronin', coins: 45, type: 'ronin', count: 4, place: SIDE.castle },
+      { kind: 'visit', text: 'Break through the Castle Gate: run to the banner.', label: 'Castle Gate', coins: 35, points: [SIDE.gateFlag], radius: 5 },
+      { kind: 'defend', text: 'Hold Temple Hill: beat two waves of samurai.', label: 'Temple Hill', coins: 45, type: 'samurai', count: 3, waves: 2, place: SIDE.templeGuard, radius: 10 },
+      { kind: 'boss', text: 'Beat Shogun Jakuro in his castle!', label: 'Shogun Jakuro', coins: 110, type: 'shogun', place: SIDE.castle, start: 'Shogun Jakuro strides out of his castle!' },
+    ],
+    reward: { weapon: 'jade_katana', text: 'Jade Katana and the letter J', letter: 'J' },
+  },
+  {
+    id: 'j_tea', land: 'J', title: "Junko's tea leaves", giver: 'junko', giverName: 'Junko', place: SIDE.junko,
+    intro: ['Hello, traveller! I am Junko. The wind blew my tea leaves all over the valley, and the ninjas are hiding in the bamboo!', 'Find the three baskets of tea leaves, then beat three ninjas. Talk to me again to begin!'],
+    reminder: ['Three baskets of tea leaves, then three ninjas. Ninjas are quiet. Look for the gold glow, not for the ninjas.'],
+    ready: ['Tea for everybody! The whole village is smiling, even the ones who do not like tea.', 'Take the Chain Sickle. It is long, it is fast, and it is very good at picking tea. Do not ask.'],
+    thanks: ['Best tea in the whole valley. And the only tea in the whole valley. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three baskets of tea leaves.', label: 'Tea basket', coins: 25, points: SIDE.leaves, radius: 3.4, start: 'The tea baskets glow gold!' },
+      { kind: 'kill', text: 'Beat three ninjas.', label: 'Ninjas', coins: 40, type: 'ninja', count: 3, place: SIDE.teaGuard },
+    ],
+    reward: { weapon: 'chain_sickle', text: 'Chain Sickle' },
+  },
+  {
+    id: 'j_dojo', land: 'J', title: "Jubei's lantern run", giver: 'jubei', giverName: 'Jubei', place: SIDE.jubei,
+    intro: ['I am Jubei. Tonight is the lantern festival and my three dojo lanterns are lying out in the field!', 'Run to all three lanterns in 80 seconds, before dark. Then hold the dojo: two waves of samurai who want to steal my training swords. Talk to me again and the clock starts!'],
+    reminder: ['Three lanterns in 80 seconds, then two waves of samurai at the dojo. Breathe, then run!'],
+    ready: ['All three lanterns shine! The festival can begin. Even the grumpy students are smiling.', 'Take the Bamboo Staff. It is light, it bends, and it never breaks. Like a good student.'],
+    thanks: ['A good student never stops learning. A good teacher never stops shouting. Thank you!'],
+    steps: [
+      { kind: 'timed', text: 'Run to all three lanterns: 80 seconds!', label: 'Lantern', coins: 35, points: SIDE.dojoLanterns, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: 'Hold the dojo: beat two waves of samurai.', label: 'The dojo', coins: 40, type: 'samurai', count: 2, waves: 2, place: SIDE.dojoGuard, radius: 9 },
+    ],
+    reward: { weapon: 'bamboo_staff', text: 'Bamboo Staff' },
+  },
+  {
+    id: 'j_pots', land: 'J', title: "Jin's lost pots", giver: 'jin', giverName: 'Jin', place: SIDE.jin,
+    intro: ['Hello! I am Jin the potter. My best pots rolled away into the bamboo forest, and now the ronin are using them as helmets!', 'Find the three pots, beat four ronin, and hold the rice valley. Talk to me again to begin!'],
+    reminder: ['Three pots, four ronin, and hold the rice valley. Do not break the pots. Please. Not even a little bit.'],
+    ready: ['My pots are home! Not one is broken! Well, only two. Maybe three.', 'Take the Potter\'s Hammer. It is heavy, it is round, and it is very good at making a bump.'],
+    thanks: ['Best pots in the land. If they fall, I just make more. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three pots in the bamboo forest.', label: 'Pot', coins: 30, points: SIDE.pots, radius: 3.4, start: 'The pots glow gold in the bamboo!' },
+      { kind: 'kill', text: 'Beat four ronin.', label: 'Ronin', coins: 45, type: 'ronin', count: 4, place: SIDE.paddyGuard },
+      { kind: 'defend', text: 'Hold the rice valley: beat two waves of samurai.', label: 'The rice valley', coins: 45, type: 'samurai', count: 3, waves: 2, place: SIDE.paddyGuard, radius: 9 },
+    ],
+    reward: { weapon: 'potter_hammer', text: "Potter's Hammer" },
+  },
+  {
+    id: 'j_lamps', land: 'J', title: "Jiko's shrine lamps", giver: 'jiko', giverName: 'Jiko', place: SIDE.jiko,
+    intro: ['Peace, traveller. I am Jiko. The lamps at the three little shrines have gone out, and the spirits cannot find their way home.', 'Light the three shrine lamps, then hold Temple Hill against two waves of samurai. Talk to me again and we begin.'],
+    reminder: ['Three shrine lamps, then hold Temple Hill against two waves. I will ring the bell for luck.'],
+    ready: ['The lamps are lit. I can feel the spirits smiling. Or maybe that was the wind. Either is fine.', 'Take the Lantern Spear. It carries its own little light.'],
+    thanks: ['The lamps shine all night now. The whole valley sleeps better. Thank you.'],
+    steps: [
+      { kind: 'visit', text: 'Light the three shrine lamps.', label: 'Shrine lamp', coins: 30, points: SIDE.shrineLamps, radius: 3.8, start: 'The shrine lamps glow gold!' },
+      { kind: 'defend', text: 'Hold Temple Hill: beat two waves of samurai.', label: 'Temple Hill', coins: 45, type: 'samurai', count: 3, waves: 2, place: SIDE.templeGuard, radius: 10 },
+    ],
+    reward: { weapon: 'lantern_spear', text: 'Lantern Spear' },
+  },
+  {
+    id: 'j_kite', land: 'J', title: "Jade's red kite", giver: 'jade', giverName: 'Jade', place: SIDE.jade,
+    intro: ['Hello! I am Jade! My red kite flew away in three pieces. The ninjas are chasing it!', 'Find the three kite pieces and beat four ninjas. Talk to me again to begin!'],
+    reminder: ['Three kite pieces, then four ninjas. Look for the gold glow! Look high and low!'],
+    ready: ['My kite flies again! Look at it go! Whee! The tail is the best part!', 'Take the Kite Blade. It is red and light, and it flies where you point it.'],
+    thanks: ['I will fly my kite every day. And I will tell everybody about you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three pieces of the red kite.', label: 'Kite piece', coins: 30, points: SIDE.kites, radius: 3.6, start: 'The kite pieces glow gold!' },
+      { kind: 'kill', text: 'Beat four ninjas.', label: 'Ninjas', coins: 45, type: 'ninja', count: 4, place: SIDE.kiteGuard },
+    ],
+    reward: { weapon: 'kite_blade', text: 'Kite Blade' },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

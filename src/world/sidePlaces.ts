@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J } from './landJ';
 import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
 /** Where the extra storylines (side quests) happen. Pure numbers. */
@@ -109,6 +110,15 @@ export const SIDE = {
   ike: { x: CAMP_I.x - 22, z: CAMP_I.z + 10 }, sacks: [{ x: VILLAGE_I.x + 20, z: VILLAGE_I.z + 14 }, { x: VILLAGE_I.x - 22, z: VILLAGE_I.z + 18 }, { x: VILLAGE_I.x + 4, z: VILLAGE_I.z - 24 }], villageGuard: { x: VILLAGE_I.x + 8, z: VILLAGE_I.z - 12 },
   ian: { x: HILL_I.x - 18, z: HILL_I.z + 26 }, lampPosts: [{ x: HILL_I.x + 4, z: HILL_I.z - 4 }, { x: VILLAGE_I.x + 30, z: VILLAGE_I.z - 30 }, { x: NO_MANS_LAND_I.x + 70, z: NO_MANS_LAND_I.z - 10 }],
   iris: { x: CAMP_I.x + 12, z: CAMP_I.z + 18 }, ivan: { x: CAMP_I.x - 4, z: CAMP_I.z - 28 },
+  // Land of J (Japan long ago): the Shogun's Gate and five more stories
+  jiro: { x: VILLAGE_J.x - 8, z: VILLAGE_J.z - 12 }, scrolls: [{ x: CHERRY_J.x - 48, z: CHERRY_J.z + 12 }, { x: CHERRY_J.x + 44, z: CHERRY_J.z - 18 }, { x: CHERRY_J.x + 4, z: CHERRY_J.z + 30 }],
+  gateFlag: { x: GATE_J.x, z: GATE_J.z + 10 }, castle: { x: CASTLE_J.x, z: CASTLE_J.z + 14 }, jVillageGuard: { x: VILLAGE_J.x, z: VILLAGE_J.z - 34 }, templeGuard: { x: TEMPLE_J.x, z: TEMPLE_J.z },
+  junko: { x: VILLAGE_J.x + 24, z: VILLAGE_J.z - 3 }, leaves: [{ x: PADDY_J.x - 40, z: PADDY_J.z - 30 }, { x: TEMPLE_J.x - 40, z: TEMPLE_J.z + 40 }, { x: VILLAGE_J.x + 6, z: VILLAGE_J.z - 62 }], teaGuard: { x: VILLAGE_J.x + 24, z: VILLAGE_J.z - 22 },
+  jubei: { x: DOJO_J.x - 10, z: DOJO_J.z + 6 }, dojoLanterns: [{ x: DOJO_J.x - 44, z: DOJO_J.z - 40 }, { x: DOJO_J.x + 48, z: DOJO_J.z - 36 }, { x: DOJO_J.x + 6, z: DOJO_J.z - 62 }], dojoGuard: { x: DOJO_J.x, z: DOJO_J.z + 16 },
+  jin: { x: PADDY_J.x - 10, z: PADDY_J.z + 6 }, pots: [{ x: BAMBOO_J.x + 20, z: BAMBOO_J.z + 14 }, { x: BAMBOO_J.x - 22, z: BAMBOO_J.z + 18 }, { x: BAMBOO_J.x + 4, z: BAMBOO_J.z - 24 }], paddyGuard: { x: PADDY_J.x + 16, z: PADDY_J.z - 6 },
+  jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
+  jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
+  kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
   pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },
   pierPost: { x: PIER_P.x, z: PIER_P.z + PIER_P.len / 2 + 8 },
   fort: { x: FORT_P.x, z: FORT_P.z },

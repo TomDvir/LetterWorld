@@ -1,5 +1,5 @@
 /** The lands of the game. They sit far apart in one world, so every position is a plain world position. */
-export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I';
+export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J';
 
 /**
  * Is the Land of C open to players? Yes: since stage C6 the gate in the Land of A opens after the letter A is won,
@@ -71,8 +71,9 @@ const BORDER_B = -750;                   // everything west of this belongs to t
 const BORDER_C = 750;                    // everything east of this belongs to the Land of C ...
 const BORDER_Z = 2250;                   // ... until here: everything east of this is the Land of Z
 
+export const LAND_J_CENTER = { x: 1500, z: 3000 };                // the Land of J (Japan long ago): north of the Land of C
 export const LAND_I_CENTER = { x: 0, z: 3000 };                 // the Land of I (the First World War): far north of the Land of A
-export function landAt(x: number, z: number): LandId { return z > 1500 ? (x < -2250 ? 'P' : 'I') : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_G ? 'G' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
+export function landAt(x: number, z: number): LandId { return z > 1500 ? (x < -2250 ? 'P' : x > 750 ? 'J' : 'I') : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_G ? 'G' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
 
 export interface LandLook { name: string; fogColor: number; fogNear: number; fogFar: number; background: number }
 export const LAND_LOOK: Record<LandId, LandLook> = {
@@ -85,6 +86,7 @@ export const LAND_LOOK: Record<LandId, LandLook> = {
   C: { name: 'Land of C', fogColor: 0xfff0d8, fogNear: 120, fogFar: 580, background: 0xfff0d8 },
   Z: { name: 'Land of Z', fogColor: 0xd6e6f5, fogNear: 130, fogFar: 620, background: 0xd6e6f5 },
   P: { name: 'Land of P', fogColor: 0xbfe3ee, fogNear: 120, fogFar: 600, background: 0xbfe3ee },
+  J: { name: 'Land of J', fogColor: 0xf0dfe6, fogNear: 110, fogFar: 600, background: 0xe9e2ee },
   I: { name: 'Land of I', fogColor: 0xc9c3b0, fogNear: 110, fogFar: 600, background: 0xbdb8a6 },
 };
 
@@ -99,6 +101,7 @@ export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
   C: { x: LAND_C_CENTER.x, z: LAND_C_CENTER.z + 9 },
   Z: { x: LAND_Z_CENTER.x, z: LAND_Z_CENTER.z + 9 },
   I: { x: LAND_I_CENTER.x, z: LAND_I_CENTER.z + 70 },
+  J: { x: LAND_J_CENTER.x, z: LAND_J_CENTER.z + 70 },
   P: { x: LAND_P_CENTER.x, z: LAND_P_CENTER.z - 150 },
 };
 

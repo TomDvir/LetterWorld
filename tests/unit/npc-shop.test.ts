@@ -131,7 +131,7 @@ describe('people of the Land of C', () => {
     expect(npcsC.filter((n) => n.role === 'villager').map((n) => n.name).sort()).toEqual(['Cassius', 'Cato the Baker', 'Celia', 'Cleo', 'Cora', 'Cyrus']);
     for (const n of npcsC) { expect(n.land, n.name).toBe('C'); expect(n.letter, n.name).toBe('C'); }
     expect(loadNpcs().every((n) => n.land === 'A' && n.letter === 'A')).toBe(true);
-    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 20 + 3 + 62);   // plus the ten people of the Land of Z, the ten of the Land of B the ten of the Land of D the ten of the Land of E, the nine of the Land of F the nine of the Land of G and the eight of the Land of P
+    expect(loadAllNpcs().length).toBe(loadNpcs().length + npcsC.length + 20 + 3 + 70);   // plus the ten people of the Land of Z, the ten of the Land of B the ten of the Land of D the ten of the Land of E, the nine of the Land of F the nine of the Land of G and the eight of the Land of P
   });
   it('every name starts with C (owner rule), and nobody shares an id with the Land of A', () => {
     for (const n of npcsC) expect(n.name.replace(/^Caesar /, '')[0] === 'C' && n.name[0] === 'C', n.name).toBe(true);

@@ -499,3 +499,6 @@ None yet.
 
 ## Round 44: phones (owner request)
 - Decision 134. New `src/core/touch.ts`, `Input.stickX/stickY`, `tests/e2e/touch.spec.ts`. Not done yet: a portrait-phone layout (landscape is best), a "turn your phone sideways" hint.
+
+## Round 45: World J, the Land of J (owner request)
+- Decision 135. New: `src/world/landJ.ts`, `src/gfx/landJ.ts` (merged scenery), `src/data/npcs-j.json`, `Shogun` in `src/combat/boss.ts`, six stories in `sideQuestDefs.ts` (+ places in `sidePlaces.ts`), enemies samurai/ronin/ninja/shogun, shop J, letter J power `shuriken` (abilities, effects), music J, save ids, travel + letter pick. Tests: `tests/unit/land-j.test.ts`, `tests/e2e/land-j.spec.ts`.

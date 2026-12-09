@@ -19,7 +19,7 @@ export interface SaveData {
   savedAt: number;
   startLetter: string;
   /** Which land the hero is in. Old saves have none: that means the Land of A. */
-  land: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I';
+  land: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J';
   /** Armour worn all the time (the big Roman shield). Old saves have none. */
   gear: string[];
   /** Name, colour, hat and so on. Old saves have none. */
@@ -129,7 +129,7 @@ function parseLook(q: any): { paint: number; sail: number; flag: number; figure:
 
 function parseSide(q: any): Record<string, SideState> {
   const out: Record<string, SideState> = {};
-  if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'sword', 'watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm', 'cub', 'bridge', 'aqueduct', 'feast', 'robodog', 'bread', 'parrot', 'cattle', 'lostmine', 'robbery', 'pirate', 'p_parrot', 'p_ghost', 'p_pearls', 'isle_skull', 'isle_serpent', 'isle_kraken', 'isle_fires', 'isle_shells', 'isle_anchor', 'isle_captain', 'garden', 'stargazer', 'beacons', 'race', 'train', 'war', 'i_nurse', 'i_pilot', 'i_tank', 'i_cook', 'i_lookout']) {
+  if (q && typeof q === 'object') for (const id of ['mammoth', 'bull', 'sword', 'watch', 'harvest', 'messenger', 'tournament', 'treasure', 'alarm', 'cub', 'bridge', 'aqueduct', 'feast', 'robodog', 'bread', 'parrot', 'cattle', 'lostmine', 'robbery', 'pirate', 'p_parrot', 'p_ghost', 'p_pearls', 'isle_skull', 'isle_serpent', 'isle_kraken', 'isle_fires', 'isle_shells', 'isle_anchor', 'isle_captain', 'garden', 'stargazer', 'beacons', 'race', 'train', 'war', 'i_nurse', 'i_pilot', 'i_tank', 'i_cook', 'i_lookout', 'shogun', 'j_tea', 'j_dojo', 'j_pots', 'j_lamps', 'j_kite']) {
     const s = q[id]; if (!s || typeof s !== 'object' || !Number.isInteger(s.step) || s.step < 0 || s.step > 12) { out[id] = freshSide(); continue; }
     out[id] = { step: s.step, progress: isNum(s.progress) ? Math.max(0, Math.min(9, Math.floor(s.progress))) : 0, visited: [0, 1, 2].map((i) => Array.isArray(s.visited) && s.visited[i] === true), done: s.done === true };
   }
@@ -160,7 +160,7 @@ export function parseSave(text: string | null): SaveData | null {
   if (d.parts && typeof d.parts === 'object') for (const [k, v] of Object.entries(d.parts)) if (isNum(v) && v > 0) parts[k] = Math.floor(v as number);
   const defeated = Array.isArray(d.defeated) ? d.defeated.filter((e: any) => Number.isInteger(e?.i) && isNum(e?.respawnIn)) : [];
   return {
-    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'I' ? 'I' : d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : d.land === 'G' ? 'G' : d.land === 'P' ? 'P' : d.land === 'F' ? 'F' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], look: cleanLook(d.look), owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
+    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'J' ? 'J' : d.land === 'I' ? 'I' : d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : d.land === 'G' ? 'G' : d.land === 'P' ? 'P' : d.land === 'F' ? 'F' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], look: cleanLook(d.look), owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,

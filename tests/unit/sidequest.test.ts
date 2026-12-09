@@ -22,7 +22,7 @@ const talk = (q: SideQuest, giver: string) => { q.dialogue(giver); q.onTalkEnded
 
 describe('the extra storylines: each land has one', () => {
   it('there is one for each of A, B, C, D, E, F and Z with a giver, steps, 60 coins and a special weapon you cannot buy', () => {
-    expect([...new Set(SIDE_QUESTS.map((d) => d.land))].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'I', 'P', 'Z']);
+    expect([...new Set(SIDE_QUESTS.map((d) => d.land))].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'I', 'J', 'P', 'Z']);
     const npcs = loadAllNpcs();
     for (const d of SIDE_QUESTS) {
       const giver = npcs.find((n) => n.id === d.giver)!;
@@ -37,10 +37,10 @@ describe('the extra storylines: each land has one', () => {
   });
   it('the giver of each starts with the first letter of his land', () => {
     for (const d of SIDE_QUESTS) expect(d.giverName[0]).toBe(d.land);
-    expect(SIDE_QUESTS.length).toBe(41);
+    expect(SIDE_QUESTS.length).toBe(47);
     for (const land of ['A', 'B', 'C', 'D', 'F', 'G', 'Z']) expect(SIDE_QUESTS.filter((d) => d.land === land).length, land).toBe(3);
     expect(SIDE_QUESTS.filter((d) => d.land === 'E').length).toBe(10);   // and three more on the pirate islands of the sea
-    expect(SIDE_QUESTS.filter((d) => d.land === 'I').length).toBe(6);   // the First World War: the Great Push and five more
+    expect(SIDE_QUESTS.filter((d) => d.land === 'I').length).toBe(6); expect(SIDE_QUESTS.filter((d) => d.land === 'J').length).toBe(6);   // the First World War: the Great Push and five more
     expect(SIDE_QUESTS.filter((d) => d.land === 'P').length).toBe(4);   // the pirate island has its own long storyline   // three extra quests in every land
   });
 });

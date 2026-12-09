@@ -1,4 +1,6 @@
 import { PIRATE_ISLETS } from './isles';
+import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
+import { LAND_J_CENTER } from './lands';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -59,6 +61,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'j_castle', name: "Shogun's Castle", x: CASTLE_J.x, z: CASTLE_J.z, r: CASTLE_J.r + 12 },
+  { id: 'j_gate', name: 'Castle Gate', x: GATE_J.x, z: GATE_J.z, r: GATE_J.r },
+  { id: 'j_temple', name: 'Temple Hill', x: TEMPLE_J.x, z: TEMPLE_J.z, r: TEMPLE_J.r },
+  { id: 'j_bamboo', name: 'Bamboo Forest', x: BAMBOO_J.x, z: BAMBOO_J.z, r: BAMBOO_J.r },
+  { id: 'j_paddy', name: 'Rice Valley', x: PADDY_J.x, z: PADDY_J.z, r: PADDY_J.r },
+  { id: 'j_dojo', name: 'The Dojo', x: DOJO_J.x, z: DOJO_J.z, r: DOJO_J.r },
+  { id: 'j_cherry', name: 'Cherry Road', x: CHERRY_J.x, z: CHERRY_J.z, r: CHERRY_J.r },
+  { id: 'j_village', name: 'Jiro Village', x: VILLAGE_J.x, z: VILLAGE_J.z, r: VILLAGE_J.r + 30 },
   { id: 'i_bunker', name: "Baron's Bunker", x: BUNKER_I.x, z: BUNKER_I.z, r: BUNKER_I.r + 12 },
   { id: 'i_front', name: 'Enemy Trench', x: FRONT_I.x, z: FRONT_I.z, r: FRONT_I.r },
   { id: 'i_hill', name: 'Hill 60', x: HILL_I.x, z: HILL_I.z, r: HILL_I.r },
@@ -133,9 +143,11 @@ export const SAFE_RADIUS_F = 95;
 export const SAFE_RADIUS_G = 95;
 export const SAFE_RADIUS_P = 85;
 export const SAFE_RADIUS_I = 85;
+export const SAFE_RADIUS_J = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
+  if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
   if (land === 'B') return Math.hypot(x - MOOT.x, z - MOOT.z) <= SAFE_RADIUS_B;
@@ -221,6 +233,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  j_village: { x: VILLAGE_J.x, z: VILLAGE_J.z + 6 },
+  j_dojo: { x: DOJO_J.x, z: DOJO_J.z + 8 },
+  j_paddy: { x: PADDY_J.x, z: PADDY_J.z + 8 },
+  j_temple: { x: TEMPLE_J.x, z: TEMPLE_J.z + 20 },
+  j_bamboo: { x: BAMBOO_J.x, z: BAMBOO_J.z + 12 },
+  j_cherry: { x: CHERRY_J.x, z: CHERRY_J.z },
+  j_gate: { x: GATE_J.x, z: GATE_J.z + 14 },
+  j_castle: { x: CASTLE_J.x, z: CASTLE_J.z + 40 },
   i_camp: { x: CAMP_I.x, z: CAMP_I.z + 6 },
   i_field: { x: NO_MANS_LAND_I.x, z: NO_MANS_LAND_I.z },
   i_front: { x: FRONT_I.x, z: FRONT_I.z + 14 },
@@ -540,5 +560,30 @@ export const SPAWNS_I: [EnemyType, number, number][] = (() => {
     out.push([(['trooper', 'hound', 'trooper', 'crow', 'shocktrooper'] as EnemyType[])[i % 5], LAND_I_CENTER.x + Math.cos(a) * r, LAND_I_CENTER.z + Math.sin(a) * r]);
   }
   void LAND_I_RADIUS;
+  return out;
+})();
+
+
+/**
+ * The creatures of the Land of J: samurai at the Castle Gate, in the bamboo forest and by the temple, ronin by the castle, ninjas in the
+ * bamboo and on the cherry road, crows over the fields. Appended last so old saves still match.
+ */
+export const SPAWNS_J: [EnemyType, number, number][] = (() => {
+  const G = GATE_J, K = CASTLE_J, B = BAMBOO_J, T = TEMPLE_J, Ch = CHERRY_J;
+  const out: [EnemyType, number, number][] = [
+    ['samurai', G.x - 50, G.z + 6], ['samurai', G.x - 20, G.z - 5], ['samurai', G.x + 10, G.z + 8], ['samurai', G.x + 40, G.z - 6], ['samurai', G.x + 70, G.z + 6], ['samurai', G.x - 80, G.z - 4],
+    ['samurai', B.x + 10, B.z + 10], ['samurai', B.x - 14, B.z + 4], ['samurai', B.x + 2, B.z - 16], ['samurai', B.x + 24, B.z - 6],
+    ['ronin', K.x - 12, K.z + 18], ['ronin', K.x + 14, K.z + 16], ['ronin', K.x - 24, K.z + 6], ['ronin', K.x + 26, K.z + 4], ['ronin', K.x, K.z + 28],
+    ['samurai', Ch.x - 60, Ch.z - 10], ['samurai', Ch.x + 55, Ch.z + 12], ['samurai', T.x - 10, T.z - 30], ['samurai', T.x + 20, T.z - 22],
+    ['ninja', Ch.x - 30, Ch.z + 20], ['ninja', Ch.x + 30, Ch.z - 15], ['ninja', B.x + 40, B.z + 30], ['ninja', T.x - 30, T.z + 30],
+    ['crow', Ch.x - 80, Ch.z + 40], ['crow', Ch.x + 80, Ch.z + 30], ['crow', G.x + 20, G.z + 40], ['crow', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {                                    // the far edges of the land
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 300 + (i % 3) * 20;
+    out.push([(['samurai', 'ninja', 'samurai', 'crow', 'ronin'] as EnemyType[])[i % 5], LAND_J_CENTER.x + Math.cos(a) * r, LAND_J_CENTER.z + Math.sin(a) * r]);
+  }
+  void LAND_J_RADIUS;
   return out;
 })();

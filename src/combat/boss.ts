@@ -4,6 +4,7 @@ import type { Rng } from '../core/rng';
 import { NEST_G, ARENA, COLOSSEUM, COVE, HIDEOUT, HILLFORT, LAIR, TOWER } from '../world/terrain';
 import { FORT_P } from '../world/terrain';
 import { BUNKER_I } from '../world/landI';
+import { CASTLE_J } from '../world/landJ';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -331,6 +332,17 @@ export class Blackbeard extends Trex {
 /** Baron Ironwing, the flying ace and general of the Land of I. Works like the T-Rex with his own numbers; he waits in his bunker. */
 export class Baron extends Trex {
   constructor(x: number = BUNKER_I.x, z: number = BUNKER_I.z + 12) { super(x, z, BARON_MOVES, 'baron'); }
+}
+
+/** Shogun Jakuro: a heavy katana slash (the normal attack), a ground-shaking stomp you jump over, a rolling quake, and three samurai at half health. */
+export const SHOGUN_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 12, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'samurai', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: 'SAMURAI, TO ME!', leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** Shogun Jakuro, the warlord of the Land of J. Works like the T-Rex with his own numbers; he waits in his castle. */
+export class Shogun extends Trex {
+  constructor(x: number = CASTLE_J.x, z: number = CASTLE_J.z + 12) { super(x, z, SHOGUN_MOVES, 'shogun'); }
 }
 
 /** Big Fargo, the outlaw boss of the Land of F. Works like the T-Rex with his own numbers; he waits at the end of the Gold Canyon. */

@@ -1,6 +1,7 @@
 import { chooseRide } from '../hero/rides';
 import { chooseLook } from '../combat/pirateShips';
 import { PORTAL_I } from '../world/landI';
+import { PORTAL_J } from '../world/landJ';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -58,6 +59,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     setSideStep: (id: string, n: number) => { game.side[id].jumpTo(n); },
     hurtMammoth: (n: number) => { game.mammoth?.takeDamage(n); },
     baron: () => game.baron ? { hp: game.baron.hp, dead: game.baron.dead, x: game.baron.x, z: game.baron.z } : null,
+    shogun: () => game.shogun ? { hp: game.shogun.hp, dead: game.shogun.dead, x: game.shogun.x, z: game.shogun.z } : null,
+    hurtShogun: (n: number) => { game.shogun?.takeDamage(n); },
+    portalJ: () => PORTAL_J,
     hurtBaron: (n: number) => { game.baron?.takeDamage(n); },
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },

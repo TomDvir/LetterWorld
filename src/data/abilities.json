@@ -61,5 +61,11 @@
   "damage": 34,
   "stun": 1.5,
   "push": 4
+ },
+ "shuriken": {
+  "range": 22,
+  "halfAngle": 0.5,
+  "damage": 30,
+  "stun": 0.7
  }
 }
