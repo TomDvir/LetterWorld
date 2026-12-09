@@ -114,7 +114,7 @@ export function buildLandI(scene: THREE.Scene): LandI {
     const hx = SIDE.ivor.x - 6, hz = SIDE.ivor.z - 8, hy = gy(hx, hz);
     box(14, 4, 9, concrete, fixed, hx, hy + 2, hz); box(15, 0.9, 10, sand, fixed, hx, hy + 4.4, hz); box(3, 3, 0.4, black, fixed, hx, hy + 1.6, hz + 4.6);
     addRectCollider(hx, hz, 14.4, 9.4, 0, 1.2); buildings++;
-    sign(fixed, 'Camp Ivor HQ', 7, 1.2, hx, hy + 5.6, hz + 4.8, '#3a3a2a', '#f2e8c0', '#c9a040');
+    sign(fixed, 'Camp Ivor HQ 1914', 7.6, 1.2, hx, hy + 5.6, hz + 4.8, '#3a3a2a', '#f2e8c0', '#c9a040');
     // the field hospital: a long white tent with a red cross
     const fx = SIDE.ida.x, fz = SIDE.ida.z - 4, fy = gy(fx, fz);
     box(16, 4, 9, white, fixed, fx, fy + 2, fz); box(17, 0.5, 10, canvasDk, fixed, fx, fy + 4.3, fz); cone(6.2, 2.6, white, fixed, fx - 6, fy + 5.2, fz, 4).rotation.y = Math.PI / 4;
@@ -179,7 +179,7 @@ export function buildLandI(scene: THREE.Scene): LandI {
         for (const ex of [-5.2, 5.2]) { const e = cyl(1.6, 1.6, 0.9, steel, g, ex, 2.4, sx * 2.2, 14); e.rotation.x = Math.PI / 2; }
         box(0.9, 0.9, 0.9, steelDk, g, 1.5, 2.6, sx * 3.1); const bar = cyl(0.14, 0.14, 2.6, steelDk, g, 1.5 + 1.2, 2.6, sx * 3.5, 6); bar.rotation.z = Math.PI / 2;
       }
-      cyl(0.18, 0.18, 3.4, steelDk, g, 5.2, 4, 0, 6).rotation.z = Math.PI / 2; cyl(1, 1.1, 0.8, steel, g, -1, 4.6, 0, 8);
+      box(2.2, 0.6, 1.6, steelDk, g, 0.5, 4.6, 0);   // a little cab on the roof: lozenge tanks of 1917 had no turret
       addCollider(x, z, 4.4); addCollider(x + Math.cos(ry) * 3, z - Math.sin(ry) * 3, 3); addCollider(x - Math.cos(ry) * 3, z + Math.sin(ry) * 3, 3); tanks++;
     };
     tank(P.x - 18, P.z + 2, 0.3); tank(P.x + 14, P.z - 8, -0.4); tank(P.x - 2, P.z - 26, 0.1);
@@ -227,8 +227,8 @@ export function buildLandI(scene: THREE.Scene): LandI {
     const P = BUNKER_I, y = gy(P.x, P.z);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(14, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), concrete); at(dome, fixed, P.x, y + 0.2, P.z - 4); dome.scale.set(1.3, 0.55, 1);
     box(10, 6, 12, concreteDk, fixed, P.x, y + 3, P.z + 6); box(5.6, 4.6, 0.5, steelDk, fixed, P.x, y + 2.4, P.z + 12.2);
-    for (const sx of [-1, 1]) { box(1.4, 6.6, 1.4, red, fixed, P.x + sx * 6, y + 4, P.z + 13); box(1.8, 0.4, 1.8, black, fixed, P.x + sx * 6, y + 7.4, P.z + 13); }
-    box(7, 1.1, 0.4, red, fixed, P.x, y + 7.6, P.z + 12.4); sign(fixed, "Baron's Bunker", 9, 1.5, P.x, y + 8, P.z + 12.9, '#1a1a1e', '#ffd2d2', '#c03030');
+    for (const sx of [-1, 1]) { box(1.4, 6.6, 1.4, matP(0x3a4a6a), fixed, P.x + sx * 6, y + 4, P.z + 13); box(1.8, 0.4, 1.8, steelDk, fixed, P.x + sx * 6, y + 7.4, P.z + 13); }
+    box(7, 1.1, 0.4, matP(0x3a4a6a), fixed, P.x, y + 7.6, P.z + 12.4); sign(fixed, "Baron's Bunker", 9, 1.5, P.x, y + 8, P.z + 12.9, '#1a1e2a', '#dfe6f2', '#6a7a9a');
     addRectCollider(P.x, P.z + 6, 10.4, 12.4, 0, 1.4); addCollider(P.x - 12, P.z - 3, 7); addCollider(P.x + 12, P.z - 3, 7); addCollider(P.x, P.z - 10, 8); buildings++;
     for (const sx of [-1, 1]) { const x = P.x + sx * 18, z = P.z + 6, gyy = gy(x, z); const barrel = cyl(0.5, 0.75, 7, steelDk, fixed, x, gyy + 2.2, z - 2, 10); barrel.rotation.x = Math.PI / 2 + 0.35; box(2.6, 1.2, 3, steel, fixed, x, gyy + 1, z + 1); addCollider(x, z, 2); }
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, x = P.x + Math.cos(a) * 26, z = P.z + Math.sin(a) * 26; if (Math.sin(a) > 0.6) continue; box(2.2, 0.7, 1, i % 2 ? sand : sandDk, fixed, x, gy(x, z) + 0.35, z, -a + Math.PI / 2); }

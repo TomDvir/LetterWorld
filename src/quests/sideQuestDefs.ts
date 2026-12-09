@@ -447,14 +447,14 @@ const BASE_QUESTS: SideQuestDef[] = [
   {
     id: 'war', land: 'I', title: 'The Great Push', giver: 'ivor', giverName: 'Ivor', place: SIDE.ivor,
     intro: ['Welcome to Camp Ivor, soldier! I am Captain Ivor. It is the year 1914 and this is the Great War. The front line is a long, muddy trench.', 'Baron Ironwing, the flying ace, hides in his bunker at the far end of no-man\'s land. His troopers have us pinned down.', 'First find the three lost dispatch bags in the field. Then we push: beat the troopers, hold the camp, take their trench, hold Hill 60, and beat the Baron! Talk to me again and we begin!'],
-    reminder: ['Three dispatch bags, six troopers, hold the camp, four stormtroopers, take their trench, hold Hill 60, then the Baron. Keep your head down, soldier!'],
+    reminder: ['Three dispatch bags, six troopers, hold the camp, four shock troopers, take their trench, hold Hill 60, then the Baron. Keep your head down, soldier!'],
     ready: ['The Baron is beaten and the guns are quiet! Listen. It is so quiet. Everybody is cheering.', 'Take the Ace Sabre. It is the Baron\'s own, and it still smells of engine oil.', 'And take the letter I! Wear it and a rain of shells falls on your enemies. A real artillery barrage!'],
     thanks: ['The war is over, soldier. I am going to sleep for a week. In a bed. With a pillow.'],
     steps: [
       { kind: 'visit', text: 'Find the three lost dispatch bags in no-man\'s land.', label: 'Dispatch bag', coins: 25, points: SIDE.dispatches, radius: 3.6, start: 'The dispatch bags glow gold in the field!' },
       { kind: 'kill', text: 'Beat six enemy troopers in the field and the village.', label: 'Troopers', coins: 30, type: 'trooper', count: 6, place: SIDE.dispatches[0] },
       { kind: 'defend', text: 'Hold the camp: beat three waves of troopers.', label: 'The camp', coins: 45, type: 'trooper', count: 2, waves: 3, place: SIDE.campGuard, radius: 9 },
-      { kind: 'kill', text: 'Beat four stormtroopers near the bunker.', label: 'Stormtroopers', coins: 45, type: 'stormtrooper', count: 4, place: SIDE.bunker },
+      { kind: 'kill', text: 'Beat four shock troopers near the bunker.', label: 'Shock troopers', coins: 45, type: 'shocktrooper', count: 4, place: SIDE.bunker },
       { kind: 'visit', text: 'Take the enemy trench: run to the flag.', label: 'Enemy trench', coins: 35, points: [SIDE.frontFlag], radius: 5 },
       { kind: 'defend', text: 'Hold Hill 60: beat two waves of troopers.', label: 'Hill 60', coins: 45, type: 'trooper', count: 3, waves: 2, place: SIDE.hillGuard, radius: 10 },
       { kind: 'boss', text: 'Beat Baron Ironwing in his bunker!', label: 'Baron Ironwing', coins: 110, type: 'baron', place: SIDE.bunker, start: 'Baron Ironwing climbs out of his bunker!' },
@@ -487,13 +487,13 @@ const BASE_QUESTS: SideQuestDef[] = [
   },
   {
     id: 'i_tank', land: 'I', title: "Igor's stuck tank", giver: 'igor', giverName: 'Igor', place: SIDE.igor,
-    intro: ['Hello! I am Igor the engineer. Our big new tank is stuck and it has no fuel. These tanks are brand new: 1917!', 'Find the three fuel cans, beat four stormtroopers who want to steal it, and hold the tank park. Talk to me again and I start the engine!'],
-    reminder: ['Three fuel cans, four stormtroopers, and hold the tank park. Do not stand in front of the tank. Never.'],
+    intro: ['Hello! I am Igor the engineer. Our big new tank is stuck and it has no fuel. These tanks are brand new: 1917!', 'Find the three fuel cans, beat four shock troopers who want to steal it, and hold the tank park. Talk to me again and I start the engine!'],
+    reminder: ['Three fuel cans, four shock troopers, and hold the tank park. Do not stand in front of the tank. Never.'],
     ready: ['The tank starts! RUMBLE RUMBLE! You are an engineer too now, a little bit!', 'Take the Tank Hammer. It is heavy as a tank. Well, a small one.'],
     thanks: ['The tank rolls like a dream. A very loud dream. Thanks again!'],
     steps: [
       { kind: 'visit', text: 'Find the three fuel cans.', label: 'Fuel can', coins: 30, points: SIDE.fuel, radius: 3.4, start: 'The fuel cans glow gold!' },
-      { kind: 'kill', text: 'Beat four stormtroopers.', label: 'Stormtroopers', coins: 45, type: 'stormtrooper', count: 4, place: SIDE.tankGuard },
+      { kind: 'kill', text: 'Beat four shock troopers.', label: 'Shock troopers', coins: 45, type: 'shocktrooper', count: 4, place: SIDE.tankGuard },
       { kind: 'defend', text: 'Hold the tank park: beat two waves of troopers.', label: 'The tank park', coins: 45, type: 'trooper', count: 3, waves: 2, place: SIDE.tankGuard, radius: 9 },
     ],
     reward: { weapon: 'tank_hammer', text: 'Tank Hammer' },

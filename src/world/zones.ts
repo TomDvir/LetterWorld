@@ -520,7 +520,7 @@ export const SPAWNS_P: [EnemyType, number, number][] = (() => {
 })();
 
 /**
- * The creatures of the Land of I: enemy troopers in their trench, at the bunker and in the ruined village, stormtroopers by the bunker,
+ * The creatures of the Land of I: enemy troopers in their trench, at the bunker and in the ruined village, shock troopers by the bunker,
  * messenger hounds and ravens on the field. Appended last so old saves still match.
  */
 export const SPAWNS_I: [EnemyType, number, number][] = (() => {
@@ -528,7 +528,7 @@ export const SPAWNS_I: [EnemyType, number, number][] = (() => {
   const out: [EnemyType, number, number][] = [
     ['trooper', F.x - 50, F.z + 6], ['trooper', F.x - 20, F.z - 5], ['trooper', F.x + 10, F.z + 8], ['trooper', F.x + 40, F.z - 6], ['trooper', F.x + 70, F.z + 6], ['trooper', F.x - 80, F.z - 4], ['trooper', F.x + 100, F.z - 6],
     ['trooper', V.x + 10, V.z + 10], ['trooper', V.x - 14, V.z + 4], ['trooper', V.x + 2, V.z - 16], ['trooper', V.x + 24, V.z - 6],
-    ['stormtrooper', B.x - 12, B.z + 18], ['stormtrooper', B.x + 14, B.z + 16], ['stormtrooper', B.x - 24, B.z + 6], ['stormtrooper', B.x + 26, B.z + 4], ['stormtrooper', B.x, B.z + 28],
+    ['shocktrooper', B.x - 12, B.z + 18], ['shocktrooper', B.x + 14, B.z + 16], ['shocktrooper', B.x - 24, B.z + 6], ['shocktrooper', B.x + 26, B.z + 4], ['shocktrooper', B.x, B.z + 28],
     ['trooper', N.x - 60, N.z - 10], ['trooper', N.x + 55, N.z + 12], ['trooper', H.x - 10, H.z - 30], ['trooper', H.x + 20, H.z - 22],
     ['hound', N.x - 30, N.z + 20], ['hound', N.x + 30, N.z - 15], ['hound', V.x + 40, V.z + 30], ['hound', H.x - 30, H.z + 30],
     ['crow', N.x - 80, N.z + 40], ['crow', N.x + 80, N.z + 30], ['crow', F.x + 20, F.z + 40], ['crow', V.x - 30, V.z - 30],
@@ -537,7 +537,7 @@ export const SPAWNS_I: [EnemyType, number, number][] = (() => {
   for (let i = 0; i < n; i++) {                                    // the far edges of the front
     const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);       // along the north half of the land
     const r = 300 + (i % 3) * 20;
-    out.push([(['trooper', 'hound', 'trooper', 'crow', 'stormtrooper'] as EnemyType[])[i % 5], LAND_I_CENTER.x + Math.cos(a) * r, LAND_I_CENTER.z + Math.sin(a) * r]);
+    out.push([(['trooper', 'hound', 'trooper', 'crow', 'shocktrooper'] as EnemyType[])[i % 5], LAND_I_CENTER.x + Math.cos(a) * r, LAND_I_CENTER.z + Math.sin(a) * r]);
   }
   void LAND_I_RADIUS;
   return out;

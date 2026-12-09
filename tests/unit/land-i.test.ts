@@ -48,11 +48,11 @@ describe('the Land of I (the First World War)', () => {
     expect(zoneAt(CAMP_I.x, CAMP_I.z)?.name).toBe('Camp Ivor');
     expect(ZONES.filter((z) => z.id.startsWith('i_')).length).toBe(8);
   });
-  it('troopers, stormtroopers, hounds and ravens live outside the safe camp', () => {
+  it('troopers, shock troopers, hounds and ravens live outside the safe camp', () => {
     expect(SPAWNS_I.length).toBeGreaterThan(30);
     for (const [t, x, z] of SPAWNS_I) { expect(inI({ x, z })).toBe(true); expect(inSafeZone(x, z), t).toBe(false); }
     const n = (t: string) => SPAWNS_I.filter(([k]) => k === t).length;
-    expect(n('trooper')).toBeGreaterThan(15); expect(n('stormtrooper')).toBeGreaterThanOrEqual(5); expect(n('hound')).toBeGreaterThanOrEqual(4); expect(n('crow')).toBeGreaterThanOrEqual(4);
+    expect(n('trooper')).toBeGreaterThan(15); expect(n('shocktrooper')).toBeGreaterThanOrEqual(5); expect(n('hound')).toBeGreaterThanOrEqual(4); expect(n('crow')).toBeGreaterThanOrEqual(4);
   });
   it('has nine people, all the letter I, all names start with I, all inside the camp area or by their work', () => {
     const people = loadNpcsI();
@@ -87,8 +87,8 @@ describe('the stories of the Land of I', () => {
 });
 
 describe('the enemies and the boss of the Land of I', () => {
-  it('troopers and stormtroopers are letters in uniform, the Baron is big', () => {
-    expect(enemyLookFor('trooper')?.char).toBe('I'); expect(enemyLookFor('stormtrooper')?.scale).toBeGreaterThan(1);
+  it('troopers and shock troopers are letters in uniform, the Baron is big', () => {
+    expect(enemyLookFor('trooper')?.char).toBe('I'); expect(enemyLookFor('shocktrooper')?.scale).toBeGreaterThan(1);
     expect(enemyLookFor('baron')?.scale).toBeGreaterThan(1.5);
   });
   it('Baron Ironwing waits in his bunker', () => {

@@ -110,7 +110,7 @@ export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
 /** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
-const BODY_RADIUS: Record<string, number> = { baron: 1.3, trooper: 0.6, stormtrooper: 0.7, napoleon: 1.2, grenadier: 0.6, crow: 0.6, hound: 0.7, outlawboss: 1.2, outlaw: 0.6, snake: 0.6, coyote: 0.6, blackbeard: 1.3, piratecaptain: 1.2, pirate: 0.6, crab: 0.7, dragon: 1.8, goblin: 0.5, darkknight: 0.6, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
+const BODY_RADIUS: Record<string, number> = { baron: 1.3, trooper: 0.6, shocktrooper: 0.7, napoleon: 1.2, grenadier: 0.6, crow: 0.6, hound: 0.7, outlawboss: 1.2, outlaw: 0.6, snake: 0.6, coyote: 0.6, blackbeard: 1.3, piratecaptain: 1.2, pirate: 0.6, crab: 0.7, dragon: 1.8, goblin: 0.5, darkknight: 0.6, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;
@@ -740,7 +740,7 @@ export class Game {
   /** The lands you may travel to: you need the letter (your belly letter, or one you won), and the land must be open. */
   travelLands(): { id: LandId; name: string; open: boolean; here: boolean }[] {
     const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, G: this.landGEnabled, P: this.landPEnabled, Z: this.landZEnabled, I: true };
-    return (['A', 'B', 'C', 'D', 'E', 'F', 'Z', 'I', 'P'] as LandId[]).map((id) => ({
+    return (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z', 'I', 'P'] as LandId[]).map((id) => ({
       id, name: LAND_LOOK[id].name, here: this.landId === id,
       open: enabled[id] && (id === 'I' ? this.lettersWon() >= 3 : id === 'P' ? !!this.side.pirate?.state.done : this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
     }));

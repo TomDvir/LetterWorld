@@ -490,3 +490,6 @@ None yet.
 
 ## Round 41: the Land of I, better (owner request)
 - Decision 131 (all in `src/gfx/landI.ts`, still at most 111 draw calls).
+
+## Round 42: travel to G, a pure First World War (owner request)
+- Decision 132.

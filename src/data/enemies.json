@@ -520,8 +520,8 @@
   ],
   "part": ""
  },
- "stormtrooper": {
-  "name": "Stormtrooper",
+ "shocktrooper": {
+  "name": "Shock trooper",
   "hp": 110,
   "damage": 16,
   "speed": 5.6,
