@@ -133,6 +133,10 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     fps: () => game.fpsValue,
     perf: () => game.perf(),
     resetPerf: () => game.resetPerf(),
+    online: () => { const o = game.online; return o ? { status: o.net.status, id: o.net.id, host: o.net.host, room: o.net.room, count: o.count, remotes: [...o.remotes.values()].map((r) => ({ id: r.pid, name: r.name, land: r.land, x: r.x, z: r.z, ride: r.ride, visible: r.root.visible, ready: r.ready })) } : null; },
+    chat: (text: string) => game.online?.net.send({ t: 'chat', text }),
+    chatLog: () => [...document.querySelectorAll('#chatlog div')].map((d) => d.textContent),
+    hitPlayerNearest: (n: number) => { const o = game.online; const r = o && [...o.remotes.values()][0]; if (r) r.takeDamage(n); return !!r; },
     ...extra,
   };
 }

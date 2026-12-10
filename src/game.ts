@@ -3,6 +3,7 @@ import { Input } from './core/input';
 import { Rng } from './core/rng';
 import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
+import { Online } from './net/online';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
 import { buildLandI, type LandI } from './gfx/landI';
@@ -200,6 +201,8 @@ export class Game {
   set questStepZ(n: number) { this.questZ.jumpTo(n); if (n >= 4) { this.factories.rebooted = [true, true, true]; this.applyAllFactories(); } this.updateFactoryLock(); }
   get questStepC() { return this.questC.step; }
   set questStepC(n: number) { this.questC.jumpTo(n); this.refreshGate(); }
+  /** Playing with others (null until the server is reached). */
+  online: Online | null = null;
   npcViews: NpcView[] = [];
   dialogue = new DialogueBox();
   shop: Shop;
@@ -749,6 +752,7 @@ export class Game {
       onTravel: () => this.openTravel(),
       onShip: () => this.openShipyard(),
       onGarage: () => this.openGarage(),
+      onOnline: () => this.startOnline().showPanel(() => this.openPause()),
       onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); if (this.rideMesh && this.visual.look.horse !== this.horseCoat) this.makeHorse(); this.horseCoat = this.visual.look.horse; this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
@@ -1658,6 +1662,22 @@ export class Game {
     });
   }
 
+  // ---------- playing online ----------
+  addRemoteTarget(t: Target) { this.targets.push(t); }
+  removeRemoteTarget(t: Target) { const i = this.targets.indexOf(t); if (i >= 0) this.targets.splice(i, 1); }
+  toast(text: string) { this.hud.toast(text); }
+  popup(x: number, y: number, z: number, text: string, color: string) { this.effects.damageNumber(x, y, z, text, color); }
+  /** Make the online layer and look for a server (never blocks: with no server you simply play alone). */
+  startOnline() {
+    if (this.online) return this.online;
+    this.online = new Online(this as any);
+    if (this.online.enabled) {
+      const code = new URLSearchParams(location.search).get('room');
+      if (code) void this.online.joinCode(code); else void this.online.autoJoin();
+    }
+    return this.online;
+  }
+
   private registerTarget(t: Target) {
     t.onDamage = (n) => { this.effects.damageNumber(t.x, heightAt(t.x, t.z) + (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff'); this.sfx('hit'); };
     this.targets.push(t);
@@ -1814,6 +1834,7 @@ export class Game {
     if (this.trailer) this.trailer.t += dt;
     if (i.wasPressed('Escape')) this.cancel();
     if (i.wasPressed('KeyM')) this.toggleMute();
+    if (i.wasPressed('Enter') && !this.paused && !this.online?.chatOpen) this.online?.openChat();
     this.stepHorses(dt);
     if (i.wasPressed('KeyH')) this.pressH();
     if (i.wasPressed('KeyT')) this.toggleTank();
@@ -2121,6 +2142,7 @@ export class Game {
     }
   }
 
+  private lastOnlineAt = performance.now();
   frame() {
     const now = performance.now();
     if (this.basePixelRatio === 1) this.basePixelRatio = this.renderer.getPixelRatio();
@@ -2134,6 +2156,7 @@ export class Game {
     const t0 = performance.now();
     while (this.acc >= STEP) { this.step(STEP); this.acc -= STEP; }
     const t1 = performance.now();
+    this.online?.update(Math.min(0.1, (now - this.lastOnlineAt) / 1000)); this.lastOnlineAt = now;
     this.syncVisuals();
     const t2 = performance.now();
     this.renderer.render(this.scene, this.camera);

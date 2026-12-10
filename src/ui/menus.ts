@@ -113,7 +113,7 @@ export class Menus {
 
   // ----- pause -----
   get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
-  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void; onShip?: () => void; onGarage?: () => void }) {
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void; onShip?: () => void; onGarage?: () => void; onOnline?: () => void }) {
     this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
       <h2>Paused</h2>
       <button id="resume" type="button">Back to the game</button>
@@ -121,6 +121,7 @@ export class Menus {
       <button id="travel" type="button">Travel to a land</button>
       <button id="ship" type="button">Your ship</button>
       <button id="garage" type="button">Tank and horse</button>
+      <button id="online" type="button">Online: friends and server code</button>
       <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
@@ -133,6 +134,7 @@ export class Menus {
     this.pause.querySelector('#travel')!.addEventListener('click', () => h.onTravel?.());
     this.pause.querySelector('#ship')!.addEventListener('click', () => h.onShip?.());
     this.pause.querySelector('#garage')!.addEventListener('click', () => h.onGarage?.());
+    this.pause.querySelector('#online')!.addEventListener('click', () => h.onOnline?.());
     this.pause.querySelector('#dress')!.addEventListener('click', () => h.onDress?.());
     this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
   }

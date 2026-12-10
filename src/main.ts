@@ -70,6 +70,7 @@ async function start() {
       hint.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#fffc;border-radius:999px;padding:6px 16px;font-size:14px;color:#1f2433;pointer-events:none';
       document.body.appendChild(hint);
       if (isTouchDevice()) attachTouchControls(game.input);
+      game.startOnline();
       document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
       if (tutorial) game.startIntro();
     };

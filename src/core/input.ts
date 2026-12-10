@@ -14,6 +14,8 @@ export class Input {
   attach(el: HTMLElement) {
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      const tg = e.target as HTMLElement | null;
+      if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;   // typing a chat line or a code
       this.setKey(e.code, true);
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     });
