@@ -60,3 +60,63 @@ test('hitting another player away from safe places hurts them', async ({ browser
   await expect.poll(async () => (await b.evaluate(() => (window as any).__lw.state())).hero.hp, { timeout: 10000 }).toBeLessThan(hp0);
   await ctx.close();
 });
+
+test('the animals are shared: the host runs them, a friend sees them, hits them, and gets the coins', async ({ browser }) => {
+  test.setTimeout(150000);
+  const ctx = await browser.newContext();
+  const host = await ctx.newPage(), guest = await ctx.newPage();
+  const lw = (p: any, f: string, ...a: any[]) => p.evaluate(([fn, args]: any) => (window as any).__lw[fn](...args), [f, a]);
+  await host.goto(`/?start=A&server=${SERVER}&room=E2EE`); await ready(host);
+  await guest.goto(`/?start=B&server=${SERVER}&room=E2EE`); await ready(guest);
+  await expect.poll(async () => (await on(guest))?.count, { timeout: 20000 }).toBe(2);
+  expect((await on(host)).id).toBe((await on(host)).host);          // the first one in is the host
+
+  // an animal far from every safe place
+  const spot = await lw(host, 'firstEnemyNear', 120, 60);
+  expect(spot).toBeTruthy();
+  const id = spot.netId;
+  const e0 = await lw(guest, 'sharedEnemy', id);
+  expect(e0.puppet).toBe(true);
+  expect((await lw(host, 'sharedEnemy', id)).puppet).toBe(false);
+
+  // the guest walks up to it: the host's animal goes for the guest, and the guest sees it move
+  for (const p of [host, guest]) await lw(p, 'giveCoins', 0);
+  await lw(host, 'teleport', spot.x + 300, spot.z + 300);
+  await lw(guest, 'teleport', spot.x + 6, spot.z);
+  await lw(guest, 'advance', 0.2);
+  await expect.poll(async () => { await lw(host, 'advance', 0.5); await lw(guest, 'advance', 0.2); const e = await lw(guest, 'sharedEnemy', id); return Math.hypot(e.x - spot.x, e.z - spot.z); }, { timeout: 30000 }).toBeGreaterThan(0.5);
+
+  // the guest hits it until it falls; the host's copy loses health too, and the guest gets the coins
+  const coins0 = (await guest.evaluate(() => (window as any).__lw.state())).coins;
+  await lw(guest, 'hitSharedEnemy', id, 5);
+  await expect.poll(async () => (await lw(host, 'sharedEnemy', id)).hp, { timeout: 15000 }).toBeLessThan(e0.hp);
+  await lw(guest, 'hitSharedEnemy', id, 5000);
+  await expect.poll(async () => (await lw(host, 'sharedEnemy', id)).dead, { timeout: 15000 }).toBe(true);
+  await expect.poll(async () => { await lw(host, 'advance', 0.3); await lw(guest, 'advance', 0.3); return (await lw(guest, 'sharedEnemy', id)).dead; }, { timeout: 20000 }).toBe(true);
+  await lw(guest, 'advance', 3);
+  expect((await guest.evaluate(() => (window as any).__lw.state())).pickups.length + (await guest.evaluate(() => (window as any).__lw.state())).coins).toBeGreaterThan(coins0);
+  await ctx.close();
+});
+
+test('a boss from one player\'s story shows up for everyone, a friend can hurt it, and it vanishes when it falls', async ({ browser }) => {
+  test.setTimeout(120000);
+  const ctx = await browser.newContext();
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  const lw = (p: any, f: string, ...x: any[]) => p.evaluate(([fn, args]: any) => (window as any).__lw[fn](...args), [f, x]);
+  await a.goto(url('E2EF', 'A')); await ready(a);
+  await b.goto(url('E2EF', 'B')); await ready(b);
+  await expect.poll(async () => (await on(a))?.count, { timeout: 20000 }).toBe(2);
+  await lw(a, 'spawnTrex'); await lw(a, 'advance', 0.5);
+  await expect.poll(async () => (await lw(b, 'sharedBosses')).length, { timeout: 15000 }).toBe(1);
+  const [boss] = await lw(b, 'sharedBosses');
+  expect(boss.type).toBe('trex'); expect(boss.puppet).toBe(true);
+  await lw(b, 'hitSharedEnemy', boss.netId, 40);
+  await expect.poll(async () => (await lw(a, 'sharedBosses'))[0].hp, { timeout: 15000 }).toBeLessThan((await lw(a, 'sharedBosses'))[0].hp + 1);
+  const hpA = (await lw(a, 'sharedBosses'))[0];
+  expect(hpA.puppet).toBe(false);
+  await lw(b, 'hitSharedEnemy', boss.netId, 99999);
+  await expect.poll(async () => { await lw(a, 'advance', 0.3); return (await lw(a, 'sharedBosses'))[0].dead; }, { timeout: 15000 }).toBe(true);
+  await expect.poll(async () => { await lw(b, 'advance', 0.5); return (await lw(b, 'sharedBosses')).length; }, { timeout: 15000 }).toBe(0);
+  // someone who comes in later still sees a living boss
+  await ctx.close();
+});

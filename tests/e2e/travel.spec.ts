@@ -7,7 +7,7 @@ test('you can travel to a land when you have its letter', async ({ page }) => {
   expect(await open()).toEqual(['A']);
   expect(await page.evaluate(() => (window as any).__lw.travelTo('D'))).toBe(false);          // no letter D yet
   await page.evaluate(() => { const l = (window as any).__lw; l.giveLetter('D'); l.giveLetter('F'); });
-  expect(await open()).toEqual(['A', 'D', 'F', 'I']);       // three letters also open the Land of I
+  expect(await open()).toEqual(['A', 'D', 'F', 'I', 'J']);       // three letters also open the Lands of I and J
   // the menu shows locked and open lands
   await page.evaluate(() => (window as any).__lw.openPause()); await page.click('#travel');
   await expect(page.locator('[data-land="D"]')).toBeEnabled(); await expect(page.locator('[data-land="B"]')).toBeDisabled();

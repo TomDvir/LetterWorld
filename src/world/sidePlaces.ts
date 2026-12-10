@@ -112,7 +112,7 @@ export const SIDE = {
   iris: { x: CAMP_I.x + 12, z: CAMP_I.z + 18 }, ivan: { x: CAMP_I.x - 4, z: CAMP_I.z - 28 },
   // Land of J (Japan long ago): the Shogun's Gate and five more stories
   jiro: { x: VILLAGE_J.x - 8, z: VILLAGE_J.z - 12 }, scrolls: [{ x: CHERRY_J.x - 48, z: CHERRY_J.z + 12 }, { x: CHERRY_J.x + 44, z: CHERRY_J.z - 18 }, { x: CHERRY_J.x + 4, z: CHERRY_J.z + 30 }],
-  gateFlag: { x: GATE_J.x, z: GATE_J.z + 10 }, castle: { x: CASTLE_J.x, z: CASTLE_J.z + 14 }, jVillageGuard: { x: VILLAGE_J.x, z: VILLAGE_J.z - 34 }, templeGuard: { x: TEMPLE_J.x, z: TEMPLE_J.z },
+  gateFlag: { x: GATE_J.x, z: GATE_J.z + 10 }, castle: { x: CASTLE_J.x, z: CASTLE_J.z + 20 }, jVillageGuard: { x: VILLAGE_J.x, z: VILLAGE_J.z - 34 }, templeGuard: { x: TEMPLE_J.x, z: TEMPLE_J.z },
   junko: { x: VILLAGE_J.x + 24, z: VILLAGE_J.z - 3 }, leaves: [{ x: PADDY_J.x - 40, z: PADDY_J.z - 30 }, { x: TEMPLE_J.x - 40, z: TEMPLE_J.z + 40 }, { x: VILLAGE_J.x + 6, z: VILLAGE_J.z - 62 }], teaGuard: { x: VILLAGE_J.x + 24, z: VILLAGE_J.z - 22 },
   jubei: { x: DOJO_J.x - 10, z: DOJO_J.z + 6 }, dojoLanterns: [{ x: DOJO_J.x - 44, z: DOJO_J.z - 40 }, { x: DOJO_J.x + 48, z: DOJO_J.z - 36 }, { x: DOJO_J.x + 6, z: DOJO_J.z - 62 }], dojoGuard: { x: DOJO_J.x, z: DOJO_J.z + 16 },
   jin: { x: PADDY_J.x - 10, z: PADDY_J.z + 6 }, pots: [{ x: BAMBOO_J.x + 20, z: BAMBOO_J.z + 14 }, { x: BAMBOO_J.x - 22, z: BAMBOO_J.z + 18 }, { x: BAMBOO_J.x + 4, z: BAMBOO_J.z - 24 }], paddyGuard: { x: PADDY_J.x + 16, z: PADDY_J.z - 6 },

@@ -4,6 +4,7 @@ import { Rng } from './core/rng';
 import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Online } from './net/online';
+import { SharedEnemies } from './net/shared';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
 import { buildLandI, type LandI } from './gfx/landI';
@@ -203,6 +204,7 @@ export class Game {
   set questStepC(n: number) { this.questC.jumpTo(n); this.refreshGate(); }
   /** Playing with others (null until the server is reached). */
   online: Online | null = null;
+  shared: SharedEnemies | null = null;
   npcViews: NpcView[] = [];
   dialogue = new DialogueBox();
   shop: Shop;
@@ -1671,12 +1673,31 @@ export class Game {
   startOnline() {
     if (this.online) return this.online;
     this.online = new Online(this as any);
+    this.shared = new SharedEnemies(this as any, this.online);
+    this.shared.registerDefault(this.defaultEnemies);
+    this.online.onJoin = (id) => this.shared?.welcomeNewcomer(id);
+    this.online.onLeave = (id) => this.shared?.playerLeft(id);
     if (this.online.enabled) {
       const code = new URLSearchParams(location.search).get('room');
       if (code) void this.online.joinCode(code); else void this.online.autoJoin();
     }
     return this.online;
   }
+
+  /** An enemy that another player looks after, shown here. */
+  spawnPuppet(netId: string, type: EnemyType, x: number, z: number): Enemy {
+    const e = new Enemy(type, x, z); e.netId = netId; e.puppet = true; e.respawns = false;
+    const v = new EnemyView(e); v.addTo(this.scene); this.enemyViews.push(v);
+    this.registerTarget(e);
+    return e;
+  }
+  dropEnemy(e: Enemy) {
+    const i = this.targets.indexOf(e); if (i >= 0) this.targets.splice(i, 1);
+    const j = this.enemyViews.findIndex((v) => v.enemy === e);
+    if (j >= 0) { this.enemyViews[j].removeFrom(this.scene); this.enemyViews.splice(j, 1); }
+  }
+  /** A friend's enemy that I helped to beat: the coins and the story point are mine too. */
+  creditKill(e: Enemy) { if (!e.deathHandled) this.handleKill(e); }
 
   private registerTarget(t: Target) {
     t.onDamage = (n) => { this.effects.damageNumber(t.x, heightAt(t.x, t.z) + (t instanceof Enemy ? t.flyY : 0) + 2.4, t.z, String(Math.round(n)), '#ffffff'); this.sfx('hit'); };
@@ -1871,7 +1892,7 @@ export class Game {
     }
     this.abilities.update(dt);
     for (const t of this.targets) {
-      if (t instanceof Enemy) t.update(dt, this.hero, this.rng); else t.update(dt);
+      if (t instanceof Enemy) { if (t.puppet) t.glide(dt); else t.update(dt, this.shared ? this.shared.targetFor(t) as any : this.hero, this.rng); } else t.update(dt);
     }
     // stones from the sling
     for (const pr of this.projectiles) {
@@ -1899,7 +1920,7 @@ export class Game {
     for (const sp of this.sparks) { sp.s.update(dt, this.hero); sp.mesh.position.set(sp.s.x, 1.5, sp.s.z); }
     this.sparks = this.sparks.filter((sp) => { if (sp.s.done) { this.scene.remove(sp.mesh); return false; } return true; });
     // defeated animals
-    for (const e of this.enemies) if (e.dead && !e.deathHandled) this.handleKill(e);
+    for (const e of this.enemies) if (e.dead && !e.deathHandled) { if (this.shared?.active && e.isDefault && !e.puppet && !e.localDamaged) e.deathHandled = true; else this.handleKill(e); }   // online: a friend's kill pays the friend
     this.dropFinishedTemporaries();
     this.arena.update(dt, this.landId === 'C' && Math.hypot(this.hero.x - COLOSSEUM.x, this.hero.z - COLOSSEUM.z) <= 28);
     // coins on the ground
@@ -1957,7 +1978,7 @@ export class Game {
   /** Run the simulation faster than real time (for tests). */
   advance(seconds: number) {
     const n = Math.round(seconds / STEP);
-    for (let k = 0; k < n; k++) this.step(STEP);
+    for (let k = 0; k < n; k++) { this.step(STEP); this.online?.update(STEP); this.shared?.update(STEP); }
     this.syncVisuals();
   }
 
@@ -2156,7 +2177,7 @@ export class Game {
     const t0 = performance.now();
     while (this.acc >= STEP) { this.step(STEP); this.acc -= STEP; }
     const t1 = performance.now();
-    this.online?.update(Math.min(0.1, (now - this.lastOnlineAt) / 1000)); this.lastOnlineAt = now;
+    { const odt = Math.min(0.1, (now - this.lastOnlineAt) / 1000); this.lastOnlineAt = now; this.online?.update(odt); this.shared?.update(odt); }
     this.syncVisuals();
     const t2 = performance.now();
     this.renderer.render(this.scene, this.camera);

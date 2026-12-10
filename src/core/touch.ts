@@ -31,6 +31,7 @@ export function attachTouchControls(input: Input) {
   #t-top .t-btn{position:static;width:44px;height:44px;font-size:13px}
   #t-pow{position:absolute;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
   #t-pow .t-btn{position:static;width:44px;height:44px;border-radius:12px;font-size:16px}
+  #t-top .t-chat{display:none}body.online #t-top .t-chat{display:grid}
   body.touch #hint,body.touch #hud{display:none!important}
   body.touch #mute{display:none!important}
   body.touch #tutorial{top:120px}
@@ -58,7 +59,7 @@ export function attachTouchControls(input: Input) {
   button(ui, 'RIDE', 'KeyH', `width:56px;height:56px;right:calc(${R} + ${gap} + 6px);bottom:calc(${B} + ${gap} + 24px);`);
   button(ui, 'TANK', 'KeyT', `width:56px;height:56px;right:calc(${R} + ${gap} * 2 - 6px);bottom:calc(${B} + 24px + ${gap} * 0.5);`);
   const top = ui.querySelector<HTMLElement>('#t-top')!;
-  button(top, '❚❚', 'Escape'); button(top, 'ABC', 'KeyI');
+  button(top, '❚❚', 'Escape'); button(top, 'ABC', 'KeyI'); button(top, 'CHAT', 'Enter').classList.add('t-chat');
   const pow = ui.querySelector<HTMLElement>('#t-pow')!;
   for (let n = 1; n <= 6; n++) button(pow, String(n), 'Digit' + n);
 

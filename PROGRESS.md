@@ -502,3 +502,11 @@ None yet.
 
 ## Round 45: World J, the Land of J (owner request)
 - Decision 135. New: `src/world/landJ.ts`, `src/gfx/landJ.ts` (merged scenery), `src/data/npcs-j.json`, `Shogun` in `src/combat/boss.ts`, six stories in `sideQuestDefs.ts` (+ places in `sidePlaces.ts`), enemies samurai/ronin/ninja/shogun, shop J, letter J power `shuriken` (abilities, effects), music J, save ids, travel + letter pick. Tests: `tests/unit/land-j.test.ts`, `tests/e2e/land-j.spec.ts`.
+
+## Round 46: online play (owner request)
+- Decision 136, `ONLINE.md` (how it works, how the owner switches it on). New: `src/net/` (`protocol.ts`, `room.ts` the pure room rules, `client.ts` the connection, `online.ts` the game side with chat and the Online box, `remotePlayer.ts` the other letters, `shared.ts` shared enemies and bosses, `config.ts` the server address), `server/` (`worker.ts` for Cloudflare, `dev.ts` for testing, `wrangler.toml`), enemy fields for puppets in `src/combat/enemy.ts`, Online button in the pause menu, CHAT button on touch, typing in a text box no longer presses game keys. Tests: `tests/unit/room.test.ts`, `tests/e2e/online.spec.ts` (two real browsers against a real server: see each other, chat, a hit counts, a different code is another server, shared animals with coins, shared boss).
+- NOT done: the server is not deployed (needs the owner's free Cloudflare account, see `ONLINE.md`), so the live game still plays alone. Not tested with real internet delay or more than two players. Not done: showing a friend's boss health bar, sharing arena fights, sharing sea fights (ships, sea monsters) and trains, seeing friends' ships.
+
+## Questions for the owner
+- Online: send me the server address after the Cloudflare step (see `ONLINE.md`), then I switch it on in the game and for Poki.
+

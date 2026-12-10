@@ -38,6 +38,9 @@ export class Online {
   remotes = new Map<number, RemotePlayer>();
   /** Fired for messages the game itself handles (enemies, fights). */
   onGame: (m: any) => void = () => {};
+  /** Fired when a player comes or goes (the shared enemies tell newcomers about bosses). */
+  onJoin: (id: number) => void = () => {};
+  onLeave: (id: number) => void = () => {};
   private sendT = 0;
   private infoKey = '';
   private infoT = 0;
@@ -111,12 +114,12 @@ export class Online {
   private handle(m: any) {
     switch (m.t) {
       case 'welcome': break;
-      case 'join': this.ensure(m.id, cleanName(m.name)); this.say('', `${cleanName(m.name)} joined`); this.sendInfo(true, m.id); break;
-      case 'leave': { const r = this.remotes.get(m.id); if (r) { this.say('', `${r.name} left`); r.dispose(); this.g.removeRemoteTarget(r); this.remotes.delete(m.id); } break; }
+      case 'join': this.ensure(m.id, cleanName(m.name)); this.say('', `${cleanName(m.name)} joined`); this.sendInfo(true, m.id); this.onJoin(m.id); break;
+      case 'leave': { const r = this.remotes.get(m.id); if (r) { this.say('', `${r.name} left`); r.dispose(); this.g.removeRemoteTarget(r); this.remotes.delete(m.id); } this.onLeave(m.id); break; }
       case 's': { const r = this.remotes.get(m.from) ?? this.ensure(m.from, this.net.players.get(m.from) ?? 'Letter'); r.setState(m); break; }
       case 'info': { const r = this.remotes.get(m.from) ?? this.ensure(m.from, this.net.players.get(m.from) ?? 'Letter'); r.setInfo(m); break; }
       case 'chat': this.say(cleanName(m.name), cleanChat(m.text)); break;
-      case 'hit': this.hurtMe(m); break;
+      case 'hit': if (m.e !== undefined) this.onGame(m); else this.hurtMe(m); break;
       case 'closed': this.g.toast('Lost the connection. You play alone now.'); this.leave(); break;
       default: this.onGame(m);
     }
@@ -222,6 +225,7 @@ export class Online {
   refreshPanel() {
     const n = this.count;
     this.badge.style.display = this.online ? 'block' : 'none';
+    document.body.classList.toggle('online', this.online);
     this.badge.textContent = this.online ? `Server ${this.net.room} · ${n} online` : '';
     if (!this.panelOpen) return;
     const names = [...this.net.players].map(([, nm]) => nm).join(', ');

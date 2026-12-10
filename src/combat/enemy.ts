@@ -43,6 +43,31 @@ export class Enemy extends Target {
   flyY = 0;
   /** Set for shooters (drones): called when the shot leaves. */
   onShoot?: ShootFn;
+  // ----- playing online (see src/net/shared.ts) -----
+  /** The same name on every player's screen ('' while playing alone). */
+  netId = '';
+  /** Made at the start of the world (the host looks after these) and not by one player's quest. */
+  isDefault = false;
+  /** Who looks after it (0 = the host of the server). */
+  ownerPid = 0;
+  /** True on the screens that do not look after this enemy: it only shows what the owner says, and hits are sent to the owner. */
+  puppet = false;
+  tx = 0; tz = 0; tyaw = 0; tfly = 0;
+  /** Did I hurt it myself (so the coins are mine)? And who else did, when I am the owner. */
+  localDamaged = false; netDamage = false; hitters = new Set<number>(); killSent = false;
+  onPuppetHit?: (n: number) => void;
+  onPuppetStun?: (s: number) => void;
+
+  /** A puppet glides to where the owner says it is. */
+  glide(dt: number) {
+    const k = 1 - Math.exp(-dt * 10);
+    this.x += (this.tx - this.x) * k; this.z += (this.tz - this.z) * k;
+    let d = this.tyaw - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * k;
+    this.flyY += (this.tfly - this.flyY) * k;
+    super.update(dt);
+  }
+  override stun(s: number) { if (this.puppet) { if (!this.dead) this.onPuppetStun?.(s); return; } super.stun(s); }
+  override knock(fx: number, fz: number, st = 6) { if (!this.puppet) super.knock(fx, fz, st); }
 
   constructor(type: EnemyType, x: number, z: number) {
     super(type, x, z, scaledHp(enemyData[type].hp));
@@ -70,6 +95,8 @@ export class Enemy extends Target {
   die() { this.dead = true; this.respawnTimer = RESPAWN_SECONDS; }
 
   override takeDamage(n: number) {
+    if (this.puppet) { if (this.dead || n <= 0) return; this.hitFlash = 0.15; this.localDamaged = true; this.onDamage?.(n); this.onPuppetHit?.(n); return; }
+    if (!this.netDamage) this.localDamaged = true;
     const was = this.dead;
     super.takeDamage(n);
     if (!was && this.dead) this.respawnTimer = RESPAWN_SECONDS;
