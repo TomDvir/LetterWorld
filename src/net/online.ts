@@ -6,6 +6,8 @@ import { cleanChat, cleanCode, cleanName } from './protocol';
 import { serverUrl } from './config';
 import { inSafeZone } from '../world/zones';
 import type { Target } from '../combat/target';
+import { TradeFlow } from './tradeFlow';
+import type { Inventory, Offer } from './trade';
 import type { Equipment } from '../hero/equipment';
 import type { Look } from '../hero/look';
 import type { RideLooks } from '../hero/rides';
@@ -21,6 +23,9 @@ export interface OnlineHost {
   visual: { look: Look };
   rides: RideLooks;
   riding: boolean; driving: boolean; sailingShip: boolean;
+  shipUp: object; shipLook: object;
+  tradeInv(): Inventory;
+  tradeCommit(mine: Offer, theirs: Offer): void;
   addRemoteTarget(t: Target): void;
   removeRemoteTarget(t: Target): void;
   toast(text: string): void;
@@ -51,9 +56,19 @@ export class Online {
   private base = serverUrl();
   name = 'Letter';
   chatOpen = false;
+  trade!: TradeFlow;
+  /** Closes the pause menu too (set by the game). */
+  closeAll: () => void = () => {};
+  /** Key Y: ask the nearest player (within 20 steps) to trade. */
+  askNearest() {
+    let best: RemotePlayer | null = null, bd = 20;
+    for (const r of this.remotes.values()) { const d = Math.hypot(r.tx - this.g.hero.x, r.tz - this.g.hero.z); if (r.land === this.g.landId && d < bd) { bd = d; best = r; } }
+    if (best) this.trade.ask(best.pid); else this.g.toast(this.online ? 'Nobody close enough to trade with. Walk up to a player and press Y.' : 'Trading needs an online server.');
+  }
 
   constructor(private g: OnlineHost) {
     this.name = cleanName(g.visual.look.name || `Letter ${g.equipment.slots.belly}`);
+    this.trade = new TradeFlow(this.net, g, (id) => this.net.players.get(id) ?? 'Someone');
     this.net.onMessage = (m) => this.handle(m);
     this.net.onStatus = () => this.refreshPanel();
     this.buildUi();
@@ -86,6 +101,7 @@ export class Online {
     this.refreshPanel();
   }
   leave() {
+    if (this.trade.open) this.trade.cancel();
     for (const r of this.remotes.values()) { r.dispose(); this.g.removeRemoteTarget(r); }
     this.remotes.clear();
     this.net.close();
@@ -115,10 +131,11 @@ export class Online {
     switch (m.t) {
       case 'welcome': break;
       case 'join': this.ensure(m.id, cleanName(m.name)); this.say('', `${cleanName(m.name)} joined`); this.sendInfo(true, m.id); this.onJoin(m.id); break;
-      case 'leave': { const r = this.remotes.get(m.id); if (r) { this.say('', `${r.name} left`); r.dispose(); this.g.removeRemoteTarget(r); this.remotes.delete(m.id); } this.onLeave(m.id); break; }
+      case 'leave': { const r = this.remotes.get(m.id); if (r) { this.say('', `${r.name} left`); r.dispose(); this.g.removeRemoteTarget(r); this.remotes.delete(m.id); } this.trade.playerLeft(m.id); this.onLeave(m.id); break; }
       case 's': { const r = this.remotes.get(m.from) ?? this.ensure(m.from, this.net.players.get(m.from) ?? 'Letter'); r.setState(m); break; }
       case 'info': { const r = this.remotes.get(m.from) ?? this.ensure(m.from, this.net.players.get(m.from) ?? 'Letter'); r.setInfo(m); break; }
       case 'chat': this.say(cleanName(m.name), cleanChat(m.text)); break;
+      case 'tr': this.trade.handle(m); break;
       case 'hit': if (m.e !== undefined) this.onGame(m); else this.hurtMe(m); break;
       case 'closed': this.g.toast('Lost the connection. You play alone now.'); this.leave(); break;
       default: this.onGame(m);
@@ -143,7 +160,7 @@ export class Online {
     if (this.sendT >= SEND_EVERY) {
       this.sendT = 0;
       const h = g.hero, r2 = (v: number) => Math.round(v * 100) / 100;
-      this.net.send({ t: 's', x: r2(h.x), y: r2(h.y), z: r2(h.z), yaw: r2(h.yaw), land: g.landId, mv: h.moving ? 1 : 0, ride: g.driving ? 2 : g.riding ? 1 : 0 });
+      this.net.send({ t: 's', x: r2(h.x), y: r2(h.y), z: r2(h.z), yaw: r2(h.yaw), land: g.landId, mv: h.moving ? 1 : 0, ride: g.sailingShip ? 3 : g.driving ? 2 : g.riding ? 1 : 0 });
     }
     if (this.infoT > 2) { this.infoT = 0; this.sendInfo(false); }
     // show the nearest ones in this land (the drawing budget stays small)
@@ -151,7 +168,7 @@ export class Online {
     for (const r of this.remotes.values()) {
       r.step(dt, g.time);
       const d = Math.hypot(r.x - g.hero.x, r.z - g.hero.z);
-      if (r.ready && r.land === g.landId && d < SHOW_RANGE && !g.sailingShip) near.push({ r, d }); else r.root.visible = false;
+      if (r.ready && r.land === g.landId && d < SHOW_RANGE) near.push({ r, d }); else r.root.visible = false;
     }
     near.sort((a, b) => a.d - b.d);
     near.forEach((n, i) => { n.r.root.visible = i < MAX_SHOWN; });
@@ -160,7 +177,7 @@ export class Online {
 
   private sendInfo(force: boolean, to?: number) {
     const g = this.g, l = g.visual.look;
-    const info: InfoMsg = { slots: { ...g.equipment.slots }, look: { color: l.color, flip: l.flip, face: l.face, hat: l.hat, gloves: l.gloves, boots: l.boots, body: l.body, horse: l.horse }, rides: { horse: { ...g.rides.horse }, tank: { ...g.rides.tank }, owned: [] } };
+    const info: InfoMsg = { slots: { ...g.equipment.slots }, look: { color: l.color, flip: l.flip, face: l.face, hat: l.hat, gloves: l.gloves, boots: l.boots, body: l.body, horse: l.horse }, rides: { horse: { ...g.rides.horse }, tank: { ...g.rides.tank }, owned: [] }, ship: { ...g.shipUp }, shipLook: { ...g.shipLook, owned: [] } };
     const key = JSON.stringify(info);
     if (!force && !to && key === this.infoKey) return;
     this.infoKey = key;
@@ -232,7 +249,7 @@ export class Online {
     this.panel.innerHTML = `<div class="box" role="dialog" aria-label="Online">
       <h2>Online</h2>
       ${!this.enabled ? '<div class="names">The online server is not set up yet, so you play alone.</div>'
-        : this.online ? `<div>Server code: <b style="font-size:26px;letter-spacing:3px">${this.net.room}</b></div><div class="names">${n} player${n === 1 ? '' : 's'}: <span id="onl-names"></span></div><div class="names">Tell your friends this code. They type it below to join you.</div>`
+        : this.online ? `<div>Server code: <b style="font-size:26px;letter-spacing:3px">${this.net.room}</b></div><div class="names">${n} player${n === 1 ? '' : 's'}: <span id="onl-names"></span></div><div class="names">Tell your friends this code. They type it below to join you.</div><div id="onl-trade" class="row" style="flex-wrap:wrap"></div>`
         : `<div class="names">${this.net.status === 'connecting' ? 'Connecting…' : 'You are not in a server.'}</div>`}
       ${this.enabled ? `<div class="row"><input id="onl-code" maxlength="12" placeholder="CODE" autocomplete="off"><button id="onl-join" type="button">Join</button></div>
       <button id="onl-auto" type="button">Join any server with space</button>` : ''}
@@ -240,6 +257,8 @@ export class Online {
       <button id="onl-back" type="button">Back</button><div id="onl-msg" style="min-height:18px;font-weight:700;color:#18a374"></div></div>`;
     const q = (s: string) => this.panel.querySelector(s) as HTMLElement | null;
     if (q('#onl-names')) q('#onl-names')!.textContent = names;
+    const tr = q('#onl-trade');
+    if (tr) for (const [id, nm] of this.net.players) { if (id === this.net.id) continue; const b = document.createElement('button'); b.type = 'button'; b.textContent = `Trade with ${nm}`; b.onclick = () => { this.hidePanel(); this.closeAll(); this.trade.ask(id); }; tr.appendChild(b); }
     const code = q('#onl-code') as HTMLInputElement | null;
     code?.addEventListener('keydown', (e) => e.stopPropagation());
     code?.addEventListener('keyup', (e) => e.stopPropagation());

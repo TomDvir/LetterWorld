@@ -5,6 +5,7 @@ import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Online } from './net/online';
 import { SharedEnemies } from './net/shared';
+import { applyDeal, type Offer } from './net/trade';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
 import { buildLandI, type LandI } from './gfx/landI';
@@ -203,6 +204,8 @@ export class Game {
   get questStepC() { return this.questC.step; }
   set questStepC(n: number) { this.questC.jumpTo(n); this.refreshGate(); }
   /** Playing with others (null until the server is reached). */
+  /** Where you last stood in each land. */
+  landSpots: Record<string, { x: number; z: number }> = {};
   online: Online | null = null;
   shared: SharedEnemies | null = null;
   npcViews: NpcView[] = [];
@@ -646,7 +649,7 @@ export class Game {
     };
   }
 
-  get paused() { return this.inventory.open || this.dialogue.open || this.shopUi.open || this.menus.pauseOpen; }
+  get paused() { return this.inventory.open || this.dialogue.open || this.shopUi.open || this.menus.pauseOpen || !!this.online?.trade.open; }
 
   sfx(name: SfxName) { this.sounds.play(name); }
 
@@ -692,9 +695,17 @@ export class Game {
   /** Walk through a gate: fade to black, appear at the other gate, fade back. */
   startTravel(arrival: Arrival, message?: string) {
     if (this.travel) return;
+    this.rememberSpot();
     this.travel = { arrival, t: 0.55, message };
     this.menus.fadeToBlack(0.5);
     this.sfx('quest');
+  }
+
+  /** Remember where I stand in this land (for coming back, and for the save). */
+  private rememberSpot() {
+    const id = landAt(this.hero.x, this.hero.z);
+    if (this.sailingShip || this.hero.hp <= 0) return;
+    this.landSpots[id] = { x: Math.round(this.hero.x * 10) / 10, z: Math.round(this.hero.z * 10) / 10 };
   }
 
   private finishTravel() {
@@ -765,7 +776,7 @@ export class Game {
     const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, G: this.landGEnabled, P: this.landPEnabled, Z: this.landZEnabled, I: true, J: true };
     return (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z', 'I', 'J', 'P'] as LandId[]).map((id) => ({
       id, name: LAND_LOOK[id].name, here: this.landId === id,
-      open: enabled[id] && (id === 'I' || id === 'J' ? this.lettersWon() >= 3 : id === 'P' ? !!this.side.pirate?.state.done : this.equipment.slots.belly === id || this.equipment.owned.has(id) || Object.values(this.equipment.slots).includes(id)),
+      open: enabled[id],   // every land is always open: travel any time
     }));
   }
   /** How many letters you have: the belly letter and every letter you won. */
@@ -780,8 +791,9 @@ export class Game {
   travelTo(id: LandId): boolean {
     const l = this.travelLands().find((x) => x.id === id);
     if (!l || !l.open || this.travel) return false;
-    const w = LAND_WAKE[id];
-    this.startTravel({ x: w.x, z: w.z, yaw: id === 'A' ? 0 : -Math.PI / 2 });
+    const w = LAND_WAKE[id], spot = this.landSpots[id];
+    const back = spot && landAt(spot.x, spot.z) === id ? spot : null;     // where you left off in that land
+    this.startTravel({ x: back?.x ?? w.x, z: back?.z ?? w.z, yaw: id === 'A' ? 0 : -Math.PI / 2 });
     return true;
   }
   closePause(relock = false) {
@@ -800,9 +812,11 @@ export class Game {
 
   // ---------- saving ----------
   serialize(): SaveData {
+    this.rememberSpot();
     const aba = this.npcs.find((n) => n.id === 'aba')!;
     const h = this.hero;
     return {
+      landSpots: { ...this.landSpots },
       version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!, land: landAt(this.hero.x, this.hero.z),
       owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
       weapons: { owned: [...this.weapons.owned], held: this.weapons.held }, factories: [...this.factories.rebooted],
@@ -831,6 +845,7 @@ export class Game {
   }
 
   applySave(s: SaveData) {
+    this.landSpots = { ...(s.landSpots ?? {}) };
     for (const l of s.owned) this.equipment.give(l);
     for (const slot of SLOTS) {
       if (slot === 'belly') continue;
@@ -1675,6 +1690,7 @@ export class Game {
     this.online = new Online(this as any);
     this.shared = new SharedEnemies(this as any, this.online);
     this.shared.registerDefault(this.defaultEnemies);
+    this.online.closeAll = () => this.closePause(false);
     this.online.onJoin = (id) => this.shared?.welcomeNewcomer(id);
     this.online.onLeave = (id) => this.shared?.playerLeft(id);
     if (this.online.enabled) {
@@ -1682,6 +1698,19 @@ export class Game {
       if (code) void this.online.joinCode(code); else void this.online.autoJoin();
     }
     return this.online;
+  }
+
+  /** What I may put into a trade. */
+  tradeInv() { return { coins: this.coins, weapons: new Set<string>(this.weapons.owned), parts: { ...this.parts } }; }
+  /** The deal is done: give away my side, take the other side. */
+  tradeCommit(mine: Offer, theirs: Offer) {
+    const r = applyDeal(this.tradeInv(), mine, theirs);
+    if (!r) return;
+    this.coins = r.coins; this.parts = r.parts;
+    for (const w of mine.weapons) this.weapons.owned.delete(w as WeaponId);
+    if (!this.weapons.owned.has(this.weapons.held)) this.holdWeapon('club');
+    for (const w of theirs.weapons) this.giveWeapon(w as WeaponId);
+    this.inventory.render(); this.sfx('quest'); this.saveGame();
   }
 
   /** An enemy that another player looks after, shown here. */
@@ -1855,6 +1884,7 @@ export class Game {
     if (this.trailer) this.trailer.t += dt;
     if (i.wasPressed('Escape')) this.cancel();
     if (i.wasPressed('KeyM')) this.toggleMute();
+    if (i.wasPressed('KeyY') && !this.paused) this.online?.askNearest();
     if (i.wasPressed('Enter') && !this.paused && !this.online?.chatOpen) this.online?.openChat();
     this.stepHorses(dt);
     if (i.wasPressed('KeyH')) this.pressH();

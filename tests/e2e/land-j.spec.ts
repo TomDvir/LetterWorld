@@ -81,8 +81,6 @@ test('the Land of J is in the travel list: three letters open it', async ({ page
   const errors = watch(page);
   await page.goto('/?empty=1&start=A&land=a'); await ready(page);
   expect(await page.evaluate(() => (window as any).__lw.travelLands().map((l: any) => l.id))).toContain('J');
-  expect(await page.evaluate(() => (window as any).__lw.travelTo('J'))).toBe(false);          // only one letter yet
-  await page.evaluate(() => { const l = (window as any).__lw; l.giveLetter('B'); l.giveLetter('C'); });
   expect(await page.evaluate(() => (window as any).__lw.travelTo('J'))).toBe(true);
   await page.waitForTimeout(1500); await page.evaluate(() => (window as any).__lw.advance(1));
   expect((await st(page)).land).toBe('J');

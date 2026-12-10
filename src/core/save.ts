@@ -58,6 +58,8 @@ export interface SaveData {
   ship?: { hull: number; guns: number; sails: number; crew: number };
   /** How your ship looks: paint, sails, flag, figurehead (choices) and what you bought. */
   rides?: RideLooks;
+  /** Where you last stood in each land (so a trip back puts you there). */
+  landSpots?: Record<string, { x: number; z: number }>;
   shipLook?: { paint: number; sail: number; flag: number; figure: number; owned: string[] };
   hero: { x: number; z: number; hp: number };
   aba: { x: number; z: number };
@@ -164,7 +166,7 @@ export function parseSave(text: string | null): SaveData | null {
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,
-    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, questE: parseQuestE(d.questE), questECompleted: !!d.questECompleted, questF: parseQuestF(d.questF), questFCompleted: !!d.questFCompleted, questG: parseQuestG(d.questG), questGCompleted: !!d.questGCompleted, sideQuests: parseSide(d.sideQuests), ship: parseShip(d.ship), shipLook: parseLook(d.shipLook), rides: cleanRides(d.rides),
+    questC: parseQuestC(d.questC), questCCompleted: !!d.questCCompleted, questZ: parseQuestZ(d.questZ), questZCompleted: !!d.questZCompleted, questB: parseQuestB(d.questB), questBCompleted: !!d.questBCompleted, questD: parseQuestD(d.questD), questDCompleted: !!d.questDCompleted, questE: parseQuestE(d.questE), questECompleted: !!d.questECompleted, questF: parseQuestF(d.questF), questFCompleted: !!d.questFCompleted, questG: parseQuestG(d.questG), questGCompleted: !!d.questGCompleted, sideQuests: parseSide(d.sideQuests), ship: parseShip(d.ship), shipLook: parseLook(d.shipLook), rides: cleanRides(d.rides), landSpots: parseSpots(d.landSpots),
     hero: { x: d.hero.x, z: d.hero.z, hp: d.hero.hp },
     aba: isNum(d.aba?.x) && isNum(d.aba?.z) ? { x: d.aba.x, z: d.aba.z } : { x: -45, z: 146 },
     defeated, tutorialDone: !!d.tutorialDone, muted: !!d.muted, playTime: isNum(d.playTime) ? d.playTime : 0, defeats: isNum(d.defeats) ? d.defeats : 0,
@@ -182,3 +184,13 @@ export function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch {
 export const hasSave = () => readSave() !== null;
 export function readMuted(): boolean { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; } }
 export function writeMuted(m: boolean) { try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch { /* nothing to do */ } }
+
+/** Where you last stood in each land. Anything odd is dropped. */
+function parseSpots(v: unknown): Record<string, { x: number; z: number }> {
+  const out: Record<string, { x: number; z: number }> = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const [k, p] of Object.entries(v as Record<string, any>)) {
+    if (/^[A-Z]$/.test(k) && Number.isFinite(p?.x) && Number.isFinite(p?.z) && Math.abs(p.x) < 1e5 && Math.abs(p.z) < 1e5) out[k] = { x: p.x, z: p.z };
+  }
+  return out;
+}

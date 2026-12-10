@@ -7,10 +7,13 @@ import { HORSE_COATS } from '../hero/look';
 import { HORSE_OPTIONS, freshRides, type RideLooks } from '../hero/rides';
 import { buildHorse } from '../gfx/horse';
 import { buildTank } from '../gfx/tank';
+import { buildHeroShip } from '../gfx/seaGfx';
+import { shipScale } from '../combat/pirateShips';
+import { SEA_LEVEL_E } from '../world/terrain';
 import { Target } from '../combat/target';
 
 /** How I look, sent to the others. */
-export interface InfoMsg { slots: Record<string, string | null>; look: Record<string, unknown>; rides: RideLooks }
+export interface InfoMsg { slots: Record<string, string | null>; look: Record<string, unknown>; rides: RideLooks; ship?: object; shipLook?: object }
 
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
@@ -27,6 +30,8 @@ export class RemotePlayer extends Target {
   private visual?: HeroVisual;
   private horse?: ReturnType<typeof buildHorse>;
   private tank?: ReturnType<typeof buildTank>;
+  private ship?: THREE.Group;
+  private shipHull = 0;
   private infoKey = '';
   private spawned = false;
   /** Called when someone swings at this player. The game decides whether it hurts (safe zones, same land). */
@@ -53,7 +58,7 @@ export class RemotePlayer extends Target {
   setState(m: any) {
     this.tx = num(m.x); this.ty = num(m.y); this.tz = num(m.z); this.tyaw = num(m.yaw);
     this.land = typeof m.land === 'string' ? m.land.slice(0, 2) : 'A';
-    this.moving = !!m.mv; const r = num(m.ride); this.ride = r === 1 || r === 2 ? r : 0;
+    this.moving = !!m.mv; const r = num(m.ride); this.ride = r >= 1 && r <= 3 ? r : 0;
     if (!this.spawned) { this.x = this.tx; this.y = this.ty; this.z = this.tz; this.yaw = this.tyaw; this.spawned = true; }
   }
 
@@ -81,6 +86,12 @@ export class RemotePlayer extends Target {
     const t = rd.tank ?? freshRides().tank;
     this.tank = buildTank({ paint: num(t.paint), stripe: num(t.stripe), flag: num(t.flag), gun: num(t.gun), tracks: num(t.tracks) });
     this.tank.scale.setScalar(0.9); this.tank.visible = false; this.root.add(this.tank);
+    if (this.ship) this.root.remove(this.ship);
+    const sh = m?.ship ?? {}, lvl = (v: unknown, hi: number) => Math.max(0, Math.min(hi, Math.floor(num(v))));
+    this.shipHull = lvl(sh.hull, 3);
+    const sl = m?.shipLook ?? {};
+    this.ship = buildHeroShip(this.shipHull, lvl(sh.guns, 3), lvl(sh.crew, 6), { paint: lvl(sl.paint, 20), sail: lvl(sl.sail, 20), flag: lvl(sl.flag, 20), figure: lvl(sl.figure, 20), owned: [] } as any);
+    this.ship.visible = false; this.root.add(this.ship);
   }
 
   /** Glide to the last known spot and show the right mount. */
@@ -92,10 +103,11 @@ export class RemotePlayer extends Target {
     const v = this.visual;
     if (v) {
       v.root.rotation.y = this.yaw + Math.PI;
-      v.root.position.y = this.ride === 1 ? 1.35 : this.ride === 2 ? 2.15 : this.moving ? Math.abs(Math.sin(time * 12 + this.pid)) * 0.1 : 0;
+      v.root.position.y = this.ride === 1 ? 1.35 : this.ride === 2 ? 2.15 : this.ride === 3 ? 3.05 * shipScale(this.shipHull) - 0.25 : this.moving ? Math.abs(Math.sin(time * 12 + this.pid)) * 0.1 : 0;
       v.root.rotation.z = this.moving && !this.ride ? Math.sin(time * 12 + this.pid) * 0.08 : 0;
     }
     if (this.horse) { this.horse.visible = this.ride === 1; this.horse.rotation.y = this.yaw + Math.PI; if (this.ride === 1) this.horse.gallop(time, this.moving ? 1 : 0); }
+    if (this.ship) { this.ship.visible = this.ride === 3; this.ship.rotation.y = this.yaw + Math.PI / 2; this.ship.position.y = this.ride === 3 ? SEA_LEVEL_E - 0.25 - this.y + Math.sin(time * 1.6) * 0.1 : 0; }
     if (this.tank) { this.tank.visible = this.ride === 2; this.tank.rotation.y = this.yaw + Math.PI; if (this.ride === 2) this.tank.roll(time, this.moving ? 1 : 0); }
     super.update(dt);
   }

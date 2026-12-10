@@ -507,6 +507,10 @@ None yet.
 - Decision 136, `ONLINE.md` (how it works, how the owner switches it on). New: `src/net/` (`protocol.ts`, `room.ts` the pure room rules, `client.ts` the connection, `online.ts` the game side with chat and the Online box, `remotePlayer.ts` the other letters, `shared.ts` shared enemies and bosses, `config.ts` the server address), `server/` (`worker.ts` for Cloudflare, `dev.ts` for testing, `wrangler.toml`), enemy fields for puppets in `src/combat/enemy.ts`, Online button in the pause menu, CHAT button on touch, typing in a text box no longer presses game keys. Tests: `tests/unit/room.test.ts`, `tests/e2e/online.spec.ts` (two real browsers against a real server: see each other, chat, a hit counts, a different code is another server, shared animals with coins, shared boss).
 - NOT done: the server is not deployed (needs the owner's free Cloudflare account, see `ONLINE.md`), so the live game still plays alone. Not tested with real internet delay or more than two players. Not done: showing a friend's boss health bar, sharing arena fights, sharing sea fights (ships, sea monsters) and trains, seeing friends' ships.
 
+## Round 47: trading, P online, every land open, a place in each land (owner request)
+- Decision 137. New: `src/net/trade.ts` (pure rules), `src/net/tradeFlow.ts` (window and messages), ships for friends in `remotePlayer.ts`, `landSpots` in the save, travel list always open. Tests: `tests/unit/trade.test.ts`, trade and P tests in `tests/e2e/online.spec.ts`, travel tests rewritten.
+- Limits: a trade is made of two messages, so if the internet breaks at the very last moment one side could keep both (rare). Nobody checks a cheater's inventory on the other side.
+
 ## Questions for the owner
 - Online: send me the server address after the Cloudflare step (see `ONLINE.md`), then I switch it on in the game and for Poki.
 

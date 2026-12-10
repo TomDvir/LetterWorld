@@ -120,3 +120,46 @@ test('a boss from one player\'s story shows up for everyone, a friend can hurt i
   // someone who comes in later still sees a living boss
   await ctx.close();
 });
+
+test('trading: ask, both offer, both say OK, and the things change hands', async ({ browser }) => {
+  test.setTimeout(120000);
+  const ctx = await browser.newContext();
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  const lw = (p: any, f: string, ...x: any[]) => p.evaluate(([fn, args]: any) => (window as any).__lw[fn](...args), [f, x]);
+  await a.goto(url('E2EG', 'A')); await ready(a);
+  await b.goto(url('E2EG', 'B')); await ready(b);
+  await expect.poll(async () => (await on(a))?.count, { timeout: 20000 }).toBe(2);
+  await lw(a, 'giveCoins', 50); await lw(a, 'givePart', 'boar_tusk', 2);
+  await lw(b, 'giveWeapon', 'spear');
+  const bId = (await on(b)).id;
+  await lw(a, 'tradeAsk', bId);
+  await b.locator('#tr-yes').click({ timeout: 15000 });
+  await expect(a.locator('#trade h2')).toContainText('Trade with', { timeout: 15000 });
+  for (let i = 0; i < 2; i++) await a.locator('#c-plus').click();            // 20 coins
+  await a.getByRole('button', { name: '+', exact: true }).click();               // one boar tusk
+  await b.getByRole('button', { name: 'Stone spear' }).click();
+  await expect(b.locator('#th-l')).toContainText('20 coins', { timeout: 10000 });
+  await expect(a.locator('#th-l')).toContainText('Stone spear', { timeout: 10000 });
+  await a.locator('#t-ok').click();
+  await expect(b.locator('#th-s')).toContainText('said OK', { timeout: 10000 });
+  await b.locator('#t-ok').click();
+  await expect(a.locator('#trade')).toBeHidden({ timeout: 10000 }); await expect(b.locator('#trade')).toBeHidden({ timeout: 10000 });
+  const A = await lw(a, 'owned'), B = await lw(b, 'owned');
+  expect(A.coins).toBe(30); expect(A.weapons).toContain('spear'); expect(A.parts.boar_tusk).toBe(1);
+  expect(B.coins).toBe(20); expect(B.weapons).not.toContain('spear'); expect(B.held).toBe('club'); expect(B.parts.boar_tusk).toBe(1);
+  await ctx.close();
+});
+
+test('in the Land of P: players who start there see each other', async ({ browser }) => {
+  test.setTimeout(120000);
+  const ctx = await browser.newContext();
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  const lw = (p: any, f: string, ...x: any[]) => p.evaluate(([fn, args]: any) => (window as any).__lw[fn](...args), [f, x]);
+  await a.goto(`/?empty=1&start=P&land=p&p=1&server=${SERVER}&room=E2EP`); await ready(a);
+  await b.goto(`/?empty=1&start=P&land=p&p=1&server=${SERVER}&room=E2EP`); await ready(b);
+  await expect.poll(async () => (await on(a))?.count, { timeout: 20000 }).toBe(2);
+  expect((await lw(a, 'state')).land).toBe('P');
+  await lw(b, 'advance', 0.3);
+  await expect.poll(async () => { await lw(a, 'advance', 0.2); const r = (await on(a)).remotes[0]; return r && r.ready && r.land === 'P' && r.visible; }, { timeout: 15000 }).toBeTruthy();
+  await ctx.close();
+});

@@ -8,6 +8,7 @@ test('everybody wears real clothes: every person is dressed (many pieces), the s
   page.on('pageerror', (e: any) => errors.push(String(e)));
   page.on('console', (m: any) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/?f=1&e=1&d=1&b=1&empty=1&start=A'); await ready(page);
+  await page.evaluate(() => (window as any).__lw.advance(0.1));      // let everybody stand on the ground first
   const stats: { id: string; meshes: number; tris: number; finite: boolean; minY: number; maxY: number }[] = await page.evaluate(() => (window as any).__lw.npcStats());
   expect(stats.length).toBeGreaterThan(70);
   for (const s of stats) {

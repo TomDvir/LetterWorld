@@ -74,7 +74,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hideHero: (b: boolean) => { game.heroHiddenForPictures = b; game.shadow.visible = !b; },
     npcStats: () => game.npcViews.map((v) => {
       const body = (v as any).body as THREE.Object3D; let meshes = 0, tris = 0, finite = true, minY = 9, maxY = -9;
-      const box = new THREE.Box3().setFromObject(body); minY = box.min.y; maxY = box.max.y;
+      const box = new THREE.Box3().setFromObject(body); const gy = groundAt(v.npc.x, v.npc.z); minY = box.min.y - gy; maxY = box.max.y - gy;   // measured from the ground under the person (hills do not count)
       body.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; meshes++; const p = m.geometry.getAttribute('position'); tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.count; i++) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))) { finite = false; break; } });
       return { id: v.npc.id, meshes, tris: Math.round(tris), finite, minY, maxY };
     }),
@@ -138,6 +138,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hitSharedEnemy: (netId: string, n: number) => { const e = game.enemies.find((x) => x.netId === netId); if (e) e.takeDamage(n); return !!e; },
     firstEnemyNear: (x: number, z: number) => { let b: any = null, bd = 1e9; for (const e of game.enemies) { if (!e.netId || !e.isDefault || e.dead) continue; const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } return b ? { netId: b.netId, x: b.x, z: b.z } : null; },
     sharedBosses: () => game.enemies.filter((e) => e.netId && !e.isDefault).map((e) => ({ netId: e.netId, type: e.type, puppet: e.puppet, hp: e.hp, dead: e.dead })),
+    tradeAsk: (id: number) => game.online?.trade.ask(id),
+    owned: () => ({ coins: game.coins, weapons: [...game.weapons.owned], held: game.weapons.held, parts: { ...game.parts } }),
     chat: (text: string) => game.online?.net.send({ t: 'chat', text }),
     chatLog: () => [...document.querySelectorAll('#chatlog div')].map((d) => d.textContent),
     hitPlayerNearest: (n: number) => { const o = game.online; const r = o && [...o.remotes.values()][0]; if (r) r.takeDamage(n); return !!r; },

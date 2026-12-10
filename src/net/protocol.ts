@@ -14,6 +14,7 @@ export const RELAY_TYPES = new Set([
   'hurt',   // an enemy of mine hurt you
   'ek',     // an enemy of mine was killed (and who gets the coins)
   'fx',     // a power was used (so others see it)
+  'tr',     // trading: ask, offer, OK, cancel (always to one player)
 ]);
 
 export interface Player { id: number; name: string }
