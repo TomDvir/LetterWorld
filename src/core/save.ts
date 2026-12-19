@@ -22,6 +22,8 @@ export interface SaveData {
   land: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J';
   /** Armour worn all the time (the big Roman shield). Old saves have none. */
   gear: string[];
+  /** Armour you own but switched off. Old saves have none: everything is worn. */
+  gearOff?: string[];
   /** Name, colour, hat and so on. Old saves have none. */
   look?: Look;
   owned: string[];
@@ -162,7 +164,7 @@ export function parseSave(text: string | null): SaveData | null {
   if (d.parts && typeof d.parts === 'object') for (const [k, v] of Object.entries(d.parts)) if (isNum(v) && v > 0) parts[k] = Math.floor(v as number);
   const defeated = Array.isArray(d.defeated) ? d.defeated.filter((e: any) => Number.isInteger(e?.i) && isNum(e?.respawnIn)) : [];
   return {
-    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'J' ? 'J' : d.land === 'I' ? 'I' : d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : d.land === 'G' ? 'G' : d.land === 'P' ? 'P' : d.land === 'F' ? 'F' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], look: cleanLook(d.look), owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
+    version: 1, savedAt: isNum(d.savedAt) ? d.savedAt : 0, factories: [0, 1, 2].map((i) => Array.isArray(d.factories) && d.factories[i] === true), startLetter: d.startLetter, land: d.land === 'J' ? 'J' : d.land === 'I' ? 'I' : d.land === 'C' ? 'C' : d.land === 'Z' ? 'Z' : d.land === 'B' ? 'B' : d.land === 'D' ? 'D' : d.land === 'E' ? 'E' : d.land === 'G' ? 'G' : d.land === 'P' ? 'P' : d.land === 'F' ? 'F' : 'A', gear: Array.isArray(d.gear) ? d.gear.filter(isStr) : [], gearOff: Array.isArray(d.gearOff) ? d.gearOff.filter(isStr) : [], look: cleanLook(d.look), owned, slots, weapons: { owned: wOwned, held: d.weapons.held },
     coins: Math.floor(d.coins), parts,
     quest: { step: q.step, meat: q.meat, catsKilled: q.catsKilled, abaRescued: q.abaRescued, abaHome: q.abaHome, hasSpark: q.hasSpark, trexDead: q.trexDead, fireLit: q.fireLit },
     questCompleted: !!d.questCompleted,

@@ -526,3 +526,6 @@ None yet.
 
 ## Round 51: usernames and the ggooaatt name (owner request)
 - Decision 141. `menus.ts` (name box), `game.ts` (`setPlayerName`, `giveEverything`), `main.ts`, `playwright.config.ts`, `tests/e2e/username.spec.ts`. Note: the name is not a password, so anyone who types ggooaatt gets everything. It is only stored on the device (no server accounts).
+
+## Round 52: choose your armour (owner request)
+- Decision 142. `src/ui/armorScreen.ts`, `game.ts` (`gearOff`, `worn()`), `save.ts`. Armour is still worn by default when bought.

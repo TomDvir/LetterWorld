@@ -44,6 +44,7 @@ import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
 import { GEAR, SELL_PRICES, Shop, damageTakenFactor } from './shop/shop';
 import lettersData from './data/letters.json';
+import { showArmor, NOT_WORN } from './ui/armorScreen';
 import { addCollider, freeSpot, overlaps, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { Baron, Shogun, Blackbeard, BanditKing, Champion, Dragon, OutlawBoss, NapoleonBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
@@ -155,6 +156,10 @@ export class Game {
   npcs: Npc[] = loadAllNpcs();
   /** Gear worn all the time (the big Roman shield). */
   gear = new Set<string>();
+  /** Armour you own but chose NOT to wear (the Armour screen in the pause menu). */
+  gearOff = new Set<string>();
+  /** What you really wear: owned armour that is switched on (the ship, horse and tank are not worn). */
+  worn() { const w = new Set<string>(); for (const id of this.gear) if (!this.gearOff.has(id) && !NOT_WORN.has(id)) w.add(id); return w; }
   /** Step of the Land of C quest (0 not started .. 6 finished). The quest engine (C5) will take this over. */
   questC!: GladiatorQuest;
   questZ!: RobotQuest;
@@ -795,6 +800,7 @@ export class Game {
       onGarage: () => this.openGarage(),
       firstPerson: () => this.firstPerson, onView: (on) => this.setFirstPerson(on),
       onOnline: () => this.startOnline().showPanel(() => this.openPause()),
+      onArmor: () => showArmor(this.menus.pause, { items: () => [...this.gear].filter((id) => !NOT_WORN.has(id) && id in GEAR).map((id) => ({ id, name: GEAR[id].name, text: GEAR[id].text, on: !this.gearOff.has(id) })), toggle: (id) => { if (this.gearOff.has(id)) this.gearOff.delete(id); else this.gearOff.add(id); this.refreshArmor(); this.saveGame(); }, close: () => this.openPause() }),
       onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); if (this.rideMesh && this.visual.look.horse !== this.horseCoat) this.makeHorse(); this.horseCoat = this.visual.look.horse; this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
     });
@@ -849,7 +855,7 @@ export class Game {
       version: 1, savedAt: Date.now(), startLetter: this.equipment.slots.belly!, land: landAt(this.hero.x, this.hero.z),
       owned: [...this.equipment.owned], slots: { ...this.equipment.slots },
       weapons: { owned: [...this.weapons.owned], held: this.weapons.held }, factories: [...this.factories.rebooted],
-      coins: this.coins, parts: { ...this.parts }, gear: [...this.gear], look: { ...this.visual.look, owned: [...this.visual.look.owned] },
+      coins: this.coins, parts: { ...this.parts }, gear: [...this.gear], gearOff: [...this.gearOff], look: { ...this.visual.look, owned: [...this.visual.look.owned] },
       quest: { ...this.quest.state }, questCompleted: this.quest.completed,
       questC: { ...this.questC.state }, questCCompleted: this.questC.completed,
       questZ: { ...this.questZ.state, factories: [...this.questZ.state.factories] }, questZCompleted: this.questZ.completed,
@@ -892,6 +898,7 @@ export class Game {
     if (s.shipLook) this.shipLook = { ...s.shipLook, owned: [...s.shipLook.owned] };
     if (s.rides) { this.rides = { horse: { ...s.rides.horse }, tank: { ...s.rides.tank }, owned: [...s.rides.owned] }; this.rideMesh = undefined; this.tankKey = ''; }
     this.gear = new Set(s.gear.filter((g) => g in GEAR));
+    this.gearOff = new Set((s.gearOff ?? []).filter((g) => g in GEAR));
     this.refreshArmor();
     Object.assign(this.quest.state, s.quest);
     this.quest.completed = s.questCompleted;
@@ -1077,8 +1084,9 @@ export class Game {
 
   /** The big Roman shield takes a quarter off every hit. */
   refreshArmor() {
-    this.hero.armor = damageTakenFactor(this.gear) * (this.driving ? 0.5 : 1);
-    this.hero.jumpScale = (this.gear.has('spring_boots') ? 1.4 : 1);
+    const worn = this.worn();
+    this.hero.armor = damageTakenFactor(worn) * (this.driving ? 0.5 : 1);
+    this.hero.jumpScale = (worn.has('spring_boots') ? 1.4 : 1);
     // show what you wear
     const g = this.armorGroup; g.clear();
     const mat = (c: number) => new THREE.MeshToonMaterial({ color: c });
@@ -1097,7 +1105,7 @@ export class Game {
       const boss = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), mat(0xf2c25a)); boss.position.x = -0.1; s.add(boss);
       return s;
     };
-    const hasRoman = this.gear.has('shield'), hasBronze = this.gear.has('bronze_shield');
+    const hasRoman = worn.has('shield'), hasBronze = worn.has('bronze_shield');
     const arm = hasRoman ? roman() : hasBronze ? bronze() : null;
     if (arm) {
       arm.userData.piece = true; arm.position.set(0.85, 1.2, 0.35); arm.rotation.y = 0; arm.scale.setScalar(0.95); g.add(arm);
@@ -1110,7 +1118,7 @@ export class Game {
     // the bought armour is cut to the shape of the belly letter (see outfits.ts)
     const belly = this.equipment.slots.belly;
     if (belly) for (const id of ['knight_armor', 'explorer_coat', 'vest', 'cowboy_poncho']) {
-      if (!this.gear.has(id)) continue;
+      if (!worn.has(id)) continue;
       const gr = buildHeroGear(this.font, belly, id); gr.userData.piece = true; g.add(gr);
     }
   }

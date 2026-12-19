@@ -125,7 +125,7 @@ export class Menus {
 
   // ----- pause -----
   get pauseOpen() { return this.pause.style.display !== 'none' && this.pause.style.display !== ''; }
-  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onTravel?: () => void; onShip?: () => void; onGarage?: () => void; onOnline?: () => void; firstPerson?: () => boolean; onView?: (on: boolean) => void }) {
+  showPause(muted: boolean, h: { onResume: () => void; onSave: () => string; onMute: () => boolean; onQuit: () => void; onDress?: () => void; onArmor?: () => void; onTravel?: () => void; onShip?: () => void; onGarage?: () => void; onOnline?: () => void; firstPerson?: () => boolean; onView?: (on: boolean) => void }) {
     this.pause.innerHTML = `<div class="box" role="dialog" aria-label="Paused">
       <h2>Paused</h2>
       <button id="resume" type="button">Back to the game</button>
@@ -135,6 +135,7 @@ export class Menus {
       <button id="garage" type="button">Tank and horse</button>
       <button id="view" type="button">${h.firstPerson?.() ? 'View: first person' : 'View: third person'}</button>
       <button id="online" type="button">Online: friends and server code</button>
+      <button id="armor" type="button">Choose your armour</button>
       <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
@@ -149,6 +150,7 @@ export class Menus {
     this.pause.querySelector('#garage')!.addEventListener('click', () => h.onGarage?.());
     this.pause.querySelector('#view')!.addEventListener('click', (e) => { const on = !(h.firstPerson?.() ?? false); h.onView?.(on); (e.target as HTMLElement).textContent = on ? 'View: first person' : 'View: third person'; });
     this.pause.querySelector('#online')!.addEventListener('click', () => h.onOnline?.());
+    this.pause.querySelector('#armor')!.addEventListener('click', () => h.onArmor?.());
     this.pause.querySelector('#dress')!.addEventListener('click', () => h.onDress?.());
     this.pause.querySelector('#quit')!.addEventListener('click', () => h.onQuit());
   }
