@@ -70,3 +70,28 @@ test('VR: button B talks to a person, and the talk box shows in the air', async 
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('dialogue')!).display)).toBe('block');
   expect((await page.evaluate(() => (window as any).__lw.vr())).panel).toBe(true);
 });
+
+test('VR and a computer play together in one server and see each other', async ({ browser }) => {
+  test.setTimeout(120000);
+  const SERVER = 'ws://localhost:8787', room = 'VRPC1';
+  const ctx = await browser.newContext();
+  const vr = await ctx.newPage(), pc = await ctx.newPage();
+  await vr.addInitScript(iwer);
+  await vr.addInitScript(() => { const IW = (window as any).IWER; const d = new IW.XRDevice(IW.metaQuest3); d.installRuntime({ forceInstall: true }); (window as any).__dev = d; });
+  await vr.goto(`/?empty=1&start=A&vr=1&server=${SERVER}&room=${room}`);
+  await vr.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
+  await vr.click('#vrbtn');
+  await vr.waitForFunction(() => (window as any).__lw.vr()?.active === true, null, { timeout: 20000 });
+  await pc.goto(`/?empty=1&start=B&server=${SERVER}&room=${room}`);
+  await pc.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
+  const on = (p: any) => p.evaluate(() => (window as any).__lw.online());
+  await expect.poll(async () => (await on(vr))?.count, { timeout: 20000 }).toBe(2);
+  await expect.poll(async () => (await on(pc))?.count, { timeout: 20000 }).toBe(2);
+  // the computer player walks away: the VR player sees the friend move
+  await pc.evaluate(() => { const l = (window as any).__lw; l.teleport(20, -20); l.advance(0.3); });
+  await expect.poll(async () => { const r = (await on(vr)).remotes[0]; return r && Math.abs(r.x - 20) < 3; }, { timeout: 15000 }).toBeTruthy();
+  // and the VR player (moved by the headset position) is seen on the computer
+  await vr.evaluate(() => (window as any).__lw.teleport(30, -30));
+  await expect.poll(async () => { const r = (await on(pc)).remotes[0]; return r && Math.abs(r.x - 30) < 3; }, { timeout: 15000 }).toBeTruthy();
+  await ctx.close();
+});

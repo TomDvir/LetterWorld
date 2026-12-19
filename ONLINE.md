@@ -48,3 +48,11 @@ The game page and the online server are two different things.
 - **The game page** is only files. It can live on GitHub Pages (as now), itch.io (upload a zip of `docs/` or run `npm run build` and zip the `docs` folder, set "This file will be played in the browser"), Poki (`npm run build:poki`, then upload `letterworld-poki.zip`), Netlify, and so on.
 - **The server** needs a program that keeps running. GitHub Pages and itch.io cannot run it. Free choices: Cloudflare Workers (`server/worker.ts`, the easiest), or any small Node host (Render, Fly.io, Railway, a Raspberry Pi at home) running `npx tsx server/dev.ts`. Give the address as `wss://...` (the game page is https, so plain `ws://` is blocked by browsers).
 - One server serves every place at once: players from GitHub, itch.io and Poki can meet in the same server if the game points at the same address.
+
+## Playing together: one on VR, one on a computer (no Cloudflare needed)
+1. Put the server on Render (free, you only click, no keys): render.com > New > Blueprint > choose the LetterWorld repository > Apply. It reads `render.yaml`. After a few minutes you get an address like `https://letterworld-server.onrender.com`.
+2. Both players open the game with that address, written as `wss://`:
+   `https://tomdvir.github.io/LetterWorld/?server=wss://letterworld-server.onrender.com`
+   (Quest: type that link once in the Quest browser, pick your letter, then press Enter VR.)
+3. Both are in the same server automatically and see each other. To make a private server, add `&room=MYCODE` to both links.
+Free Render servers sleep after 15 minutes without players; the first connection can take about a minute.

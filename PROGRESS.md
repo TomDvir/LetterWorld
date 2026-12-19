@@ -529,3 +529,7 @@ None yet.
 
 ## Round 52: choose your armour (owner request)
 - Decision 142. `src/ui/armorScreen.ts`, `game.ts` (`gearOff`, `worn()`), `save.ts`. Armour is still worn by default when bought.
+
+## Round 53: VR + computer together (owner request)
+- Decision 143. Works locally; the real server is NOT online yet: owner must click through Render (see ONLINE.md) and give me the address so I can make it the default.
+- Question for the owner: send me the Render address and I set it as the default so nobody needs `?server=`.

@@ -8,7 +8,8 @@
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "preview": "vite preview --outDir docs",
-    "build:poki": "tsc && VITE_POKI=1 vite build --outDir poki-dist --emptyOutDir && node scripts/zip.mjs poki-dist letterworld-poki.zip"
+    "build:poki": "tsc && VITE_POKI=1 vite build --outDir poki-dist --emptyOutDir && node scripts/zip.mjs poki-dist letterworld-poki.zip",
+    "server": "tsx server/dev.ts"
   },
   "repository": {
     "type": "git",

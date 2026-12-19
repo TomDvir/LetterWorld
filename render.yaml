@@ -1,0 +1,8 @@
+# One-click server for playing together (VR + computer). On render.com: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: letterworld-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run server

@@ -138,6 +138,7 @@ export class VrMode {
     // where the head looks decides which way is forward
     this.camera.getWorldDirection(this.tmpA);
     g.rig.yaw = Math.atan2(-this.tmpA.x, -this.tmpA.z);
+    g.hero.yaw = g.rig.yaw;                         // friends on a computer see you looking where you look
     const menuOpen = !!findOverlay();
     // walking and buttons (not while a menu is open: then the hands point at the menu)
     const sL = stick(L), sR = stick(R);
