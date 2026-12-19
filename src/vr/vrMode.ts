@@ -63,11 +63,10 @@ export class VrMode {
     try { return !!(navigator as any).xr && await (navigator as any).xr.isSessionSupported('immersive-vr'); } catch { return false; }
   }
   private buildButton() {
-    this.btn.id = 'vrbtn'; this.btn.type = 'button'; this.btn.textContent = '🥽 Enter VR';
-    this.btn.style.cssText = 'position:fixed;right:12px;bottom:70px;z-index:30;display:none;font:800 16px system-ui,sans-serif;border:3px solid #1f2433;border-radius:12px;padding:8px 14px;background:#f5b81b;color:#1f2433;cursor:pointer';
-    this.btn.addEventListener('click', () => { void this.enter(); });
-    document.body.appendChild(this.btn);
-    void this.supported().then((ok) => { if (ok || new URLSearchParams(location.search).get('vr') === '1') this.btn.style.display = 'block'; });
+    // the button is made at page start (title screen) by `makeVrButton`; here we only take it over
+    this.btn = (document.getElementById('vrbtn') as HTMLButtonElement) ?? makeVrButton();
+    this.btn.onclick = () => { void this.enter(); };
+    void this.supported();
   }
 
   async enter() {
@@ -281,3 +280,17 @@ function wrapText(c: CanvasRenderingContext2D, text: string, x: number, y: numbe
 
 const RADII: Record<string, number> = { shogun: 1.3, samurai: 0.6, ronin: 0.7, ninja: 0.55, baron: 1.3, napoleon: 1.2, outlawboss: 1.2, blackbeard: 1.3, piratecaptain: 1.2, dragon: 1.8, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0 };
 const bodyRadius = (type: string) => RADII[type] ?? 0.65;
+
+/** The "Enter VR" button: shown on the title screen too, when the headset browser supports VR (or with ?vr=1). */
+export function makeVrButton(): HTMLButtonElement {
+  const old = document.getElementById('vrbtn') as HTMLButtonElement | null; if (old) return old;
+  const b = document.createElement('button'); b.id = 'vrbtn'; b.type = 'button'; b.textContent = '🥽 Enter VR';
+  b.style.cssText = 'position:fixed;right:12px;top:12px;z-index:60;display:none;font:800 20px system-ui,sans-serif;border:3px solid #1f2433;border-radius:12px;padding:10px 16px;background:#f5b81b;color:#1f2433;cursor:pointer';
+  b.onclick = () => { b.textContent = '🥽 Pick your letter first, then press me again'; setTimeout(() => { b.textContent = '🥽 Enter VR'; }, 3500); };
+  document.body.appendChild(b);
+  const xr = (navigator as any).xr;
+  const force = new URLSearchParams(location.search).get('vr') === '1';
+  if (force) b.style.display = 'block';
+  else if (xr?.isSessionSupported) xr.isSessionSupported('immersive-vr').then((ok: boolean) => { if (ok) b.style.display = 'block'; }).catch(() => { /* no VR here */ });
+  return b;
+}

@@ -1,4 +1,4 @@
-import { VrMode } from './vr/vrMode';
+import { VrMode, makeVrButton } from './vr/vrMode';
 import { isTouchDevice, attachTouchControls } from './core/touch';
 import { setHard } from './core/balance';
 import { initPoki, pokiLoaded } from './core/poki';
@@ -43,6 +43,7 @@ async function start() {
   const font = parseFont(await (await fetch(fontUrl)).arrayBuffer());
 
   const params = new URLSearchParams(location.search);
+  makeVrButton();
   let wantTrailer = false;
   const debug = params.get('debug');
   if (debug !== 'letters') {
