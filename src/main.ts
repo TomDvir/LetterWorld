@@ -1,3 +1,4 @@
+import { VrMode } from './vr/vrMode';
 import { isTouchDevice, attachTouchControls } from './core/touch';
 import { setHard } from './core/balance';
 import { initPoki, pokiLoaded } from './core/poki';
@@ -65,6 +66,7 @@ async function start() {
       menus.hideTitle();
       installTestApi(game);
       if (params.get('trailer') === '1' || wantTrailer) game.startTrailer();
+      game.vr = new VrMode(game, renderer, game.scene, game.camera);
       renderer.setAnimationLoop(() => game.frame());
       const hint = document.createElement('div');
       hint.id = 'hint';

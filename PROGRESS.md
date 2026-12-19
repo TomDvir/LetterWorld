@@ -520,3 +520,6 @@ None yet.
 ## Round 49: PS5 controller (owner request)
 - Decision 139. `src/core/gamepad.ts` (extra buttons, curve, rumble, kind), `tests/unit/gamepad.test.ts`, `tests/e2e/ps5-pad.spec.ts`.
 
+
+## Round 50: Meta Quest 3 / VR (owner request)
+- Decision 140. New `src/vr/vrRules.ts`, `src/vr/domPanel.ts`, `src/vr/vrMode.ts`; VR hooks in `game.ts`/`main.ts`/`testApi.ts`. Tested only with the IWER Quest 3 emulator (swing hurts an enemy, weapon on right hand, menu panel), NOT on a real headset. Not done: hand tracking (controllers only), real-device performance check, sound/haptics tuning. VR needs https (the live page is). Speed/size of swing may need tuning after the owner tries it.

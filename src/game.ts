@@ -6,6 +6,7 @@ import { HeroBody } from './hero/heroBody';
 import { Online } from './net/online';
 import { SharedEnemies } from './net/shared';
 import { pokiPlay, pokiBreak } from './core/poki';
+import { VrMode } from './vr/vrMode';
 import { applyDeal, type Offer } from './net/trade';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
@@ -216,6 +217,9 @@ export class Game {
     if (!on && this.rig.pitch < -0.2) this.rig.pitch = 0.2;
     this.hud.toast(on ? 'First person. Press V to go back.' : 'Third person.');
   }
+  /** Meta Quest / VR mode (null until the page offers it). */
+  vr: VrMode | null = null;
+  groundAt(x: number, z: number) { return heightAt(x, z); }
   online: Online | null = null;
   shared: SharedEnemies | null = null;
   npcViews: NpcView[] = [];
@@ -2068,17 +2072,18 @@ export class Game {
       this.heroArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     }
     // first person: the weapon hangs in front of the camera, lower right, and moves the same way as when seen from outside
-    if (this.firstPerson) {
+    if (this.vr?.active) this.vr.holdWeapon();
+    else if (this.firstPerson) {
       if (this.weaponPivot.parent !== this.camera) { if (!this.camera.parent) this.scene.add(this.camera); this.camera.add(this.weaponPivot); }
       const wp = this.weaponPivot.position, wr = this.weaponPivot.rotation;
       this.weaponPivot.position.set(-wp.x * 0.75, (wp.y - 2.05) * 0.8, -(wp.z + 1.0));
       this.weaponPivot.rotation.set(-wr.x, wr.y, -wr.z);
     } else if (this.weaponPivot.parent !== this.heroMesh) this.heroMesh.add(this.weaponPivot);
     // blink while safe after a hit
-    this.heroMesh.visible = !this.heroHiddenForPictures && !this.firstPerson && !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
+    this.heroMesh.visible = !this.heroHiddenForPictures && !this.firstPerson && !this.vr?.active && !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
     const ground = heightAt(h.x, h.z);   // the shadow lies on the ground, also on a hill (it used to stay at height 0)
     this.shadow.position.set(h.x, ground + 0.04, h.z);
-    this.shadow.visible = !this.firstPerson;
+    this.shadow.visible = !this.firstPerson && !this.vr?.active;
     const s = Math.max(0.4, 1 - (h.y - ground) * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
@@ -2142,6 +2147,7 @@ export class Game {
     { const sh = shipScale(this.shipUp.hull), wantD = this.sailingShip ? sh * 3.2 : 1, wantL = this.sailingShip ? sh * 3.0 : 0; this.rig.distMul += (wantD - this.rig.distMul) * 0.06; this.rig.lift += (wantL - this.rig.lift) * 0.06; }   // on the big ship the camera sits far back
     this.rig.first = this.firstPerson;
     const c = this.firstPerson ? this.rig.computeFirst(h.x, this.heroMesh.position.y + 2.05, h.z) : this.rig.compute(h.x, h.y, h.z);
+    if (this.vr?.active) { this.land.sky.position.set(h.x, 0, h.z); return; }   // in VR the headset is the camera
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
     if (this.trailer) this.cameraForTrailer();
@@ -2228,6 +2234,7 @@ export class Game {
   }
 
   private lastOnlineAt = performance.now();
+  private lastVrAt = performance.now();
   frame() {
     const now = performance.now();
     if (this.basePixelRatio === 1) this.basePixelRatio = this.renderer.getPixelRatio();
@@ -2239,6 +2246,7 @@ export class Game {
     pokiPlay(!this.paused && !this.trailer && !this.travel);
     this.acc += Math.min(0.25, (now - this.last) / 1000);
     this.last = now;
+    this.vr?.update(Math.min(0.1, (now - this.lastVrAt) / 1000)); this.lastVrAt = now;
     const t0 = performance.now();
     while (this.acc >= STEP) { this.step(STEP); this.acc -= STEP; }
     const t1 = performance.now();

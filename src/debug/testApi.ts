@@ -141,6 +141,8 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     tradeAsk: (id: number) => game.online?.trade.ask(id),
     owned: () => ({ coins: game.coins, weapons: [...game.weapons.owned], held: game.weapons.held, parts: { ...game.parts } }),
     weaponInView: () => game.weaponPivot.parent === game.camera && game.weaponPivot.children.length > 0,
+    vr: () => game.vr?.info() ?? null,
+    vrEnter: () => game.vr?.enter(),
     setFirstPerson: (on: boolean) => game.setFirstPerson(on),
     cameraPos: () => ({ x: game.camera.position.x, y: game.camera.position.y, z: game.camera.position.z, heroVisible: game.heroMesh.visible }),
     chat: (text: string) => game.online?.net.send({ t: 'chat', text }),
