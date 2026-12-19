@@ -1,4 +1,5 @@
 import { cleanCode, type Player, type Welcome } from './protocol';
+import { makePeerSocket } from './p2p';
 
 export type NetStatus = 'off' | 'connecting' | 'online' | 'full' | 'error';
 
@@ -10,6 +11,8 @@ export class NetClient {
   onMessage: (m: any) => void = () => {};
   onStatus: () => void = () => {};
   private ws?: WebSocket;
+  /** True when this connection is with a friend (no server): the host's browser is the server. */
+  p2p = false;
   private opened = 0;
 
   get isHost() { return this.id !== 0 && this.id === this.host; }
@@ -19,12 +22,13 @@ export class NetClient {
     this.close();
     const code = cleanCode(room) || 'PUB1';
     const stamp = ++this.opened;
+    this.p2p = base.startsWith('p2p:');
     this.status = 'connecting'; this.onStatus();
     return new Promise<boolean>((resolve) => {
       let done = false;
       const finish = (ok: boolean, st: NetStatus) => { if (done) return; done = true; if (!ok) { this.status = st; try { ws.close(); } catch { /* */ } this.onStatus(); } resolve(ok); };
       let ws: WebSocket;
-      try { ws = new WebSocket(`${base.replace(/\/+$/, '')}/room/${code}`); } catch { this.status = 'error'; this.onStatus(); resolve(false); return; }
+      try { ws = this.p2p ? (makePeerSocket(base === 'p2p:host' ? 'host' : 'join', code) as unknown as WebSocket) : new WebSocket(`${base.replace(/\/+$/, '')}/room/${code}`); } catch { this.status = 'error'; this.onStatus(); resolve(false); return; }
       this.ws = ws;
       const timer = setTimeout(() => finish(false, 'error'), timeoutMs);
       ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', name }));

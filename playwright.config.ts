@@ -13,5 +13,6 @@ export default defineConfig({
   webServer: [
     { command: 'npx vite preview --port 4173 --outDir docs', port: 4173, reuseExistingServer: true },
     { command: 'npx tsx server/dev.ts', port: 8787, reuseExistingServer: true },
+    { command: 'npx tsx server/peer-dev.ts', port: 9000, reuseExistingServer: true },
   ],
 });

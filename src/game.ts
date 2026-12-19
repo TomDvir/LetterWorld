@@ -1747,7 +1747,9 @@ export class Game {
     this.online.closeAll = () => this.closePause(false);
     this.online.onJoin = (id) => this.shared?.welcomeNewcomer(id);
     this.online.onLeave = (id) => this.shared?.playerLeft(id);
-    if (this.online.enabled) {
+    const friend = new URLSearchParams(location.search).get('friend');
+    if (friend) void this.online.joinFriend(friend);                      // a friend sent a link
+    else if (this.online.enabled) {
       const code = new URLSearchParams(location.search).get('room');
       if (code) void this.online.joinCode(code); else void this.online.autoJoin();
     }

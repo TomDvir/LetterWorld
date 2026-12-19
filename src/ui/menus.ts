@@ -134,7 +134,7 @@ export class Menus {
       <button id="ship" type="button">Your ship</button>
       <button id="garage" type="button">Tank and horse</button>
       <button id="view" type="button">${h.firstPerson?.() ? 'View: first person' : 'View: third person'}</button>
-      <button id="online" type="button">Online: friends and server code</button>
+      <button id="online" type="button">Play with a friend (online)</button>
       <button id="armor" type="button">Choose your armour</button>
       <button id="dress" type="button">Dressing room</button>
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>

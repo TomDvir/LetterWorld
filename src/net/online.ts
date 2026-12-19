@@ -4,6 +4,7 @@ import { NetClient } from './client';
 import { RemotePlayer, type InfoMsg } from './remotePlayer';
 import { cleanChat, cleanCode, cleanName } from './protocol';
 import { serverUrl } from './config';
+import { friendCode } from './p2p';
 import { inSafeZone } from '../world/zones';
 import type { Target } from '../combat/target';
 import { TradeFlow } from './tradeFlow';
@@ -94,6 +95,27 @@ export class Online {
     if (ok) this.afterJoin(); else if (this.net.status === 'full') this.g.toast('That server is full.'); else this.g.toast('Could not reach the server.');
     return ok;
   }
+  /** Make a game for a friend: you get a short code, your friend types it (or opens the link). No server needed. */
+  async hostFriend() {
+    this.leave();
+    this.name = cleanName(this.g.visual.look.name || `Letter ${this.g.equipment.slots.belly}`);
+    for (let i = 0; i < 4; i++) {
+      if (await this.net.connect('p2p:host', friendCode(), this.name, 15000)) { this.afterJoin(); return true; }
+    }
+    this.g.toast('Could not start a game for a friend. Is the internet working?');
+    return false;
+  }
+  async joinFriend(code: string) {
+    const c = cleanCode(code);
+    if (c.length < 3) return false;
+    this.leave();
+    this.name = cleanName(this.g.visual.look.name || `Letter ${this.g.equipment.slots.belly}`);
+    const ok = await this.net.connect('p2p:join', c, this.name, 15000);
+    if (ok) this.afterJoin(); else this.g.toast(this.net.status === 'full' ? 'That game is full.' : 'Could not find that friend code.');
+    return ok;
+  }
+  /** A link a friend can click to join. */
+  inviteLink() { return `${location.origin}${location.pathname}?friend=${this.net.room}`; }
   private afterJoin() {
     this.infoKey = ''; this.sendInfo(true);
     for (const [id, name] of this.net.players) if (id !== this.net.id) this.ensure(id, name);
@@ -198,7 +220,7 @@ export class Online {
     this.chatEl.id = 'chatin'; this.chatEl.maxLength = 120; this.chatEl.placeholder = 'Say something… (Enter sends, Esc closes)'; this.chatEl.autocomplete = 'off';
     this.badge.id = 'onlinebadge';
     this.panel.id = 'onlinepanel'; this.panel.className = 'screen';
-    this.panel.style.cssText = 'display:none;z-index:20';
+    this.panel.style.cssText = 'display:none;z-index:35';
     document.body.append(this.logEl, this.chatEl, this.badge, this.panel);
     this.chatEl.addEventListener('keydown', (e) => {
       e.stopPropagation();
@@ -243,17 +265,19 @@ export class Online {
     const n = this.count;
     this.badge.style.display = this.online ? 'block' : 'none';
     document.body.classList.toggle('online', this.online);
-    this.badge.textContent = this.online ? `Server ${this.net.room} · ${n} online` : '';
+    this.badge.textContent = this.online ? `${this.net.p2p ? 'Friend code' : 'Server'} ${this.net.room} · ${n} online` : '';
     if (!this.panelOpen) return;
     const names = [...this.net.players].map(([, nm]) => nm).join(', ');
     this.panel.innerHTML = `<div class="box" role="dialog" aria-label="Online">
       <h2>Online</h2>
-      ${!this.enabled ? '<div class="names">The online server is not set up yet, so you play alone.</div>'
+      ${!this.enabled || this.net.p2p ? ''
         : this.online ? `<div>Server code: <b style="font-size:26px;letter-spacing:3px">${this.net.room}</b></div><div class="names">${n} player${n === 1 ? '' : 's'}: <span id="onl-names"></span></div><div class="names">Tell your friends this code. They type it below to join you.</div><div id="onl-trade" class="row" style="flex-wrap:wrap"></div>`
         : `<div class="names">${this.net.status === 'connecting' ? 'Connecting…' : 'You are not in a server.'}</div>`}
       ${this.enabled ? `<div class="row"><input id="onl-code" maxlength="12" placeholder="CODE" autocomplete="off"><button id="onl-join" type="button">Join</button></div>
       <button id="onl-auto" type="button">Join any server with space</button>` : ''}
-      ${this.online ? '<button id="onl-leave" type="button">Leave this server</button>' : ''}
+      ${this.online && this.net.p2p ? `<div>Friend code: <b style="font-size:30px;letter-spacing:4px">${this.net.room}</b></div><div class="names">${n} player${n === 1 ? '' : 's'}: <span id="onl-names"></span></div><div class="names">Your friend opens the game, pauses, taps Online and types this code. Or send this link:<br><span style="user-select:all">${this.inviteLink()}</span></div>` : ''}
+      ${!this.online ? `<button id="onl-host" type="button">Start a game for my friend</button><div class="row"><input id="onl-fcode" maxlength="6" placeholder="FRIEND CODE" autocomplete="off"><button id="onl-fjoin" type="button">Join my friend</button></div>` : ''}
+      ${this.online ? '<button id="onl-leave" type="button">Leave this game</button>' : ''}
       <button id="onl-back" type="button">Back</button><div id="onl-msg" style="min-height:18px;font-weight:700;color:#18a374"></div></div>`;
     const q = (s: string) => this.panel.querySelector(s) as HTMLElement | null;
     if (q('#onl-names')) q('#onl-names')!.textContent = names;
@@ -264,6 +288,10 @@ export class Online {
     code?.addEventListener('keyup', (e) => e.stopPropagation());
     q('#onl-join')?.addEventListener('click', async () => { q('#onl-msg')!.textContent = 'Joining…'; const ok = await this.joinCode(code!.value); if (!ok && this.panelOpen) q('#onl-msg')!.textContent = this.net.status === 'full' ? 'That server is full.' : 'Could not join that server.'; });
     q('#onl-auto')?.addEventListener('click', async () => { this.leave(); q('#onl-msg')!.textContent = 'Looking for a server…'; await this.autoJoin(); this.refreshPanel(); });
+    const fc = q('#onl-fcode') as HTMLInputElement | null;
+    fc?.addEventListener('keydown', (e) => e.stopPropagation()); fc?.addEventListener('keyup', (e) => e.stopPropagation());
+    q('#onl-host')?.addEventListener('click', async () => { q('#onl-msg')!.textContent = 'Making your game…'; await this.hostFriend(); this.refreshPanel(); });
+    q('#onl-fjoin')?.addEventListener('click', async () => { q('#onl-msg')!.textContent = 'Looking for your friend…'; const ok = await this.joinFriend(fc!.value); if (!ok && this.panelOpen) q('#onl-msg')!.textContent = 'Could not find that code. Check it and try again.'; else this.refreshPanel(); });
     q('#onl-leave')?.addEventListener('click', () => { this.leave(); });
     q('#onl-back')?.addEventListener('click', () => { this.hidePanel(); this.panelClose(); });
   }

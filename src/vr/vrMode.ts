@@ -304,6 +304,7 @@ export class VrMode {
       c.fillStyle = '#1f2433'; c.font = '900 44px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(l, x + 34, 268);
       c.font = '700 20px system-ui,sans-serif'; c.fillText(cd > 0 ? String(Math.ceil(cd)) : String(i + 1), x + 34, 318);
     });
+    const on = g.online; if (on?.online) { c.fillStyle = '#9be7ff'; c.font = '700 22px system-ui,sans-serif'; c.textAlign = 'left'; c.fillText(`🌐 ${on.net.p2p ? 'Friend code' : 'Server'} ${on.net.room} · ${on.count} here`, 24, 352); }
     this.wtex.needsUpdate = true;
     this.wrist.visible = true;
   }

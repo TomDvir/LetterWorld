@@ -56,3 +56,6 @@ The game page and the online server are two different things.
    (Quest: type that link once in the Quest browser, pick your letter, then press Enter VR.)
 3. Both are in the same server automatically and see each other. To make a private server, add `&room=MYCODE` to both links.
 Free Render servers sleep after 15 minutes without players; the first connection can take about a minute.
+
+## Easiest way to play together: a friend code (no server at all)
+Pause menu > "Play with a friend (online)" > **Start a game for my friend**. You get a 4-letter code (and a link). Your friend opens the game, pauses, taps the same button, types the code and taps **Join my friend** (or just opens the link). One player's browser acts as the server, found through PeerJS's free public matchmaker, so there is nothing to set up. Works for VR + computer: the VR player can start the game (the code shows on the left wrist), the computer player types it. If the person who started leaves, the game ends for everybody. Limits: needs the internet to reach `0.peerjs.com`; a few strict school or company networks block this kind of connection (then use the server way above). Not tested over the real internet from here, only on one computer with a test matchmaker.

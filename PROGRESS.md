@@ -533,3 +533,6 @@ None yet.
 ## Round 53: VR + computer together (owner request)
 - Decision 143. Works locally; the real server is NOT online yet: owner must click through Render (see ONLINE.md) and give me the address so I can make it the default.
 - Question for the owner: send me the Render address and I set it as the default so nobody needs `?server=`.
+
+## Round 54: easy play together (owner request)
+- Decision 144. `src/net/p2p.ts`, `client.ts`, `online.ts`, `server/peer-dev.ts`. Tested on one computer with a local matchmaker; NOT yet tried over the real internet (uses the free `0.peerjs.com`).
