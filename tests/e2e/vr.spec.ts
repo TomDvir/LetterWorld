@@ -52,3 +52,21 @@ test('VR: the sword is in the right hand and a real swing hurts an enemy', async
   await expect(page.locator('#leavevr')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('VR: button B talks to a person, and the talk box shows in the air', async ({ page }) => {
+  test.setTimeout(100000);
+  await page.addInitScript(iwer);
+  await page.addInitScript(() => { const IW = (window as any).IWER; const d = new IW.XRDevice(IW.metaQuest3); d.installRuntime({ forceInstall: true }); (window as any).__dev = d; });
+  await page.goto('/?empty=1&start=A&vr=1'); await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
+  await page.click('#vrbtn');
+  await page.waitForFunction(() => (window as any).__lw.vr()?.active === true, null, { timeout: 20000 });
+  await page.evaluate(() => (window as any).__lw.standNear('alo'));
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as any).__lw.vr().tip)).toMatch(/^B\s+Talk to/);   // the hint says B, not E
+  await page.evaluate(() => (window as any).__dev.controllers.right.updateButtonValue('b-button', 1));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => (window as any).__dev.controllers.right.updateButtonValue('b-button', 0));
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('dialogue')!).display)).toBe('block');
+  expect((await page.evaluate(() => (window as any).__lw.vr())).panel).toBe(true);
+});

@@ -21,6 +21,8 @@ export class VrMode {
   private triggerWas = false;
   /** The weapon is only in your hand while the right trigger is squeezed. */
   private drawn = false;
+  // a small label in front of your face: "B: talk to Alo"
+  private tip: THREE.Mesh; private tctx: CanvasRenderingContext2D; private ttex: THREE.CanvasTexture; private tipText = '';
   private hurtWas = 0; private oldNear = 0.5;
   /** The world is built for a 2-unit hero, so the player is made 20% bigger than real life (eyes ~2 units up). */
   static readonly SCALE = 1.2;
@@ -35,7 +37,7 @@ export class VrMode {
   private tmpA = new THREE.Vector3(); private tmpB = new THREE.Vector3(); private tmpQ = new THREE.Quaternion();
   /** For tests: what the last frame saw. */
   /** For tests: the state of the hands. */
-  info() { const p = this.game.weaponPivot; return { active: this.active, weaponOnRight: p.parent === this.hands.right.grip, panel: this.panel.visible, ...this.debug }; }
+  info() { const p = this.game.weaponPivot; return { active: this.active, weaponOnRight: p.parent === this.hands.right.grip, panel: this.panel.visible, tip: this.tipText, ...this.debug }; }
   debug: { swings: number; hits: number; clicks: number; speed: number; blade?: { x: number; y: number; z: number }; hand?: { x: number; y: number; z: number } } = { swings: 0, hits: 0, clicks: 0, speed: 0 };
 
   constructor(private game: Game, private renderer: THREE.WebGLRenderer, private scene: THREE.Scene, private camera: THREE.PerspectiveCamera) {
@@ -59,6 +61,10 @@ export class VrMode {
     this.wrist = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.15), new THREE.MeshBasicMaterial({ map: this.wtex, transparent: true, fog: false }));
     this.wrist.rotation.x = -Math.PI / 2 - 0.5; this.wrist.position.set(0, 0.04, 0.08);
     this.wrist.frustumCulled = false;
+    const tc = document.createElement('canvas'); tc.width = 768; tc.height = 96; this.tctx = tc.getContext('2d')!;
+    this.ttex = new THREE.CanvasTexture(tc); this.ttex.colorSpace = THREE.SRGBColorSpace;
+    this.tip = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.06), new THREE.MeshBasicMaterial({ map: this.ttex, transparent: true, depthTest: false, fog: false }));
+    this.tip.renderOrder = 998; this.tip.position.set(0, -0.2, -0.7); this.tip.visible = false; this.tip.frustumCulled = false;
     this.rig.add(this.panel);
     this.buildButton();
   }
@@ -92,7 +98,7 @@ export class VrMode {
   private start() {
     const g = this.game;
     this.active = true; this.btn.style.display = 'none';
-    this.scene.add(this.rig); this.rig.add(this.camera); this.rig.scale.setScalar(VrMode.SCALE);
+    this.scene.add(this.rig); this.rig.add(this.camera); this.camera.add(this.tip); this.rig.scale.setScalar(VrMode.SCALE);
     this.oldNear = this.camera.near; this.camera.near = 0.05; this.camera.updateProjectionMatrix();   // the weapon is right in front of your face
     this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0);
     this.rig.rotation.y = g.rig.yaw;
@@ -113,7 +119,7 @@ export class VrMode {
     this.renderer.xr.enabled = false;
     this.rig.remove(this.camera); this.scene.add(this.camera);
     this.scene.remove(this.rig);
-    this.panel.visible = false; this.beam.visible = false;
+    this.panel.visible = false; this.beam.visible = false; this.tip.removeFromParent();
     g.weaponPivot.removeFromParent(); g.heroMesh.add(g.weaponPivot); g.weaponPivot.visible = true;
     for (const k of this.held) g.input.setKey(k, false);
     this.held.clear(); g.input.stickX = 0; g.input.stickY = 0;
@@ -154,6 +160,7 @@ export class VrMode {
     this.drawn = !menuOpen && down(R, QUEST.trigger);
     if (menuOpen) { this.triggerWas = true; this.swing.reset(); } else this.fight(dt, R);
     this.menu(dt, R, menuOpen);
+    this.promptTip(menuOpen);
     this.wristHud(dt);
   }
 
@@ -258,6 +265,21 @@ export class VrMode {
     const trig = down(R, QUEST.trigger);
     if (trig && !this.triggerWas && this.hover && !this.hover.disabled) { this.hover.el?.click(); this.debug.clicks++; this.haptic('right', 0.5, 40); this.refreshT = 9; }
     this.triggerWas = trig;
+  }
+
+  /** The game's "Press E ..." hint, shown in front of your face with the VR button names. */
+  private promptTip(menuOpen: boolean) {
+    const el = this.game.hud.promptEl;
+    const raw = !menuOpen && el.style.display !== 'none' ? (el.textContent ?? '') : '';
+    const text = raw.replace(/\bE\b/g, 'B').replace(/Press B/i, 'Press B');
+    this.tip.visible = !!text;
+    if (text === this.tipText) return;
+    this.tipText = text;
+    const c = this.tctx; c.clearRect(0, 0, 768, 96);
+    if (!text) return;
+    c.fillStyle = '#fffdf6ee'; c.beginPath(); c.roundRect(4, 4, 760, 88, 44); c.fill(); c.lineWidth = 6; c.strokeStyle = '#1f2433'; c.stroke();
+    c.fillStyle = '#1f2433'; c.font = '800 44px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text.slice(0, 40), 384, 50);
+    this.ttex.needsUpdate = true;
   }
 
   // ---------- the screen on the left wrist ----------
