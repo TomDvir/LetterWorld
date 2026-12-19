@@ -516,3 +516,7 @@ None yet.
 
 ## Round 48: Poki and first person (owner request)
 - Decision 138. New `src/core/poki.ts`, `scripts/zip.mjs`, `tests/e2e/poki.spec.ts`, `tests/e2e/first-person.spec.ts`. Not tested with the real Poki script (only a stand-in). The online server still needs the owner's Cloudflare token to be deployed.
+
+## Round 49: PS5 controller (owner request)
+- Decision 139. `src/core/gamepad.ts` (extra buttons, curve, rumble, kind), `tests/unit/gamepad.test.ts`, `tests/e2e/ps5-pad.spec.ts`.
+

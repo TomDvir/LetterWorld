@@ -127,7 +127,7 @@ export class Menus {
       <button id="pause-mute" type="button">${muted ? 'Sound: off' : 'Sound: on'}</button>
       <button id="quit" type="button">Quit to title</button>
       <div id="pause-msg" style="min-height:20px;font-weight:700;color:#18a374"></div>
-      <div class="keys"><b>Keys:</b> W A S D walk · Space jump · mouse look and swing · 1 to 6 letter powers · E talk · I your letters · M sound · Esc pause<br><b>Controller:</b> left stick walk · right stick look · A jump · X or right trigger swing · B talk · Y horse or ship · D-pad and bumpers letter powers · Start pause · Back your letters</div></div>`;
+      <div class="keys"><b>Keys:</b> W A S D walk · Space jump · mouse look and swing · 1 to 6 letter powers · E talk · I your letters · M sound · Esc pause<br><b>Controller (PS5; Xbox buttons in brackets):</b> left stick walk · right stick look · ✕ (A) jump · □ (X) or R2 hit · ○ (B) talk, and back in menus · △ (Y) horse or ship · D-pad up, right, down, left and L1, R1 letter powers 1 to 6 · L2 tank · R3 first person · Options (Start) pause · Create (Back) your letters · touchpad trade</div></div>`;
     this.pause.style.display = 'flex';
     this.pause.querySelector('#resume')!.addEventListener('click', () => h.onResume());
     this.pause.querySelector('#save-now')!.addEventListener('click', () => { this.pause.querySelector('#pause-msg')!.textContent = h.onSave(); });

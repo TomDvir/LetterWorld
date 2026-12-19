@@ -2,19 +2,28 @@ import type { Input } from './input';
 
 /**
  * Game controller support (Xbox, PlayStation, Switch Pro and other pads that Chrome on a Mac knows).
- *  Left stick walk · right stick look · A jump · X or right trigger swing · B talk or use · Y get on or off the horse or ship
- *  D-pad up, right, down, left and the two bumpers = letter powers 1 to 6 · Start pause · Back (Select) your letters
+ *  Made for the PlayStation 5 pad (DualSense), and the same layout works on Xbox and others (Chrome gives every pad the "standard" button numbers).
+ *  Left stick walk · right stick look (finer aim near the middle) · Cross (A) jump · Square (X) or R2 swing · Circle (B) talk or use · Triangle (Y) get on or off the horse or ship
+ *  D-pad up, right, down, left and L1, R1 = letter powers 1 to 6 · L2 tank · R3 first person or back · Options (Start) or PS button pause · Create (Back) your letters · touchpad: trade with the nearest player
+ *  The DualSense shakes when you are hit and when you swing.
  * In menus (title, letter pick, pause) the D-pad or left stick moves between buttons and A presses the button.
  */
 const BUTTON_KEYS: Record<number, string[]> = {
   0: ['Space'], 1: ['KeyE'], 2: ['Mouse0'], 3: ['KeyH'], 4: ['Digit5'], 5: ['Digit6'], 7: ['Mouse0'], 8: ['KeyI'], 9: ['Escape'],
   12: ['Digit1'], 15: ['Digit2'], 13: ['Digit3'], 14: ['Digit4'],
+  6: ['KeyT'], 11: ['KeyV'], 16: ['Escape'], 17: ['KeyY'],
 };
+/** Buttons that only move or press in menus. */
+const MENU_ONLY = new Set([0, 12, 13, 14, 15, 2, 7, 4, 5, 3, 6, 11, 17]);
 const DEAD = 0.2;
 
 export class GamepadInput {
   lx = 0; ly = 0; rx = 0; ry = 0;
   connected = false;
+  /** 'ps' for a PlayStation pad, 'xbox' for any other, null when none. */
+  kind: 'ps' | 'xbox' | null = null;
+  /** Called when a pad shows up. */
+  onConnect?: (kind: 'ps' | 'xbox') => void;
   private held = new Set<string>();
   private prevMenu = { up: false, down: false, a: false };
   private navAt = 0;
@@ -24,6 +33,26 @@ export class GamepadInput {
   inMenu = false;
 
   constructor(private input: Input) {}
+
+  static kindOf(gp: { id?: string }): 'ps' | 'xbox' {
+    return /dualsense|dualshock|playstation|054c|wireless controller/i.test(gp.id ?? '') ? 'ps' : 'xbox';
+  }
+
+  /** Finer aim near the middle of the stick, full speed at the edge. */
+  static curve(v: number) { return Math.sign(v) * Math.pow(Math.abs(v), 1.6); }
+
+  private rumbleAt = 0;
+  /** Shake the pad (strong = low rumble, weak = high buzz, both 0 to 1). Pads without it do nothing. */
+  rumble(strong: number, weak: number, ms: number) {
+    try {
+      const now = typeof performance === 'undefined' ? 0 : performance.now();
+      if (now - this.rumbleAt < 90) return;
+      this.rumbleAt = now;
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+      const gp = pads.find((p) => p && p.connected) as (Gamepad & { vibrationActuator?: { playEffect: (t: string, o: object) => Promise<unknown> } }) | undefined;
+      void gp?.vibrationActuator?.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
+    } catch { /* no shaking */ }
+  }
 
   private static dead(x: number, y: number): [number, number] {
     const m = Math.hypot(x, y);
@@ -38,8 +67,9 @@ export class GamepadInput {
     const gp = pads.find((p) => p && p.connected) ?? null;
     const want = new Set<string>();
     if (!gp) {
-      this.lx = this.ly = this.rx = this.ry = 0; this.connected = false;
+      this.lx = this.ly = this.rx = this.ry = 0; this.connected = false; this.kind = null;
     } else {
+      if (!this.connected) { this.kind = GamepadInput.kindOf(gp); this.onConnect?.(this.kind); }
       this.connected = true;
       [this.lx, this.ly] = GamepadInput.dead(gp.axes[0] ?? 0, gp.axes[1] ?? 0);
       [this.rx, this.ry] = GamepadInput.dead(gp.axes[2] ?? 0, gp.axes[3] ?? 0);
@@ -51,7 +81,7 @@ export class GamepadInput {
         const b = gp.buttons[Number(i)];
         if (!(b && (b.pressed || b.value > 0.6))) continue;
         const n = Number(i);
-        if (menu.length && (n === 0 || n === 12 || n === 13 || n === 14 || n === 15 || n === 2 || n === 7 || n === 4 || n === 5 || n === 3)) continue;   // in a menu these only move or press buttons
+        if (menu.length && MENU_ONLY.has(n)) continue;   // in a menu these only move or press buttons
         if (menu.length && n === 1) { want.add('Escape'); continue; }                                            // B goes back
         if (this.talking() && n === 0) { want.add('KeyE'); continue; }                                           // A moves the talk on
         for (const k of keys) want.add(k);

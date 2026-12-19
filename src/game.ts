@@ -401,7 +401,7 @@ export class Game {
         if (snd[e.type]) this.sfx(snd[e.type]!);
       },
     });
-    this.hero.onDamage = (n) => { this.effects.damageNumber(this.hero.x, this.hero.y + 3.2, this.hero.z, `-${Math.round(n)}`, '#ff6a50'); this.sfx('hurt'); };
+    this.hero.onDamage = (n) => { this.pad.rumble(Math.min(1, 0.35 + n / 40), 0.6, 220); this.effects.damageNumber(this.hero.x, this.hero.y + 3.2, this.hero.z, `-${Math.round(n)}`, '#ff6a50'); this.sfx('hurt'); };
     this.quest = new QuestEngine({
       giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
       giveLetter: (l) => this.giveLetter(l),
@@ -502,6 +502,11 @@ export class Game {
       won: () => { this.sfx('fanfare'); this.effects.confetti(this.hero.x, this.hero.y + 2, this.hero.z); this.events.emit('arenaWon', {}); },
     });
     this.events.on('enemyKilled', (e) => { this.quest.onEnemyKilled(e.type); this.questC.onEnemyKilled(e.type); this.questZ.onEnemyKilled(e.type); this.questB.onEnemyKilled(e.type); this.questD.onEnemyKilled(e.type); this.questE.onEnemyKilled(e.type); this.questF.onEnemyKilled(e.type); this.questG.onEnemyKilled(e.type); for (const q of Object.values(this.side)) q.onEnemyKilled(e.type); });
+    this.pad.onConnect = (kind) => {
+      const ps = kind === 'ps';
+      this.hud.toast(ps ? 'PS5 controller ready! ✕ jump · □ hit · ○ talk · △ ride · Options pause' : 'Controller ready! A jump · X hit · B talk · Y ride · Start pause');
+      const hint = document.getElementById('hint'); if (hint) hint.remove();
+    };
     this.events.on('arenaWon', () => this.questC.onGamesWon());
     this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.questB.onTalkEnded(e.id); this.questD.onTalkEnded(e.id); this.questE.onTalkEnded(e.id); this.questF.onTalkEnded(e.id); this.questG.onTalkEnded(e.id); for (const q of Object.values(this.side)) q.onTalkEnded(e.id); this.updateFactoryLock(); });
     this.events.on('heroDefeated', () => { for (const q of Object.values(this.side)) q.onHeroDefeated(); this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.blackbeard?.resetFight(); this.baron?.resetFight(); this.shogun?.resetFight(); this.arena.onHeroDefeated(); });
@@ -1782,7 +1787,7 @@ export class Game {
         this.projectiles.push({ p, mesh });
       },
     });
-    if (r.ok) { this.hero.combatTimer = 0; this.sfx(this.weapons.held === 'taser' ? 'zap' : this.weapons.held === 'minigun' ? 'click' : this.weapons.info.kind === 'ranged' ? 'sling' : 'swing'); this.events.emit('attacked', {}); }
+    if (r.ok) { this.pad.rumble(0.15, 0.35, 70); this.hero.combatTimer = 0; this.sfx(this.weapons.held === 'taser' ? 'zap' : this.weapons.held === 'minigun' ? 'click' : this.weapons.info.kind === 'ranged' ? 'sling' : 'swing'); this.events.emit('attacked', {}); }
     return r.ok;
   }
 
@@ -1921,7 +1926,7 @@ export class Game {
     this.rig.look(i.mouseDX, i.mouseDY);
     if (i.isDown('ArrowLeft')) this.rig.look(-400 * dt, 0);
     if (i.isDown('ArrowRight')) this.rig.look(400 * dt, 0);
-    if (this.pad.connected) this.rig.look(this.pad.rx * 620 * dt, this.pad.ry * 420 * dt);    // right stick: look around
+    if (this.pad.connected) this.rig.look(GamepadInput.curve(this.pad.rx) * 640 * dt, GamepadInput.curve(this.pad.ry) * 430 * dt);    // right stick: look around
     i.mouseDX = 0; i.mouseDY = 0;
     const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
     const forward = clamp1((i.isDown('KeyW') ? 1 : 0) - (i.isDown('KeyS') ? 1 : 0) - this.pad.ly - i.stickY);
