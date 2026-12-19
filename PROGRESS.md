@@ -522,4 +522,4 @@ None yet.
 
 
 ## Round 50: Meta Quest 3 / VR (owner request)
-- Decision 140. New `src/vr/vrRules.ts`, `src/vr/domPanel.ts`, `src/vr/vrMode.ts`; VR hooks in `game.ts`/`main.ts`/`testApi.ts`. Tested only with the IWER Quest 3 emulator (swing hurts an enemy, weapon on right hand, menu panel), NOT on a real headset. Not done: hand tracking (controllers only), real-device performance check, sound/haptics tuning. VR needs https (the live page is). Speed/size of swing may need tuning after the owner tries it.
+- Decision 140 (+ weapon only drawn while the right trigger is held; 20% bigger player, foveation, forgiving hits). New `src/vr/vrRules.ts`, `src/vr/domPanel.ts`, `src/vr/vrMode.ts`; VR hooks in `game.ts`/`main.ts`/`testApi.ts`. Tested only with the IWER Quest 3 emulator (swing hurts an enemy, weapon on right hand, menu panel), NOT on a real headset. Not done: hand tracking (controllers only), real-device performance check, sound/haptics tuning. VR needs https (the live page is). Speed/size of swing may need tuning after the owner tries it.

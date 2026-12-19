@@ -29,6 +29,8 @@ test('VR: the sword is in the right hand and a real swing hurts an enemy', async
   });
   await page.waitForTimeout(300);
   await page.evaluate(() => { (window as any).__dev.controllers.right.position.set(0, 1.2, -0.7); });
+  expect(await page.evaluate(() => (window as any).__lw.weaponShown())).toBe(false);   // sheathed until you squeeze the trigger
+  await page.evaluate(() => { (window as any).__dev.controllers.right.updateButtonValue('trigger', 1); });
   await page.waitForTimeout(400);
   const b0 = await page.evaluate(() => (window as any).__lw.vr());
   await page.evaluate(([x, z]) => (window as any).__lw.spawnEnemy('ronin', x, z), [b0.blade.x, b0.blade.z]);

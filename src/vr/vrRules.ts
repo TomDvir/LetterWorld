@@ -45,7 +45,7 @@ export class SnapTurn {
   }
 }
 
-export const SWING_START = 2.6;   // metres per second the middle of the blade must move to count as a swing
+export const SWING_START = 2.2;   // metres per second the middle of the blade must move to count as a swing
 export const SWING_END = 1.4;
 
 /** Follows the weapon hand and tells when a swing is going on and how hard it is. */
@@ -82,7 +82,7 @@ export function bladePoints(hand: V3, dir: V3, length: number, n = 4): V3[] {
 export function bladeHits(points: V3[], t: { x: number; y: number; z: number; radius: number; height: number }): boolean {
   for (const p of points) {
     if (p.y < t.y - 0.2 || p.y > t.y + t.height + 0.3) continue;
-    if (Math.hypot(p.x - t.x, p.z - t.z) <= t.radius + 0.15) return true;
+    if (Math.hypot(p.x - t.x, p.z - t.z) <= t.radius + 0.3) return true;
   }
   return false;
 }

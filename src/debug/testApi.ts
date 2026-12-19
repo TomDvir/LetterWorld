@@ -142,6 +142,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     owned: () => ({ coins: game.coins, weapons: [...game.weapons.owned], held: game.weapons.held, parts: { ...game.parts } }),
     weaponInView: () => game.weaponPivot.parent === game.camera && game.weaponPivot.children.length > 0,
     vr: () => game.vr?.info() ?? null,
+    weaponShown: () => game.weaponPivot.visible,
     vrEnter: () => game.vr?.enter(),
     setFirstPerson: (on: boolean) => game.setFirstPerson(on),
     cameraPos: () => ({ x: game.camera.position.x, y: game.camera.position.y, z: game.camera.position.z, heroVisible: game.heroMesh.visible }),

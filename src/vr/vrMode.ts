@@ -19,6 +19,11 @@ export class VrMode {
   private swing = new SwingTracker();
   private lastHit = new Map<number, number>();
   private triggerWas = false;
+  /** The weapon is only in your hand while the right trigger is squeezed. */
+  private drawn = false;
+  private hurtWas = 0; private oldNear = 0.5;
+  /** The world is built for a 2-unit hero, so the player is made 20% bigger than real life (eyes ~2 units up). */
+  static readonly SCALE = 1.2;
   private btn = document.createElement('button');
   // menu in the air
   private panel: THREE.Mesh; private pctx: CanvasRenderingContext2D; private ptex: THREE.CanvasTexture;
@@ -75,7 +80,8 @@ export class VrMode {
       const s: XRSession = await (navigator as any).xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
       this.renderer.xr.enabled = true;
       this.renderer.xr.setReferenceSpaceType('local-floor');
-      this.renderer.xr.setFramebufferScaleFactor(0.85);          // a bit sharper than half, cheap enough for the Quest
+      this.renderer.xr.setFramebufferScaleFactor(0.9);
+      try { this.renderer.xr.setFoveation(1); } catch { /* not supported */ }   // cheaper edges, the Quest does the rest          // a bit sharper than half, cheap enough for the Quest
       await this.renderer.xr.setSession(s);
       this.session = s; this.start();
       s.addEventListener('end', () => this.stop());
@@ -86,26 +92,29 @@ export class VrMode {
   private start() {
     const g = this.game;
     this.active = true; this.btn.style.display = 'none';
-    this.scene.add(this.rig); this.rig.add(this.camera);
+    this.scene.add(this.rig); this.rig.add(this.camera); this.rig.scale.setScalar(VrMode.SCALE);
+    this.oldNear = this.camera.near; this.camera.near = 0.05; this.camera.updateProjectionMatrix();   // the weapon is right in front of your face
     this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0);
     this.rig.rotation.y = g.rig.yaw;
     // left hand: a glove with the wrist screen; right hand holds the weapon
     const glove = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshToonMaterial({ color: 0xffffff }));
-    this.hands.left.grip.add(glove, this.wrist);
+    const glove2 = glove.clone();
+    this.hands.left.grip.add(glove, this.wrist); this.hands.right.grip.add(glove2);
     this.hands.right.ray.add(this.beam);
     document.body.classList.add('vr');
-    g.hud.toast('VR! Swing the sword for real. Left stick walk, right stick turn, A jump, B talk, Y pause.');
+    g.hud.toast('VR! Hold the right trigger to draw your weapon, then swing it for real. Left stick walk, right stick turn, A jump, B talk, Y pause.');
     this.swing.reset();
   }
 
   private stop() {
     const g = this.game;
-    this.active = false; this.session = null;
+    this.active = false; this.session = null; this.rig.scale.setScalar(1);
+    this.camera.near = this.oldNear; this.camera.updateProjectionMatrix();
     this.renderer.xr.enabled = false;
     this.rig.remove(this.camera); this.scene.add(this.camera);
     this.scene.remove(this.rig);
     this.panel.visible = false; this.beam.visible = false;
-    g.weaponPivot.removeFromParent(); g.heroMesh.add(g.weaponPivot);
+    g.weaponPivot.removeFromParent(); g.heroMesh.add(g.weaponPivot); g.weaponPivot.visible = true;
     for (const k of this.held) g.input.setKey(k, false);
     this.held.clear(); g.input.stickX = 0; g.input.stickY = 0;
     document.body.classList.remove('vr');
@@ -137,8 +146,12 @@ export class VrMode {
     this.camera.position.x = this.camera.position.x;   // (three sets it from the headset)
     const cx = this.camera.position.x, cz = this.camera.position.z, c = Math.cos(this.rig.rotation.y), s = Math.sin(this.rig.rotation.y);
     const lift = g.driving ? 2.15 : g.riding ? 1.35 : g.sailingShip ? 3.05 * shipScale(g.shipUp.hull) - 0.25 : 0;
-    this.rig.position.set(g.hero.x - (cx * c + cz * s), g.hero.y + lift, g.hero.z - (-cx * s + cz * c));
+    const k = VrMode.SCALE;
+    this.rig.position.set(g.hero.x - k * (cx * c + cz * s), g.hero.y + lift, g.hero.z - k * (-cx * s + cz * c));
+    if (g.hero.hurtTimer > 0 && this.hurtWas <= 0) { this.haptic('left', 1, 150); this.haptic('right', 1, 150); }   // you feel a hit on you
+    this.hurtWas = g.hero.hurtTimer;
     // fighting
+    this.drawn = !menuOpen && down(R, QUEST.trigger);
     if (menuOpen) { this.triggerWas = true; this.swing.reset(); } else this.fight(dt, R);
     this.menu(dt, R, menuOpen);
     this.wristHud(dt);
@@ -152,6 +165,8 @@ export class VrMode {
     p.position.set(0, 0, 0.02);
     p.rotation.set(style ? -Math.PI / 2 + 0.1 : -Math.PI / 2 + 0.55, 0, 0);   // a sword is held pointing forward and a little up; a gun points straight
     p.scale.setScalar(1);
+    p.visible = this.drawn;
+    p.traverse((o) => { o.frustumCulled = false; });   // never let the blade blink out at the edge of the view
   }
 
   private fight(dt: number, R: PadLike | null) {
@@ -174,9 +189,10 @@ export class VrMode {
       const len = bladeLength(w.reach ?? 2);
       const pts = bladePoints({ x: hand.x, y: hand.y, z: hand.z }, { x: dir.x, y: dir.y, z: dir.z }, len);
       const mid = pts[1]; this.debug.blade = pts[2]; this.debug.hand = { x: hand.x, y: hand.y, z: hand.z };
-      if (this.swing.update(dt, mid)) { this.debug.swings++; g.sfx('swing'); g.hero.combatTimer = 0; g.events.emit('attacked', {}); }
+      if (!trig) this.swing.reset();
+      else if (this.swing.update(dt, mid)) { this.debug.swings++; g.sfx('swing'); g.hero.combatTimer = 0; g.events.emit('attacked', {}); }
       this.debug.speed = this.swing.speed;
-      if (this.swing.swinging) {
+      if (trig && this.swing.swinging) {
         const now = g.time;
         for (const t of g.targets) {
           if (t.dead || this.swing.hitIds.has(t.id)) continue;
@@ -256,6 +272,7 @@ export class VrMode {
     c.textAlign = 'left'; c.font = '600 24px system-ui,sans-serif'; c.fillStyle = '#ffd966';
     const q = g.hud.questEl.innerText.split('\n').filter(Boolean).slice(0, 2).join(' · ');
     wrapText(c, q, 24, 112, 464, 30, 3);
+    if (g.hud.toastEl.style.opacity === '1') { c.fillStyle = '#ffe27a'; c.fillRect(24, 214, 464, 40); c.fillStyle = '#1f2433'; c.font = '800 24px system-ui,sans-serif'; c.fillText(g.hud.toastEl.textContent!.slice(0, 34), 32, 220); }
     // letter powers (1 = left trigger, 2 = left grip, 3 = right grip)
     const act = g.equipment.activeLetters().slice(0, 6);
     act.forEach((l, i) => {
