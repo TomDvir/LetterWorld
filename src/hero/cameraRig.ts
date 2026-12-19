@@ -10,10 +10,19 @@ export class CameraRig {
   pitch = 0.35;
   /** How far back the camera sits (1 on foot; much more on a big ship) and how high it looks. */
   distMul = 1; lift = 0;
+  /** First person: the camera sits in the letter's eyes. */
+  first = false;
 
   look(dx: number, dy: number) {
     this.yaw -= dx * 0.0025;
-    this.pitch = Math.min(CAM_MAX_PITCH, Math.max(CAM_MIN_PITCH, this.pitch + dy * 0.0025));
+    this.pitch = Math.min(CAM_MAX_PITCH, Math.max(this.first ? -1.2 : CAM_MIN_PITCH, this.pitch + dy * 0.0025));
+  }
+
+  /** First person: the eyes are at (hx, hy, hz) and it looks where the hero aims (up is negative pitch, like the mouse feels). */
+  computeFirst(hx: number, hy: number, hz: number) {
+    const cp = Math.cos(this.pitch), fx = -Math.sin(this.yaw) * cp, fz = -Math.cos(this.yaw) * cp;
+    const ex = hx + fx * 0.25, ez = hz + fz * 0.25;
+    return { pos: [ex, hy, ez] as const, target: [ex + fx * 10, hy - Math.sin(this.pitch) * 10, ez + fz * 10] as const };
   }
 
   /** Position of the camera and the point it looks at, for a hero at (hx, hy, hz). */

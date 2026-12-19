@@ -514,3 +514,5 @@ None yet.
 ## Questions for the owner
 - Online: send me the server address after the Cloudflare step (see `ONLINE.md`), then I switch it on in the game and for Poki.
 
+## Round 48: Poki and first person (owner request)
+- Decision 138. New `src/core/poki.ts`, `scripts/zip.mjs`, `tests/e2e/poki.spec.ts`, `tests/e2e/first-person.spec.ts`. Not tested with the real Poki script (only a stand-in). The online server still needs the owner's Cloudflare token to be deployed.

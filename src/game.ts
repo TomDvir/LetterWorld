@@ -207,6 +207,15 @@ export class Game {
   /** Playing with others (null until the server is reached). */
   /** Where you last stood in each land. */
   landSpots: Record<string, { x: number; z: number }> = {};
+  /** Camera in the letter's eyes (key V, or the pause menu). Remembered on this computer. */
+  firstPerson = (() => { try { return localStorage.getItem('lw-first-person') === '1'; } catch { return false; } })();
+  setFirstPerson(on: boolean) {
+    this.firstPerson = on;
+    try { localStorage.setItem('lw-first-person', on ? '1' : '0'); } catch { /* not saved */ }
+    this.shadow.visible = !on;
+    if (!on && this.rig.pitch < -0.2) this.rig.pitch = 0.2;
+    this.hud.toast(on ? 'First person. Press V to go back.' : 'Third person.');
+  }
   online: Online | null = null;
   shared: SharedEnemies | null = null;
   npcViews: NpcView[] = [];
@@ -774,6 +783,7 @@ export class Game {
       onTravel: () => this.openTravel(),
       onShip: () => this.openShipyard(),
       onGarage: () => this.openGarage(),
+      firstPerson: () => this.firstPerson, onView: (on) => this.setFirstPerson(on),
       onOnline: () => this.startOnline().showPanel(() => this.openPause()),
       onDress: () => showDressing(this.menus.pause, { look: this.visual.look, coins: () => this.coins, spend: (n) => { this.coins -= n; }, changed: () => { this.visual.rebuild(); if (this.rideMesh && this.visual.look.horse !== this.horseCoat) this.makeHorse(); this.horseCoat = this.visual.look.horse; this.saveGame(); }, close: () => this.openPause() }),
       onQuit: () => { this.saveGame(); location.href = location.pathname; },
@@ -1893,6 +1903,7 @@ export class Game {
     if (this.trailer) this.trailer.t += dt;
     if (i.wasPressed('Escape')) this.cancel();
     if (i.wasPressed('KeyM')) this.toggleMute();
+    if (i.wasPressed('KeyV') && !this.paused) this.setFirstPerson(!this.firstPerson);
     if (i.wasPressed('KeyY') && !this.paused) this.online?.askNearest();
     if (i.wasPressed('Enter') && !this.paused && !this.online?.chatOpen) this.online?.openChat();
     this.stepHorses(dt);
@@ -2052,9 +2063,10 @@ export class Game {
       this.heroArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     }
     // blink while safe after a hit
-    this.heroMesh.visible = !this.heroHiddenForPictures && !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
+    this.heroMesh.visible = !this.heroHiddenForPictures && !this.firstPerson && !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
     const ground = heightAt(h.x, h.z);   // the shadow lies on the ground, also on a hill (it used to stay at height 0)
     this.shadow.position.set(h.x, ground + 0.04, h.z);
+    this.shadow.visible = !this.firstPerson;
     const s = Math.max(0.4, 1 - (h.y - ground) * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
@@ -2116,7 +2128,8 @@ export class Game {
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });
     { const sh = shipScale(this.shipUp.hull), wantD = this.sailingShip ? sh * 3.2 : 1, wantL = this.sailingShip ? sh * 3.0 : 0; this.rig.distMul += (wantD - this.rig.distMul) * 0.06; this.rig.lift += (wantL - this.rig.lift) * 0.06; }   // on the big ship the camera sits far back
-    const c = this.rig.compute(h.x, h.y, h.z);
+    this.rig.first = this.firstPerson;
+    const c = this.firstPerson ? this.rig.computeFirst(h.x, this.heroMesh.position.y + 2.05, h.z) : this.rig.compute(h.x, h.y, h.z);
     this.camera.position.set(...c.pos);
     this.camera.lookAt(...c.target);
     if (this.trailer) this.cameraForTrailer();

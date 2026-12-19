@@ -59,7 +59,7 @@ export function attachTouchControls(input: Input) {
   button(ui, 'RIDE', 'KeyH', `width:56px;height:56px;right:calc(${R} + ${gap} + 6px);bottom:calc(${B} + ${gap} + 24px);`);
   button(ui, 'TANK', 'KeyT', `width:56px;height:56px;right:calc(${R} + ${gap} * 2 - 6px);bottom:calc(${B} + 24px + ${gap} * 0.5);`);
   const top = ui.querySelector<HTMLElement>('#t-top')!;
-  button(top, '❚❚', 'Escape'); button(top, 'ABC', 'KeyI'); button(top, 'CHAT', 'Enter').classList.add('t-chat');
+  button(top, '❚❚', 'Escape'); button(top, 'ABC', 'KeyI'); button(top, 'VIEW', 'KeyV'); button(top, 'CHAT', 'Enter').classList.add('t-chat');
   const pow = ui.querySelector<HTMLElement>('#t-pow')!;
   for (let n = 1; n <= 6; n++) button(pow, String(n), 'Digit' + n);
 
