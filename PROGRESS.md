@@ -536,3 +536,6 @@ None yet.
 
 ## Round 54: easy play together (owner request)
 - Decision 144. `src/net/p2p.ts`, `client.ts`, `online.ts`, `server/peer-dev.ts`. Tested on one computer with a local matchmaker; NOT yet tried over the real internet (uses the free `0.peerjs.com`).
+
+## Round 55: VR settings (owner request)
+- Decision 145. `src/vr/vrMode.ts` (`showSettings`, left-handed mode).

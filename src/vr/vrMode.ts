@@ -14,6 +14,10 @@ export class VrMode {
   private session: XRSession | null = null;
   private rig = new THREE.Group();
   private hands: Record<'left' | 'right', Hand>;
+  /** What the player chose in "VR settings" (saved on this device). */
+  settings = loadSettings();
+  private get main(): 'left' | 'right' { return this.settings.hand; }
+  private get off(): 'left' | 'right' { return this.settings.hand === 'right' ? 'left' : 'right'; }
   private held = new Set<string>();
   private snap = new SnapTurn();
   private swing = new SwingTracker();
@@ -25,7 +29,6 @@ export class VrMode {
   private tip: THREE.Mesh; private tctx: CanvasRenderingContext2D; private ttex: THREE.CanvasTexture; private tipText = '';
   private hurtWas = 0; private oldNear = 0.5;
   /** The world is built for a 2-unit hero, so the player is made 20% bigger than real life (eyes ~2 units up). */
-  static readonly SCALE = 1.2;
   private btn = document.createElement('button');
   // menu in the air
   private panel: THREE.Mesh; private pctx: CanvasRenderingContext2D; private ptex: THREE.CanvasTexture;
@@ -37,8 +40,8 @@ export class VrMode {
   private tmpA = new THREE.Vector3(); private tmpB = new THREE.Vector3(); private tmpQ = new THREE.Quaternion();
   /** For tests: what the last frame saw. */
   /** For tests: the state of the hands. */
-  info() { const p = this.game.weaponPivot; return { active: this.active, weaponOnRight: p.parent === this.hands.right.grip, panel: this.panel.visible, tip: this.tipText, ...this.debug }; }
-  debug: { swings: number; hits: number; clicks: number; speed: number; blade?: { x: number; y: number; z: number }; hand?: { x: number; y: number; z: number } } = { swings: 0, hits: 0, clicks: 0, speed: 0 };
+  info() { const p = this.game.weaponPivot; return { hand: this.settings.hand, size: this.settings.size, turn: this.settings.turn, weaponOnLeft: p.parent === this.hands.left.grip, active: this.active, weaponOnRight: p.parent === this.hands[this.main].grip, panel: this.panel.visible, tip: this.tipText, ...this.debug }; }
+  debug: { swings: number; hits: number; clicks: number; speed: number; blade?: { x: number; y: number; z: number }; handPos?: { x: number; y: number; z: number } } = { swings: 0, hits: 0, clicks: 0, speed: 0 };
 
   constructor(private game: Game, private renderer: THREE.WebGLRenderer, private scene: THREE.Scene, private camera: THREE.PerspectiveCamera) {
     const mk = (i: number): Hand => { const grip = renderer.xr.getControllerGrip(i), ray = renderer.xr.getController(i); return { grip, ray, src: null }; };
@@ -98,15 +101,15 @@ export class VrMode {
   private start() {
     const g = this.game;
     this.active = true; this.btn.style.display = 'none';
-    this.scene.add(this.rig); this.rig.add(this.camera); this.camera.add(this.tip); this.rig.scale.setScalar(VrMode.SCALE);
+    this.scene.add(this.rig); this.rig.add(this.camera); this.camera.add(this.tip); this.rig.scale.setScalar(this.settings.size);
     this.oldNear = this.camera.near; this.camera.near = 0.05; this.camera.updateProjectionMatrix();   // the weapon is right in front of your face
     this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0);
     this.rig.rotation.y = g.rig.yaw;
     // left hand: a glove with the wrist screen; right hand holds the weapon
     const glove = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshToonMaterial({ color: 0xffffff }));
     const glove2 = glove.clone();
-    this.hands.left.grip.add(glove, this.wrist); this.hands.right.grip.add(glove2);
-    this.hands.right.ray.add(this.beam);
+    this.glove = glove; this.glove2 = glove2;
+    this.attachHands();
     document.body.classList.add('vr');
     g.hud.toast('VR! Hold the right trigger to draw your weapon, then swing it for real. Left stick walk, right stick turn, A jump, B talk, Y pause.');
     this.swing.reset();
@@ -129,12 +132,18 @@ export class VrMode {
   }
 
   // ---------- every frame ----------
+  private glove?: THREE.Object3D; private glove2?: THREE.Object3D;
+  /** The weapon hand holds the weapon and points at menus; the other hand wears the screen. */
+  private attachHands() {
+    if (!this.glove || !this.glove2) return;
+    this.hands[this.off].grip.add(this.glove, this.wrist); this.hands[this.main].grip.add(this.glove2); this.hands[this.main].ray.add(this.beam);
+  }
   private pad(side: 'left' | 'right'): PadLike | null { return (this.hands[side].src?.gamepad as PadLike | undefined) ?? null; }
 
   /** Before the game moves: read the head and the hands. */
   update(dt: number) {
     if (!this.active) return;
-    const g = this.game, L = this.pad('left'), R = this.pad('right');
+    const g = this.game, L = this.pad(this.off), R = this.pad(this.main);
     // where the head looks decides which way is forward
     this.camera.getWorldDirection(this.tmpA);
     g.rig.yaw = Math.atan2(-this.tmpA.x, -this.tmpA.z);
@@ -143,8 +152,8 @@ export class VrMode {
     // walking and buttons (not while a menu is open: then the hands point at the menu)
     const sL = stick(L), sR = stick(R);
     g.input.stickX = menuOpen ? 0 : sL.x; g.input.stickY = menuOpen ? 0 : sL.y;
-    const turn = this.snap.feed(menuOpen ? 0 : sR.x);
-    if (turn) this.rig.rotation.y += turn;
+    if (this.settings.turn === 'smooth') { if (!menuOpen) this.rig.rotation.y -= sR.x * 2 * dt; }
+    else { this.snap.step = (this.settings.turn === 'snap45' ? 45 : 30) * Math.PI / 180; const turn = this.snap.feed(menuOpen ? 0 : sR.x); if (turn) this.rig.rotation.y += turn; }
     const want = keysFor(L, R);
     for (const k of want) if (!this.held.has(k)) g.input.setKey(k, true);
     for (const k of this.held) if (!want.has(k)) g.input.setKey(k, false);
@@ -153,9 +162,9 @@ export class VrMode {
     this.camera.position.x = this.camera.position.x;   // (three sets it from the headset)
     const cx = this.camera.position.x, cz = this.camera.position.z, c = Math.cos(this.rig.rotation.y), s = Math.sin(this.rig.rotation.y);
     const lift = g.driving ? 2.15 : g.riding ? 1.35 : g.sailingShip ? 3.05 * shipScale(g.shipUp.hull) - 0.25 : 0;
-    const k = VrMode.SCALE;
+    const k = this.settings.size;
     this.rig.position.set(g.hero.x - k * (cx * c + cz * s), g.hero.y + lift, g.hero.z - k * (-cx * s + cz * c));
-    if (g.hero.hurtTimer > 0 && this.hurtWas <= 0) { this.haptic('left', 1, 150); this.haptic('right', 1, 150); }   // you feel a hit on you
+    if (g.hero.hurtTimer > 0 && this.hurtWas <= 0) { this.haptic('left', 1, 150); this.haptic(this.main, 1, 150); }   // you feel a hit on you
     this.hurtWas = g.hero.hurtTimer;
     // fighting
     this.drawn = !menuOpen && down(R, QUEST.trigger);
@@ -168,7 +177,7 @@ export class VrMode {
   /** The weapon sits in the right hand (called after the game has drawn its own pose). */
   holdWeapon() {
     const g = this.game, p = g.weaponPivot;
-    if (p.parent !== this.hands.right.grip) this.hands.right.grip.add(p);
+    if (p.parent !== this.hands[this.main].grip) this.hands[this.main].grip.add(p);
     const style = g.weapons.info.kind === 'ranged';
     p.position.set(0, 0, 0.02);
     p.rotation.set(style ? -Math.PI / 2 + 0.1 : -Math.PI / 2 + 0.55, 0, 0);   // a sword is held pointing forward and a little up; a gun points straight
@@ -179,7 +188,7 @@ export class VrMode {
 
   private fight(dt: number, R: PadLike | null) {
     const g = this.game, w = g.weapons.info, wid = g.weapons.held as WeaponId;
-    const grip = this.hands.right.grip;
+    const grip = this.hands[this.main].grip;
     grip.updateWorldMatrix(true, false);
     const p = g.weaponPivot;
     p.updateWorldMatrix(true, false);
@@ -191,12 +200,12 @@ export class VrMode {
       this.swing.reset();
       if (trig && !this.triggerWas) {
         const yaw = g.rig.yaw; g.rig.yaw = Math.atan2(-dir.x, -dir.z);
-        g.attack(); g.rig.yaw = yaw; this.haptic('right', 0.6, 60);
+        g.attack(); g.rig.yaw = yaw; this.haptic(this.main, 0.6, 60);
       }
     } else {
       const len = bladeLength(w.reach ?? 2);
       const pts = bladePoints({ x: hand.x, y: hand.y, z: hand.z }, { x: dir.x, y: dir.y, z: dir.z }, len);
-      const mid = pts[1]; this.debug.blade = pts[2]; this.debug.hand = { x: hand.x, y: hand.y, z: hand.z };
+      const mid = pts[1]; this.debug.blade = pts[2]; this.debug.handPos = { x: hand.x, y: hand.y, z: hand.z };
       if (!trig) this.swing.reset();
       else if (this.swing.update(dt, mid)) { this.debug.swings++; g.sfx('swing'); g.hero.combatTimer = 0; g.events.emit('attacked', {}); }
       this.debug.speed = this.swing.speed;
@@ -211,7 +220,7 @@ export class VrMode {
           const dmg = Math.round(w.damage * swingPower(this.swing.speed));
           t.takeDamage(dmg); t.knock(g.hero.x, g.hero.z, 5);
           if (w.stun) t.tase(w.stun);
-          this.debug.hits++; this.haptic('right', 1, 90); g.sfx('hit');
+          this.debug.hits++; this.haptic(this.main, 1, 90); g.sfx('hit');
         }
       }
     }
@@ -225,12 +234,35 @@ export class VrMode {
     try { (this.hands[side].src?.gamepad as any)?.hapticActuators?.[0]?.pulse?.(strength, ms); } catch { /* no buzz */ }
   }
 
+  /** VR settings: how you turn, which hand holds the weapon, how big you are. */
+  showSettings(ov: HTMLElement) {
+    const st = this.settings;
+    const row = (label: string, key: 'turn' | 'hand' | 'size', opts: [string | number, string][]) => `<div style="font-weight:800;margin-top:6px">${label}</div><div class="row">${opts.map(([v, t]) => `<button type="button" data-k="${key}" data-v="${v}" class="${String((st as any)[key]) === String(v) ? 'on' : ''}" style="${String((st as any)[key]) === String(v) ? 'background:#18a374;color:#fff' : ''}">${t}</button>`).join('')}</div>`;
+    ov.innerHTML = `<div class="box" role="dialog" aria-label="VR settings"><h2>VR settings</h2>
+      ${row('Turning', 'turn', [['snap30', 'Steps of 30°'], ['snap45', 'Steps of 45°'], ['smooth', 'Smooth']])}
+      ${row('Weapon hand', 'hand', [['right', 'Right hand'], ['left', 'Left hand']])}
+      ${row('Your size', 'size', [[1, 'Small'], [1.2, 'Normal'], [1.45, 'Tall']])}
+      <div class="keys" style="margin-top:8px">Left stick walks, the other stick turns. Hold the trigger of your weapon hand to draw your weapon and swing it. B talks, A jumps, Y pauses.</div>
+      <button id="vrset-back" type="button">Back</button></div>`;
+    ov.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.k as 'turn' | 'hand' | 'size', v = b.dataset.v!;
+      (st as any)[k] = k === 'size' ? Number(v) : v; saveSettings(st);
+      if (k === 'hand') this.attachHands();
+      this.showSettings(ov);
+    }));
+    ov.querySelector('#vrset-back')!.addEventListener('click', () => this.game.openPause());
+  }
+
   // ---------- the menu in the air ----------
   private menu(dt: number, R: PadLike | null, menuOpen: boolean) {
     const ov = menuOpen ? findOverlay() : null;
     if (!ov) { this.panel.visible = false; this.beam.visible = false; this.overlay = null; this.placed = false; return; }
     this.panel.visible = true; this.beam.visible = true;
-    if (ov.id === 'pause' && !ov.querySelector('#leavevr')) {            // a way out of VR
+    if (ov.id === 'pause' && !ov.querySelector('#vrset') && ov.querySelector('#quit')) {
+      const sb = document.createElement('button'); sb.id = 'vrset'; sb.type = 'button'; sb.textContent = 'VR settings';
+      sb.addEventListener('click', () => this.showSettings(ov)); ov.querySelector('.box')?.insertBefore(sb, ov.querySelector('#quit'));
+    }
+    if (ov.id === 'pause' && !ov.querySelector('#leavevr') && ov.querySelector('#quit')) {            // a way out of VR
       const b = document.createElement('button'); b.id = 'leavevr'; b.type = 'button'; b.textContent = 'Leave VR';
       b.addEventListener('click', () => this.leave()); ov.querySelector('.box')?.insertBefore(b, ov.querySelector('#quit'));
     }
@@ -249,7 +281,7 @@ export class VrMode {
     if (sc) { this.scroll = Math.max(0, Math.min(maxScroll(this.pctx, this.items), this.scroll + sc * 700 * dt)); this.refreshT = 9; }
     if (this.refreshT > 0.25) { this.refreshT = 0; this.items = extractItems(ov); }
     // where does the right hand point?
-    const ray = this.hands.right.ray; ray.updateWorldMatrix(true, false);
+    const ray = this.hands[this.main].ray; ray.updateWorldMatrix(true, false);
     const o = this.tmpA.setFromMatrixPosition(ray.matrixWorld), d = this.tmpB.set(0, 0, -1).transformDirection(ray.matrixWorld);
     this.panel.updateWorldMatrix(true, false);
     const lo = this.panel.worldToLocal(o.clone()), ld = this.panel.worldToLocal(o.clone().add(d)).sub(lo);
@@ -264,7 +296,7 @@ export class VrMode {
     }
     this.hits = draw(this.pctx, this.items, this.scroll, this.hover); this.ptex.needsUpdate = true;
     const trig = down(R, QUEST.trigger);
-    if (trig && !this.triggerWas && this.hover && !this.hover.disabled) { this.hover.el?.click(); this.debug.clicks++; this.haptic('right', 0.5, 40); this.refreshT = 9; }
+    if (trig && !this.triggerWas && this.hover && !this.hover.disabled) { this.hover.el?.click(); this.debug.clicks++; this.haptic(this.main, 0.5, 40); this.refreshT = 9; }
     this.triggerWas = trig;
   }
 
@@ -335,3 +367,16 @@ export function makeVrButton(): HTMLButtonElement {
   else if (xr?.isSessionSupported) xr.isSessionSupported('immersive-vr').then((ok: boolean) => { if (ok) b.style.display = 'block'; }).catch(() => { /* no VR here */ });
   return b;
 }
+
+export interface VrSettings { turn: 'snap30' | 'snap45' | 'smooth'; hand: 'right' | 'left'; size: number }
+function loadSettings(): VrSettings {
+  const d: VrSettings = { turn: 'snap30', hand: 'right', size: 1.2 };
+  try {
+    const j = JSON.parse(localStorage.getItem('lw-vr') ?? '{}');
+    if (['snap30', 'snap45', 'smooth'].includes(j.turn)) d.turn = j.turn;
+    if (j.hand === 'left') d.hand = 'left';
+    if ([1, 1.2, 1.45].includes(j.size)) d.size = j.size;
+  } catch { /* defaults */ }
+  return d;
+}
+function saveSettings(s: VrSettings) { try { localStorage.setItem('lw-vr', JSON.stringify(s)); } catch { /* not saved */ } }

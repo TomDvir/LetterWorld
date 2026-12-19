@@ -95,3 +95,30 @@ test('VR and a computer play together in one server and see each other', async (
   await expect.poll(async () => { const r = (await on(pc)).remotes[0]; return r && Math.abs(r.x - 30) < 3; }, { timeout: 15000 }).toBeTruthy();
   await ctx.close();
 });
+
+test('VR settings: reachable from the pause menu, and the weapon can go in the left hand', async ({ page }) => {
+  test.setTimeout(100000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(iwer);
+  await page.addInitScript(() => { const IW = (window as any).IWER; const d = new IW.XRDevice(IW.metaQuest3); d.installRuntime({ forceInstall: true }); (window as any).__dev = d; });
+  await page.goto('/?empty=1&start=A&vr=1'); await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 60000 });
+  await page.locator('#vrbtn').dispatchEvent('click');
+  await page.waitForFunction(() => (window as any).__lw.vr()?.active === true, null, { timeout: 20000 });
+  // the left Y button opens the pause menu
+  await page.evaluate(() => (window as any).__dev.controllers.left.updateButtonValue('y-button', 1));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => (window as any).__dev.controllers.left.updateButtonValue('y-button', 0));
+  await expect(page.locator('#vrset')).toHaveCount(1);
+  await page.locator('#vrset').dispatchEvent('click');
+  await page.locator('[data-k="hand"][data-v="left"]').dispatchEvent('click');
+  await page.waitForTimeout(600);
+  const v = await page.evaluate(() => (window as any).__lw.vr());
+  expect(v.hand).toBe('left');
+  expect(v.weaponOnLeft).toBe(true);
+  await page.locator('[data-k="turn"][data-v="smooth"]').dispatchEvent('click');
+  expect((await page.evaluate(() => (window as any).__lw.vr())).turn).toBe('smooth');
+  await page.locator('#vrset-back').dispatchEvent('click');
+  await expect(page.locator('#leavevr')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
