@@ -5,6 +5,7 @@ import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
 import { Online } from './net/online';
 import { SharedEnemies } from './net/shared';
+import { pokiPlay, pokiBreak } from './core/poki';
 import { applyDeal, type Offer } from './net/trade';
 import { Equipment, type Slot } from './hero/equipment';
 import { HeroVisual } from './hero/heroVisual';
@@ -653,6 +654,13 @@ export class Game {
 
   sfx(name: SfxName) { this.sounds.play(name); }
 
+  private muteBeforeAd = false;
+  /** Sound off while an ad plays, then back to what the player had. */
+  adMute(on: boolean) {
+    if (on) { this.muteBeforeAd = this.sounds.muted; this.sounds.setMuted(true); this.synth.setMuted(true); }
+    else { this.sounds.setMuted(this.muteBeforeAd); this.synth.setMuted(this.muteBeforeAd); }
+  }
+
   toggleMute() {
     const m = this.sounds.toggleMute();
     this.synth.setMuted(m);
@@ -721,6 +729,7 @@ export class Game {
     this.hud.toast(t.message ?? `Welcome to the ${LAND_LOOK[this.landId].name}!`);
     this.events.emit('travelled', { to: this.landId });
     this.saveGame();
+    void pokiBreak((m) => this.adMute(m));      // on Poki: an ad at this calm moment
   }
 
   /** In the Land of J: the glowing ring that leads home. */
@@ -2202,6 +2211,7 @@ export class Game {
       if (ms > this.worstFrameMs) this.worstFrameMs = ms;
     }
     this.lastFrameAt = now;
+    pokiPlay(!this.paused && !this.trailer && !this.travel);
     this.acc += Math.min(0.25, (now - this.last) / 1000);
     this.last = now;
     const t0 = performance.now();

@@ -1,5 +1,6 @@
 import { isTouchDevice, attachTouchControls } from './core/touch';
 import { setHard } from './core/balance';
+import { initPoki, pokiLoaded } from './core/poki';
 import '@fontsource/lilita-one/latin-400.css';
 import * as THREE from 'three';
 import fontUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff?url';
@@ -17,6 +18,7 @@ declare global {
 }
 
 async function start() {
+  void initPoki();       // on Poki: load their script (does nothing anywhere else)
   const msg = document.getElementById('msg')!;
   let renderer: THREE.WebGLRenderer;
   try {
@@ -71,6 +73,7 @@ async function start() {
       document.body.appendChild(hint);
       if (isTouchDevice()) attachTouchControls(game.input);
       game.startOnline();
+      pokiLoaded();
       document.addEventListener('pointerlockchange', () => { hint.style.display = document.pointerLockElement ? 'none' : 'block'; });
       if (tutorial) game.startIntro();
     };

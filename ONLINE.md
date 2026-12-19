@@ -40,3 +40,11 @@ Poki games may talk to their own server (a WebSocket). Build the game with the s
 - The host runs the animals, so friends far from the host feel a short delay (a tenth of a second or so) when they hit things.
 - If the host leaves, the next player takes over the animals; they pause for a moment.
 - Nobody can check what a player's browser says (no anti-cheat). Hits are capped so a cheater cannot one-shot a friend.
+
+## Where can the game and the server live? (not only Poki)
+
+The game page and the online server are two different things.
+
+- **The game page** is only files. It can live on GitHub Pages (as now), itch.io (upload a zip of `docs/` or run `npm run build` and zip the `docs` folder, set "This file will be played in the browser"), Poki (`npm run build:poki`, then upload `letterworld-poki.zip`), Netlify, and so on.
+- **The server** needs a program that keeps running. GitHub Pages and itch.io cannot run it. Free choices: Cloudflare Workers (`server/worker.ts`, the easiest), or any small Node host (Render, Fly.io, Railway, a Raspberry Pi at home) running `npx tsx server/dev.ts`. Give the address as `wss://...` (the game page is https, so plain `ws://` is blocked by browsers).
+- One server serves every place at once: players from GitHub, itch.io and Poki can meet in the same server if the game points at the same address.

@@ -54,7 +54,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     toggleMute: () => game.toggleMute(),
     clearSoundLog: () => { game.sounds.log.length = 0; },
     soundCount: (n: string) => game.sounds.count(n as any),
-    openPause: () => game.openPause(),
+    openPause: () => game.openPause(), closePause: () => game.closePause(false),
     setQuestStepC: (n: number) => { game.questStepC = n; },
     setSideStep: (id: string, n: number) => { game.side[id].jumpTo(n); },
     hurtMammoth: (n: number) => { game.mammoth?.takeDamage(n); },
