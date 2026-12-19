@@ -65,6 +65,7 @@ async function start() {
       await nextFrame(); await nextFrame(); // let the loading text show before the world is built
       const game = new Game(renderer, font, { startLetter: letter, menus, tutorial, save, enemies, startLand, landC, landZ, landB, landD, landE, landF, landG, landP });
       menus.hideTitle();
+      if (menus.username) game.setPlayerName(menus.username);
       installTestApi(game);
       if (params.get('trailer') === '1' || wantTrailer) game.startTrailer();
       game.vr = new VrMode(game, renderer, game.scene, game.camera);

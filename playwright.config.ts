@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 60000,
   use: {
     baseURL: 'http://localhost:4173',
+    // every test player already has a name (the title screen asks for one)
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'lw-username', value: 'Tester' }] }] },
     trace: 'off',
     launchOptions: { executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] },
   },

@@ -50,6 +50,8 @@ export interface TitleHandlers { onNew: () => void; onContinue: () => void; onTr
 
 /** Title screen, letter pick, pause menu, fade, mute button and the tutorial panel. */
 export class Menus {
+  /** The name the player typed on the title screen (remembered). Not unique: two players may use the same name. */
+  username = (() => { try { return localStorage.getItem('lw-username') ?? ''; } catch { return ''; } })();
   title = document.createElement('div');
   pick = document.createElement('div');
   pause = document.createElement('div');
@@ -74,13 +76,23 @@ export class Menus {
     const word = 'LETTER WORLD'.split('').map((c, i) => c === ' ' ? '<span style="width:.35em"></span>' : `<span style="color:${COLORS[i % COLORS.length]};animation-delay:${i * 0.12}s">${c}</span>`).join('');
     this.title.innerHTML = `<h1 aria-label="Letter World">${word}</h1>
       <p class="sub">A big world where everyone is a letter</p>
+      <div class="row"><label style="font-weight:800;font-size:18px">Your name: <input id="username" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a name" value="${this.username.replace(/"/g, '')}" style="font:inherit;font-weight:800;padding:6px 12px;border:3px solid #1f2433;border-radius:12px;width:11em"></label></div>
+      <div id="name-msg" style="min-height:22px;font-weight:800;color:#c0392b"></div>
       <div class="row"><button id="new-game" type="button">New game</button><button id="continue" type="button" ${hasSave ? '' : 'disabled'}>Continue</button></div>
       <div class="row"><button id="trailer-btn" type="button" style="font-size:16px;padding:6px 18px">Watch the trailer</button></div>
       <p class="hint">Keyboard and mouse · best in Chrome · your game saves by itself</p>`;
     this.title.style.display = 'flex';
-    this.title.querySelector('#new-game')!.addEventListener('click', () => h.onNew());
+    const box = this.title.querySelector<HTMLInputElement>('#username')!;
+    const named = () => {                                   // every player needs a name (the same name can be used again and again)
+      const n = box.value.replace(/\s+/g, ' ').trim().slice(0, 12);
+      if (!n) { this.title.querySelector('#name-msg')!.textContent = 'Please type your name first.'; box.focus(); return false; }
+      this.username = n; try { localStorage.setItem('lw-username', n); } catch { /* not saved */ }
+      return true;
+    };
+    this.title.querySelector('#new-game')!.addEventListener('click', () => { if (named()) h.onNew(); });
     this.title.querySelector('#trailer-btn')!.addEventListener('click', () => h.onTrailer?.());
-    this.title.querySelector('#continue')!.addEventListener('click', () => { if (hasSave) h.onContinue(); });
+    this.title.querySelector('#continue')!.addEventListener('click', () => { if (hasSave && named()) h.onContinue(); });
+    this.title.querySelector('#trailer-btn')!.addEventListener('click', () => h.onTrailer?.());
   }
   hideTitle() { this.title.style.display = 'none'; }
 

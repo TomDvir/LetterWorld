@@ -42,7 +42,8 @@ import { loadAllNpcs, nearestTalkable, type Npc } from './npc/npc';
 import { NpcView } from './gfx/npcViews';
 import { DialogueBox } from './ui/dialogueBox';
 import { ShopUI } from './ui/shopUi';
-import { GEAR, Shop, damageTakenFactor } from './shop/shop';
+import { GEAR, SELL_PRICES, Shop, damageTakenFactor } from './shop/shop';
+import lettersData from './data/letters.json';
 import { addCollider, freeSpot, overlaps, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
 import { Baron, Shogun, Blackbeard, BanditKing, Champion, Dragon, OutlawBoss, NapoleonBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
@@ -1040,6 +1041,23 @@ export class Game {
     const ok = this.equipment.unequip(slot);
     if (ok) { this.visual.rebuild(); this.inventory.render(); this.saveGame(); }
     return ok;
+  }
+  /** The name typed on the title screen: shown over the head and online. The special name "ggooaatt" starts with everything. */
+  setPlayerName(name: string) {
+    const n = name.trim().slice(0, 12); if (!n) return;
+    this.visual.look.name = n; this.visual.rebuild();
+    if (n.toLowerCase() === 'ggooaatt') this.giveEverything();
+  }
+  /** Every letter, 1,000,000 Lettercoin, every weapon, all gear, every animal part, a full ship. */
+  giveEverything() {
+    for (const l of Object.keys(lettersData)) this.equipment.give(l);
+    for (const w of WEAPON_IDS) this.weapons.give(w);
+    for (const k of Object.keys(GEAR)) this.gear.add(k);
+    this.coins = Math.max(this.coins, 1_000_000);
+    for (const p of Object.keys(SELL_PRICES)) this.parts[p] = Math.max(this.parts[p] ?? 0, 99);
+    this.shipUp = { hull: 3, guns: 3, sails: 3, crew: 6 };
+    this.refreshArmor(); this.inventory.render(); this.saveGame();
+    this.hud.toast('Welcome back, ggooaatt! You have everything.');
   }
   giveLetter(letter: string) { this.equipment.give(letter); this.inventory.render(); }
 
