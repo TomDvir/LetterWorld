@@ -2062,6 +2062,13 @@ export class Game {
       this.heroArm.position.copy(a).addScaledVector(d, 0.5); this.heroArm.scale.set(1, Math.max(0.01, len), 1);
       this.heroArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     }
+    // first person: the weapon hangs in front of the camera, lower right, and moves the same way as when seen from outside
+    if (this.firstPerson) {
+      if (this.weaponPivot.parent !== this.camera) { if (!this.camera.parent) this.scene.add(this.camera); this.camera.add(this.weaponPivot); }
+      const wp = this.weaponPivot.position, wr = this.weaponPivot.rotation;
+      this.weaponPivot.position.set(-wp.x * 0.75, (wp.y - 2.05) * 0.8, -(wp.z + 1.0));
+      this.weaponPivot.rotation.set(-wr.x, wr.y, -wr.z);
+    } else if (this.weaponPivot.parent !== this.heroMesh) this.heroMesh.add(this.weaponPivot);
     // blink while safe after a hit
     this.heroMesh.visible = !this.heroHiddenForPictures && !this.firstPerson && !(h.hurtTimer > 0 && Math.floor(this.time * 20) % 2 === 0);
     const ground = heightAt(h.x, h.z);   // the shadow lies on the ground, also on a hill (it used to stay at height 0)

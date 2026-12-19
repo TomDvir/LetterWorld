@@ -140,6 +140,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     sharedBosses: () => game.enemies.filter((e) => e.netId && !e.isDefault).map((e) => ({ netId: e.netId, type: e.type, puppet: e.puppet, hp: e.hp, dead: e.dead })),
     tradeAsk: (id: number) => game.online?.trade.ask(id),
     owned: () => ({ coins: game.coins, weapons: [...game.weapons.owned], held: game.weapons.held, parts: { ...game.parts } }),
+    weaponInView: () => game.weaponPivot.parent === game.camera && game.weaponPivot.children.length > 0,
     setFirstPerson: (on: boolean) => game.setFirstPerson(on),
     cameraPos: () => ({ x: game.camera.position.x, y: game.camera.position.y, z: game.camera.position.z, heroVisible: game.heroMesh.visible }),
     chat: (text: string) => game.online?.net.send({ t: 'chat', text }),
