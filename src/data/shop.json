@@ -150,6 +150,18 @@
     "chain_tunic",
     "knight_helm"
    ]
+  },
+  "L": {
+   "title": "Lani's shop",
+   "weapons": [
+    "coral_spear",
+    "shell_mace",
+    "atlantean_trident"
+   ],
+   "gear": [
+    "pearl_vest",
+    "conch_helm"
+   ]
   }
  },
  "gear": {
@@ -272,6 +284,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A strong metal helmet with a plume: every hit hurts 20% less. Works with the other armour too."
+  },
+  "pearl_vest": {
+   "name": "Pearl vest",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A vest of shining pearls: every hit hurts 35% less. Works with the other armour too."
+  },
+  "conch_helm": {
+   "name": "Conch helm",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A helmet made from a big strong conch: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

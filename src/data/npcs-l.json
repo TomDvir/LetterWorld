@@ -1,0 +1,222 @@
+[
+ {
+  "id": "lyra",
+  "name": "Lyra",
+  "role": "ruler",
+  "letter": "L",
+  "x": 5992,
+  "z": 3036,
+  "color": 2797776,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Lumina, traveller! I am Queen Lyra. Our city sank under the sea long, long ago, but the magic crystals still keep the air sweet and the water clear.",
+     "Nobody fights inside the city. Out on the Sunken Road it is another story. Lorcan the Drowned King has taken our palace!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lani",
+  "name": "Lani",
+  "role": "shop",
+  "letter": "L",
+  "x": 5978,
+  "z": 3058,
+  "color": 15233162,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Lani's shop! Coral spears, shell maces, tridents, pearl vests and conch helmets.",
+     "I buy animal parts too. Crab claws are my favourite. They make excellent spoons."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "leo",
+  "name": "Leo",
+  "role": "villager",
+  "letter": "L",
+  "x": 6024,
+  "z": 3045,
+  "color": 15253568,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Leo, the pearl diver. I can hold my breath for ten minutes. Well, two. Well, I do not live in the water, I live in the water-air.",
+     "My three pearls rolled into the Coral Gardens. Pearls roll when they are happy."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lena",
+  "name": "Lena",
+  "role": "villager",
+  "letter": "L",
+  "x": 5879,
+  "z": 2945,
+  "color": 3121242,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Lena the kelp farmer. Kelp is a very good salad, a very good rope, and a very good hat.",
+     "Three bundles of my best kelp drifted away in the forest."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lars",
+  "name": "Lars",
+  "role": "villager",
+  "letter": "L",
+  "x": 6113,
+  "z": 3088,
+  "color": 3840720,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Lars and I am listening to the bubbles. Every bubble has a tiny song.",
+     "My three bubble columns have gone quiet. Please race through them and wake them up."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "luka",
+  "name": "Luka",
+  "role": "villager",
+  "letter": "L",
+  "x": 6117,
+  "z": 2981,
+  "color": 9071312,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Luka, the lamp keeper of Temple Hill. I light the sea lamps so ships do not bump into the temple.",
+     "All three lamps have gone out. It is very dark. And a bit bumpy."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lily",
+  "name": "Lily",
+  "role": "villager",
+  "letter": "L",
+  "x": 6014,
+  "z": 3062,
+  "color": 15773896,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Lily the shell collector. I have four thousand shells. I know each one by name.",
+     "Three giant shells slipped off my cart on the Sunken Road."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lola",
+  "name": "Lola",
+  "role": "villager",
+  "letter": "L",
+  "x": 5986,
+  "z": 3070,
+  "color": 15764026,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Lola. I look after the little silver fish. Forty-two of them. I am sure there were forty-five.",
+     "Some fish swam away. They are not clever."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lulu",
+  "name": "Lulu",
+  "role": "child",
+  "letter": "L",
+  "x": 6012,
+  "z": 3066,
+  "color": 3850448,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Lulu! I want to be a sea knight! Look, my spear is a straw!",
+     "One day I will ride a seahorse. Or a bigger straw."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lex",
+  "name": "Lex",
+  "role": "villager",
+  "letter": "L",
+  "x": 5996,
+  "z": 3020,
+  "color": 4876938,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Lex, city guard. Halt! Who swims there? Oh, it is you. Carry on.",
+     "I have said 'stop' nine hundred times this week. Even the fish ignore me."
+    ]
+   }
+  ]
+ }
+]

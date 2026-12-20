@@ -4,6 +4,7 @@ import { PORTAL_I } from '../world/landI';
 import { PORTAL_J } from '../world/landJ';
 import { PORTAL_H } from '../world/landH';
 import { PORTAL_K } from '../world/landK';
+import { PORTAL_L } from '../world/landL';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -68,6 +69,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hurtHakoa: (n: number) => { game.hakoa?.takeDamage(n); },
     portalH: () => PORTAL_H,
     portalK: () => PORTAL_K,
+    portalL: () => PORTAL_L,
+    lorcan: () => game.lorcan ? { hp: game.lorcan.hp, dead: game.lorcan.dead, x: game.lorcan.x, z: game.lorcan.z } : null,
+    hurtLorcan: (n: number) => { game.lorcan?.takeDamage(n); },
     kragor: () => game.kragor ? { hp: game.kragor.hp, dead: game.kragor.dead, x: game.kragor.x, z: game.kragor.z } : null,
     hurtKragor: (n: number) => { game.kragor?.takeDamage(n); },
     hurtBaron: (n: number) => { game.baron?.takeDamage(n); },

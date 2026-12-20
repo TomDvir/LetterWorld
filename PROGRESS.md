@@ -547,3 +547,7 @@ None yet.
 ## Round 57: Land of K (kingdom of knights)
 - Decision 147. `src/world/landK.ts`, `src/gfx/landK.ts`, `npcs-k.json`, boss `Kragor`, power Knight Bash. Tests: `tests/unit/land-k.test.ts`, `tests/e2e/land-k.spec.ts` (worst draw calls 128). 414 unit tests pass.
 - Next lands: L, M, N, O, Q, R, S, T, U, V, W, X, Y.
+
+## Round 58: Land of L (lost Atlantis)
+- Decision 148. Built with a helper script for the repeating wiring; scenery in `src/gfx/landL.ts` (merged meshes, only 14 kelp sway, worst draw calls 161). Tests: `tests/unit/land-l.test.ts`, `tests/e2e/land-l.spec.ts`.
+- Next lands: M, N, O, Q, R, S, T, U, V, W, X, Y.

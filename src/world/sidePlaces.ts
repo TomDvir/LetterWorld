@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H } from './landH';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J } from './landJ';
@@ -121,6 +122,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of L: Lorcan's Palace and six more stories
+  lyra: { x: TOWN_L.x + (-8), z: TOWN_L.z + (-12) }, lbanners: [{ x: ROAD_L.x + (-48), z: ROAD_L.z + (12) }, { x: ROAD_L.x + (44), z: ROAD_L.z + (-18) }, { x: ROAD_L.x + (4), z: ROAD_L.z + (30) }],
+  lGate: { x: GATE_L.x + (0), z: GATE_L.z + (10) }, lPalace: { x: PALACE_L.x + (0), z: PALACE_L.z + (14) }, lTownGuard: { x: TOWN_L.x + (-14), z: TOWN_L.z + (-20) }, lTempleGuard: { x: TEMPLE_L.x + (0), z: TEMPLE_L.z + (15) },
+  leo: { x: TOWN_L.x + (24), z: TOWN_L.z + (-3) }, lpearls: [{ x: CORAL_L.x + (20), z: CORAL_L.z + (14) }, { x: CORAL_L.x + (-22), z: CORAL_L.z + (18) }, { x: CORAL_L.x + (4), z: CORAL_L.z + (-24) }], coralGuard: { x: CORAL_L.x + (8), z: CORAL_L.z + (-6) },
+  lena: { x: KELP_L.x + (14), z: KELP_L.z + (20) }, kelps: [{ x: KELP_L.x + (-30), z: KELP_L.z + (-30) }, { x: KELP_L.x + (30), z: KELP_L.z + (-24) }, { x: KELP_L.x + (4), z: KELP_L.z + (40) }], kelpGuard: { x: KELP_L.x + (-6), z: KELP_L.z + (4) },
+  lars: { x: LAGOON_L.x + (-12), z: LAGOON_L.z + (18) }, bubbles: [{ x: LAGOON_L.x + (-40), z: LAGOON_L.z + (-30) }, { x: LAGOON_L.x + (46), z: LAGOON_L.z + (-34) }, { x: LAGOON_L.x + (6), z: LAGOON_L.z + (40) }], lagoonGuardL: { x: LAGOON_L.x + (16), z: LAGOON_L.z + (-6) },
+  luka: { x: TEMPLE_L.x + (-18), z: TEMPLE_L.z + (26) }, lamps: [{ x: TEMPLE_L.x + (6), z: TEMPLE_L.z + (18) }, { x: KELP_L.x + (30), z: KELP_L.z + (-30) }, { x: ROAD_L.x + (70), z: ROAD_L.z + (-10) }],
+  lily: { x: TOWN_L.x + (14), z: TOWN_L.z + (14) }, lshells: [{ x: ROAD_L.x + (-40), z: ROAD_L.z + (40) }, { x: ROAD_L.x + (40), z: ROAD_L.z + (36) }, { x: TOWN_L.x + (6), z: TOWN_L.z + (-62) }], shellGuard: { x: ROAD_L.x + (8), z: ROAD_L.z + (30) },
+  lola: { x: TOWN_L.x + (-14), z: TOWN_L.z + (22) }, fishes: [{ x: ROAD_L.x + (-62), z: ROAD_L.z + (-24) }, { x: CORAL_L.x + (-10), z: CORAL_L.z + (56) }, { x: LAGOON_L.x + (30), z: LAGOON_L.z + (56) }], fishGuard: { x: CORAL_L.x + (6), z: CORAL_L.z + (40) },
+  lulu: { x: TOWN_L.x + (12), z: TOWN_L.z + (18) }, lex: { x: TOWN_L.x + (-4), z: TOWN_L.z + (-28) },
   // Land of K (the kingdom of knights): Kragor's Castle and six more stories
   kaspar: { x: TOWN_K.x - 8, z: TOWN_K.z - 12 }, kbanners: [{ x: ROAD_K.x - 48, z: ROAD_K.z + 12 }, { x: ROAD_K.x + 44, z: ROAD_K.z - 18 }, { x: ROAD_K.x + 4, z: ROAD_K.z + 30 }],
   kGate: { x: GATE_K.x, z: GATE_K.z + 10 }, kcastle: { x: CASTLE_K.x, z: CASTLE_K.z + 14 }, kTownGuard: { x: TOWN_K.x - 14, z: TOWN_K.z - 20 }, towerGuard: { x: WATCH_K.x, z: WATCH_K.z + 15 },

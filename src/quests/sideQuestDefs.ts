@@ -780,13 +780,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'shepherd_crook', text: "Shepherd's Crook" },
   },
+  {
+    id: 'lorcan', land: 'L', title: "The Drowned King", giver: 'lyra', giverName: 'Lyra', place: SIDE.lyra,
+    intro: ["Welcome, traveller! I am Queen Lyra of Lumina. Our city sank under the sea long ago, in the days of old stories.", "Lorcan the Drowned King has taken our palace at the end of the Sunken Road. His coral guards and shell knights keep the whole city afraid.", "First find the three glowing crystals on the Sunken Road. Then we march on the palace. Talk to me again and we begin!"],
+    reminder: ["Three crystals, six coral guards, protect the city, four shell knights, the Trident Gate, hold Temple Hill, then Lorcan. Swim bravely, traveller!"],
+    ready: ["Lorcan is beaten and the palace is ours! Hear that? Silence. Calm, beautiful, watery silence.", "Take the Crystal Trident. It is the weapon of the first queen, and it glows in the dark.", "And take the letter L! Wear it and a great tidal surge rolls out around you and washes your enemies away!"],
+    thanks: ["The city is safe, traveller. I am going to float on my back for a week. With a sea cucumber."],
+    steps: [
+      { kind: 'visit', text: "Find the three glowing crystals on the Sunken Road.", label: "Light crystal", coins: 25, points: SIDE.lbanners, radius: 3.6, start: "The crystals glow gold on the road!" },
+      { kind: 'kill', text: "Beat six coral guards on the road and in the kelp forest.", label: "Coral guards", coins: 30, type: "coralguard", count: 6, place: SIDE.lbanners[0] },
+      { kind: 'defend', text: "Protect the city: beat three waves of coral guards.", label: "The city", coins: 45, type: "coralguard", count: 2, waves: 3, place: SIDE.lTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four shell knights near the palace.", label: "Shell knights", coins: 45, type: "shellknight", count: 4, place: SIDE.lPalace },
+      { kind: 'visit', text: "Break through the Trident Gate: run to the banner.", label: "Trident Gate", coins: 35, points: [SIDE.lGate], radius: 5 },
+      { kind: 'defend', text: "Hold Temple Hill: beat two waves of coral guards.", label: "Temple Hill", coins: 45, type: "coralguard", count: 3, waves: 2, place: SIDE.lTempleGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Lorcan the Drowned King at the gate of his palace!", label: "Lorcan", coins: 110, type: "lorcan", place: SIDE.lPalace, start: "Lorcan rises out of the dark water!" },
+    ],
+    reward: { weapon: 'crystal_trident', text: 'Crystal Trident and the letter L', letter: 'L' },
+  },
+  {
+    id: 'l_pearls', land: 'L', title: "Leo's lost pearls", giver: 'leo', giverName: 'Leo', place: SIDE.leo,
+    intro: ["Hello! I am Leo, the pearl diver. A big wave rolled my three pearls all over the Coral Gardens!", "Find the three pearls, then beat three crabs. They think the pearls are eggs. Talk to me again to begin!"],
+    reminder: ["Three pearls, then three crabs. Look for the gold glow in the coral!"],
+    ready: ["My pearls are home! They are so shiny I can see my own nose.", "Take the Pearl Cutlass. It is smooth, it is fast, and it shines like the moon."],
+    thanks: ["Best pearls in the sea. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three pearls in the Coral Gardens.", label: "Pearl", coins: 25, points: SIDE.lpearls, radius: 3.6, start: "The pearls glow gold in the coral!" },
+      { kind: 'kill', text: "Beat three crabs.", label: "Crabs", coins: 40, type: "crab", count: 3, place: SIDE.coralGuard },
+    ],
+    reward: { weapon: 'pearl_cutlass', text: "Pearl Cutlass" },
+  },
+  {
+    id: 'l_kelp', land: 'L', title: "Lena's kelp bundles", giver: 'lena', giverName: 'Lena', place: SIDE.lena,
+    intro: ["Hello! I am Lena the kelp farmer. Three bundles of my best kelp drifted off into the forest, and coral guards are camping there!", "Find the three bundles, beat four coral guards, and hold the kelp patch. Talk to me again to begin!"],
+    reminder: ["Three bundles, four guards, then hold the patch. Mind the salad."],
+    ready: ["My kelp is home! Smell that? Fresh sea salad.", "Take the Kelp Whip. It is long, it is green, and it reaches farther than anything."],
+    thanks: ["Best kelp in the city. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three kelp bundles in the forest.", label: "Kelp bundle", coins: 30, points: SIDE.kelps, radius: 3.4, start: "The kelp bundles glow gold!" },
+      { kind: 'kill', text: "Beat four coral guards.", label: "Coral guards", coins: 45, type: "coralguard", count: 4, place: SIDE.kelpGuard },
+      { kind: 'defend', text: "Hold the kelp patch: beat two waves of coral guards.", label: "The kelp patch", coins: 45, type: "coralguard", count: 3, waves: 2, place: SIDE.kelpGuard, radius: 9 },
+    ],
+    reward: { weapon: 'kelp_whip', text: "Kelp Whip" },
+  },
+  {
+    id: 'l_bubbles', land: 'L', title: "Lars's bubble columns", giver: 'lars', giverName: 'Lars', place: SIDE.lars,
+    intro: ["Shh! I am Lars. My three bubble columns went quiet and the lagoon is too silent!", "Run to all three bubble columns in 80 seconds. Then hold the lagoon: two waves of coral guards who want to steal my bubbles. Talk to me again to begin!"],
+    reminder: ["Three bubble columns in 80 seconds, then two waves at the lagoon. Quietly, please."],
+    ready: ["All three columns are singing! Hear them? Blub, blub, blub. Beautiful.", "Take the Bubble Club. It is light blue, it is round, and it pops enemies back."],
+    thanks: ["A good listener never stops listening. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three bubble columns: 80 seconds!", label: "Bubble column", coins: 35, points: SIDE.bubbles, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lagoon: beat two waves of coral guards.", label: "The lagoon", coins: 40, type: "coralguard", count: 2, waves: 2, place: SIDE.lagoonGuardL, radius: 9 },
+    ],
+    reward: { weapon: 'bubble_club', text: "Bubble Club" },
+  },
+  {
+    id: 'l_lamps', land: 'L', title: "Luka's sea lamps", giver: 'luka', giverName: 'Luka', place: SIDE.luka,
+    intro: ["Hello! I am Luka, the lamp keeper. The three sea lamps near Temple Hill have gone dark and ships keep bumping into the temple!", "Light the three lamps, then hold Temple Hill against two waves of coral guards. Talk to me again and we begin."],
+    reminder: ["Three lamps, then hold Temple Hill against two waves. I will keep a candle for you."],
+    ready: ["The lamps shine! I can see the whole city! Mostly fish, but still.", "Take the Crystal Mace. It is purple, it is heavy, and it glows when it hits."],
+    thanks: ["Sleep well tonight. The lamps are burning. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Light the three sea lamps.", label: "Sea lamp", coins: 30, points: SIDE.lamps, radius: 3.8, start: "The sea lamps glow gold!" },
+      { kind: 'defend', text: "Hold Temple Hill: beat two waves of coral guards.", label: "Temple Hill", coins: 45, type: "coralguard", count: 3, waves: 2, place: SIDE.lTempleGuard, radius: 10 },
+    ],
+    reward: { weapon: 'crystal_mace', text: "Crystal Mace" },
+  },
+  {
+    id: 'l_shells', land: 'L', title: "Lily's giant shells", giver: 'lily', giverName: 'Lily', place: SIDE.lily,
+    intro: ["Oh dear! I am Lily. Three giant shells slipped off my cart, and now crabs are sleeping in them!", "Find the three shells and beat four crabs. Talk to me again to begin!"],
+    reminder: ["Three shells, then four crabs. Look for the gold glow on the road!"],
+    ready: ["My shells are home! Not one has a crack! Well, two. Maybe three.", "Take the Coral Axe. It is red, it is sharp, and it chops like a wave."],
+    thanks: ["Best shells in the sea. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three giant shells on the Sunken Road.", label: "Giant shell", coins: 30, points: SIDE.lshells, radius: 3.6, start: "The shells glow gold!" },
+      { kind: 'kill', text: "Beat four crabs.", label: "Crabs", coins: 45, type: "crab", count: 4, place: SIDE.shellGuard },
+    ],
+    reward: { weapon: 'coral_axe', text: "Coral Axe" },
+  },
+  {
+    id: 'l_fish', land: 'L', title: "Lola's lost fish", giver: 'lola', giverName: 'Lola', place: SIDE.lola,
+    intro: ["I am Lola. Three of my little silver fish swam off, and now stinging dragonflies are chasing them!", "Find the three fish and beat four dragonflies. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three fish, then four dragonflies. Walk slowly. Say blub if they look at you."],
+    ready: ["All three fish are safe! They said thank you. Well, they said blub. That is the same thing.", "Take the Siren Harpoon. It is long, it is blue, and it is very good at catching things. Mostly enemies."],
+    thanks: ["The school is home. Forty-five. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lost fish.", label: "Lost fish", coins: 30, points: SIDE.fishes, radius: 3.6, start: "The fish glow gold!" },
+      { kind: 'kill', text: "Beat four dragonflies.", label: "Dragonflies", coins: 45, type: "dragonfly", count: 4, place: SIDE.fishGuard },
+    ],
+    reward: { weapon: 'siren_harpoon', text: "Siren Harpoon" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

@@ -7,6 +7,7 @@ import { BUNKER_I } from '../world/landI';
 import { CASTLE_J } from '../world/landJ';
 import { VOLCANO_H } from '../world/landH';
 import { CASTLE_K } from '../world/landK';
+import { PALACE_L } from '../world/landL';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -382,4 +383,15 @@ export const KRAGOR_MOVES: BossMoves = {
 /** Kragor, the black knight of the Land of K. Works like the T-Rex with his own numbers; he waits at the gate of his castle keep. */
 export class Kragor extends Trex {
   constructor(x: number = CASTLE_K.x, z: number = CASTLE_K.z + 12) { super(x, z, KRAGOR_MOVES, 'kragor'); }
+}
+
+/** Lorcan the Drowned King: a huge trident swing, a shield-slam stomp you jump over, a rolling shockwave, and three shell knights at half health. */
+export const LORCAN_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'shellknight', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "SHELL KNIGHTS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** lorcan, the boss of the Land of L. Works like the T-Rex with his own numbers. */
+export class Lorcan extends Trex {
+  constructor(x: number = PALACE_L.x, z: number = PALACE_L.z + 12) { super(x, z, LORCAN_MOVES, 'lorcan'); }
 }

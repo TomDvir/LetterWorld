@@ -939,5 +939,105 @@
   "kind": "melee",
   "base": "club",
   "gem": 9095770
+ },
+ "coral_spear": {
+  "name": "Coral spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 16743050
+ },
+ "shell_mace": {
+  "name": "Shell mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 15778000
+ },
+ "atlantean_trident": {
+  "name": "Atlantean trident",
+  "price": 165,
+  "damage": 43,
+  "reach": 3.2,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "trident",
+  "gem": 3858640
+ },
+ "crystal_trident": {
+  "name": "Crystal Trident",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.2,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "trident",
+  "gem": 8057087
+ },
+ "pearl_cutlass": {
+  "name": "Pearl cutlass",
+  "price": 999,
+  "damage": 66,
+  "reach": 2.8,
+  "swing": 0.42,
+  "kind": "melee",
+  "base": "cutlass",
+  "gem": 16052472
+ },
+ "kelp_whip": {
+  "name": "Kelp whip",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 3842122
+ },
+ "bubble_club": {
+  "name": "Bubble club",
+  "price": 999,
+  "damage": 68,
+  "reach": 2.6,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "club",
+  "gem": 10152191
+ },
+ "crystal_mace": {
+  "name": "Crystal mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.7,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 12618495
+ },
+ "coral_axe": {
+  "name": "Coral axe",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.8,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 16738906
+ },
+ "siren_harpoon": {
+  "name": "Siren harpoon",
+  "price": 999,
+  "damage": 64,
+  "reach": 3.4,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "harpoon",
+  "gem": 2797776
  }
 }

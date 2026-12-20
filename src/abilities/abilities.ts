@@ -16,6 +16,7 @@ export type FxEvent =
   | { type: 'broadside'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number; damage: number }
   | { type: 'hula'; x: number; z: number; radius: number }
   | { type: 'bash'; x: number; z: number; radius: number }
+  | { type: 'surge'; x: number; z: number; radius: number }
   | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
@@ -119,6 +120,18 @@ export class AbilityManager {
       // the Knight Bash: a shield slam sends a golden shockwave all around the hero; everything in it is hurt, stunned and knocked back
       const p = params.bash;
       this.ctx.fx({ type: 'bash', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - hero.x, t.z - hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
+      return true;
+    }
+    if (id === 'surge') {
+      // the Tidal Surge: a great wave of sea water rolls out all around the hero; everything in it is hurt, stunned and washed away
+      const p = params.surge;
+      this.ctx.fx({ type: 'surge', x: hero.x, z: hero.z, radius: p.radius });
       for (const t of this.ctx.targets()) {
         if (t.dead) continue;
         const d = Math.hypot(t.x - hero.x, t.z - hero.z);

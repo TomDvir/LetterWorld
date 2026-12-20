@@ -96,7 +96,11 @@
  },
  "L": {
   "color": 9064416,
-  "ability": null
+  "ability": {
+   "name": "Tidal Surge",
+   "cooldown": 22,
+   "id": "surge"
+  }
  },
  "M": {
   "color": 16103451,
