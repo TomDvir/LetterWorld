@@ -91,5 +91,11 @@
   "damage": 40,
   "stun": 1.1,
   "push": 9
+ },
+ "blizzard": {
+  "radius": 12,
+  "damage": 34,
+  "stun": 1.7,
+  "push": 7
  }
 }

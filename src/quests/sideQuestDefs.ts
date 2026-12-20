@@ -960,13 +960,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'bunny_whip', text: "Bunny Whip" },
   },
+  {
+    id: 'norgul', land: 'N', title: "Norgul the Frost King", giver: 'nora', giverName: 'Nora', place: SIDE.nora,
+    intro: ["Welcome, traveller! I am Elder Nora of Nordvik, at the very top of the world.", "Norgul the Frost King has taken the Ice Palace at the end of the Sled Road. His snow brutes and frost guards keep the whole village afraid.", "First find the three north stars on the Sled Road. Then we march on the palace. Talk to me again and we begin!"],
+    reminder: ["Three stars, six snow brutes, protect the village, four frost guards, the Ice Gate, hold Aurora Hill, then Norgul. Stay warm, traveller!"],
+    ready: ["Norgul is beaten and the palace is ours! Hear that? Silence. Soft, white, snowy silence.", "Take the North Star Blade. It shines like the star over the pole, and it cuts through ice.", "And take the letter N! Wear it and a great blizzard blasts out around you and freezes your enemies on the spot!"],
+    thanks: ["The village is safe, traveller. I am going to sit by the fire for a week. With a bowl of hot soup."],
+    steps: [
+      { kind: 'visit', text: "Find the three north stars on the Sled Road.", label: "North star", coins: 25, points: SIDE.nstars, radius: 3.6, start: "The north stars glow gold on the road!" },
+      { kind: 'kill', text: "Beat six snow brutes on the road and in the forest.", label: "Snow brutes", coins: 30, type: "snowbrute", count: 6, place: SIDE.nstars[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of snow brutes.", label: "The village", coins: 45, type: "snowbrute", count: 2, waves: 3, place: SIDE.nTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four frost guards near the palace.", label: "Frost guards", coins: 45, type: "frostguard", count: 4, place: SIDE.nPalace },
+      { kind: 'visit', text: "Break through the Ice Gate: run to the banner.", label: "Ice Gate", coins: 35, points: [SIDE.nGate], radius: 5 },
+      { kind: 'defend', text: "Hold Aurora Hill: beat two waves of snow brutes.", label: "Aurora Hill", coins: 45, type: "snowbrute", count: 3, waves: 2, place: SIDE.auroraGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Norgul the Frost King at the gate of his palace!", label: "Norgul", coins: 110, type: "norgul", place: SIDE.nPalace, start: "Norgul rises out of the snow storm!" },
+    ],
+    reward: { weapon: 'northstar_blade', text: 'North Star Blade and the letter N', letter: 'N' },
+  },
+  {
+    id: 'n_sleds', land: 'N', title: "Nico's runaway sleds", giver: 'nico', giverName: 'Nico', place: SIDE.nico,
+    intro: ["Hello! I am Nico, the sled-dog trainer. A gust of wind sent my three sleds sliding all over the Snow Fields!", "Find the three sleds, then beat three wolves. They think the sleds are toys. Talk to me again to begin!"],
+    reminder: ["Three sleds, then three wolves. Look for the gold glow in the snow!"],
+    ready: ["My sleds are home! The dogs are barking with joy. Or maybe just barking.", "Take the Sled Hook. It is red, it is quick, and it pulls enemies right off their feet."],
+    thanks: ["Best sleds in the North. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three sleds on the Snow Fields.", label: "Sled", coins: 25, points: SIDE.sleds, radius: 3.6, start: "The sleds glow gold in the snow!" },
+      { kind: 'kill', text: "Beat three wolves.", label: "Wolves", coins: 40, type: "wolf", count: 3, place: SIDE.sledGuard },
+    ],
+    reward: { weapon: 'sled_hook', text: "Sled Hook" },
+  },
+  {
+    id: 'n_logs', land: 'N', title: "Nell's lost logs", giver: 'nell', giverName: 'Nell', place: SIDE.nell,
+    intro: ["Hello! I am Nell the woodcutter. Three bundles of my best logs fell into the snow in the forest, and snow brutes are camping there!", "Find the three bundles, beat four snow brutes, and hold the cabin. Talk to me again to begin!"],
+    reminder: ["Three log bundles, four snow brutes, then hold the cabin. Mind the axe."],
+    ready: ["My logs are home! Smell that? Fresh wood. And a little bit of snow.", "Take the Timber Axe. It is heavy, it is brown, and it chops through anything."],
+    thanks: ["Best logs in the North. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three log bundles in the forest.", label: "Log bundle", coins: 30, points: SIDE.nlogs, radius: 3.4, start: "The logs glow gold in the snow!" },
+      { kind: 'kill', text: "Beat four snow brutes.", label: "Snow brutes", coins: 45, type: "snowbrute", count: 4, place: SIDE.logGuard },
+      { kind: 'defend', text: "Hold the cabin: beat two waves of snow brutes.", label: "The cabin", coins: 45, type: "snowbrute", count: 3, waves: 2, place: SIDE.logGuard, radius: 9 },
+    ],
+    reward: { weapon: 'timber_axe', text: "Timber Axe" },
+  },
+  {
+    id: 'n_fishing', land: 'N', title: "Ned's fishing holes", giver: 'ned', giverName: 'Ned', place: SIDE.ned,
+    intro: ["Shh! I am Ned. My three fishing holes on the Frozen Lake are freezing over!", "Run to all three holes in 80 seconds. Then hold the lake: two waves of snow brutes who want to steal our fish. Talk to me again to begin!"],
+    reminder: ["Three holes in 80 seconds, then two waves at the lake. Quietly, please."],
+    ready: ["All three holes are open! Hear that? Plop, plop. The fish are coming back.", "Take the Ice Halberd. It is long, it is cold, and it keeps everything far away."],
+    thanks: ["A good fisher never gives up. A good fisher also never shouts. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three fishing holes: 80 seconds!", label: "Fishing hole", coins: 35, points: SIDE.holes, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of snow brutes.", label: "The lake", coins: 40, type: "snowbrute", count: 2, waves: 2, place: SIDE.holeGuard, radius: 9 },
+    ],
+    reward: { weapon: 'ice_halberd', text: "Ice Halberd" },
+  },
+  {
+    id: 'n_lights', land: 'N', title: "Nova's hill lanterns", giver: 'nova', giverName: 'Nova', place: SIDE.nova,
+    intro: ["Hello! I am Nova, the keeper of Aurora Hill. The three lanterns near the hill have gone dark and travellers keep getting lost!", "Light the three lanterns, then hold Aurora Hill against two waves of snow brutes. Talk to me again and we begin."],
+    reminder: ["Three lanterns, then hold Aurora Hill against two waves. I will keep a candle for you."],
+    ready: ["The lanterns shine! I can see the whole hill! Mostly snow, but still.", "Take the Lantern Staff. It glows warm, it is light, and it burns a little when it hits."],
+    thanks: ["Sleep well tonight. The lanterns are burning. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Light the three lanterns.", label: "Lantern", coins: 30, points: SIDE.nlanterns, radius: 3.8, start: "The lanterns glow gold!" },
+      { kind: 'defend', text: "Hold Aurora Hill: beat two waves of snow brutes.", label: "Aurora Hill", coins: 45, type: "snowbrute", count: 3, waves: 2, place: SIDE.auroraGuard, radius: 10 },
+    ],
+    reward: { weapon: 'lantern_staff', text: "Lantern Staff" },
+  },
+  {
+    id: 'n_mittens', land: 'N', title: "Nancy's lost mittens", giver: 'nancy', giverName: 'Nancy', place: SIDE.nancy,
+    intro: ["Oh dear! I am Nancy. Three pairs of mittens blew off my line, and now crows are pecking at them!", "Find the three pairs of mittens and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three pairs of mittens, then four crows. Look for the gold glow on the road!"],
+    ready: ["My mittens are home! Not one has a hole! Well, two. Maybe three.", "Take the Mitten Mace. It is red, it is fluffy, and it hits harder than it looks."],
+    thanks: ["Best mittens in the North. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three pairs of mittens on the Sled Road.", label: "Mittens", coins: 30, points: SIDE.mittens, radius: 3.6, start: "The mittens glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.mittenGuard },
+    ],
+    reward: { weapon: 'mitten_mace', text: "Mitten Mace" },
+  },
+  {
+    id: 'n_pups', land: 'N', title: "Norm's seal pups", giver: 'norm', giverName: 'Norm', place: SIDE.norm,
+    intro: ["I am Norm. Three of my seal pups slid away on the ice, and now wolves are circling them!", "Find the three pups and beat four wolves. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three pups, then four wolves. Walk slowly. Say hello if they look at you."],
+    ready: ["All three pups are safe! They said thank you. Well, they wiggled. That is the same thing.", "Take the Seal Whip. It is long, it is silvery, and it is very good at pulling enemies off balance."],
+    thanks: ["The pups are home. Forty-five. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lost seal pups.", label: "Seal pup", coins: 30, points: SIDE.pups, radius: 3.6, start: "The pups glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.pupGuard },
+    ],
+    reward: { weapon: 'seal_whip', text: "Seal Whip" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

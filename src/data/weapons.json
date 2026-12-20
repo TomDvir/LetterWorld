@@ -1139,5 +1139,105 @@
   "kind": "melee",
   "base": "whip",
   "gem": 16752840
+ },
+ "ice_spear": {
+  "name": "Ice spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 10152191
+ },
+ "frost_mace": {
+  "name": "Frost mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 13299967
+ },
+ "polar_axe": {
+  "name": "Polar axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 6993120
+ },
+ "northstar_blade": {
+  "name": "North Star Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 11202815
+ },
+ "sled_hook": {
+  "name": "Sled hook",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 13646394
+ },
+ "timber_axe": {
+  "name": "Timber axe",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.7,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 9067056
+ },
+ "ice_halberd": {
+  "name": "Ice halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 8048895
+ },
+ "lantern_staff": {
+  "name": "Lantern staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16762976
+ },
+ "mitten_mace": {
+  "name": "Mitten mace",
+  "price": 999,
+  "damage": 64,
+  "reach": 2.5,
+  "swing": 0.42,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 13646394
+ },
+ "seal_whip": {
+  "name": "Seal whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 13162728
  }
 }

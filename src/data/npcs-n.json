@@ -1,0 +1,222 @@
+[
+ {
+  "id": "nora",
+  "name": "Nora",
+  "role": "ruler",
+  "letter": "N",
+  "x": 8992,
+  "z": 3036,
+  "color": 3836624,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Nordvik, traveller! I am Elder Nora. This is a village at the very top of the world, in the land of snow and ice.",
+     "Nobody fights inside the village. Out on the Sled Road it is another story. Norgul the Frost King has taken the Ice Palace!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nina",
+  "name": "Nina",
+  "role": "shop",
+  "letter": "N",
+  "x": 8978,
+  "z": 3058,
+  "color": 15233162,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Nina's shop! Ice spears, frost maces, polar axes, fur coats and snow hats.",
+     "I buy animal parts too. Wolf pelts are my favourite. They keep a person very warm."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nico",
+  "name": "Nico",
+  "role": "villager",
+  "letter": "N",
+  "x": 9024,
+  "z": 3045,
+  "color": 15253568,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Nico, the sled-dog trainer. My dogs are faster than the wind. The wind says no, but it is lying.",
+     "My three sleds slid away across the Snow Fields. Sleds slide when they are happy."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nell",
+  "name": "Nell",
+  "role": "villager",
+  "letter": "N",
+  "x": 8879,
+  "z": 2945,
+  "color": 3121242,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Nell the woodcutter. Wood is a very good fire, a very good house, and a very good hat. Sometimes.",
+     "Three bundles of my best logs fell into the snow in the Pine Forest."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ned",
+  "name": "Ned",
+  "role": "villager",
+  "letter": "N",
+  "x": 9113,
+  "z": 3088,
+  "color": 3840720,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Ned and I am ice fishing. The fish are very shy today. And yesterday.",
+     "My three fishing holes froze over. Please run to them and break the ice before the fish leave."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nova",
+  "name": "Nova",
+  "role": "villager",
+  "letter": "N",
+  "x": 9117,
+  "z": 2981,
+  "color": 9071312,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Nova, the keeper of Aurora Hill. I watch the green lights dance. They do not dance for me. They dance for themselves.",
+     "Three lanterns on the hill have gone out. Nobody can find the way in the dark."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nancy",
+  "name": "Nancy",
+  "role": "villager",
+  "letter": "N",
+  "x": 9014,
+  "z": 3062,
+  "color": 15773896,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Nancy the knitter. I make mittens. I have made nine hundred mittens. I only have two hands.",
+     "Three pairs of mittens blew off the line onto the Sled Road."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "norm",
+  "name": "Norm",
+  "role": "villager",
+  "letter": "N",
+  "x": 8986,
+  "z": 3070,
+  "color": 15764026,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Norm. I look after the little seal pups. Forty-two of them. I am sure there were forty-five.",
+     "Some pups slid away on the ice. They are not clever, but they are very fluffy."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nini",
+  "name": "Nini",
+  "role": "child",
+  "letter": "N",
+  "x": 9012,
+  "z": 3066,
+  "color": 3850448,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Nini! I want to be a polar explorer! Look, my flag is a mitten!",
+     "One day I will reach the top of the world. It is right there. Behind that hill."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nate",
+  "name": "Nate",
+  "role": "villager",
+  "letter": "N",
+  "x": 8996,
+  "z": 3020,
+  "color": 4872826,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Nate, village guard. Halt! Who comes there? Oh, it is you. Carry on.",
+     "I have said 'stop' nine hundred times this week. Even the snowmen ignore me."
+    ]
+   }
+  ]
+ }
+]

@@ -555,3 +555,7 @@ None yet.
 ## Round 59: Land of M (moon base)
 - Decision 149. `src/gfx/landM.ts` (stars + Earth are single meshes; worst draw calls 143). Tests: `tests/unit/land-m.test.ts`, `tests/e2e/land-m.spec.ts`. Generator fixes done for the later lands.
 - Next lands: N, O, Q, R, S, T, U, V, W, X, Y.
+
+## Round 60: Land of N (North Pole)
+- Decision 150. `src/gfx/landN.ts` (aurora ribbons, falling snow as one Points object; draw calls under 300 at all 8 places). Tests: `tests/unit/land-n.test.ts`, `tests/e2e/land-n.spec.ts`. Quest sleds/igloos had colliders on quest spots; fixed.
+- Next lands: O, Q, R, S, T, U, V, W, X, Y.

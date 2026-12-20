@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_N, SNOW_N, LAKE_N, AURORA_N, PINES_N, SLED_N, ICEGATE_N, ICEPAL_N } from './landN';
 import { TOWN_M, CRATERS_M, SOLAR_M, RADAR_M, QUARRY_M, ROAD_M, GATE_M, FORTRESS_M } from './landM';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
@@ -123,6 +124,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of N: Norgul's Ice Palace and six more stories
+  nora: { x: TOWN_N.x + (-8), z: TOWN_N.z + (-12) }, nstars: [{ x: SLED_N.x + (-48), z: SLED_N.z + (12) }, { x: SLED_N.x + (44), z: SLED_N.z + (-18) }, { x: SLED_N.x + (4), z: SLED_N.z + (30) }],
+  nGate: { x: ICEGATE_N.x + (0), z: ICEGATE_N.z + (10) }, nPalace: { x: ICEPAL_N.x + (0), z: ICEPAL_N.z + (14) }, nTownGuard: { x: TOWN_N.x + (-14), z: TOWN_N.z + (-20) }, auroraGuard: { x: AURORA_N.x + (0), z: AURORA_N.z + (15) },
+  nico: { x: TOWN_N.x + (24), z: TOWN_N.z + (-3) }, sleds: [{ x: SNOW_N.x + (20), z: SNOW_N.z + (14) }, { x: SNOW_N.x + (-22), z: SNOW_N.z + (18) }, { x: SNOW_N.x + (4), z: SNOW_N.z + (-24) }], sledGuard: { x: SNOW_N.x + (8), z: SNOW_N.z + (-6) },
+  nell: { x: PINES_N.x + (14), z: PINES_N.z + (20) }, nlogs: [{ x: PINES_N.x + (-30), z: PINES_N.z + (-30) }, { x: PINES_N.x + (30), z: PINES_N.z + (-24) }, { x: PINES_N.x + (4), z: PINES_N.z + (40) }], logGuard: { x: PINES_N.x + (-6), z: PINES_N.z + (4) },
+  ned: { x: LAKE_N.x + (-12), z: LAKE_N.z + (18) }, holes: [{ x: LAKE_N.x + (-40), z: LAKE_N.z + (-30) }, { x: LAKE_N.x + (46), z: LAKE_N.z + (-34) }, { x: LAKE_N.x + (6), z: LAKE_N.z + (40) }], holeGuard: { x: LAKE_N.x + (16), z: LAKE_N.z + (-6) },
+  nova: { x: AURORA_N.x + (-18), z: AURORA_N.z + (26) }, nlanterns: [{ x: AURORA_N.x + (6), z: AURORA_N.z + (18) }, { x: PINES_N.x + (30), z: PINES_N.z + (-30) }, { x: SLED_N.x + (70), z: SLED_N.z + (-10) }],
+  nancy: { x: TOWN_N.x + (14), z: TOWN_N.z + (14) }, mittens: [{ x: SLED_N.x + (-40), z: SLED_N.z + (40) }, { x: SLED_N.x + (40), z: SLED_N.z + (36) }, { x: TOWN_N.x + (6), z: TOWN_N.z + (-62) }], mittenGuard: { x: SLED_N.x + (8), z: SLED_N.z + (30) },
+  norm: { x: TOWN_N.x + (-14), z: TOWN_N.z + (22) }, pups: [{ x: SLED_N.x + (-62), z: SLED_N.z + (-24) }, { x: SNOW_N.x + (-10), z: SNOW_N.z + (56) }, { x: LAKE_N.x + (30), z: LAKE_N.z + (56) }], pupGuard: { x: SNOW_N.x + (6), z: SNOW_N.z + (40) },
+  nini: { x: TOWN_N.x + (12), z: TOWN_N.z + (18) }, nate: { x: TOWN_N.x + (-4), z: TOWN_N.z + (-28) },
   // Land of M: Mauler's Fortress and six more stories
   mira: { x: TOWN_M.x + (-8), z: TOWN_M.z + (-12) }, mcores: [{ x: ROAD_M.x + (-48), z: ROAD_M.z + (12) }, { x: ROAD_M.x + (44), z: ROAD_M.z + (-18) }, { x: ROAD_M.x + (4), z: ROAD_M.z + (30) }],
   mGate: { x: GATE_M.x + (0), z: GATE_M.z + (10) }, mFortress: { x: FORTRESS_M.x + (0), z: FORTRESS_M.z + (14) }, mTownGuard: { x: TOWN_M.x + (-14), z: TOWN_M.z + (-20) }, radarGuard: { x: RADAR_M.x + (0), z: RADAR_M.z + (15) },

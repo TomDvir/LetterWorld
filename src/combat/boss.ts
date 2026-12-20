@@ -9,6 +9,7 @@ import { VOLCANO_H } from '../world/landH';
 import { CASTLE_K } from '../world/landK';
 import { PALACE_L } from '../world/landL';
 import { FORTRESS_M } from '../world/landM';
+import { ICEPAL_N } from '../world/landN';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -406,4 +407,15 @@ export const MAULER_MOVES: BossMoves = {
 /** mauler, the boss of the Land of M. Works like the T-Rex with his own numbers. */
 export class Mauler extends Trex {
   constructor(x: number = FORTRESS_M.x, z: number = FORTRESS_M.z + 12) { super(x, z, MAULER_MOVES, 'mauler'); }
+}
+
+/** Norgul the Frost King: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three frost guards at half health. */
+export const NORGUL_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'frostguard', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "FROST GUARDS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** norgul, the boss of the Land of N. Works like the T-Rex with his own numbers. */
+export class Norgul extends Trex {
+  constructor(x: number = ICEPAL_N.x, z: number = ICEPAL_N.z + 12) { super(x, z, NORGUL_MOVES, 'norgul'); }
 }

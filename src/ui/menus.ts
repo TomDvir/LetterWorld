@@ -11,6 +11,7 @@ const LETTER_INFO: Record<string, { name: string; text: string; cd: number; star
   D: { name: 'Dragon Breath', text: 'Breathe a blast of fire in front of you. Enemies in the flames are burned and stunned.', cd: 24, start: 'You begin in the Land of A (the dragon kingdom is coming later).' },
   C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25, start: 'You begin in the Roman Land of C.' },
   P: { name: 'Broadside', text: 'Your cannons fire out of both sides at once. Great at sea against pirate ships and monsters.', cd: 24, start: 'You begin on the pirate island, the Land of P, with your own ship.' },
+  N: { name: "Blizzard Blast", text: "A whirling blizzard bursts out all around you. Everything near you is hurt, frozen for a moment and pushed back.", cd: 22, start: "You begin in Nordvik Village in the Land of N, in the far North at the top of the world." },
   M: { name: "Meteor Slam", text: "A meteor slams down all around you. Everything near you is hurt, stunned and knocked back.", cd: 22, start: "You begin in Meridian Base in the Land of M, on a moon base in the far future (about 2300)." },
   L: { name: "Tidal Surge", text: "A great wave of sea water rolls out all around you. Everything near you is hurt, stunned and washed away.", cd: 22, start: "You begin in Lumina City in the Land of L, in the lost city of Atlantis under the sea, long ago." },
   K: { name: 'Knight Bash', text: 'A golden shield slam sends a shockwave out all around you. Everything near you is hurt, stunned and knocked back.', cd: 22, start: 'You begin in Kingsbridge Town in the Land of K, in a kingdom of knights long ago (about 1300).' },
@@ -101,8 +102,8 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false, landI = false, landJ = false, landH = false, landK = false, landL = false, landM = false) {
-    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), ...(landI ? ['I'] : []), ...(landJ ? ['J'] : []), ...(landH ? ['H'] : []), ...(landK ? ['K'] : []), ...(landL ? ['L'] : []), ...(landM ? ['M'] : []), 'Z'].map((l) => {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false, landI = false, landJ = false, landH = false, landK = false, landL = false, landM = false, landN = false) {
+    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), ...(landI ? ['I'] : []), ...(landJ ? ['J'] : []), ...(landH ? ['H'] : []), ...(landK ? ['K'] : []), ...(landL ? ['L'] : []), ...(landM ? ['M'] : []), ...(landN ? ['N'] : []), 'Z'].map((l) => {
       const i = { ...LETTER_INFO[l] };
       if (l === 'B') i.start = 'You begin in the Bronze Age Land of B.';
       if (l === 'G') i.start = 'You begin in the French town of Grandville in the Land of G, in the age of Napoleon (1805).';

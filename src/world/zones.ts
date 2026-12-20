@@ -1,10 +1,11 @@
 import { PIRATE_ISLETS } from './isles';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
-import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER } from './lands';
+import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER } from './lands';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H, LAND_H_RADIUS } from './landH';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
 import { TOWN_M, CRATERS_M, SOLAR_M, RADAR_M, QUARRY_M, ROAD_M, GATE_M, FORTRESS_M } from './landM';
+import { TOWN_N, SNOW_N, LAKE_N, AURORA_N, PINES_N, SLED_N, ICEGATE_N, ICEPAL_N } from './landN';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -65,6 +66,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'n_palace', name: "Norgul's Ice Palace", x: ICEPAL_N.x, z: ICEPAL_N.z, r: ICEPAL_N.r + 12 },
+  { id: 'n_gate', name: "Ice Gate", x: ICEGATE_N.x, z: ICEGATE_N.z, r: ICEGATE_N.r },
+  { id: 'n_aurora', name: "Aurora Hill", x: AURORA_N.x, z: AURORA_N.z, r: AURORA_N.r },
+  { id: 'n_pines', name: "Pine Forest", x: PINES_N.x, z: PINES_N.z, r: PINES_N.r },
+  { id: 'n_lake', name: "Frozen Lake", x: LAKE_N.x, z: LAKE_N.z, r: LAKE_N.r },
+  { id: 'n_snow', name: "Snow Fields", x: SNOW_N.x, z: SNOW_N.z, r: SNOW_N.r },
+  { id: 'n_sled', name: "Sled Road", x: SLED_N.x, z: SLED_N.z, r: SLED_N.r },
+  { id: 'n_town', name: "Nordvik Village", x: TOWN_N.x, z: TOWN_N.z, r: TOWN_N.r + 30 },
   { id: 'm_fortress', name: "Mauler's Fortress", x: FORTRESS_M.x, z: FORTRESS_M.z, r: FORTRESS_M.r + 12 },
   { id: 'm_gate', name: "Airlock Gate", x: GATE_M.x, z: GATE_M.z, r: GATE_M.r },
   { id: 'm_radar', name: "Radar Hill", x: RADAR_M.x, z: RADAR_M.z, r: RADAR_M.r },
@@ -184,6 +193,7 @@ export const SAFE_RADIUS_H = 85;
 export const SAFE_RADIUS_K = 85;
 export const SAFE_RADIUS_L = 85;
 export const SAFE_RADIUS_M = 85;
+export const SAFE_RADIUS_N = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
@@ -191,6 +201,7 @@ export const inSafeZone = (x: number, z: number) => {
   if (land === 'K') return Math.hypot(x - TOWN_K.x, z - TOWN_K.z) <= SAFE_RADIUS_K;
   if (land === 'L') return Math.hypot(x - TOWN_L.x, z - TOWN_L.z) <= SAFE_RADIUS_L;
   if (land === 'M') return Math.hypot(x - TOWN_M.x, z - TOWN_M.z) <= SAFE_RADIUS_M;
+  if (land === 'N') return Math.hypot(x - TOWN_N.x, z - TOWN_N.z) <= SAFE_RADIUS_N;
   if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
@@ -277,6 +288,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  n_town: { x: TOWN_N.x, z: TOWN_N.z + 6 },
+  n_snow: { x: SNOW_N.x, z: SNOW_N.z + 8 },
+  n_lake: { x: LAKE_N.x, z: LAKE_N.z + 8 },
+  n_aurora: { x: AURORA_N.x, z: AURORA_N.z + 20 },
+  n_pines: { x: PINES_N.x, z: PINES_N.z + 12 },
+  n_sled: { x: SLED_N.x, z: SLED_N.z },
+  n_gate: { x: ICEGATE_N.x, z: ICEGATE_N.z + 14 },
+  n_palace: { x: ICEPAL_N.x, z: ICEPAL_N.z + 40 },
   m_town: { x: TOWN_M.x, z: TOWN_M.z + 6 },
   m_craters: { x: CRATERS_M.x, z: CRATERS_M.z + 8 },
   m_solar: { x: SOLAR_M.x, z: SOLAR_M.z + 8 },
@@ -747,6 +766,26 @@ export const SPAWNS_M: [EnemyType, number, number][] = (() => {
     const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
     const r = 270 + (i % 3) * 20;
     out.push([(['moonbot', 'drone', 'moonbot', 'dragonfly', 'mechguard'] as EnemyType[])[i % 5], LAND_M_CENTER.x + Math.cos(a) * r, LAND_M_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** The creatures of the Land of N. Appended last so old saves still match. */
+export const SPAWNS_N: [EnemyType, number, number][] = (() => {
+  const G = ICEGATE_N, K = ICEPAL_N, B = PINES_N, T = AURORA_N, Ch = SLED_N, S = SNOW_N;
+  const out: [EnemyType, number, number][] = [
+    ['snowbrute', G.x - 50, G.z + 6], ['snowbrute', G.x - 20, G.z - 5], ['snowbrute', G.x + 10, G.z + 8], ['snowbrute', G.x + 40, G.z - 6], ['snowbrute', G.x + 70, G.z + 6], ['snowbrute', G.x - 80, G.z - 4],
+    ['snowbrute', B.x + 10, B.z + 10], ['snowbrute', B.x - 14, B.z + 4], ['wolf', B.x + 2, B.z - 16], ['wolf', B.x + 24, B.z - 6],
+    ['frostguard', K.x - 12, K.z + 18], ['frostguard', K.x + 14, K.z + 16], ['frostguard', K.x - 24, K.z + 6], ['frostguard', K.x + 26, K.z + 4], ['frostguard', K.x, K.z + 28],
+    ['snowbrute', Ch.x - 60, Ch.z - 10], ['snowbrute', Ch.x + 55, Ch.z + 12], ['snowbrute', T.x - 10, T.z - 30], ['snowbrute', T.x + 20, T.z - 22],
+    ['wolf', S.x - 30, S.z + 40], ['wolf', S.x + 10, S.z + 50], ['wolf', S.x + 40, S.z + 30], ['wolf', B.x - 30, B.z + 40], ['wolf', S.x + 60, S.z + 55],
+    ['crow', Ch.x - 80, Ch.z + 40], ['crow', Ch.x + 80, Ch.z + 30], ['crow', G.x + 20, G.z + 40], ['crow', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 270 + (i % 3) * 20;
+    out.push([(['snowbrute', 'wolf', 'snowbrute', 'crow', 'frostguard'] as EnemyType[])[i % 5], LAND_N_CENTER.x + Math.cos(a) * r, LAND_N_CENTER.z + Math.sin(a) * r]);
   }
   return out;
 })();

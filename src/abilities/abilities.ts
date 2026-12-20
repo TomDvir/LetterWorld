@@ -18,6 +18,7 @@ export type FxEvent =
   | { type: 'bash'; x: number; z: number; radius: number }
   | { type: 'surge'; x: number; z: number; radius: number }
   | { type: 'meteor'; x: number; z: number; radius: number }
+  | { type: 'blizzard'; x: number; z: number; radius: number }
   | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
@@ -145,6 +146,18 @@ export class AbilityManager {
       // the Meteor Slam: a meteor crashes down around the hero; everything near is hurt, stunned and knocked back
       const p = params.meteor;
       this.ctx.fx({ type: 'meteor', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - hero.x, t.z - hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
+      return true;
+    }
+    if (id === 'blizzard') {
+      // the Blizzard Blast: a whirling blizzard bursts out around the hero; everything near is hurt, frozen in place and pushed back
+      const p = params.blizzard;
+      this.ctx.fx({ type: 'blizzard', x: hero.x, z: hero.z, radius: p.radius });
       for (const t of this.ctx.targets()) {
         if (t.dead) continue;
         const d = Math.hypot(t.x - hero.x, t.z - hero.z);

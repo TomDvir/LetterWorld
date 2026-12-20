@@ -112,7 +112,11 @@
  },
  "N": {
   "color": 15232934,
-  "ability": null
+  "ability": {
+   "name": "Blizzard Blast",
+   "cooldown": 22,
+   "id": "blizzard"
+  }
  },
  "O": {
   "color": 4892927,
