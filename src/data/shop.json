@@ -126,6 +126,18 @@
     "samurai_armor",
     "straw_hat"
    ]
+  },
+  "H": {
+   "title": "Hana's shop",
+   "weapons": [
+    "ihe_spear",
+    "leiomano",
+    "paddle_axe"
+   ],
+   "gear": [
+    "tapa_cloak",
+    "flower_crown"
+   ]
   }
  },
  "gear": {
@@ -224,6 +236,18 @@
    "price": 120,
    "damageTaken": 0.8,
    "text": "Always on. A wide, tough straw hat: every hit hurts 20% less. Works with the other armour too."
+  },
+  "tapa_cloak": {
+   "name": "Tapa cloak",
+   "price": 210,
+   "damageTaken": 0.65,
+   "text": "Always on. A bark-cloth cloak painted with red and black patterns: every hit hurts 35% less. Works with the other armour too."
+  },
+  "flower_crown": {
+   "name": "Flower crown",
+   "price": 120,
+   "damageTaken": 0.8,
+   "text": "Always on. A bright crown of island flowers (and a few tough leaves): every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

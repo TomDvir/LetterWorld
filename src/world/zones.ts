@@ -1,6 +1,7 @@
 import { PIRATE_ISLETS } from './isles';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
-import { LAND_J_CENTER } from './lands';
+import { LAND_J_CENTER, LAND_H_CENTER } from './lands';
+import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H, LAND_H_RADIUS } from './landH';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -61,6 +62,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'h_volcano', name: "Hakoa's Volcano", x: VOLCANO_H.x, z: VOLCANO_H.z, r: VOLCANO_H.r + 12 },
+  { id: 'h_gate', name: 'Lava Gate', x: GATE_H.x, z: GATE_H.z, r: GATE_H.r },
+  { id: 'h_tiki', name: 'Tiki Hill', x: TIKI_H.x, z: TIKI_H.z, r: TIKI_H.r },
+  { id: 'h_jungle', name: 'Palm Jungle', x: JUNGLE_H.x, z: JUNGLE_H.z, r: JUNGLE_H.r },
+  { id: 'h_lagoon', name: 'The Lagoon', x: LAGOON_H.x, z: LAGOON_H.z, r: LAGOON_H.r },
+  { id: 'h_beach', name: 'Surf Beach', x: BEACH_H.x, z: BEACH_H.z, r: BEACH_H.r },
+  { id: 'h_trail', name: 'Lava Trail', x: TRAIL_H.x, z: TRAIL_H.z, r: TRAIL_H.r },
+  { id: 'h_village', name: 'Hula Village', x: VILLAGE_H.x, z: VILLAGE_H.z, r: VILLAGE_H.r + 30 },
   { id: 'j_castle', name: "Shogun's Castle", x: CASTLE_J.x, z: CASTLE_J.z, r: CASTLE_J.r + 12 },
   { id: 'j_gate', name: 'Castle Gate', x: GATE_J.x, z: GATE_J.z, r: GATE_J.r },
   { id: 'j_temple', name: 'Temple Hill', x: TEMPLE_J.x, z: TEMPLE_J.z, r: TEMPLE_J.r },
@@ -144,9 +153,11 @@ export const SAFE_RADIUS_G = 95;
 export const SAFE_RADIUS_P = 85;
 export const SAFE_RADIUS_I = 85;
 export const SAFE_RADIUS_J = 85;
+export const SAFE_RADIUS_H = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
+  if (land === 'H') return Math.hypot(x - VILLAGE_H.x, z - VILLAGE_H.z) <= SAFE_RADIUS_H;
   if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
@@ -233,6 +244,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  h_village: { x: VILLAGE_H.x, z: VILLAGE_H.z + 6 },
+  h_beach: { x: BEACH_H.x, z: BEACH_H.z + 8 },
+  h_lagoon: { x: LAGOON_H.x, z: LAGOON_H.z + 8 },
+  h_tiki: { x: TIKI_H.x, z: TIKI_H.z + 20 },
+  h_jungle: { x: JUNGLE_H.x, z: JUNGLE_H.z + 12 },
+  h_trail: { x: TRAIL_H.x, z: TRAIL_H.z },
+  h_gate: { x: GATE_H.x, z: GATE_H.z + 14 },
+  h_volcano: { x: VOLCANO_H.x, z: VOLCANO_H.z + 40 },
   j_village: { x: VILLAGE_J.x, z: VILLAGE_J.z + 6 },
   j_dojo: { x: DOJO_J.x, z: DOJO_J.z + 8 },
   j_paddy: { x: PADDY_J.x, z: PADDY_J.z + 8 },
@@ -585,5 +604,29 @@ export const SPAWNS_J: [EnemyType, number, number][] = (() => {
     out.push([(['samurai', 'ninja', 'samurai', 'crow', 'ronin'] as EnemyType[])[i % 5], LAND_J_CENTER.x + Math.cos(a) * r, LAND_J_CENTER.z + Math.sin(a) * r]);
   }
   void LAND_J_RADIUS;
+  return out;
+})();
+
+/**
+ * The creatures of the Land of H: islander warriors on the Lava Trail, in the jungle and on Tiki Hill, crabs on the beach, fire dancers by the volcano,
+ * gulls over the sea. Appended last so old saves still match.
+ */
+export const SPAWNS_H: [EnemyType, number, number][] = (() => {
+  const G = GATE_H, K = VOLCANO_H, B = JUNGLE_H, T = TIKI_H, Ch = TRAIL_H, S = BEACH_H;
+  const out: [EnemyType, number, number][] = [
+    ['islander', G.x - 50, G.z + 6], ['islander', G.x - 20, G.z - 5], ['islander', G.x + 10, G.z + 8], ['islander', G.x + 40, G.z - 6], ['islander', G.x + 70, G.z + 6], ['islander', G.x - 80, G.z - 4],
+    ['islander', B.x + 10, B.z + 10], ['islander', B.x - 14, B.z + 4], ['islander', B.x + 2, B.z - 16], ['islander', B.x + 24, B.z - 6],
+    ['firedancer', K.x - 12, K.z + 18], ['firedancer', K.x + 14, K.z + 16], ['firedancer', K.x - 24, K.z + 6], ['firedancer', K.x + 26, K.z + 4], ['firedancer', K.x, K.z + 28],
+    ['islander', Ch.x - 60, Ch.z - 10], ['islander', Ch.x + 55, Ch.z + 12], ['islander', T.x - 10, T.z - 30], ['islander', T.x + 20, T.z - 22],
+    ['crab', S.x - 30, S.z + 40], ['crab', S.x + 10, S.z + 50], ['crab', S.x + 40, S.z + 30], ['crab', S.x - 10, S.z + 62], ['crab', S.x + 60, S.z + 55], ['crab', LAGOON_H.x - 30, LAGOON_H.z + 40],
+    ['crow', Ch.x - 80, Ch.z + 40], ['crow', Ch.x + 80, Ch.z + 30], ['crow', G.x + 20, G.z + 40], ['crow', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {                                    // the far edges of the island
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 270 + (i % 3) * 20;
+    out.push([(['islander', 'crab', 'islander', 'crow', 'firedancer'] as EnemyType[])[i % 5], LAND_H_CENTER.x + Math.cos(a) * r, LAND_H_CENTER.z + Math.sin(a) * r]);
+  }
+  void LAND_H_RADIUS;
   return out;
 })();

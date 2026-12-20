@@ -214,6 +214,27 @@ function lookI(npc: Npc, h: number): Look {
     }
   }
 }
+function lookH(npc: Npc, h: number): Look {
+  const shirts = [0xe8452c, 0x2ab0d0, 0xe8c040, 0x2fa05a, 0xe85a8a];
+  const col = npc.color;
+  const base: Look = {
+    top: { c: pick(shirts, h), kind: 'plain', y0: -0.4, thick: 0.045 }, skirt: { c: 0x4a9a3a, kind: 'plain', c2: 0x8ac04a, waist: -0.3, hem: -0.74, flare: 0.16, trim: 0xe8452c, folds: 14 }, shoes: { kind: 'sandals', c: 0x8a6a3a, c2: 0x3a2410 },
+    belt: { c: col, buckle: 0xf2c25a, y: -0.3, h: 0.1 }, arms: { sleeve: 'short', color: pick(shirts, h), cuff: null }, face: { mood: 'happy' }, collar: { kind: 'necklace', c: 0xf4f0e4, y: 0.2 },
+    hat: { kind: 'laurel', c: 0xe8452c, c2: 0xf4f0e4 }, extras: [],
+  };
+  switch (npc.role) {
+    case 'ruler': return { ...base, top: { c: 0xe8a02a, kind: 'plain', y0: -0.5, thick: 0.06 }, hat: { kind: 'feathers', c: 0xe8452c, c2: 0xe8c040 }, prop: { kind: 'staff' }, face: { mood: 'happy', moustache: 1.4 } };
+    case 'shop': return { ...base, extras: [apron(0xf4f6fa, 'plain')], hat: { kind: 'laurel', c: 0xe85a8a, c2: 0xf4f0e4 }, face: { mood: 'happy', lashes: true } };
+    case 'child': return { ...base, skirt: undefined, legs: { c: 0x2ab0d0, kind: 'plain' }, hat: { kind: 'pigtails', c: 0x2a2a30 }, belt: undefined, face: { mood: 'happy', lashes: true } };
+    default: {
+      if (npc.id === 'hemi') return { ...base, top: { c: 0x6a3a20, kind: 'plain', y0: -0.4, thick: 0.06 }, hat: { kind: 'feathers', c: 0x2a2a30, c2: 0xe8452c }, prop: { kind: 'club' }, face: { mood: 'grumpy' } };
+      if (npc.id === 'haku') return { ...base, top: { c: 0x2ab0d0, kind: 'stripes', c2: 0xf4f0e4, y0: -0.4, thick: 0.045 }, hat: { kind: 'headband', c: 0xe8452c, c2: 0xf4f0e4 } };
+      if (npc.id === 'hiko') return { ...base, top: { c: 0x8a5a30, kind: 'plain', y0: -0.5, thick: 0.06 }, hat: { kind: 'feathers', c: 0xf4f0e4, c2: 0x8a5a30 }, prop: { kind: 'staff' } };
+      if (npc.id === 'hina') return { ...base, top: { c: 0x5aa860, kind: 'plain', y0: -0.4, thick: 0.045 }, hat: { kind: 'straw', c: 0xe0c070, c2: 0xb08a3a } };
+      return base;
+    }
+  }
+}
 function lookJ(npc: Npc, h: number): Look {
   const kimono = [0x3a5a8a, 0x8a3a4a, 0x4a7a5a, 0x7a5a8a];
   const col = npc.color;
@@ -281,7 +302,7 @@ export interface Dressed { wear: THREE.Group; faceGroup: THREE.Group; handR: THR
 
 export function lookFor(npc: Npc): Look {
   const h = hash(npc.id);
-  switch (npc.land) { case 'B': return lookB(npc, h); case 'C': return lookC(npc, h); case 'D': return lookD(npc, h); case 'E': return lookE(npc, h); case 'F': return lookF(npc, h); case 'G': return lookG(npc, h); case 'P': return lookP(npc, h); case 'I': return lookI(npc, h); case 'J': return lookJ(npc, h); case 'Z': return lookZ(npc, h); default: return lookA(npc, h); }
+  switch (npc.land) { case 'B': return lookB(npc, h); case 'C': return lookC(npc, h); case 'D': return lookD(npc, h); case 'E': return lookE(npc, h); case 'F': return lookF(npc, h); case 'G': return lookG(npc, h); case 'P': return lookP(npc, h); case 'I': return lookI(npc, h); case 'H': return lookH(npc, h); case 'J': return lookJ(npc, h); case 'Z': return lookZ(npc, h); default: return lookA(npc, h); }
 }
 
 /** Build all the clothes of a look on the letter. Everything is in letter-local coordinates. */
@@ -321,6 +342,9 @@ export function enemyLookFor(type: string): EnemySpec | null {
     case 'piratecaptain': return { char: 'E', color: 0x2a2a34, scale: 1.7, look: { top: { c: 0xf4ead8, y0: -0.35, thick: 0.045 }, coat: { c: 0x8a1f1f, kind: 'plain', y0: -0.72, y1: 0.16, thick: 0.095, flare: 0.1 }, legs: { c: 0x2a2a34, kind: 'plain' }, shoes: { kind: 'boots', c: 0x2a1a10, c2: 0x0a0a0a }, belt: { c: 0x1a1008, buckle: 0xe2b23a, y: -0.34, h: 0.1 }, hat: { kind: 'tricorn', c: 0x1a1a22, c2: 0xe2b23a, c3: 0xffffff }, collar: { kind: 'collar', c: 0xf4ead8, y: 0.2 }, cape: { c: 0x1a1a22, length: 0.95, clasp: 0xe2b23a }, arms: { sleeve: 'long', color: 0x8a1f1f, cuff: 0xe2b23a, hand: 'hold' }, prop: { kind: 'sword' }, face: { mood: 'grumpy', moustache: 1.8 }, extras: [buttons(0xe2b23a, 5, 0.12, -0.5)] } };
     case 'blackbeard': return { char: 'P', color: 0x14141a, scale: 1.9, look: { top: { c: 0xf4ead8, y0: -0.35, thick: 0.045 }, coat: { c: 0x1a1a22, kind: 'plain', y0: -0.72, y1: 0.16, thick: 0.095, flare: 0.1 }, legs: { c: 0x2a2a34, kind: 'plain' }, shoes: { kind: 'boots', c: 0x2a1a10, c2: 0x0a0a0a }, belt: { c: 0x1a1008, buckle: 0xe2b23a, y: -0.34, h: 0.1 }, hat: { kind: 'tricorn', c: 0x1a1a22, c2: 0xe2b23a, c3: 0xffffff }, collar: { kind: 'collar', c: 0xf4ead8, y: 0.2 }, cape: { c: 0x1a1a22, length: 0.95, clasp: 0xe2b23a }, arms: { sleeve: 'long', color: 0x8a1f1f, cuff: 0xe2b23a, hand: 'hold' }, prop: { kind: 'sword' }, face: { mood: 'grumpy', moustache: 3 }, extras: [buttons(0xe2b23a, 5, 0.12, -0.5)] } };
     case 'outlaw': return { char: 'F', color: 0x7a6a50, look: { top: { c: 0xa87a3a, kind: 'plaid', c2: 0x4a2e18, y0: -0.3, thick: 0.045 }, coat: { c: 0x3a2a1c, kind: 'leather', c2: 0x1a1008, y0: -0.4, y1: 0.12, thick: 0.065 }, legs: { c: 0x4a4a52, kind: 'denim', c2: 0x8a8a96 }, shoes: { kind: 'cowboy', c: 0x4a2e18, c2: 0x1a1008 }, belt: { c: 0x2a1a10, buckle: 0xcfd5e2, y: -0.3, h: 0.08 }, hat: { kind: 'cowboy', c: 0x6a4a2a, c2: 0x2a1a10 }, collar: { kind: 'scarf', c: 0xb02a2a, c2: 0xffffff, y: 0.2 }, arms: { sleeve: 'long', color: 0xa87a3a, kind: 'plaid', c2: 0x4a2e18, cuff: null, hand: 'hold' }, prop: { kind: 'pistol' }, face: { mood: 'grumpy' }, extras: [holster] } };
+    case 'islander': return { char: 'H', color: 0x2fa05a, look: { top: { c: 0xc9854a, kind: 'plain', y0: -0.4, thick: 0.04 }, skirt: { c: 0x4a9a3a, kind: 'plain', c2: 0x8ac04a, waist: -0.3, hem: -0.72, flare: 0.18, trim: 0xe8452c, folds: 14 }, shoes: { kind: 'sandals', c: 0x8a6a3a, c2: 0x3a2410 }, belt: { c: 0xe8452c, buckle: 0xf2c25a, y: -0.3, h: 0.1 }, hat: { kind: 'feathers', c: 0xe8452c, c2: 0xe8c040 }, arms: { sleeve: 'short', color: 0xc9854a, cuff: null, hand: 'hold' }, prop: { kind: 'club' }, face: { mood: 'grumpy' }, extras: [] } };
+    case 'firedancer': return { char: 'H', color: 0xe8541c, scale: 1.15, look: { top: { c: 0xe8541c, kind: 'plain', y0: -0.4, thick: 0.05 }, skirt: { c: 0xb02a1a, kind: 'plain', c2: 0xffb02a, waist: -0.3, hem: -0.76, flare: 0.2, trim: 0xffd23a, folds: 14 }, shoes: { kind: 'sandals', c: 0x3a2410, c2: 0x1a1008 }, belt: { c: 0xffd23a, buckle: 0xffffff, y: -0.3, h: 0.1 }, hat: { kind: 'feathers', c: 0xff8a2a, c2: 0xffd23a }, arms: { sleeve: 'short', color: 0xe8541c, cuff: null, hand: 'hold' }, prop: { kind: 'staff' }, face: { mood: 'grumpy', eyeColor: 0xffe27a }, extras: [] } };
+    case 'hakoa': return { char: 'H', color: 0x3a2a30, scale: 2.0, look: { top: { c: 0x2a2228, kind: 'plate', c2: 0xff6a1a, y0: -0.4, thick: 0.09 }, skirt: { c: 0x1a1418, kind: 'plain', c2: 0xff8a2a, waist: -0.3, hem: -0.8, flare: 0.2, trim: 0xff8a2a, folds: 14 }, shoes: { kind: 'sandals', c: 0x2a1a10, c2: 0x0a0a0a }, belt: { c: 0xff6a1a, buckle: 0xffd23a, y: -0.34, h: 0.12 }, hat: { kind: 'horned', c: 0x2a2228, c2: 0xff6a1a }, cape: { c: 0xb02a1a, length: 1.2, clasp: 0xffd23a }, arms: { sleeve: 'long', color: 0x2a2228, cuff: 0xff6a1a, hand: 'hold' }, prop: { kind: 'hammer' }, face: { mood: 'grumpy', moustache: 2.4, eyeColor: 0xffe27a }, extras: [] } };
     case 'samurai': return { char: 'J', color: 0x8a2a2a, look: { top: { c: 0x8a2a2a, kind: 'plate', c2: 0x2a2f4a, y0: -0.4, thick: 0.06 }, skirt: { c: 0x2a2f4a, kind: 'plain', c2: 0xf4ead8, waist: -0.3, hem: -0.7, flare: 0.14, trim: 0xc9a040, folds: 12 }, shoes: { kind: 'sandals', c: 0x3a2410, c2: 0x1a1008 }, belt: { c: 0x1a1008, buckle: 0xc9a040, y: -0.3, h: 0.1 }, hat: { kind: 'horned', c: 0x2a2f4a, c2: 0xc9a040 }, arms: { sleeve: 'long', color: 0x8a2a2a, cuff: 0x2a2f4a, hand: 'hold' }, prop: { kind: 'sword' }, face: { mood: 'grumpy' }, extras: [] } };
     case 'ronin': return { char: 'J', color: 0x3a3a46, scale: 1.15, look: { top: { c: 0x3a3a46, kind: 'plain', y0: -0.4, thick: 0.06 }, skirt: { c: 0x22222a, kind: 'plain', waist: -0.3, hem: -0.72, flare: 0.16, folds: 12 }, shoes: { kind: 'sandals', c: 0x2a1a10, c2: 0x0a0a0a }, belt: { c: 0x8a1f1f, buckle: 0xc9a040, y: -0.3, h: 0.12 }, hat: { kind: 'straw', c: 0x6a5a3a, c2: 0x3a2e1c }, arms: { sleeve: 'long', color: 0x3a3a46, cuff: 0x22222a, hand: 'hold' }, prop: { kind: 'sword' }, face: { mood: 'grumpy', eyeColor: 0xe8e0c8 }, extras: [] } };
     case 'ninja': return { char: 'J', color: 0x1c1c24, look: { top: { c: 0x1c1c24, kind: 'plain', y0: -0.4, thick: 0.045 }, legs: { c: 0x1c1c24, kind: 'plain' }, shoes: { kind: 'wraps', c: 0x2a2a34, c2: 0x0a0a0a }, belt: { c: 0xb02a2a, buckle: 0x9a9a9a, y: -0.3, h: 0.08 }, hat: { kind: 'headband', c: 0x1c1c24, c2: 0xb02a2a }, arms: { sleeve: 'long', color: 0x1c1c24, cuff: 0x2a2a34, hand: 'hold' }, prop: { kind: 'sword' }, face: { mood: 'grumpy', eyeColor: 0xff6a50 }, extras: [] } };

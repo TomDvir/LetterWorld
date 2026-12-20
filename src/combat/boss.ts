@@ -5,6 +5,7 @@ import { NEST_G, ARENA, COLOSSEUM, COVE, HIDEOUT, HILLFORT, LAIR, TOWER } from '
 import { FORT_P } from '../world/terrain';
 import { BUNKER_I } from '../world/landI';
 import { CASTLE_J } from '../world/landJ';
+import { VOLCANO_H } from '../world/landH';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -343,6 +344,17 @@ export const SHOGUN_MOVES: BossMoves = {
 /** Shogun Jakuro, the warlord of the Land of J. Works like the T-Rex with his own numbers; he waits in his castle. */
 export class Shogun extends Trex {
   constructor(x: number = CASTLE_J.x, z: number = CASTLE_J.z + 12) { super(x, z, SHOGUN_MOVES, 'shogun'); }
+}
+
+/** Hakoa the Lava Giant: a heavy hammer swing, a ground-shaking stomp you jump over, a rolling quake, and three fire dancers at half health. */
+export const HAKOA_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 12, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'firedancer', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: 'FIRE DANCERS, TO ME!', leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** Hakoa, the lava giant of the Land of H. Works like the T-Rex with his own numbers; he waits at the foot of his volcano. */
+export class Hakoa extends Trex {
+  constructor(x: number = VOLCANO_H.x, z: number = VOLCANO_H.z + 12) { super(x, z, HAKOA_MOVES, 'hakoa'); }
 }
 
 /** Big Fargo, the outlaw boss of the Land of F. Works like the T-Rex with his own numbers; he waits at the end of the Gold Canyon. */

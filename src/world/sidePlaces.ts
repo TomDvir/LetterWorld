@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H } from './landH';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J } from './landJ';
 import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
 
@@ -119,6 +120,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of H (Hawaii long ago): Hakoa's Volcano and six more stories
+  hoku: { x: VILLAGE_H.x - 8, z: VILLAGE_H.z - 12 }, conchs: [{ x: TRAIL_H.x - 48, z: TRAIL_H.z + 12 }, { x: TRAIL_H.x + 44, z: TRAIL_H.z - 18 }, { x: TRAIL_H.x + 4, z: TRAIL_H.z + 30 }],
+  hGate: { x: GATE_H.x, z: GATE_H.z + 10 }, volcano: { x: VOLCANO_H.x, z: VOLCANO_H.z + 14 }, hVillageGuard: { x: VILLAGE_H.x, z: VILLAGE_H.z - 34 }, tikiGuard: { x: TIKI_H.x, z: TIKI_H.z + 15 },
+  halia: { x: VILLAGE_H.x + 24, z: VILLAGE_H.z - 3 }, flowers: [{ x: JUNGLE_H.x + 20, z: JUNGLE_H.z + 14 }, { x: JUNGLE_H.x - 22, z: JUNGLE_H.z + 18 }, { x: JUNGLE_H.x + 4, z: JUNGLE_H.z - 24 }], flowerGuard: { x: JUNGLE_H.x + 8, z: JUNGLE_H.z - 6 },
+  haku: { x: BEACH_H.x - 10, z: BEACH_H.z + 6 }, boards: [{ x: BEACH_H.x - 44, z: BEACH_H.z - 40 }, { x: BEACH_H.x + 48, z: BEACH_H.z - 36 }, { x: BEACH_H.x + 6, z: BEACH_H.z - 62 }], hBeachGuard: { x: BEACH_H.x, z: BEACH_H.z + 16 },
+  hau: { x: LAGOON_H.x - 10, z: LAGOON_H.z + 6 }, paddles: [{ x: LAGOON_H.x - 40, z: LAGOON_H.z - 30 }, { x: LAGOON_H.x + 46, z: LAGOON_H.z - 34 }, { x: LAGOON_H.x + 6, z: LAGOON_H.z + 40 }], lagoonGuard: { x: LAGOON_H.x + 16, z: LAGOON_H.z - 6 },
+  hiko: { x: TIKI_H.x - 18, z: TIKI_H.z + 26 }, torches: [{ x: TIKI_H.x + 6, z: TIKI_H.z + 18 }, { x: JUNGLE_H.x + 30, z: JUNGLE_H.z - 30 }, { x: TRAIL_H.x + 70, z: TRAIL_H.z - 10 }],
+  hina: { x: BEACH_H.x + 14, z: BEACH_H.z + 12 }, nets: [{ x: BEACH_H.x - 30, z: BEACH_H.z + 34 }, { x: LAGOON_H.x - 40, z: LAGOON_H.z + 30 }, { x: VILLAGE_H.x + 6, z: VILLAGE_H.z - 62 }], netGuard: { x: BEACH_H.x + 8, z: BEACH_H.z + 30 },
+  hale: { x: VILLAGE_H.x - 14, z: VILLAGE_H.z + 22 }, turtles: [{ x: JUNGLE_H.x + 40, z: JUNGLE_H.z + 30 }, { x: BEACH_H.x - 40, z: BEACH_H.z + 60 }, { x: BEACH_H.x + 30, z: BEACH_H.z - 50 }], turtleGuard: { x: BEACH_H.x - 6, z: BEACH_H.z + 46 },
+  hulu: { x: VILLAGE_H.x + 12, z: VILLAGE_H.z + 18 }, hemi: { x: VILLAGE_H.x - 4, z: VILLAGE_H.z - 28 },
   pip: { x: TOWN_P.x - 14, z: TOWN_P.z + 4 },
   pierPost: { x: PIER_P.x, z: PIER_P.z + PIER_P.len / 2 + 8 },
   fort: { x: FORT_P.x, z: FORT_P.z },

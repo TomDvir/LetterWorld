@@ -64,7 +64,11 @@
  },
  "H": {
   "color": 13195322,
-  "ability": null
+  "ability": {
+   "name": "Hula Wave",
+   "cooldown": 22,
+   "id": "hula"
+  }
  },
  "I": {
   "color": 15222060,

@@ -600,13 +600,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'kite_blade', text: 'Kite Blade' },
   },
+  {
+    id: 'hakoa', land: 'H', title: "Hakoa's Volcano", giver: 'hoku', giverName: 'Hoku', place: SIDE.hoku,
+    intro: ['Aloha, traveller! I am Hoku, the elder of Hula Village. This is a green island in the sea, long ago, about the year 1700.', 'Hakoa the lava giant lives in the volcano at the end of the Lava Trail. His fire dancers and island warriors keep the whole island afraid.', 'First find the three golden conch shells on the Lava Trail. Then we march to the volcano. Talk to me again and we begin!'],
+    reminder: ['Three conch shells, six warriors, protect the village, four fire dancers, the Lava Gate, hold Tiki Hill, then Hakoa. Walk with a happy heart, traveller!'],
+    ready: ['Hakoa is beaten and the island is quiet! Listen. Only the waves and the little birds. Everybody is dancing for you.', 'Take the Obsidian Blade. It is black glass from the heart of the volcano, and it is very sharp.', 'And take the letter H! Wear it and a great wave of sea water rolls out around you and washes your enemies away!'],
+    thanks: ['The island is at peace, traveller. I am going to lie in the sand for a week. With a coconut.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three golden conch shells on the Lava Trail.', label: 'Conch shell', coins: 25, points: SIDE.conchs, radius: 3.6, start: 'The conch shells glow gold on the trail!' },
+      { kind: 'kill', text: 'Beat six island warriors on the Lava Trail and in the jungle.', label: 'Warriors', coins: 30, type: 'islander', count: 6, place: SIDE.conchs[0] },
+      { kind: 'defend', text: 'Protect the village: beat three waves of island warriors.', label: 'The village', coins: 45, type: 'islander', count: 2, waves: 3, place: SIDE.hVillageGuard, radius: 9 },
+      { kind: 'kill', text: 'Beat four fire dancers near the volcano.', label: 'Fire dancers', coins: 45, type: 'firedancer', count: 4, place: SIDE.volcano },
+      { kind: 'visit', text: 'Break through the Lava Gate: run to the banner.', label: 'Lava Gate', coins: 35, points: [SIDE.hGate], radius: 5 },
+      { kind: 'defend', text: 'Hold Tiki Hill: beat two waves of island warriors.', label: 'Tiki Hill', coins: 45, type: 'islander', count: 3, waves: 2, place: SIDE.tikiGuard, radius: 10 },
+      { kind: 'boss', text: 'Beat Hakoa the Lava Giant at the foot of his volcano!', label: 'Hakoa', coins: 110, type: 'hakoa', place: SIDE.volcano, start: 'Hakoa stomps out of his lava cave!' },
+    ],
+    reward: { weapon: 'obsidian_blade', text: 'Obsidian Blade and the letter H', letter: 'H' },
+  },
+  {
+    id: 'h_surf', land: 'H', title: "Haku's lost surfboards", giver: 'haku', giverName: 'Haku', place: SIDE.haku,
+    intro: ['Aloha! I am Haku. A giant wave took my three surfboards and washed them up all over the beach!', 'Find the three surfboards, then beat three giant crabs. They think the boards are beds. Talk to me again to begin!'],
+    reminder: ['Three surfboards, then three giant crabs. Look for the gold glow on the sand!'],
+    ready: ['My boards are back! The waves are calling! Hear that? That is a wave saying my name.', 'Take the Surf Blade. It is blue, it is fast, and it cuts through everything like a wave.'],
+    thanks: ['Best waves in the world. And now the best boards too. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three surfboards on the beach.', label: 'Surfboard', coins: 25, points: SIDE.boards, radius: 3.6, start: 'The surfboards glow gold on the sand!' },
+      { kind: 'kill', text: 'Beat three giant crabs.', label: 'Giant crabs', coins: 40, type: 'crab', count: 3, place: SIDE.hBeachGuard },
+    ],
+    reward: { weapon: 'surf_blade', text: 'Surf Blade' },
+  },
+  {
+    id: 'h_flowers', land: 'H', title: "Halia's red flowers", giver: 'halia', giverName: 'Halia', place: SIDE.halia,
+    intro: ['Aloha! I am Halia. For the big feast I need three giant red hibiscus flowers from the palm jungle. But the island warriors are camping there!', 'Find the three flowers, beat four island warriors, and hold the jungle path. Talk to me again to begin!'],
+    reminder: ['Three red flowers, four warriors, and hold the jungle path. Do not squash the flowers. Please.'],
+    ready: ['The feast will be beautiful! Everybody will wear a crown, even the grumpy guard!', 'Take the Hibiscus Staff. It is red, it blooms when it hits, and it makes enemies dizzy.'],
+    thanks: ['Best flowers on the island. I will make you the biggest crown ever. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three giant red flowers in the jungle.', label: 'Red flower', coins: 30, points: SIDE.flowers, radius: 3.4, start: 'The red flowers glow gold in the jungle!' },
+      { kind: 'kill', text: 'Beat four island warriors.', label: 'Warriors', coins: 45, type: 'islander', count: 4, place: SIDE.flowerGuard },
+      { kind: 'defend', text: 'Hold the jungle path: beat two waves of island warriors.', label: 'The jungle path', coins: 45, type: 'islander', count: 3, waves: 2, place: SIDE.flowerGuard, radius: 9 },
+    ],
+    reward: { weapon: 'hibiscus_staff', text: 'Hibiscus Staff' },
+  },
+  {
+    id: 'h_canoe', land: 'H', title: "Hau's canoe race", giver: 'hau', giverName: 'Hau', place: SIDE.hau,
+    intro: ['Aloha! I am Hau, the canoe builder. My three new paddles are lying around the lagoon, and the regatta starts soon!', 'Run to all three paddles in 80 seconds. Then hold the lagoon: two waves of island warriors who want to steal my canoes. Talk to me again and the clock starts!'],
+    reminder: ['Three paddles in 80 seconds, then two waves of warriors at the lagoon. Breathe, then run!'],
+    ready: ['All three paddles! The regatta can begin. Even the sleepy turtles are cheering.', 'Take the Canoe Paddle. It is wide, it is heavy, and it hits like a wave.'],
+    thanks: ['A good paddler never stops paddling. A good builder never stops building. Thank you!'],
+    steps: [
+      { kind: 'timed', text: 'Run to all three paddles: 80 seconds!', label: 'Paddle', coins: 35, points: SIDE.paddles, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: 'Hold the lagoon: beat two waves of island warriors.', label: 'The lagoon', coins: 40, type: 'islander', count: 2, waves: 2, place: SIDE.lagoonGuard, radius: 9 },
+    ],
+    reward: { weapon: 'paddle_club', text: 'Canoe Paddle' },
+  },
+  {
+    id: 'h_tiki', land: 'H', title: "Hiko's tiki torches", giver: 'hiko', giverName: 'Hiko', place: SIDE.hiko,
+    intro: ['Peace, traveller. I am Hiko. The torches at the old tikis have gone out, and the tikis cannot see in the dark.', 'Light the three tiki torches, then hold Tiki Hill against two waves of island warriors. Talk to me again and we begin.'],
+    reminder: ['Three tiki torches, then hold Tiki Hill against two waves. The tikis are watching. They are always watching.'],
+    ready: ['The torches burn. I can feel the tikis smiling. Or maybe that was the wind. Either is fine.', 'Take the Tiki Mace. It is carved, it is grumpy, and it knocks enemies dizzy.'],
+    thanks: ['The torches shine all night now. The whole island sleeps better. Thank you.'],
+    steps: [
+      { kind: 'visit', text: 'Light the three tiki torches.', label: 'Tiki torch', coins: 30, points: SIDE.torches, radius: 3.8, start: 'The tiki torches glow gold!' },
+      { kind: 'defend', text: 'Hold Tiki Hill: beat two waves of island warriors.', label: 'Tiki Hill', coins: 45, type: 'islander', count: 3, waves: 2, place: SIDE.tikiGuard, radius: 10 },
+    ],
+    reward: { weapon: 'tiki_mace', text: 'Tiki Mace' },
+  },
+  {
+    id: 'h_nets', land: 'H', title: "Hina's fishing nets", giver: 'hina', giverName: 'Hina', place: SIDE.hina,
+    intro: ['Aloha! I am Hina the fisher. The sea took my three nets and the giant crabs are using them as hammocks!', 'Find the three nets and beat four giant crabs. Talk to me again to begin!'],
+    reminder: ['Three nets, then four giant crabs. Look for the gold glow, near the water!'],
+    ready: ['My nets are home! Not one has a hole! Well, only two. Maybe three.', 'Take the Fisher Trident. It is long, it is sharp, and it is very good at catching things. Mostly enemies.'],
+    thanks: ['Best nets in the sea. And tonight we eat fish! Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three fishing nets.', label: 'Fishing net', coins: 30, points: SIDE.nets, radius: 3.6, start: 'The fishing nets glow gold!' },
+      { kind: 'kill', text: 'Beat four giant crabs.', label: 'Giant crabs', coins: 45, type: 'crab', count: 4, place: SIDE.netGuard },
+    ],
+    reward: { weapon: 'fisher_trident', text: 'Fisher Trident' },
+  },
+  {
+    id: 'h_turtles', land: 'H', title: "Hale's baby turtles", giver: 'hale', giverName: 'Hale', place: SIDE.hale,
+    intro: ['Aloha! I am Hale. Three baby turtles crawled away from the nest, and now the crabs are chasing them!', 'Find the three baby turtles and beat four giant crabs. Walk up slowly. They are shy. Talk to me again to begin!'],
+    reminder: ['Three baby turtles, then four giant crabs. Walk slowly. Say hello if they look at you.'],
+    ready: ['All three turtles are safe! They said thank you. Well, they blinked. That is the same thing.', 'Take the Turtle Hammer. It is round, it is hard, and it is very good at making a bump.'],
+    thanks: ['The turtles will grow up big and slow and happy. Because of you. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three baby turtles.', label: 'Baby turtle', coins: 30, points: SIDE.turtles, radius: 3.6, start: 'The baby turtles glow gold!' },
+      { kind: 'kill', text: 'Beat four giant crabs.', label: 'Giant crabs', coins: 45, type: 'crab', count: 4, place: SIDE.turtleGuard },
+    ],
+    reward: { weapon: 'turtle_hammer', text: 'Turtle Hammer' },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

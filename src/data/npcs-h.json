@@ -1,0 +1,222 @@
+[
+ {
+  "id": "hoku",
+  "name": "Hoku",
+  "role": "ruler",
+  "letter": "H",
+  "x": 2992,
+  "z": 3036,
+  "color": 15245354,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha, traveller! Welcome to Hula Village. This is a green island in the sea, long ago, about the year 1700.",
+     "Our village is safe: nobody fights on the village sand. Out on the Lava Trail it is another story."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hana",
+  "name": "Hana",
+  "role": "shop",
+  "letter": "H",
+  "x": 2978,
+  "z": 3058,
+  "color": 15227530,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Aloha! Welcome to Hana's shop. Ihe spears, shark-tooth clubs, paddle axes, tapa cloaks and flower crowns.",
+     "I take animal parts too. Crab claws are my favourite. Do not ask why."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "halia",
+  "name": "Halia",
+  "role": "villager",
+  "letter": "H",
+  "x": 3024,
+  "z": 3045,
+  "color": 13647994,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha! I am Halia. I make flower crowns: red hibiscus, white plumeria, yellow ginger.",
+     "My secret is to pick the flowers early, when the bees are still asleep."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "haku",
+  "name": "Haku",
+  "role": "villager",
+  "letter": "H",
+  "x": 2855,
+  "z": 3076,
+  "color": 2797776,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha! I am Haku, the best surfer on the island. The waves here are as big as houses!",
+     "The trick is simple: stand up, lean left, and try not to scream."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hau",
+  "name": "Hau",
+  "role": "villager",
+  "letter": "H",
+  "x": 3115,
+  "z": 3076,
+  "color": 15253568,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha! I am Hau the canoe builder. One tree trunk, one big hole, and a little bit of magic.",
+     "My canoes go very fast. My canoes also go very sideways."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hiko",
+  "name": "Hiko",
+  "role": "villager",
+  "letter": "H",
+  "x": 3117,
+  "z": 2981,
+  "color": 9067056,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha, traveller. I am Hiko, keeper of the old tikis on Tiki Hill.",
+     "The tikis look grumpy, but they are only listening. They have been listening for a thousand years."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hina",
+  "name": "Hina",
+  "role": "villager",
+  "letter": "H",
+  "x": 2879,
+  "z": 3082,
+  "color": 5941344,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha! I am Hina the fisher. Fish in the morning, fish at noon, and fish stories at night.",
+     "The sea gives and the sea takes. Mostly it takes my nets."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hale",
+  "name": "Hale",
+  "role": "villager",
+  "letter": "H",
+  "x": 2986,
+  "z": 3070,
+  "color": 12093498,
+  "scale": 0.9,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha! I am Hale. I look after the baby turtles. They are very slow and very serious.",
+     "If a baby turtle looks at you, you must say hello. It is the rule."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hulu",
+  "name": "Hulu",
+  "role": "child",
+  "letter": "H",
+  "x": 3012,
+  "z": 3066,
+  "color": 15769792,
+  "scale": 0.8,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha! I am Hulu! I am learning to hula dance. Left foot, right foot, wiggle!",
+     "The big volcano is grumpy today. It always is. It is a volcano."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hemi",
+  "name": "Hemi",
+  "role": "villager",
+  "letter": "H",
+  "x": 2996,
+  "z": 3020,
+  "color": 6961696,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     6
+    ],
+    "lines": [
+     "Aloha. I am Hemi, the village guard. Nothing gets past me. Not even lunch.",
+     "Beyond the Lava Gate lives Hakoa, the lava giant. We do not go there. We wave from far away."
+    ]
+   }
+  ]
+ }
+]

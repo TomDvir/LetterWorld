@@ -539,3 +539,7 @@ None yet.
 
 ## Round 55: VR settings (owner request)
 - Decision 145. `src/vr/vrMode.ts` (`showSettings`, left-handed mode).
+
+## Round 56: Land of H (Hawaii) (owner request: a land for every letter)
+- Decision 146. `src/world/landH.ts`, `src/gfx/landH.ts`, `npcs-h.json`, boss `Hakoa`, power Hula Wave. Tests: `tests/unit/land-h.test.ts`, `tests/e2e/land-h.spec.ts` (draw calls worst 141).
+- Next lands in order: K, L, M, N, O, Q, R, S, T, U, V, W, X, Y. Then a glitch-hunt pass.

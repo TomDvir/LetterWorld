@@ -735,5 +735,109 @@
   "kind": "melee",
   "base": "cutlass",
   "gem": 16730698
+ },
+ "ihe_spear": {
+  "name": "Ihe spear",
+  "price": 110,
+  "damage": 34,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 2792144
+ },
+ "leiomano": {
+  "name": "Leiomano (shark-tooth club)",
+  "price": 120,
+  "damage": 36,
+  "reach": 2.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15263968
+ },
+ "paddle_axe": {
+  "name": "Paddle axe",
+  "price": 160,
+  "damage": 42,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 9067056
+ },
+ "obsidian_blade": {
+  "name": "Obsidian Blade",
+  "price": 999,
+  "damage": 90,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 2763318
+ },
+ "surf_blade": {
+  "name": "Surf Blade",
+  "price": 999,
+  "damage": 64,
+  "reach": 2.6,
+  "swing": 0.4,
+  "kind": "melee",
+  "base": "cutlass",
+  "gem": 2797792
+ },
+ "hibiscus_staff": {
+  "name": "Hibiscus Staff",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "stun": 0.4,
+  "base": "club",
+  "gem": 15219290
+ },
+ "paddle_club": {
+  "name": "Canoe Paddle",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.6,
+  "swing": 0.65,
+  "kind": "melee",
+  "stun": 0.5,
+  "base": "mace",
+  "gem": 11565626
+ },
+ "tiki_mace": {
+  "name": "Tiki Mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.8,
+  "swing": 0.55,
+  "kind": "melee",
+  "stun": 0.4,
+  "base": "mace",
+  "gem": 15245354
+ },
+ "fisher_trident": {
+  "name": "Fisher Trident",
+  "price": 999,
+  "damage": 72,
+  "reach": 3.2,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "trident",
+  "gem": 3847376
+ },
+ "turtle_hammer": {
+  "name": "Turtle Hammer",
+  "price": 999,
+  "damage": 66,
+  "reach": 2.6,
+  "swing": 0.6,
+  "kind": "melee",
+  "stun": 0.4,
+  "base": "mace",
+  "gem": 4892778
  }
 }

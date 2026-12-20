@@ -67,5 +67,11 @@
   "halfAngle": 0.5,
   "damage": 30,
   "stun": 0.7
+ },
+ "hula": {
+  "radius": 13,
+  "damage": 30,
+  "stun": 0.8,
+  "push": 9
  }
 }

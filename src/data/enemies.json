@@ -609,5 +609,50 @@
    0
   ],
   "part": ""
+ },
+ "islander": {
+  "name": "Islander warrior",
+  "hp": 75,
+  "damage": 13,
+  "speed": 5.3,
+  "aggro": 13,
+  "reach": 2.3,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   5,
+   8
+  ],
+  "part": ""
+ },
+ "firedancer": {
+  "name": "Fire dancer",
+  "hp": 115,
+  "damage": 17,
+  "speed": 5.6,
+  "aggro": 15,
+  "reach": 2.4,
+  "windup": 0.5,
+  "cooldown": 1.8,
+  "coins": [
+   8,
+   12
+  ],
+  "part": ""
+ },
+ "hakoa": {
+  "name": "Hakoa the Lava Giant",
+  "hp": 1000,
+  "damage": 19,
+  "speed": 5.4,
+  "aggro": 55,
+  "reach": 3.3,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

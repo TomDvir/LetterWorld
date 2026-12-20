@@ -2,6 +2,7 @@ import { chooseRide } from '../hero/rides';
 import { chooseLook } from '../combat/pirateShips';
 import { PORTAL_I } from '../world/landI';
 import { PORTAL_J } from '../world/landJ';
+import { PORTAL_H } from '../world/landH';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -62,6 +63,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     shogun: () => game.shogun ? { hp: game.shogun.hp, dead: game.shogun.dead, x: game.shogun.x, z: game.shogun.z } : null,
     hurtShogun: (n: number) => { game.shogun?.takeDamage(n); },
     portalJ: () => PORTAL_J,
+    hakoa: () => game.hakoa ? { hp: game.hakoa.hp, dead: game.hakoa.dead, x: game.hakoa.x, z: game.hakoa.z } : null,
+    hurtHakoa: (n: number) => { game.hakoa?.takeDamage(n); },
+    portalH: () => PORTAL_H,
     hurtBaron: (n: number) => { game.baron?.takeDamage(n); },
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },

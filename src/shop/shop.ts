@@ -3,7 +3,7 @@ import { gearCost, scaledPrice } from '../core/balance';
 import { weaponInfo, type Weapons, type WeaponId } from '../combat/weapons';
 
 export type BuyResult = 'ok' | 'owned' | 'poor' | 'unknown';
-export type ShopId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'Z' | 'I' | 'W' | 'J';
+export type ShopId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'Z' | 'I' | 'W' | 'J' | 'H';
 export type SellResult = 'ok' | 'none' | 'unknown';
 
 export interface Wallet {
