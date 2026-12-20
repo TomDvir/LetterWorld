@@ -8,6 +8,7 @@ import { CASTLE_J } from '../world/landJ';
 import { VOLCANO_H } from '../world/landH';
 import { CASTLE_K } from '../world/landK';
 import { PALACE_L } from '../world/landL';
+import { FORTRESS_M } from '../world/landM';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -394,4 +395,15 @@ export const LORCAN_MOVES: BossMoves = {
 /** lorcan, the boss of the Land of L. Works like the T-Rex with his own numbers. */
 export class Lorcan extends Trex {
   constructor(x: number = PALACE_L.x, z: number = PALACE_L.z + 12) { super(x, z, LORCAN_MOVES, 'lorcan'); }
+}
+
+/** Major Mauler: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three mech guards at half health. */
+export const MAULER_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'mechguard', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "MECH GUARDS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** mauler, the boss of the Land of M. Works like the T-Rex with his own numbers. */
+export class Mauler extends Trex {
+  constructor(x: number = FORTRESS_M.x, z: number = FORTRESS_M.z + 12) { super(x, z, MAULER_MOVES, 'mauler'); }
 }

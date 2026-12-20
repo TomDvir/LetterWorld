@@ -1,0 +1,222 @@
+[
+ {
+  "id": "mira",
+  "name": "Mira",
+  "role": "ruler",
+  "letter": "M",
+  "x": 7492,
+  "z": 3036,
+  "color": 4899071,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Meridian Base, traveller! I am Commander Mira. This is a base on the Moon, in the far future, about the year 2300.",
+     "Nobody fights inside the base domes. Out on Rover Road it is another story. Major Mauler has taken over the old fortress!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mia",
+  "name": "Mia",
+  "role": "shop",
+  "letter": "M",
+  "x": 7478,
+  "z": 3058,
+  "color": 15233162,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Mia's shop! Lunar spears, moon hammers, plasma axes, space vests and moon helmets.",
+     "I buy animal parts too. Drone rotors are my favourite. I use them as fans."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "marco",
+  "name": "Marco",
+  "role": "villager",
+  "letter": "M",
+  "x": 7524,
+  "z": 3045,
+  "color": 15253568,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Marco, the rock scientist. Rocks are my best friends. Rocks never interrupt.",
+     "My three purple moon rocks rolled away in the Crater Fields. Rocks roll when they are happy."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mona",
+  "name": "Mona",
+  "role": "villager",
+  "letter": "M",
+  "x": 7379,
+  "z": 2945,
+  "color": 15764026,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Mona, the quarry boss. I dig big holes. Then I dig them bigger.",
+     "Three crates of ore fell off the truck in the Mining Quarry."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "milo",
+  "name": "Milo",
+  "role": "villager",
+  "letter": "M",
+  "x": 7613,
+  "z": 3088,
+  "color": 3832528,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Milo and I am listening to the sun. It hums. Every panel has a tiny song.",
+     "Three solar panels need turning to the sun. Please race to them in a hurry."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mabel",
+  "name": "Mabel",
+  "role": "villager",
+  "letter": "M",
+  "x": 7617,
+  "z": 2981,
+  "color": 9071312,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Mabel, the radar operator. I watch the sky all day. Mostly it is black.",
+     "Three beacons on Radar Hill have gone dark. Nobody can see the base from space."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "molly",
+  "name": "Molly",
+  "role": "villager",
+  "letter": "M",
+  "x": 7514,
+  "z": 3062,
+  "color": 5941344,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Molly the rover mechanic. I fix rovers. And sometimes I break them first, for practice.",
+     "Three fuel cells fell off my cart on Rover Road."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mack",
+  "name": "Mack",
+  "role": "villager",
+  "letter": "M",
+  "x": 7486,
+  "z": 3070,
+  "color": 15773896,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Mack. I look after the moon bunnies. Forty-two of them. I am sure there were forty-five.",
+     "Some bunnies hopped far away. In low gravity they jump very, very high."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mimi",
+  "name": "Mimi",
+  "role": "child",
+  "letter": "M",
+  "x": 7512,
+  "z": 3066,
+  "color": 3850448,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Mimi! I want to be an astronaut! Look, my helmet is a bucket!",
+     "One day I will fly the big rocket. Or a bigger bucket."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "max",
+  "name": "Max",
+  "role": "villager",
+  "letter": "M",
+  "x": 7496,
+  "z": 3020,
+  "color": 4872826,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Max, dome guard. Halt! Who comes there? Oh, it is you. Carry on.",
+     "I have said 'stop' nine hundred times this week. Even the robots ignore me."
+    ]
+   }
+  ]
+ }
+]

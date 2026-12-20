@@ -1039,5 +1039,105 @@
   "kind": "melee",
   "base": "harpoon",
   "gem": 2797776
+ },
+ "lunar_spear": {
+  "name": "Lunar spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 13160672
+ },
+ "moon_hammer": {
+  "name": "Moon hammer",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 10133680
+ },
+ "plasma_axe": {
+  "name": "Plasma axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 4911359
+ },
+ "meteor_blade": {
+  "name": "Meteor Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 16747050
+ },
+ "rock_pick": {
+  "name": "Rock pick",
+  "price": 999,
+  "damage": 66,
+  "reach": 2.8,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 13148415
+ },
+ "ore_mace": {
+  "name": "Ore mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.7,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 16751162
+ },
+ "solar_staff": {
+  "name": "Solar staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16769658
+ },
+ "radar_halberd": {
+  "name": "Radar halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 4911359
+ },
+ "rover_wrench": {
+  "name": "Rover wrench",
+  "price": 999,
+  "damage": 64,
+  "reach": 2.5,
+  "swing": 0.42,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15777840
+ },
+ "bunny_whip": {
+  "name": "Bunny whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 16752840
  }
 }

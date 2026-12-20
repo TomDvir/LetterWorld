@@ -551,3 +551,7 @@ None yet.
 ## Round 58: Land of L (lost Atlantis)
 - Decision 148. Built with a helper script for the repeating wiring; scenery in `src/gfx/landL.ts` (merged meshes, only 14 kelp sway, worst draw calls 161). Tests: `tests/unit/land-l.test.ts`, `tests/e2e/land-l.spec.ts`.
 - Next lands: M, N, O, Q, R, S, T, U, V, W, X, Y.
+
+## Round 59: Land of M (moon base)
+- Decision 149. `src/gfx/landM.ts` (stars + Earth are single meshes; worst draw calls 143). Tests: `tests/unit/land-m.test.ts`, `tests/e2e/land-m.spec.ts`. Generator fixes done for the later lands.
+- Next lands: N, O, Q, R, S, T, U, V, W, X, Y.

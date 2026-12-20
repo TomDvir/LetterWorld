@@ -104,7 +104,11 @@
  },
  "M": {
   "color": 16103451,
-  "ability": null
+  "ability": {
+   "name": "Meteor Slam",
+   "cooldown": 22,
+   "id": "meteor"
+  }
  },
  "N": {
   "color": 15232934,

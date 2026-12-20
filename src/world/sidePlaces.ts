@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_M, CRATERS_M, SOLAR_M, RADAR_M, QUARRY_M, ROAD_M, GATE_M, FORTRESS_M } from './landM';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H } from './landH';
@@ -122,6 +123,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of M: Mauler's Fortress and six more stories
+  mira: { x: TOWN_M.x + (-8), z: TOWN_M.z + (-12) }, mcores: [{ x: ROAD_M.x + (-48), z: ROAD_M.z + (12) }, { x: ROAD_M.x + (44), z: ROAD_M.z + (-18) }, { x: ROAD_M.x + (4), z: ROAD_M.z + (30) }],
+  mGate: { x: GATE_M.x + (0), z: GATE_M.z + (10) }, mFortress: { x: FORTRESS_M.x + (0), z: FORTRESS_M.z + (14) }, mTownGuard: { x: TOWN_M.x + (-14), z: TOWN_M.z + (-20) }, radarGuard: { x: RADAR_M.x + (0), z: RADAR_M.z + (15) },
+  marco: { x: TOWN_M.x + (24), z: TOWN_M.z + (-3) }, rocks: [{ x: CRATERS_M.x + (20), z: CRATERS_M.z + (14) }, { x: CRATERS_M.x + (-22), z: CRATERS_M.z + (18) }, { x: CRATERS_M.x + (4), z: CRATERS_M.z + (-24) }], rockGuard: { x: CRATERS_M.x + (8), z: CRATERS_M.z + (-6) },
+  mona: { x: QUARRY_M.x + (14), z: QUARRY_M.z + (20) }, mcrates: [{ x: QUARRY_M.x + (-30), z: QUARRY_M.z + (-30) }, { x: QUARRY_M.x + (30), z: QUARRY_M.z + (-24) }, { x: QUARRY_M.x + (4), z: QUARRY_M.z + (40) }], crateGuard: { x: QUARRY_M.x + (-6), z: QUARRY_M.z + (4) },
+  milo: { x: SOLAR_M.x + (-12), z: SOLAR_M.z + (18) }, panels: [{ x: SOLAR_M.x + (-40), z: SOLAR_M.z + (-30) }, { x: SOLAR_M.x + (46), z: SOLAR_M.z + (-34) }, { x: SOLAR_M.x + (6), z: SOLAR_M.z + (40) }], panelGuard: { x: SOLAR_M.x + (16), z: SOLAR_M.z + (-6) },
+  mabel: { x: RADAR_M.x + (-18), z: RADAR_M.z + (26) }, mbeacons: [{ x: RADAR_M.x + (6), z: RADAR_M.z + (18) }, { x: QUARRY_M.x + (30), z: QUARRY_M.z + (-30) }, { x: ROAD_M.x + (70), z: ROAD_M.z + (-10) }],
+  molly: { x: TOWN_M.x + (14), z: TOWN_M.z + (14) }, cells: [{ x: ROAD_M.x + (-40), z: ROAD_M.z + (40) }, { x: ROAD_M.x + (40), z: ROAD_M.z + (36) }, { x: TOWN_M.x + (6), z: TOWN_M.z + (-62) }], cellGuard: { x: ROAD_M.x + (8), z: ROAD_M.z + (30) },
+  mack: { x: TOWN_M.x + (-14), z: TOWN_M.z + (22) }, bunnies: [{ x: ROAD_M.x + (-62), z: ROAD_M.z + (-24) }, { x: CRATERS_M.x + (-10), z: CRATERS_M.z + (56) }, { x: SOLAR_M.x + (30), z: SOLAR_M.z + (56) }], bunnyGuard: { x: CRATERS_M.x + (6), z: CRATERS_M.z + (40) },
+  mimi: { x: TOWN_M.x + (12), z: TOWN_M.z + (18) }, max: { x: TOWN_M.x + (-4), z: TOWN_M.z + (-28) },
   // Land of L: Lorcan's Palace and six more stories
   lyra: { x: TOWN_L.x + (-8), z: TOWN_L.z + (-12) }, lbanners: [{ x: ROAD_L.x + (-48), z: ROAD_L.z + (12) }, { x: ROAD_L.x + (44), z: ROAD_L.z + (-18) }, { x: ROAD_L.x + (4), z: ROAD_L.z + (30) }],
   lGate: { x: GATE_L.x + (0), z: GATE_L.z + (10) }, lPalace: { x: PALACE_L.x + (0), z: PALACE_L.z + (14) }, lTownGuard: { x: TOWN_L.x + (-14), z: TOWN_L.z + (-20) }, lTempleGuard: { x: TEMPLE_L.x + (0), z: TEMPLE_L.z + (15) },

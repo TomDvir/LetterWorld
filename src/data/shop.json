@@ -162,6 +162,18 @@
     "pearl_vest",
     "conch_helm"
    ]
+  },
+  "M": {
+   "title": "Mia's shop",
+   "weapons": [
+    "lunar_spear",
+    "moon_hammer",
+    "plasma_axe"
+   ],
+   "gear": [
+    "space_vest",
+    "moon_helmet"
+   ]
   }
  },
  "gear": {
@@ -296,6 +308,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A helmet made from a big strong conch: every hit hurts 20% less. Works with the other armour too."
+  },
+  "space_vest": {
+   "name": "Space vest",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A padded space vest: every hit hurts 35% less. Works with the other armour too."
+  },
+  "moon_helmet": {
+   "name": "Moon helmet",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A round glass space helmet: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

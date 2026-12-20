@@ -870,13 +870,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'siren_harpoon', text: "Siren Harpoon" },
   },
+  {
+    id: 'mauler', land: 'M', title: "Major Mauler", giver: 'mira', giverName: 'Mira', place: SIDE.mira,
+    intro: ["Welcome, traveller! I am Commander Mira of Meridian Base. We live on the Moon, in the far future, about the year 2300.", "Major Mauler, a rogue robot, has taken the old fortress at the end of Rover Road. His moon bots and mech guards keep the whole base afraid.", "First find the three power cores on Rover Road. Then we march on the fortress. Talk to me again and we begin!"],
+    reminder: ["Three cores, six moon bots, protect the base, four mech guards, the Airlock Gate, hold Radar Hill, then Mauler. Float bravely, traveller!"],
+    ready: ["Mauler is beaten and the fortress is ours! Hear that? Silence. Calm, beautiful, airless silence. Well, inside the dome it has air.", "Take the Meteor Blade. It was forged from a falling star, and it burns orange.", "And take the letter M! Wear it and a meteor slams down around you and knocks your enemies flat!"],
+    thanks: ["The base is safe, traveller. I am going to float in the dome for a week. With a juice pouch."],
+    steps: [
+      { kind: 'visit', text: "Find the three power cores on Rover Road.", label: "Power core", coins: 25, points: SIDE.mcores, radius: 3.6, start: "The power cores glow gold on the road!" },
+      { kind: 'kill', text: "Beat six moon bots on the road and in the quarry.", label: "Moon bots", coins: 30, type: "moonbot", count: 6, place: SIDE.mcores[0] },
+      { kind: 'defend', text: "Protect the base: beat three waves of moon bots.", label: "The base", coins: 45, type: "moonbot", count: 2, waves: 3, place: SIDE.mTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four mech guards near the fortress.", label: "Mech guards", coins: 45, type: "mechguard", count: 4, place: SIDE.mFortress },
+      { kind: 'visit', text: "Break through the Airlock Gate: run to the banner.", label: "Airlock Gate", coins: 35, points: [SIDE.mGate], radius: 5 },
+      { kind: 'defend', text: "Hold Radar Hill: beat two waves of moon bots.", label: "Radar Hill", coins: 45, type: "moonbot", count: 3, waves: 2, place: SIDE.radarGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Major Mauler at the gate of his fortress!", label: "Mauler", coins: 110, type: "mauler", place: SIDE.mFortress, start: "Major Mauler stomps out of his fortress!" },
+    ],
+    reward: { weapon: 'meteor_blade', text: 'Meteor Blade and the letter M', letter: 'M' },
+  },
+  {
+    id: 'm_rocks', land: 'M', title: "Marco's moon rocks", giver: 'marco', giverName: 'Marco', place: SIDE.marco,
+    intro: ["Hello! I am Marco, the rock scientist. Three purple moon rocks rolled away across the Crater Fields!", "Find the three rocks, then beat three drones. They think the rocks are batteries. Talk to me again to begin!"],
+    reminder: ["Three rocks, then three drones. Look for the gold glow in the craters!"],
+    ready: ["My rocks are home! Look how they sparkle! I can see my own nose in them.", "Take the Rock Pick. It is purple, it is sharp, and it chips through anything."],
+    thanks: ["Best rocks on the Moon. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three moon rocks in the Crater Fields.", label: "Moon rock", coins: 25, points: SIDE.rocks, radius: 3.6, start: "The moon rocks glow gold!" },
+      { kind: 'kill', text: "Beat three drones.", label: "Drones", coins: 40, type: "drone", count: 3, place: SIDE.rockGuard },
+    ],
+    reward: { weapon: 'rock_pick', text: "Rock Pick" },
+  },
+  {
+    id: 'm_ore', land: 'M', title: "Mona's ore crates", giver: 'mona', giverName: 'Mona', place: SIDE.mona,
+    intro: ["Hello! I am Mona, the quarry boss. Three crates of ore fell off the truck, and moon bots are camping at the quarry!", "Find the three crates, beat four moon bots, and hold the quarry. Talk to me again to begin!"],
+    reminder: ["Three crates, four moon bots, then hold the quarry. Mind the drill."],
+    ready: ["My ore is home! Smell that? Rock dust. And a little bit of metal.", "Take the Ore Mace. It is heavy, it is orange, and it hits like a falling rock."],
+    thanks: ["Best crates on the Moon. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three ore crates in the quarry.", label: "Ore crate", coins: 30, points: SIDE.mcrates, radius: 3.4, start: "The ore crates glow gold!" },
+      { kind: 'kill', text: "Beat four moon bots.", label: "Moon bots", coins: 45, type: "moonbot", count: 4, place: SIDE.crateGuard },
+      { kind: 'defend', text: "Hold the quarry: beat two waves of moon bots.", label: "The quarry", coins: 45, type: "moonbot", count: 3, waves: 2, place: SIDE.crateGuard, radius: 9 },
+    ],
+    reward: { weapon: 'ore_mace', text: "Ore Mace" },
+  },
+  {
+    id: 'm_solar', land: 'M', title: "Milo's solar panels", giver: 'milo', giverName: 'Milo', place: SIDE.milo,
+    intro: ["Shh! I am Milo. Three solar panels at the farm are facing the wrong way and the base is running out of power!", "Run to all three panels in 80 seconds. Then hold the farm: two waves of moon bots who want to steal our sunlight. Talk to me again to begin!"],
+    reminder: ["Three panels in 80 seconds, then two waves at the farm. Quietly, please."],
+    ready: ["All three panels are glowing! Hear them hum? Beautiful.", "Take the Solar Staff. It shines gold, it is light, and it burns a little when it hits."],
+    thanks: ["A good listener never stops listening. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three solar panels: 80 seconds!", label: "Solar panel", coins: 35, points: SIDE.panels, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the solar farm: beat two waves of moon bots.", label: "The solar farm", coins: 40, type: "moonbot", count: 2, waves: 2, place: SIDE.panelGuard, radius: 9 },
+    ],
+    reward: { weapon: 'solar_staff', text: "Solar Staff" },
+  },
+  {
+    id: 'm_radar', land: 'M', title: "Mabel's radar beacons", giver: 'mabel', giverName: 'Mabel', place: SIDE.mabel,
+    intro: ["Hello! I am Mabel, the radar operator. The three beacons near Radar Hill have gone dark and ships keep missing the base!", "Light the three beacons, then hold Radar Hill against two waves of moon bots. Talk to me again and we begin."],
+    reminder: ["Three beacons, then hold Radar Hill against two waves. I will keep watching."],
+    ready: ["The beacons shine! I can see the whole base! Mostly rocks, but still.", "Take the Radar Halberd. It is long, it is bright, and it keeps everything far away."],
+    thanks: ["Sleep well tonight. The beacons are burning. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Light the three beacons.", label: "Beacon", coins: 30, points: SIDE.mbeacons, radius: 3.8, start: "The beacons glow gold!" },
+      { kind: 'defend', text: "Hold Radar Hill: beat two waves of moon bots.", label: "Radar Hill", coins: 45, type: "moonbot", count: 3, waves: 2, place: SIDE.radarGuard, radius: 10 },
+    ],
+    reward: { weapon: 'radar_halberd', text: "Radar Halberd" },
+  },
+  {
+    id: 'm_fuel', land: 'M', title: "Molly's fuel cells", giver: 'molly', giverName: 'Molly', place: SIDE.molly,
+    intro: ["Oh dear! I am Molly. Three fuel cells fell off my cart, and now drones are buzzing round them!", "Find the three fuel cells and beat four drones. Talk to me again to begin!"],
+    reminder: ["Three fuel cells, then four drones. Look for the gold glow on the road!"],
+    ready: ["My fuel is home! Not one cell has a dent! Well, two. Maybe three.", "Take the Rover Wrench. It is yellow, it is heavy, and it fixes anything. Mostly by hitting it."],
+    thanks: ["Best fuel on the Moon. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three fuel cells on Rover Road.", label: "Fuel cell", coins: 30, points: SIDE.cells, radius: 3.6, start: "The fuel cells glow gold!" },
+      { kind: 'kill', text: "Beat four drones.", label: "Drones", coins: 45, type: "drone", count: 4, place: SIDE.cellGuard },
+    ],
+    reward: { weapon: 'rover_wrench', text: "Rover Wrench" },
+  },
+  {
+    id: 'm_bunnies', land: 'M', title: "Mack's moon bunnies", giver: 'mack', giverName: 'Mack', place: SIDE.mack,
+    intro: ["I am Mack. Three of my moon bunnies hopped off, and now dragonflies are chasing them!", "Find the three bunnies and beat four dragonflies. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three bunnies, then four dragonflies. Walk slowly. Say hello if they look at you."],
+    ready: ["All three bunnies are safe! They said thank you. Well, they wiggled. That is the same thing.", "Take the Bunny Whip. It is pink, it is long, and it is very good at pulling enemies off balance."],
+    thanks: ["The bunnies are home. Forty-five. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lost bunnies.", label: "Lost bunny", coins: 30, points: SIDE.bunnies, radius: 3.6, start: "The bunnies glow gold!" },
+      { kind: 'kill', text: "Beat four dragonflies.", label: "Dragonflies", coins: 45, type: "dragonfly", count: 4, place: SIDE.bunnyGuard },
+    ],
+    reward: { weapon: 'bunny_whip', text: "Bunny Whip" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);
