@@ -6,6 +6,7 @@ import { FORT_P } from '../world/terrain';
 import { BUNKER_I } from '../world/landI';
 import { CASTLE_J } from '../world/landJ';
 import { VOLCANO_H } from '../world/landH';
+import { CASTLE_K } from '../world/landK';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -370,4 +371,15 @@ export class NapoleonBoss extends Trex {
 /** The Mammoth of the great mammoth hunt (Land of A). Works like the T-Rex with its own numbers; it stands at the Quiet Meadow. */
 export class Mammoth extends Trex {
   constructor(x: number = SIDE.mammoth.x, z: number = SIDE.mammoth.z) { super(x, z, MAMMOTH_MOVES, 'mammoth'); }
+}
+
+/** Kragor the Black Knight: a huge sword swing, a shield-slam stomp you jump over, a rolling shockwave, and three black knights at half health. */
+export const KRAGOR_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'blackknight', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: 'BLACK KNIGHTS, TO ME!', leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** Kragor, the black knight of the Land of K. Works like the T-Rex with his own numbers; he waits at the gate of his castle keep. */
+export class Kragor extends Trex {
+  constructor(x: number = CASTLE_K.x, z: number = CASTLE_K.z + 12) { super(x, z, KRAGOR_MOVES, 'kragor'); }
 }

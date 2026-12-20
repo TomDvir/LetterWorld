@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H } from './landH';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J } from './landJ';
 import { CANYON, HIDEOUT, MINE_F, RANCH, STATION_F, BEAR_WOODS, CASTLE, HARBOUR, JUNGLE, LIGHTHOUSE, FARMLAND, FARMS, FORUM, KNIGHT_CAMP, MEADOW, PARK, RACE, STATION, TOWER_PLAZA, TOWN_D, TOWN_E, coastE } from './terrain';
@@ -120,6 +121,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of K (the kingdom of knights): Kragor's Castle and six more stories
+  kaspar: { x: TOWN_K.x - 8, z: TOWN_K.z - 12 }, kbanners: [{ x: ROAD_K.x - 48, z: ROAD_K.z + 12 }, { x: ROAD_K.x + 44, z: ROAD_K.z - 18 }, { x: ROAD_K.x + 4, z: ROAD_K.z + 30 }],
+  kGate: { x: GATE_K.x, z: GATE_K.z + 10 }, kcastle: { x: CASTLE_K.x, z: CASTLE_K.z + 14 }, kTownGuard: { x: TOWN_K.x - 14, z: TOWN_K.z - 20 }, towerGuard: { x: WATCH_K.x, z: WATCH_K.z + 15 },
+  kate: { x: TOWN_K.x + 24, z: TOWN_K.z - 3 }, lances: [{ x: JOUST_K.x + 20, z: JOUST_K.z + 14 }, { x: JOUST_K.x - 22, z: JOUST_K.z + 18 }, { x: JOUST_K.x + 4, z: JOUST_K.z - 24 }], lanceGuard: { x: JOUST_K.x + 8, z: JOUST_K.z - 6 },
+  karl: { x: FOREST_K.x + 14, z: FOREST_K.z + 20 }, ingots: [{ x: FOREST_K.x - 30, z: FOREST_K.z - 30 }, { x: FOREST_K.x + 30, z: FOREST_K.z - 24 }, { x: FOREST_K.x + 4, z: FOREST_K.z + 40 }], forgeGuard: { x: FOREST_K.x - 6, z: FOREST_K.z + 4 },
+  kevin: { x: LAKE_K.x - 12, z: LAKE_K.z + 18 }, rods: [{ x: LAKE_K.x - 40, z: LAKE_K.z - 30 }, { x: LAKE_K.x + 46, z: LAKE_K.z - 34 }, { x: LAKE_K.x + 6, z: LAKE_K.z + 40 }], lakeGuard: { x: LAKE_K.x + 16, z: LAKE_K.z - 6 },
+  kyle: { x: WATCH_K.x - 18, z: WATCH_K.z + 26 }, kbeacons: [{ x: WATCH_K.x + 6, z: WATCH_K.z + 18 }, { x: FOREST_K.x + 30, z: FOREST_K.z - 30 }, { x: ROAD_K.x + 70, z: ROAD_K.z - 10 }],
+  kitty: { x: TOWN_K.x + 14, z: TOWN_K.z + 14 }, flour: [{ x: ROAD_K.x - 40, z: ROAD_K.z + 40 }, { x: ROAD_K.x + 40, z: ROAD_K.z + 36 }, { x: TOWN_K.x + 6, z: TOWN_K.z - 62 }], flourGuard: { x: ROAD_K.x + 8, z: ROAD_K.z + 30 },
+  kelda: { x: TOWN_K.x - 14, z: TOWN_K.z + 22 }, sheep: [{ x: ROAD_K.x - 62, z: ROAD_K.z - 24 }, { x: JOUST_K.x - 10, z: JOUST_K.z + 56 }, { x: LAKE_K.x + 30, z: LAKE_K.z + 56 }], sheepGuard: { x: JOUST_K.x + 6, z: JOUST_K.z + 40 },
+  kip: { x: TOWN_K.x + 12, z: TOWN_K.z + 18 }, kurt: { x: TOWN_K.x - 4, z: TOWN_K.z - 28 },
   // Land of H (Hawaii long ago): Hakoa's Volcano and six more stories
   hoku: { x: VILLAGE_H.x - 8, z: VILLAGE_H.z - 12 }, conchs: [{ x: TRAIL_H.x - 48, z: TRAIL_H.z + 12 }, { x: TRAIL_H.x + 44, z: TRAIL_H.z - 18 }, { x: TRAIL_H.x + 4, z: TRAIL_H.z + 30 }],
   hGate: { x: GATE_H.x, z: GATE_H.z + 10 }, volcano: { x: VOLCANO_H.x, z: VOLCANO_H.z + 14 }, hVillageGuard: { x: VILLAGE_H.x, z: VILLAGE_H.z - 34 }, tikiGuard: { x: TIKI_H.x, z: TIKI_H.z + 15 },

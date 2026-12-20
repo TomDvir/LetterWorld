@@ -839,5 +839,105 @@
   "stun": 0.4,
   "base": "mace",
   "gem": 4892778
+ },
+ "knight_sword": {
+  "name": "Knight's sword",
+  "price": 110,
+  "damage": 35,
+  "reach": 2.8,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 12107980
+ },
+ "kite_mace": {
+  "name": "Kite mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 6978202
+ },
+ "guard_halberd": {
+  "name": "Kingsguard halberd",
+  "price": 165,
+  "damage": 43,
+  "reach": 3.2,
+  "swing": 0.62,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 14200880
+ },
+ "kings_blade": {
+  "name": "King's Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 15777840
+ },
+ "jousting_lance": {
+  "name": "Jousting lance",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.4,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 13646394
+ },
+ "forge_hammer": {
+  "name": "Forge hammer",
+  "price": 999,
+  "damage": 74,
+  "reach": 2.7,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 16747050
+ },
+ "fisher_pike": {
+  "name": "Fisher pike",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.3,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 3847392
+ },
+ "watchman_halberd": {
+  "name": "Watchman's halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 13158616
+ },
+ "rolling_pin": {
+  "name": "Rolling pin",
+  "price": 999,
+  "damage": 58,
+  "reach": 2.4,
+  "swing": 0.4,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16048304
+ },
+ "shepherd_crook": {
+  "name": "Shepherd's crook",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.0,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "club",
+  "gem": 9095770
  }
 }

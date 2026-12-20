@@ -138,6 +138,18 @@
     "tapa_cloak",
     "flower_crown"
    ]
+  },
+  "K": {
+   "title": "Kira's shop",
+   "weapons": [
+    "knight_sword",
+    "kite_mace",
+    "guard_halberd"
+   ],
+   "gear": [
+    "chain_tunic",
+    "knight_helm"
+   ]
   }
  },
  "gear": {
@@ -248,6 +260,18 @@
    "price": 120,
    "damageTaken": 0.8,
    "text": "Always on. A bright crown of island flowers (and a few tough leaves): every hit hurts 20% less. Works with the other armour too."
+  },
+  "chain_tunic": {
+   "name": "Chain tunic",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A tunic of shiny metal rings: every hit hurts 35% less. Works with the other armour too."
+  },
+  "knight_helm": {
+   "name": "Knight helm",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A strong metal helmet with a plume: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

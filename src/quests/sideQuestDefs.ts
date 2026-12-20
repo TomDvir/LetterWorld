@@ -690,13 +690,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'turtle_hammer', text: 'Turtle Hammer' },
   },
+  {
+    id: 'kragor', land: 'K', title: "Kragor's Castle", giver: 'kaspar', giverName: 'Kaspar', place: SIDE.kaspar,
+    intro: ['Welcome, traveller! I am King Kaspar of Kingsbridge. This is a kingdom of knights in the Middle Ages, about the year 1300.', 'Kragor the Black Knight has taken my castle at the end of the King\'s Road. His footmen and black knights keep the whole kingdom afraid.', 'First find the three royal banners on the King\'s Road. Then we march on the castle. Talk to me again and we begin!'],
+    reminder: ['Three banners, six footmen, protect the town, four black knights, the Castle Gate, hold Watchtower Hill, then Kragor. Chin up, brave traveller!'],
+    ready: ['Kragor is beaten and the castle is ours! Hear that? Silence. Beautiful silence. Even the guards are cheering.', 'Take the King\'s Blade. It is the sword of the first king, and it is very sharp.', 'And take the letter K! Wear it and a golden shield-slam shakes out around you and knocks your enemies flat!'],
+    thanks: ['The kingdom is safe, traveller. I am going to sit on my throne for a week. With a sandwich.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three royal banners on the King\'s Road.', label: 'Royal banner', coins: 25, points: SIDE.kbanners, radius: 3.6, start: 'The royal banners glow gold on the road!' },
+      { kind: 'kill', text: 'Beat six kingdom footmen on the road and in the forest.', label: 'Footmen', coins: 30, type: 'footman', count: 6, place: SIDE.kbanners[0] },
+      { kind: 'defend', text: 'Protect the town: beat three waves of footmen.', label: 'The town', coins: 45, type: 'footman', count: 2, waves: 3, place: SIDE.kTownGuard, radius: 9 },
+      { kind: 'kill', text: 'Beat four black knights near the castle.', label: 'Black knights', coins: 45, type: 'blackknight', count: 4, place: SIDE.kcastle },
+      { kind: 'visit', text: 'Break through the Castle Gate: run to the banner.', label: 'Castle Gate', coins: 35, points: [SIDE.kGate], radius: 5 },
+      { kind: 'defend', text: 'Hold Watchtower Hill: beat two waves of footmen.', label: 'Watchtower Hill', coins: 45, type: 'footman', count: 3, waves: 2, place: SIDE.towerGuard, radius: 10 },
+      { kind: 'boss', text: 'Beat Kragor the Black Knight at the gate of his keep!', label: 'Kragor', coins: 110, type: 'kragor', place: SIDE.kcastle, start: 'Kragor marches out of his castle!' },
+    ],
+    reward: { weapon: 'kings_blade', text: "King's Blade and the letter K", letter: 'K' },
+  },
+  {
+    id: 'k_joust', land: 'K', title: "Kate's lost lances", giver: 'kate', giverName: 'Kate', place: SIDE.kate,
+    intro: ['I am Kate, the jousting champion! My three lances rolled off the stands and got lost all over the field!', 'Find the three lances, then beat three wolves. They think the lances are chew sticks. Talk to me again to begin!'],
+    reminder: ['Three lances, then three wolves. Look for the gold glow on the grass!'],
+    ready: ['My lances are back! The crowd will go wild! Did you hear that? That was a very small cheer. A start.', 'Take the Jousting Lance. It is red, it is long, and it reaches farther than anything.'],
+    thanks: ['Sixty-two wins now. Maybe. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three lances on the Jousting Field.', label: 'Lance', coins: 25, points: SIDE.lances, radius: 3.6, start: 'The lances glow gold on the grass!' },
+      { kind: 'kill', text: 'Beat three wolves.', label: 'Wolves', coins: 40, type: 'wolf', count: 3, place: SIDE.lanceGuard },
+    ],
+    reward: { weapon: 'jousting_lance', text: 'Jousting Lance' },
+  },
+  {
+    id: 'k_forge', land: 'K', title: "Karl's iron ingots", giver: 'karl', giverName: 'Karl', place: SIDE.karl,
+    intro: ['Karl the blacksmith here. My forge is cold: three iron ingots went missing in the forest, and footmen are camping there!', 'Find the three ingots, beat four footmen, and hold the forge. Talk to me again to begin!'],
+    reminder: ['Three ingots, four footmen, then hold the forge. Mind the soup.'],
+    ready: ['The forge is hot again! Smell that? Iron. And a little soup.', 'Take the Forge Hammer. It glows orange, it is heavy, and it stuns anything it hits.'],
+    thanks: ['Best ingots in the kingdom. I will make you a sword some day. Or soup.'],
+    steps: [
+      { kind: 'visit', text: 'Find the three iron ingots in the forest.', label: 'Iron ingot', coins: 30, points: SIDE.ingots, radius: 3.4, start: 'The iron ingots glow gold in the forest!' },
+      { kind: 'kill', text: 'Beat four footmen.', label: 'Footmen', coins: 45, type: 'footman', count: 4, place: SIDE.forgeGuard },
+      { kind: 'defend', text: 'Hold the forge: beat two waves of footmen.', label: 'The forge', coins: 45, type: 'footman', count: 3, waves: 2, place: SIDE.forgeGuard, radius: 9 },
+    ],
+    reward: { weapon: 'forge_hammer', text: 'Forge Hammer' },
+  },
+  {
+    id: 'k_fish', land: 'K', title: "Kevin's fishing rods", giver: 'kevin', giverName: 'Kevin', place: SIDE.kevin,
+    intro: ['Shh! I am Kevin. My three fishing rods floated off around the lake, and the regatta of fishermen starts soon!', 'Run to all three rods in 80 seconds. Then hold the lake: two waves of footmen who want to steal our fish. Talk to me again to begin!'],
+    reminder: ['Three rods in 80 seconds, then two waves of footmen at the lake. Quietly, please.'],
+    ready: ['All three rods! The fish are nervous. Good.', 'Take the Fisher Pike. It is long, it is blue, and it is great at catching things. Mostly enemies.'],
+    thanks: ['A good fisher never gives up. A good fisher also never shouts. Thank you!'],
+    steps: [
+      { kind: 'timed', text: 'Run to all three fishing rods: 80 seconds!', label: 'Fishing rod', coins: 35, points: SIDE.rods, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: 'Hold the lake: beat two waves of footmen.', label: 'The lake', coins: 40, type: 'footman', count: 2, waves: 2, place: SIDE.lakeGuard, radius: 9 },
+    ],
+    reward: { weapon: 'fisher_pike', text: 'Fisher Pike' },
+  },
+  {
+    id: 'k_watch', land: 'K', title: "Kyle's watch beacons", giver: 'kyle', giverName: 'Kyle', place: SIDE.kyle,
+    intro: ['Halt! I mean, hello. I am Kyle, the lookout. The three beacon fires have gone out and nobody can see danger coming!', 'Light the three beacons, then hold Watchtower Hill against two waves of footmen. Talk to me again and we begin.'],
+    reminder: ['Three beacons, then hold the hill against two waves. I will keep watching. It is my job.'],
+    ready: ['The beacons burn! I can see the whole kingdom! Mostly sheep, but still.', 'Take the Watchman\'s Halberd. It is long, it is shiny, and it keeps everything far away.'],
+    thanks: ['Sleep well tonight. I will be watching. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Light the three beacons.', label: 'Beacon', coins: 30, points: SIDE.kbeacons, radius: 3.8, start: 'The beacons glow gold!' },
+      { kind: 'defend', text: 'Hold Watchtower Hill: beat two waves of footmen.', label: 'Watchtower Hill', coins: 45, type: 'footman', count: 3, waves: 2, place: SIDE.towerGuard, radius: 10 },
+    ],
+    reward: { weapon: 'watchman_halberd', text: "Watchman's Halberd" },
+  },
+  {
+    id: 'k_bread', land: 'K', title: "Kitty's flour sacks", giver: 'kitty', giverName: 'Kitty', place: SIDE.kitty,
+    intro: ['Oh dear! I am Kitty the baker. Three sacks of flour fell off my cart, and now crows are pecking them!', 'Find the three sacks and beat four crows. Talk to me again to begin!'],
+    reminder: ['Three flour sacks, then four crows. Look for the gold glow on the road!'],
+    ready: ['My flour is home! Not one sack has a hole! Well, two. Maybe three.', 'Take the Rolling Pin. It is round, it is hard, and it is very good at making a bump.'],
+    thanks: ['Fresh bread tomorrow! Thanks to you. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three flour sacks on the King\'s Road.', label: 'Flour sack', coins: 30, points: SIDE.flour, radius: 3.6, start: 'The flour sacks glow gold!' },
+      { kind: 'kill', text: 'Beat four crows.', label: 'Crows', coins: 45, type: 'crow', count: 4, place: SIDE.flourGuard },
+    ],
+    reward: { weapon: 'rolling_pin', text: 'Rolling Pin' },
+  },
+  {
+    id: 'k_sheep', land: 'K', title: "Kelda's lost sheep", giver: 'kelda', giverName: 'Kelda', place: SIDE.kelda,
+    intro: ['I am Kelda. Three of my sheep wandered off, and now wolves are circling them!', 'Find the three sheep and beat four wolves. Walk up slowly. They are shy. Talk to me again to begin!'],
+    reminder: ['Three sheep, then four wolves. Walk slowly. Say baa if they look at you.'],
+    ready: ['All three sheep are safe! They said thank you. Well, they said baa. That is the same thing.', 'Take the Shepherd\'s Crook. It is long, it hooks, and it is very good at pulling enemies off balance.'],
+    thanks: ['The flock is home. Forty-five. I counted. Twice. Thank you!'],
+    steps: [
+      { kind: 'visit', text: 'Find the three lost sheep.', label: 'Lost sheep', coins: 30, points: SIDE.sheep, radius: 3.6, start: 'The sheep glow gold!' },
+      { kind: 'kill', text: 'Beat four wolves.', label: 'Wolves', coins: 45, type: 'wolf', count: 4, place: SIDE.sheepGuard },
+    ],
+    reward: { weapon: 'shepherd_crook', text: "Shepherd's Crook" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

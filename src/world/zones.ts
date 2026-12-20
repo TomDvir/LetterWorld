@@ -1,7 +1,8 @@
 import { PIRATE_ISLETS } from './isles';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
-import { LAND_J_CENTER, LAND_H_CENTER } from './lands';
+import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER } from './lands';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H, LAND_H_RADIUS } from './landH';
+import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -62,6 +63,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'k_castle', name: "Kragor's Castle", x: CASTLE_K.x, z: CASTLE_K.z, r: CASTLE_K.r + 12 },
+  { id: 'k_gate', name: 'Castle Gate', x: GATE_K.x, z: GATE_K.z, r: GATE_K.r },
+  { id: 'k_watch', name: 'Watchtower Hill', x: WATCH_K.x, z: WATCH_K.z, r: WATCH_K.r },
+  { id: 'k_forest', name: "Knight's Forest", x: FOREST_K.x, z: FOREST_K.z, r: FOREST_K.r },
+  { id: 'k_lake', name: "King's Lake", x: LAKE_K.x, z: LAKE_K.z, r: LAKE_K.r },
+  { id: 'k_joust', name: 'Jousting Field', x: JOUST_K.x, z: JOUST_K.z, r: JOUST_K.r },
+  { id: 'k_road', name: "King's Road", x: ROAD_K.x, z: ROAD_K.z, r: ROAD_K.r },
+  { id: 'k_town', name: 'Kingsbridge Town', x: TOWN_K.x, z: TOWN_K.z, r: TOWN_K.r + 30 },
   { id: 'h_volcano', name: "Hakoa's Volcano", x: VOLCANO_H.x, z: VOLCANO_H.z, r: VOLCANO_H.r + 12 },
   { id: 'h_gate', name: 'Lava Gate', x: GATE_H.x, z: GATE_H.z, r: GATE_H.r },
   { id: 'h_tiki', name: 'Tiki Hill', x: TIKI_H.x, z: TIKI_H.z, r: TIKI_H.r },
@@ -154,10 +163,12 @@ export const SAFE_RADIUS_P = 85;
 export const SAFE_RADIUS_I = 85;
 export const SAFE_RADIUS_J = 85;
 export const SAFE_RADIUS_H = 85;
+export const SAFE_RADIUS_K = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
   if (land === 'H') return Math.hypot(x - VILLAGE_H.x, z - VILLAGE_H.z) <= SAFE_RADIUS_H;
+  if (land === 'K') return Math.hypot(x - TOWN_K.x, z - TOWN_K.z) <= SAFE_RADIUS_K;
   if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
@@ -244,6 +255,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  k_town: { x: TOWN_K.x, z: TOWN_K.z + 6 },
+  k_joust: { x: JOUST_K.x, z: JOUST_K.z + 8 },
+  k_lake: { x: LAKE_K.x, z: LAKE_K.z + 8 },
+  k_watch: { x: WATCH_K.x, z: WATCH_K.z + 20 },
+  k_forest: { x: FOREST_K.x, z: FOREST_K.z + 12 },
+  k_road: { x: ROAD_K.x, z: ROAD_K.z },
+  k_gate: { x: GATE_K.x, z: GATE_K.z + 14 },
+  k_castle: { x: CASTLE_K.x, z: CASTLE_K.z + 40 },
   h_village: { x: VILLAGE_H.x, z: VILLAGE_H.z + 6 },
   h_beach: { x: BEACH_H.x, z: BEACH_H.z + 8 },
   h_lagoon: { x: LAGOON_H.x, z: LAGOON_H.z + 8 },
@@ -628,5 +647,28 @@ export const SPAWNS_H: [EnemyType, number, number][] = (() => {
     out.push([(['islander', 'crab', 'islander', 'crow', 'firedancer'] as EnemyType[])[i % 5], LAND_H_CENTER.x + Math.cos(a) * r, LAND_H_CENTER.z + Math.sin(a) * r]);
   }
   void LAND_H_RADIUS;
+  return out;
+})();
+
+/**
+ * The creatures of the Land of K: footmen on the King's Road, in the forest and on Watchtower Hill, wolves in the forest, dark knights at the castle,
+ * crows over the fields. Appended last so old saves still match.
+ */
+export const SPAWNS_K: [EnemyType, number, number][] = (() => {
+  const G = GATE_K, K = CASTLE_K, B = FOREST_K, T = WATCH_K, Ch = ROAD_K, S = JOUST_K;
+  const out: [EnemyType, number, number][] = [
+    ['footman', G.x - 50, G.z + 6], ['footman', G.x - 20, G.z - 5], ['footman', G.x + 10, G.z + 8], ['footman', G.x + 40, G.z - 6], ['footman', G.x + 70, G.z + 6], ['footman', G.x - 80, G.z - 4],
+    ['footman', B.x + 10, B.z + 10], ['footman', B.x - 14, B.z + 4], ['wolf', B.x + 2, B.z - 16], ['wolf', B.x + 24, B.z - 6],
+    ['blackknight', K.x - 12, K.z + 18], ['blackknight', K.x + 14, K.z + 16], ['blackknight', K.x - 24, K.z + 6], ['blackknight', K.x + 26, K.z + 4], ['blackknight', K.x, K.z + 28],
+    ['footman', Ch.x - 60, Ch.z - 10], ['footman', Ch.x + 55, Ch.z + 12], ['footman', T.x - 10, T.z - 30], ['footman', T.x + 20, T.z - 22],
+    ['wolf', S.x - 30, S.z + 40], ['wolf', S.x + 10, S.z + 50], ['wolf', S.x + 40, S.z + 30], ['wolf', B.x - 30, B.z + 40], ['wolf', S.x + 60, S.z + 55],
+    ['crow', Ch.x - 80, Ch.z + 40], ['crow', Ch.x + 80, Ch.z + 30], ['crow', G.x + 20, G.z + 40], ['crow', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {                                    // the far edges of the kingdom
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 270 + (i % 3) * 20;
+    out.push([(['footman', 'wolf', 'footman', 'crow', 'blackknight'] as EnemyType[])[i % 5], LAND_K_CENTER.x + Math.cos(a) * r, LAND_K_CENTER.z + Math.sin(a) * r]);
+  }
   return out;
 })();

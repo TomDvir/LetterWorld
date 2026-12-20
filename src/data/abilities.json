@@ -73,5 +73,11 @@
   "damage": 30,
   "stun": 0.8,
   "push": 9
+ },
+ "bash": {
+  "radius": 11,
+  "damage": 46,
+  "stun": 1.3,
+  "push": 7
  }
 }

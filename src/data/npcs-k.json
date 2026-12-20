@@ -1,0 +1,222 @@
+[
+ {
+  "id": "kaspar",
+  "name": "Kaspar",
+  "role": "ruler",
+  "letter": "K",
+  "x": 4492,
+  "z": 3036,
+  "color": 6963120,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Kingsbridge, traveller! I am King Kaspar. This is a kingdom of knights in the Middle Ages, about the year 1300.",
+     "Nobody fights inside the town walls. Out on the King's Road it is another story. Black knights are about!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kira",
+  "name": "Kira",
+  "role": "shop",
+  "letter": "K",
+  "x": 4478,
+  "z": 3058,
+  "color": 12607530,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Kira's shop! Knight swords, kite maces, Kingsguard halberds, chain tunics and helmets.",
+     "I buy animal parts too. Wolf pelts are my favourite. They keep a knight warm."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kate",
+  "name": "Kate",
+  "role": "villager",
+  "letter": "K",
+  "x": 4524,
+  "z": 3045,
+  "color": 13646394,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Kate, the jousting champion! Sixty-one wins and no losses. Well, four losses. Well, mostly wins.",
+     "Be careful on the field: my lances roll off the stands and get lost."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "karl",
+  "name": "Karl",
+  "role": "villager",
+  "letter": "K",
+  "x": 4379,
+  "z": 2945,
+  "color": 6974066,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Karl the blacksmith. I make swords, shoes for horses, and soup. The soup is hard to chew.",
+     "The forge in the forest needs iron ingots. They keep going missing."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kevin",
+  "name": "Kevin",
+  "role": "villager",
+  "letter": "K",
+  "x": 4613,
+  "z": 3088,
+  "color": 2797776,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Kevin and I am fishing. The fish can hear you.",
+     "My fishing rods drifted away on the lake. Please find them."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kyle",
+  "name": "Kyle",
+  "role": "villager",
+  "letter": "K",
+  "x": 4617,
+  "z": 2981,
+  "color": 9071162,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Kyle, the lookout of Watchtower Hill. I see everything. Mostly sheep.",
+     "Three beacons must be lit if danger comes. Today there is danger."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kitty",
+  "name": "Kitty",
+  "role": "villager",
+  "letter": "K",
+  "x": 4514,
+  "z": 3062,
+  "color": 15773896,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Kitty the baker. My bread is the best in the kingdom, and also the only bread.",
+     "My flour sacks fell off the cart on the King's Road. Oh dear."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kelda",
+  "name": "Kelda",
+  "role": "villager",
+  "letter": "K",
+  "x": 4486,
+  "z": 3070,
+  "color": 5941344,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Kelda. I keep sheep. Forty-two of them. I am sure there were forty-five.",
+     "Some sheep wandered off. Sheep are not clever."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kip",
+  "name": "Kip",
+  "role": "child",
+  "letter": "K",
+  "x": 4512,
+  "z": 3066,
+  "color": 3840720,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Kip! I want to be a knight! Look, my sword is a stick!",
+     "One day I will have a horse. Or a bigger stick."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kurt",
+  "name": "Kurt",
+  "role": "villager",
+  "letter": "K",
+  "x": 4496,
+  "z": 3020,
+  "color": 4868690,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Kurt, town guard. Halt! Who goes there? Oh, it is you. Carry on.",
+     "I have said 'halt' nine hundred times this week. Nobody halts."
+    ]
+   }
+  ]
+ }
+]

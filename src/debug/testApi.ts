@@ -3,6 +3,7 @@ import { chooseLook } from '../combat/pirateShips';
 import { PORTAL_I } from '../world/landI';
 import { PORTAL_J } from '../world/landJ';
 import { PORTAL_H } from '../world/landH';
+import { PORTAL_K } from '../world/landK';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -66,6 +67,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     hakoa: () => game.hakoa ? { hp: game.hakoa.hp, dead: game.hakoa.dead, x: game.hakoa.x, z: game.hakoa.z } : null,
     hurtHakoa: (n: number) => { game.hakoa?.takeDamage(n); },
     portalH: () => PORTAL_H,
+    portalK: () => PORTAL_K,
+    kragor: () => game.kragor ? { hp: game.kragor.hp, dead: game.kragor.dead, x: game.kragor.x, z: game.kragor.z } : null,
+    hurtKragor: (n: number) => { game.kragor?.takeDamage(n); },
     hurtBaron: (n: number) => { game.baron?.takeDamage(n); },
     hurtBull: (n: number) => { game.bull?.takeDamage(n); },
     setQuestStepB: (n: number) => { game.questStepB = n; },
