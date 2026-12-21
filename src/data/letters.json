@@ -154,9 +154,9 @@
  "S": {
   "color": 4892927,
   "ability": {
-   "name": "Give me space!",
-   "cooldown": 45,
-   "id": "space"
+   "name": "Thunder Stampede",
+   "cooldown": 22,
+   "id": "stampede"
   }
  },
  "T": {

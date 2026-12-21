@@ -222,6 +222,18 @@
     "leaf_poncho",
     "feather_crown"
    ]
+  },
+  "S": {
+   "title": "Saba's shop",
+   "weapons": [
+    "hunting_spear",
+    "tusk_mace",
+    "bush_axe"
+   ],
+   "gear": [
+    "kente_cloak",
+    "bead_crown"
+   ]
   }
  },
  "gear": {
@@ -416,6 +428,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A bright crown of jungle feathers: every hit hurts 20% less. Works with the other armour too."
+  },
+  "kente_cloak": {
+   "name": "Kente cloak",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A thick, bright woven cloak: every hit hurts 35% less. Works with the other armour too."
+  },
+  "bead_crown": {
+   "name": "Bead crown",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A crown of tough coloured beads: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

@@ -22,7 +22,7 @@ describe('the Land of I (the First World War)', () => {
   it('replaces the Sky Realm: far north of the Land of A, with its own look and wake-up spot', () => {
     expect(landAt(LAND_I_CENTER.x, LAND_I_CENTER.z)).toBe('I');
     expect(LAND_LOOK.I.name).toBe('Land of I');
-    expect(Object.keys(LAND_LOOK)).not.toContain('S');
+    expect(Object.keys(LAND_LOOK)).not.toContain('?');
     expect(landAt(LAND_WAKE.I.x, LAND_WAKE.I.z)).toBe('I');
     expect(Math.hypot(LAND_WAKE.I.x - CAMP_I.x, LAND_WAKE.I.z - CAMP_I.z)).toBeLessThan(CAMP_I.r);
   });

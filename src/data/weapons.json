@@ -1539,5 +1539,105 @@
   "kind": "melee",
   "base": "club",
   "gem": 9067056
+ },
+ "hunting_spear": {
+  "name": "Hunting spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 15253600
+ },
+ "tusk_mace": {
+  "name": "Tusk mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 15788240
+ },
+ "bush_axe": {
+  "name": "Bush axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 12091450
+ },
+ "savanna_blade": {
+  "name": "Savanna Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 15769648
+ },
+ "gourd_club": {
+  "name": "Gourd club",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 10119722
+ },
+ "baobab_mace": {
+  "name": "Baobab mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 10123866
+ },
+ "feather_halberd": {
+  "name": "Feather halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 15757480
+ },
+ "fire_staff": {
+  "name": "Fire staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16747050
+ },
+ "bead_whip": {
+  "name": "Bead whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 13122090
+ },
+ "giraffe_hook": {
+  "name": "Giraffe hook",
+  "price": 999,
+  "damage": 70,
+  "reach": 3.2,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15251528
  }
 }

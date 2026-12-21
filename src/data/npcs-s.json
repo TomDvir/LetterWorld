@@ -1,0 +1,222 @@
+[
+ {
+  "id": "sana",
+  "name": "Sana",
+  "role": "ruler",
+  "letter": "S",
+  "x": 14992,
+  "z": 3036,
+  "color": 15238698,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Serengo, traveller! I am Chief Sana. Here the grass is golden, the sky is huge and the sun is very, very big.",
+     "Nobody fights inside the village. Out on the Safari Trail it is another story. Sabu the Savanna King has taken his Kraal!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "saba",
+  "name": "Saba",
+  "role": "shop",
+  "letter": "S",
+  "x": 14978,
+  "z": 3058,
+  "color": 13122090,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Saba's shop! Hunting spears, tusk maces, bush axes, kente cloaks and bead crowns.",
+     "I buy animal parts too. Warthog tusks make the best tent pegs. Do not ask how I know."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sefu",
+  "name": "Sefu",
+  "role": "villager",
+  "letter": "S",
+  "x": 15024,
+  "z": 3045,
+  "color": 14196784,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Sefu the water carrier. In the savanna the water is further away than you think. Always.",
+     "Three of my water gourds rolled away across Sunset Plains. The zebras are watching. They are not helping."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "samir",
+  "name": "Samir",
+  "role": "villager",
+  "letter": "S",
+  "x": 14879,
+  "z": 2945,
+  "color": 9071162,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Samir, the keeper of the Baobab Grove. A baobab can live a thousand years. I can only manage a nap.",
+     "Three baobab fruits fell in the grove, but dust raiders are camping there. Please pick them up for me."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sidi",
+  "name": "Sidi",
+  "role": "villager",
+  "letter": "S",
+  "x": 15113,
+  "z": 3088,
+  "color": 15757480,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Sidi and I watch the flamingos at Salt Lake. They stand on one leg all day. I tried. I fell over.",
+     "Three pink feathers blew across the lake. Please catch them quick, before the wind gets ideas."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "suri",
+  "name": "Suri",
+  "role": "villager",
+  "letter": "S",
+  "x": 15117,
+  "z": 2981,
+  "color": 9071312,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Suri, keeper of Sunrise Rock. Every morning I climb up and say hello to the sun. It never says hello back.",
+     "Three fire bowls on the rock went out. Without them the sun gets lost on its way up."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sade",
+  "name": "Sade",
+  "role": "villager",
+  "letter": "S",
+  "x": 15014,
+  "z": 3062,
+  "color": 3840720,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Sade the bead maker. I have made ten thousand beads. My fingers are tired but very colourful.",
+     "Three of my best necklaces blew onto the Safari Trail. The vultures think they are shiny snacks."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sol",
+  "name": "Sol",
+  "role": "villager",
+  "letter": "S",
+  "x": 14986,
+  "z": 3070,
+  "color": 12085802,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Sol. I look after the baby giraffes. Four of them. They have very long legs and very short attention spans.",
+     "Three little giraffes wandered off down the trail. They are easy to find. You just look up."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "siri",
+  "name": "Siri",
+  "role": "child",
+  "letter": "S",
+  "x": 15012,
+  "z": 3066,
+  "color": 3850448,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Siri! I want to be a safari ranger! I have a hat. It is too big. I can only see my shoes.",
+     "One day I will count all the zebras. I am up to six. Then they all moved."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sheku",
+  "name": "Sheku",
+  "role": "villager",
+  "letter": "S",
+  "x": 14996,
+  "z": 3020,
+  "color": 6969914,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Sheku, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very rude ostrich."
+    ]
+   }
+  ]
+ }
+]

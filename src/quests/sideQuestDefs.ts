@@ -1320,13 +1320,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'monkey_club', text: "Monkey Club" },
   },
+  {
+    id: 'sabu', land: 'S', title: "Sabu the Savanna King", giver: 'sana', giverName: 'Sana', place: SIDE.sana,
+    intro: ["Welcome, traveller! I am Chief Sana of Serengo, in the golden savanna.", "Sabu the Savanna King has taken his Kraal at the end of the Safari Trail. His dust raiders and thorn guards keep the whole village afraid.", "First find the three golden horns on the Safari Trail. Then we march on the Kraal. Talk to me again and we begin!"],
+    reminder: ["Three horns, six dust raiders, protect the village, four thorn guards, the Spear Gate, hold Sunrise Rock, then Sabu. Drink plenty of water, traveller!"],
+    ready: ["Sabu is beaten and the Kraal is ours! Hear that? Quiet. Warm, golden, sleepy savanna quiet.", "Take the Savanna Blade. It shines like the sun on the plains, and it is very, very sharp.", "And take the letter S! Wear it and a great stampede of dust thunders out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit under the big tree for a week. With a very long cold drink."],
+    steps: [
+      { kind: 'visit', text: "Find the three golden horns on the Safari Trail.", label: "Golden horn", coins: 25, points: SIDE.shorns, radius: 3.6, start: "The golden horns glow on the trail!" },
+      { kind: 'kill', text: "Beat six dust raiders on the trail and on the plains.", label: "Dust raiders", coins: 30, type: "dustraider", count: 6, place: SIDE.shorns[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of dust raiders.", label: "The village", coins: 45, type: "dustraider", count: 2, waves: 3, place: SIDE.sTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four thorn guards near the Kraal.", label: "Thorn guards", coins: 45, type: "thornguard", count: 4, place: SIDE.sKraal },
+      { kind: 'visit', text: "Go through the Spear Gate: run to the banner.", label: "Spear Gate", coins: 35, points: [SIDE.sGate], radius: 5 },
+      { kind: 'defend', text: "Hold Sunrise Rock: beat two waves of dust raiders.", label: "Sunrise Rock", coins: 45, type: "dustraider", count: 3, waves: 2, place: SIDE.sunRockGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Sabu the Savanna King at the gate of his Kraal!", label: "Sabu", coins: 110, type: "sabu", place: SIDE.sKraal, start: "Sabu storms out of his Kraal!" },
+    ],
+    reward: { weapon: 'savanna_blade', text: 'Savanna Blade and the letter S', letter: 'S' },
+  },
+  {
+    id: 's_gourds', land: 'S', title: "Sefu's runaway gourds", giver: 'sefu', giverName: 'Sefu', place: SIDE.sefu,
+    intro: ["Hello! I am Sefu the water carrier. Three of my water gourds rolled away across Sunset Plains!", "Find the three gourds, then beat three wolves. They think the water is for them. Talk to me again to begin!"],
+    reminder: ["Three gourds, then three wolves. Look for the gold glow in the grass!"],
+    ready: ["My gourds are home! Full, cool and not a drop spilled. Well, a few drops.", "Take the Gourd Club. It is brown, it is round, and it goes BONK."],
+    thanks: ["Best water in the savanna. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three water gourds on Sunset Plains.", label: "Water gourd", coins: 25, points: SIDE.sgourds, radius: 3.6, start: "The gourds glow gold in the grass!" },
+      { kind: 'kill', text: "Beat three wolves.", label: "Wolves", coins: 40, type: "wolf", count: 3, place: SIDE.gourdGuard },
+    ],
+    reward: { weapon: 'gourd_club', text: "Gourd Club" },
+  },
+  {
+    id: 's_fruit', land: 'S', title: "Samir's baobab fruit", giver: 'samir', giverName: 'Samir', place: SIDE.samir,
+    intro: ["Hello! I am Samir, keeper of the Baobab Grove. Three baobab fruits fell in the grove, and dust raiders are camping there!", "Find the three fruits, beat four dust raiders, and hold the camp. Talk to me again to begin!"],
+    reminder: ["Three fruits, four dust raiders, then hold the camp. Mind the roots."],
+    ready: ["My fruits are safe! Hard, dusty and delicious. Well, mostly hard.", "Take the Baobab Mace. It is heavy, it is old, and it is very, very wide."],
+    thanks: ["Best fruit in the savanna. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three baobab fruits in the grove.", label: "Baobab fruit", coins: 30, points: SIDE.sfruits, radius: 3.4, start: "The fruits glow gold under the trees!" },
+      { kind: 'kill', text: "Beat four dust raiders.", label: "Dust raiders", coins: 45, type: "dustraider", count: 4, place: SIDE.sfruitGuard },
+      { kind: 'defend', text: "Hold the camp: beat two waves of dust raiders.", label: "The camp", coins: 45, type: "dustraider", count: 3, waves: 2, place: SIDE.sfruitGuard, radius: 9 },
+    ],
+    reward: { weapon: 'baobab_mace', text: "Baobab Mace" },
+  },
+  {
+    id: 's_feathers', land: 'S', title: "Sidi's pink feathers", giver: 'sidi', giverName: 'Sidi', place: SIDE.sidi,
+    intro: ["Shh! I am Sidi. Three pink flamingo feathers blew across Salt Lake!", "Run to all three feathers in 80 seconds. Then hold the lake: two waves of dust raiders who want to scare the flamingos. Talk to me again to begin!"],
+    reminder: ["Three feathers in 80 seconds, then two waves at the lake. Quietly, please."],
+    ready: ["All three feathers are back! Hear that? Flap, flap, honk. Lovely.", "Take the Feather Halberd. It is pink, it is long, and it keeps all enemies far away."],
+    thanks: ["A good watcher never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three feathers: 80 seconds!", label: "Feather", coins: 35, points: SIDE.sfeathers, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of dust raiders.", label: "The lake", coins: 40, type: "dustraider", count: 2, waves: 2, place: SIDE.featherGuard, radius: 9 },
+    ],
+    reward: { weapon: 'feather_halberd', text: "Feather Halberd" },
+  },
+  {
+    id: 's_fires', land: 'S', title: "Suri's rock fires", giver: 'suri', giverName: 'Suri', place: SIDE.suri,
+    intro: ["Hello! I am Suri, keeper of Sunrise Rock. Three fire bowls on the rock went out and travellers keep getting lost!", "Light the three fire bowls, then hold Sunrise Rock against two waves of dust raiders. Talk to me again and we begin."],
+    reminder: ["Three fire bowls, then hold Sunrise Rock against two waves. I will keep a spark for you."],
+    ready: ["The fires burn! I can see the whole rock! Mostly orange, but still.", "Take the Fire Staff. It glows warm, it is light, and it burns a little when it hits."],
+    thanks: ["Sleep well tonight. The fires are burning. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Light the three fire bowls.", label: "Fire bowl", coins: 30, points: SIDE.sfires, radius: 3.8, start: "The fire bowls glow gold!" },
+      { kind: 'defend', text: "Hold Sunrise Rock: beat two waves of dust raiders.", label: "Sunrise Rock", coins: 45, type: "dustraider", count: 3, waves: 2, place: SIDE.sunRockGuard, radius: 10 },
+    ],
+    reward: { weapon: 'fire_staff', text: "Fire Staff" },
+  },
+  {
+    id: 's_beads', land: 'S', title: "Sade's blown beads", giver: 'sade', giverName: 'Sade', place: SIDE.sade,
+    intro: ["Oh dear! I am Sade. Three of my best necklaces blew onto the Safari Trail, and now vultures are pecking at them!", "Find the three necklaces and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three necklaces, then four crows. Look for the gold glow on the trail!"],
+    ready: ["My necklaces are home! Not one bead is missing! Well, ten. Maybe twenty.", "Take the Bead Whip. It is red, it is long, and it clicks when it cracks."],
+    thanks: ["Best beads in the savanna. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three necklaces on the Safari Trail.", label: "Necklace", coins: 30, points: SIDE.sbeads, radius: 3.6, start: "The necklaces glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.beadGuard },
+    ],
+    reward: { weapon: 'bead_whip', text: "Bead Whip" },
+  },
+  {
+    id: 's_giraffes', land: 'S', title: "Sol's lost giraffes", giver: 'sol', giverName: 'Sol', place: SIDE.sol,
+    intro: ["I am Sol. Three of my baby giraffes wandered off down the trail, and now wolves are circling them!", "Find the three giraffes and beat four wolves. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three giraffes, then four wolves. Walk slowly. Say hello if they look at you."],
+    ready: ["All three giraffes are safe! They said thank you. Well, they blinked. That is the same thing.", "Take the Giraffe Hook. It is tall, it is yellow, and it reaches very far."],
+    thanks: ["The giraffes are home. Four. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three baby giraffes.", label: "Baby giraffe", coins: 30, points: SIDE.sbabies, radius: 3.6, start: "The giraffes glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.babyGuard },
+    ],
+    reward: { weapon: 'giraffe_hook', text: "Giraffe Hook" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

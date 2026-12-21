@@ -578,3 +578,7 @@ None yet.
 ## Round 65: Land of R (rainforest)
 - Decision 155. `src/gfx/landR.ts` (worst draw calls 104). Tests added.
 - Next lands: S, T, U, V, W, X, Y.
+
+## Round 66: Land of S (safari)
+- Decision 156. `src/gfx/landSafari.ts` (worst draw calls 102). Tests added.
+- Next lands: T, U, V, W, X, Y.

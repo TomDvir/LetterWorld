@@ -110,10 +110,10 @@ describe('Zap Drone (Z)', () => {
 });
 
 describe('Space (data only in version 1)', () => {
-  it('cannot be used yet', () => {
-    const { eq, mgr } = setup('A', ['S']);
-    eq.equip('head', 'S');
-    expect(mgr.use('head')).toEqual({ ok: false, reason: 'not_implemented', letter: 'S' });
+  it('is not usable when the letter has no ability', () => {
+    const { eq, mgr } = setup('A', ['?' as any]);
+    eq.equip('head', '?' as any);
+    expect(mgr.use('head')).toEqual({ ok: false, reason: 'no_ability', letter: '?' });
   });
 });
 

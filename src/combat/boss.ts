@@ -13,6 +13,7 @@ import { ICEPAL_N } from '../world/landN';
 import { TOWER_O } from '../world/landO';
 import { TOMB_Q } from '../world/landQ';
 import { FORT_R } from '../world/landR';
+import { KRAAL_S } from '../world/landSafari';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -454,4 +455,15 @@ export const ROKKO_MOVES: BossMoves = {
 /** rokko, the boss of the Land of R. Works like the T-Rex with his own numbers. */
 export class Rokko extends Trex {
   constructor(x: number = FORT_R.x, z: number = FORT_R.z + 12) { super(x, z, ROKKO_MOVES, 'rokko'); }
+}
+
+/** Sabu the Savanna King: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three thorn guards at half health. */
+export const SABU_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'thornguard', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "THORN GUARDS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** sabu, the boss of the Land of S. Works like the T-Rex with his own numbers. */
+export class Sabu extends Trex {
+  constructor(x: number = KRAAL_S.x, z: number = KRAAL_S.z + 12) { super(x, z, SABU_MOVES, 'sabu'); }
 }
