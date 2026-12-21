@@ -186,6 +186,18 @@
     "fur_coat",
     "snow_hat"
    ]
+  },
+  "O": {
+   "title": "Olga's shop",
+   "weapons": [
+    "pitchfork",
+    "apple_mace",
+    "cider_axe"
+   ],
+   "gear": [
+    "leaf_cloak",
+    "acorn_cap"
+   ]
   }
  },
  "gear": {
@@ -344,6 +356,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A fluffy fur hat with ear flaps: every hit hurts 20% less. Works with the other armour too."
+  },
+  "leaf_cloak": {
+   "name": "Leaf cloak",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A thick cloak of woven leaves: every hit hurts 35% less. Works with the other armour too."
+  },
+  "acorn_cap": {
+   "name": "Acorn cap",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A tough little cap made from a giant acorn: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

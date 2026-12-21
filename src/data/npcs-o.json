@@ -1,0 +1,222 @@
+[
+ {
+  "id": "olive",
+  "name": "Olive",
+  "role": "ruler",
+  "letter": "O",
+  "x": 10492,
+  "z": 3036,
+  "color": 15238698,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Oakhaven, traveller! I am Mayor Olive. The leaves are red, the apples are ripe and the soup is on.",
+     "Nobody fights inside the village. Out on the Harvest Road it is another story. Orrin the Owl King has taken the Owl Tower!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "olga",
+  "name": "Olga",
+  "role": "shop",
+  "letter": "O",
+  "x": 10478,
+  "z": 3058,
+  "color": 13123626,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Olga's shop! Pitchforks, apple maces, cider axes, leaf cloaks and acorn caps.",
+     "I buy animal parts too. Boar tusks make a lovely cider tap, you know."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "otto",
+  "name": "Otto",
+  "role": "villager",
+  "letter": "O",
+  "x": 10524,
+  "z": 3045,
+  "color": 6982202,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Otto the orchard keeper. My apples are the reddest in the land. Ask any apple. They agree.",
+     "Three baskets of my best apples rolled off into the orchard. Rolling is what apples do best."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "olwen",
+  "name": "Olwen",
+  "role": "villager",
+  "letter": "O",
+  "x": 10379,
+  "z": 2945,
+  "color": 9067056,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Olwen the woodcutter's wife. I grow the biggest pumpkins in the Oak Woods. Some are bigger than me.",
+     "Three of my prize pumpkins went missing in the woods. Pumpkins do not walk. Somebody helped them."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "oscar",
+  "name": "Oscar",
+  "role": "villager",
+  "letter": "O",
+  "x": 10613,
+  "z": 3088,
+  "color": 3840720,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Oscar and I look after the ducklings of Otter Pond. They are fluffy and they never listen.",
+     "Three ducklings swam off round the pond. Please find them before the grumpy crows do."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "opal",
+  "name": "Opal",
+  "role": "villager",
+  "letter": "O",
+  "x": 10617,
+  "z": 2981,
+  "color": 9071312,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Opal, keeper of Owl Hill. The owls hoot all night. I have learned to hoot back. I am quite good.",
+     "Three candles on the hill have blown out. Owls can see in the dark, but I cannot."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "orla",
+  "name": "Orla",
+  "role": "villager",
+  "letter": "O",
+  "x": 10514,
+  "z": 3062,
+  "color": 15773744,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Orla the beekeeper. The bees and I have an agreement. They make honey and I do not get stung. Mostly.",
+     "Three jars of honey rolled onto the Harvest Road. The crows think they are treasure."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "owen",
+  "name": "Owen",
+  "role": "villager",
+  "letter": "O",
+  "x": 10486,
+  "z": 3070,
+  "color": 12085802,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Owen. I look after the baby owls. Forty-one of them. I am quite sure there were forty-four.",
+     "Some owlets wandered off down the road. They are small, soft and very bad at flying."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "odie",
+  "name": "Odie",
+  "role": "child",
+  "letter": "O",
+  "x": 10512,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Odie! I want to be an acorn collector! I have found one acorn so far. It is very small. I love it.",
+     "One day I will climb the biggest oak in the whole land. Right after lunch."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "oren",
+  "name": "Oren",
+  "role": "villager",
+  "letter": "O",
+  "x": 10496,
+  "z": 3020,
+  "color": 5925450,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Oren, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded the village gate for nine years. Nobody has ever tried to get in. The gate is open anyway."
+    ]
+   }
+  ]
+ }
+]

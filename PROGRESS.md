@@ -559,3 +559,7 @@ None yet.
 ## Round 60: Land of N (North Pole)
 - Decision 150. `src/gfx/landN.ts` (aurora ribbons, falling snow as one Points object; draw calls under 300 at all 8 places). Tests: `tests/unit/land-n.test.ts`, `tests/e2e/land-n.spec.ts`. Quest sleds/igloos had colliders on quest spots; fixed.
 - Next lands: O, Q, R, S, T, U, V, W, X, Y.
+
+## Round 61: Land of O (autumn orchard)
+- Decision 151. `src/gfx/landO.ts` (worst draw calls 104). Tests added. Owner then asked to make all the lands prettier: next round.
+- Next lands: Q, R, S, T, U, V, W, X, Y.

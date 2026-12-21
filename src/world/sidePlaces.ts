@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_O, ORCHARD_O, POND_O, HILL_O, WOODS_O, ROAD_O, GATE_O, TOWER_O } from './landO';
 import { TOWN_N, SNOW_N, LAKE_N, AURORA_N, PINES_N, SLED_N, ICEGATE_N, ICEPAL_N } from './landN';
 import { TOWN_M, CRATERS_M, SOLAR_M, RADAR_M, QUARRY_M, ROAD_M, GATE_M, FORTRESS_M } from './landM';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
@@ -124,6 +125,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of O: Orrin's Owl Tower and six more stories
+  olive: { x: TOWN_O.x + (-8), z: TOWN_O.z + (-12) }, oacorns: [{ x: ROAD_O.x + (-48), z: ROAD_O.z + (12) }, { x: ROAD_O.x + (44), z: ROAD_O.z + (-18) }, { x: ROAD_O.x + (4), z: ROAD_O.z + (30) }],
+  oGate: { x: GATE_O.x + (0), z: GATE_O.z + (10) }, oTower: { x: TOWER_O.x + (0), z: TOWER_O.z + (14) }, oTownGuard: { x: TOWN_O.x + (-14), z: TOWN_O.z + (-20) }, owlGuard: { x: HILL_O.x + (0), z: HILL_O.z + (15) },
+  otto: { x: TOWN_O.x + (24), z: TOWN_O.z + (-3) }, obaskets: [{ x: ORCHARD_O.x + (20), z: ORCHARD_O.z + (14) }, { x: ORCHARD_O.x + (-22), z: ORCHARD_O.z + (18) }, { x: ORCHARD_O.x + (4), z: ORCHARD_O.z + (-24) }], basketGuard: { x: ORCHARD_O.x + (8), z: ORCHARD_O.z + (-6) },
+  olwen: { x: WOODS_O.x + (14), z: WOODS_O.z + (20) }, opumpkins: [{ x: WOODS_O.x + (-30), z: WOODS_O.z + (-30) }, { x: WOODS_O.x + (30), z: WOODS_O.z + (-24) }, { x: WOODS_O.x + (4), z: WOODS_O.z + (40) }], pumpGuard: { x: WOODS_O.x + (-6), z: WOODS_O.z + (4) },
+  oscar: { x: POND_O.x + (-12), z: POND_O.z + (18) }, oducks: [{ x: POND_O.x + (-40), z: POND_O.z + (-30) }, { x: POND_O.x + (46), z: POND_O.z + (-34) }, { x: POND_O.x + (6), z: POND_O.z + (40) }], duckGuard: { x: POND_O.x + (16), z: POND_O.z + (-6) },
+  opal: { x: HILL_O.x + (-18), z: HILL_O.z + (26) }, ocandles: [{ x: HILL_O.x + (6), z: HILL_O.z + (18) }, { x: WOODS_O.x + (30), z: WOODS_O.z + (-30) }, { x: ROAD_O.x + (70), z: ROAD_O.z + (-10) }],
+  orla: { x: TOWN_O.x + (14), z: TOWN_O.z + (14) }, ohoney: [{ x: ROAD_O.x + (-40), z: ROAD_O.z + (40) }, { x: ROAD_O.x + (40), z: ROAD_O.z + (36) }, { x: TOWN_O.x + (6), z: TOWN_O.z + (-62) }], honeyGuard: { x: ROAD_O.x + (8), z: ROAD_O.z + (30) },
+  owen: { x: TOWN_O.x + (-14), z: TOWN_O.z + (22) }, oowlets: [{ x: ROAD_O.x + (-62), z: ROAD_O.z + (-24) }, { x: ORCHARD_O.x + (-10), z: ORCHARD_O.z + (56) }, { x: POND_O.x + (30), z: POND_O.z + (56) }], owletGuard: { x: ORCHARD_O.x + (6), z: ORCHARD_O.z + (40) },
+  odie: { x: TOWN_O.x + (12), z: TOWN_O.z + (18) }, oren: { x: TOWN_O.x + (-4), z: TOWN_O.z + (-28) },
   // Land of N: Norgul's Ice Palace and six more stories
   nora: { x: TOWN_N.x + (-8), z: TOWN_N.z + (-12) }, nstars: [{ x: SLED_N.x + (-48), z: SLED_N.z + (12) }, { x: SLED_N.x + (44), z: SLED_N.z + (-18) }, { x: SLED_N.x + (4), z: SLED_N.z + (30) }],
   nGate: { x: ICEGATE_N.x + (0), z: ICEGATE_N.z + (10) }, nPalace: { x: ICEPAL_N.x + (0), z: ICEPAL_N.z + (14) }, nTownGuard: { x: TOWN_N.x + (-14), z: TOWN_N.z + (-20) }, auroraGuard: { x: AURORA_N.x + (0), z: AURORA_N.z + (15) },

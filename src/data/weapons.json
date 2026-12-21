@@ -1239,5 +1239,105 @@
   "kind": "melee",
   "base": "whip",
   "gem": 13162728
+ },
+ "pitchfork": {
+  "name": "Pitchfork",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 12099696
+ },
+ "apple_mace": {
+  "name": "Apple mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 14166570
+ },
+ "cider_axe": {
+  "name": "Cider axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 13142586
+ },
+ "owl_blade": {
+  "name": "Owl Feather Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 15245360
+ },
+ "basket_hook": {
+  "name": "Basket hook",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 10119736
+ },
+ "gourd_hammer": {
+  "name": "Gourd hammer",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 15763994
+ },
+ "quack_club": {
+  "name": "Quack club",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15777840
+ },
+ "candle_staff": {
+  "name": "Candle staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16762976
+ },
+ "honey_dipper": {
+  "name": "Honey dipper",
+  "price": 999,
+  "damage": 64,
+  "reach": 2.5,
+  "swing": 0.42,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 15245344
+ },
+ "owl_whip": {
+  "name": "Owl whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 9071176
  }
 }

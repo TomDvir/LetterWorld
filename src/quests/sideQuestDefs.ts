@@ -1050,13 +1050,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'seal_whip', text: "Seal Whip" },
   },
+  {
+    id: 'orrin', land: 'O', title: "Orrin the Owl King", giver: 'olive', giverName: 'Olive', place: SIDE.olive,
+    intro: ["Welcome, traveller! I am Mayor Olive of Oakhaven, in the autumn orchard land.", "Orrin the Owl King has taken the Owl Tower at the end of the Harvest Road. His straw fiends and gourd knights keep the whole village afraid.", "First find the three golden acorns on the Harvest Road. Then we march on the tower. Talk to me again and we begin!"],
+    reminder: ["Three acorns, six straw fiends, protect the village, four gourd knights, the Orchard Gate, hold Owl Hill, then Orrin. Take a warm hat, traveller!"],
+    ready: ["Orrin is beaten and the tower is ours! Hear that? Quiet. Soft, golden, harvest quiet.", "Take the Owl Feather Blade. It is light as a feather and it cuts like a gust of wind.", "And take the letter O! Wear it and a great storm of leaves swirls out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit by the fire for a week. With a big slice of apple pie."],
+    steps: [
+      { kind: 'visit', text: "Find the three golden acorns on the Harvest Road.", label: "Golden acorn", coins: 25, points: SIDE.oacorns, radius: 3.6, start: "The golden acorns glow on the road!" },
+      { kind: 'kill', text: "Beat six straw fiends on the road and in the woods.", label: "Straw fiends", coins: 30, type: "strawfiend", count: 6, place: SIDE.oacorns[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of straw fiends.", label: "The village", coins: 45, type: "strawfiend", count: 2, waves: 3, place: SIDE.oTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four gourd knights near the tower.", label: "Gourd knights", coins: 45, type: "gourdknight", count: 4, place: SIDE.oTower },
+      { kind: 'visit', text: "Go through the Orchard Gate: run to the banner.", label: "Orchard Gate", coins: 35, points: [SIDE.oGate], radius: 5 },
+      { kind: 'defend', text: "Hold Owl Hill: beat two waves of straw fiends.", label: "Owl Hill", coins: 45, type: "strawfiend", count: 3, waves: 2, place: SIDE.owlGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Orrin the Owl King at the foot of his tower!", label: "Orrin", coins: 110, type: "orrin", place: SIDE.oTower, start: "Orrin swoops down from the Owl Tower!" },
+    ],
+    reward: { weapon: 'owl_blade', text: 'Owl Feather Blade and the letter O', letter: 'O' },
+  },
+  {
+    id: 'o_baskets', land: 'O', title: "Otto's runaway baskets", giver: 'otto', giverName: 'Otto', place: SIDE.otto,
+    intro: ["Hello! I am Otto the orchard keeper. Three baskets of my best apples rolled away through the orchard!", "Find the three baskets, then beat three boars. They think the apples are lunch. Talk to me again to begin!"],
+    reminder: ["Three baskets, then three boars. Look for the gold glow under the trees!"],
+    ready: ["My apples are home! Smell that? Sweet, crisp and slightly boar-bitten.", "Take the Basket Hook. It is brown, it is sturdy, and it hooks enemies right off their feet."],
+    thanks: ["Best apples in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three apple baskets in the orchard.", label: "Apple basket", coins: 25, points: SIDE.obaskets, radius: 3.6, start: "The baskets glow gold under the trees!" },
+      { kind: 'kill', text: "Beat three boars.", label: "Boars", coins: 40, type: "boar", count: 3, place: SIDE.basketGuard },
+    ],
+    reward: { weapon: 'basket_hook', text: "Basket Hook" },
+  },
+  {
+    id: 'o_pumpkins', land: 'O', title: "Olwen's missing pumpkins", giver: 'olwen', giverName: 'Olwen', place: SIDE.olwen,
+    intro: ["Hello! I am Olwen. Three of my prize pumpkins are lost in the Oak Woods, and straw fiends are camping there!", "Find the three pumpkins, beat four straw fiends, and hold the cottage. Talk to me again to begin!"],
+    reminder: ["Three pumpkins, four straw fiends, then hold the cottage. Mind the leaves."],
+    ready: ["My pumpkins are home! Round, orange and not one bite taken. Well, one.", "Take the Gourd Hammer. It is round, it is orange, and it goes BONK."],
+    thanks: ["Best pumpkins in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three pumpkins in the woods.", label: "Pumpkin", coins: 30, points: SIDE.opumpkins, radius: 3.4, start: "The pumpkins glow gold in the leaves!" },
+      { kind: 'kill', text: "Beat four straw fiends.", label: "Straw fiends", coins: 45, type: "strawfiend", count: 4, place: SIDE.pumpGuard },
+      { kind: 'defend', text: "Hold the cottage: beat two waves of straw fiends.", label: "The cottage", coins: 45, type: "strawfiend", count: 3, waves: 2, place: SIDE.pumpGuard, radius: 9 },
+    ],
+    reward: { weapon: 'gourd_hammer', text: "Gourd Hammer" },
+  },
+  {
+    id: 'o_ducks', land: 'O', title: "Oscar's lost ducklings", giver: 'oscar', giverName: 'Oscar', place: SIDE.oscar,
+    intro: ["Shh! I am Oscar. Three of my ducklings swam off round Otter Pond!", "Run to all three ducklings in 80 seconds. Then hold the pond: two waves of straw fiends who want to steal the bread. Talk to me again to begin!"],
+    reminder: ["Three ducklings in 80 seconds, then two waves at the pond. Quietly, please."],
+    ready: ["All three ducklings are home! Hear that? Quack, quack, quack. Lovely.", "Take the Quack Club. It is yellow, it is cheerful, and it goes QUACK when you hit."],
+    thanks: ["A good duck keeper never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three ducklings: 80 seconds!", label: "Duckling", coins: 35, points: SIDE.oducks, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the pond: beat two waves of straw fiends.", label: "The pond", coins: 40, type: "strawfiend", count: 2, waves: 2, place: SIDE.duckGuard, radius: 9 },
+    ],
+    reward: { weapon: 'quack_club', text: "Quack Club" },
+  },
+  {
+    id: 'o_candles', land: 'O', title: "Opal's hill candles", giver: 'opal', giverName: 'Opal', place: SIDE.opal,
+    intro: ["Hello! I am Opal, keeper of Owl Hill. The three candles near the hill blew out and travellers keep getting lost!", "Light the three candles, then hold Owl Hill against two waves of straw fiends. Talk to me again and we begin."],
+    reminder: ["Three candles, then hold Owl Hill against two waves. Hoot if you need me."],
+    ready: ["The candles shine! I can see the whole hill! Mostly owls, but still.", "Take the Candle Staff. It glows warm, it is light, and it burns a little when it hits."],
+    thanks: ["Sleep well tonight. The candles are burning. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Light the three candles.", label: "Candle", coins: 30, points: SIDE.ocandles, radius: 3.8, start: "The candles glow gold!" },
+      { kind: 'defend', text: "Hold Owl Hill: beat two waves of straw fiends.", label: "Owl Hill", coins: 45, type: "strawfiend", count: 3, waves: 2, place: SIDE.owlGuard, radius: 10 },
+    ],
+    reward: { weapon: 'candle_staff', text: "Candle Staff" },
+  },
+  {
+    id: 'o_honey', land: 'O', title: "Orla's lost honey", giver: 'orla', giverName: 'Orla', place: SIDE.orla,
+    intro: ["Oh dear! I am Orla. Three jars of my honey rolled onto the Harvest Road, and now crows are pecking at them!", "Find the three honey jars and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three honey jars, then four crows. Look for the gold glow on the road!"],
+    ready: ["My honey is home! Not one jar is cracked! Well, two. Maybe three.", "Take the Honey Dipper. It is golden, it is sticky, and it hits harder than it looks."],
+    thanks: ["Best honey in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three honey jars on the Harvest Road.", label: "Honey jar", coins: 30, points: SIDE.ohoney, radius: 3.6, start: "The honey jars glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.honeyGuard },
+    ],
+    reward: { weapon: 'honey_dipper', text: "Honey Dipper" },
+  },
+  {
+    id: 'o_owlets', land: 'O', title: "Owen's lost owlets", giver: 'owen', giverName: 'Owen', place: SIDE.owen,
+    intro: ["I am Owen. Three of my baby owls wandered off down the road, and now boars are snuffling around them!", "Find the three owlets and beat four boars. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three owlets, then four boars. Walk slowly. Say hello if they look at you."],
+    ready: ["All three owlets are safe! They said thank you. Well, they blinked. That is the same thing.", "Take the Owl Whip. It is long, it is feathery, and it is very good at pulling enemies off balance."],
+    thanks: ["The owlets are home. Forty-four. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lost owlets.", label: "Owlet", coins: 30, points: SIDE.oowlets, radius: 3.6, start: "The owlets glow gold!" },
+      { kind: 'kill', text: "Beat four boars.", label: "Boars", coins: 45, type: "boar", count: 4, place: SIDE.owletGuard },
+    ],
+    reward: { weapon: 'owl_whip', text: "Owl Whip" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

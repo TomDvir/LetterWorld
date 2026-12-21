@@ -10,6 +10,7 @@ import { CASTLE_K } from '../world/landK';
 import { PALACE_L } from '../world/landL';
 import { FORTRESS_M } from '../world/landM';
 import { ICEPAL_N } from '../world/landN';
+import { TOWER_O } from '../world/landO';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -418,4 +419,15 @@ export const NORGUL_MOVES: BossMoves = {
 /** norgul, the boss of the Land of N. Works like the T-Rex with his own numbers. */
 export class Norgul extends Trex {
   constructor(x: number = ICEPAL_N.x, z: number = ICEPAL_N.z + 12) { super(x, z, NORGUL_MOVES, 'norgul'); }
+}
+
+/** Orrin the Owl King: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three gourd knights at half health. */
+export const ORRIN_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'gourdknight', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "GOURD KNIGHTS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** orrin, the boss of the Land of O. Works like the T-Rex with his own numbers. */
+export class Orrin extends Trex {
+  constructor(x: number = TOWER_O.x, z: number = TOWER_O.z + 12) { super(x, z, ORRIN_MOVES, 'orrin'); }
 }

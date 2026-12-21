@@ -120,7 +120,11 @@
  },
  "O": {
   "color": 4892927,
-  "ability": null
+  "ability": {
+   "name": "Leaf Storm",
+   "cooldown": 22,
+   "id": "leafstorm"
+  }
  },
  "P": {
   "color": 13195322,

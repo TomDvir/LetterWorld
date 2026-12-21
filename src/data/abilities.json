@@ -97,5 +97,11 @@
   "damage": 34,
   "stun": 1.7,
   "push": 7
+ },
+ "leafstorm": {
+  "radius": 12,
+  "damage": 34,
+  "stun": 1.4,
+  "push": 8
  }
 }
