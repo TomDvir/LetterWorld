@@ -282,6 +282,18 @@
     "wizard_robe",
     "pointy_hat"
    ]
+  },
+  "X": {
+   "title": "Xavi's shop",
+   "weapons": [
+    "ray_spear",
+    "plasma_mace",
+    "laser_axe"
+   ],
+   "gear": [
+    "space_suit",
+    "bubble_helmet"
+   ]
   }
  },
  "gear": {
@@ -536,6 +548,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A tall pointy hat with a gold star: every hit hurts 20% less. Works with the other armour too."
+  },
+  "space_suit": {
+   "name": "Space suit",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A tough white space suit: every hit hurts 35% less. Works with the other armour too."
+  },
+  "bubble_helmet": {
+   "name": "Bubble helmet",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A clear helmet with a glowing visor: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

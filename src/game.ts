@@ -26,6 +26,7 @@ import { buildLandT, type LandT } from './gfx/landT';
 import { buildLandU, type LandU } from './gfx/landU';
 import { buildLandV, type LandV } from './gfx/landV';
 import { buildLandW, type LandW } from './gfx/landW';
+import { buildLandX, type LandX } from './gfx/landX';
 import { PORTAL_H } from './world/landH';
 import { PORTAL_K } from './world/landK';
 import { PORTAL_L } from './world/landL';
@@ -39,6 +40,7 @@ import { PORTAL_T } from './world/landT';
 import { PORTAL_U } from './world/landU';
 import { PORTAL_V } from './world/landV';
 import { PORTAL_W } from './world/landW';
+import { PORTAL_X } from './world/landX';
 import { PORTAL_J } from './world/landJ';
 import { GamepadInput } from './core/gamepad';
 import { Weather } from './gfx/weather';
@@ -73,7 +75,7 @@ import lettersData from './data/letters.json';
 import { showArmor, NOT_WORN } from './ui/armorScreen';
 import { addCollider, freeSpot, overlaps, pushOut } from './world/colliders';
 import { QuestEngine, ABA_HOME, SPARK_RADIUS, FIRE_RADIUS } from './quests/questEngine';
-import { Baron, Shogun, Hakoa, Kragor, Lorcan, Mauler, Norgul, Orrin, Qazar, Rokko, Sabu, Tobor, Ulgor, Valdor, Wyndrel, Blackbeard, BanditKing, Champion, Dragon, OutlawBoss, NapoleonBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
+import { Baron, Shogun, Hakoa, Kragor, Lorcan, Mauler, Norgul, Orrin, Qazar, Rokko, Sabu, Tobor, Ulgor, Valdor, Wyndrel, Xarg, Blackbeard, BanditKing, Champion, Dragon, OutlawBoss, NapoleonBoss, PirateCaptain, Mammoth, MegaRobot, Trex, SPECIAL_INFO } from './combat/boss';
 import { Factories, BUTTON_RADIUS } from './quests/factories';
 import { factoryButton } from './world/cityZ';
 import { ArenaRounds } from './quests/arenaRounds';
@@ -90,7 +92,7 @@ import { CameraRig } from './hero/cameraRig';
 import { type Font } from './gfx/letterMesh';
 import { blobShadow } from './gfx/world';
 import { buildLandA, type LandA } from './gfx/landA';
-import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_D, PLACES_E, PLACES_F, PLACES_G, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_B, SPAWNS_D, SPAWNS_E, SPAWNS_F, SPAWNS_G, SPAWNS_I, SPAWNS_J, SPAWNS_H, SPAWNS_K, SPAWNS_L, SPAWNS_M, SPAWNS_N, SPAWNS_O, SPAWNS_Q, SPAWNS_R, SPAWNS_S, SPAWNS_T, SPAWNS_U, SPAWNS_V, SPAWNS_W, SPAWNS_P, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
+import { CAMPFIRE, GATE, GATE_READ_RADIUS, PLACES, PLACES_B, PLACES_C, PLACES_D, PLACES_E, PLACES_F, PLACES_G, PLACES_Z, SAFE_RADIUS, SPAWNS, SPAWNS_C, SPAWNS_B, SPAWNS_D, SPAWNS_E, SPAWNS_F, SPAWNS_G, SPAWNS_I, SPAWNS_J, SPAWNS_H, SPAWNS_K, SPAWNS_L, SPAWNS_M, SPAWNS_N, SPAWNS_O, SPAWNS_Q, SPAWNS_R, SPAWNS_S, SPAWNS_T, SPAWNS_U, SPAWNS_V, SPAWNS_W, SPAWNS_X, SPAWNS_P, SPAWNS_FAR, SPAWNS_Z, TELEPORTS, WAKE_POINT, wakePointFor, zoneAt } from './world/zones';
 import { buildLandC, type LandC } from './gfx/landC';
 import { buildLandZ, type LandZ } from './gfx/landZ';
 import { buildLandB, type LandB } from './gfx/landB';
@@ -132,6 +134,7 @@ const LAND_LIGHT: Partial<Record<LandId, { sky?: number; sun: number; hemi: numb
   U: { sky: 0x8a8296, sun: 0xffd8a0, hemi: 0xd8c8e0, ground: 0x5a4a5a },
   V: { sky: 0xdceaf8, sun: 0xfff0d8, hemi: 0xe8f0ff, ground: 0x5a7a6a },
   W: { sky: 0xb8a8e0, sun: 0xe0d0ff, hemi: 0xd8ccff, ground: 0x4a3a7a },
+  X: { sky: 0x88d8c8, sun: 0xc8ffe8, hemi: 0xb8f8e8, ground: 0x2a5a5a },
   S: { sky: 0xffe4b0, sun: 0xffd890, hemi: 0xfff0d0, ground: 0xb8985a },
   O: { sky: 0xffe0b0, sun: 0xffd890, hemi: 0xfff0d0, ground: 0xb08a4a },
   K: { sun: 0xfff0d8, hemi: 0xffffff, ground: 0x8a9aa0 },
@@ -183,7 +186,7 @@ export const STEP = 1 / 60;
 const PICKUP_RADIUS = 2.5;
 const PART_CHANCE = 0.6;
 /** How wide each kind of animal or robot is (they cannot stand inside the hero). Kept smaller than the reach of the club, so every weapon can still hit them. */
-const BODY_RADIUS: Record<string, number> = { hakoa: 1.4, islander: 0.6, firedancer: 0.7, wyndrel: 1.4, darkapprentice: 0.6, warlock: 0.7, valdor: 1.4, vikingraider: 0.6, berserker: 0.7, ulgor: 1.4, tunnelgoblin: 0.6, rockgolem: 0.7, tobor: 1.4, windupsoldier: 0.6, tincaptain: 0.7, sabu: 1.4, dustraider: 0.6, thornguard: 0.7, rokko: 1.4, vinecreeper: 0.6, junglestalker: 0.7, qazar: 1.4, tombmummy: 0.6, jackalguard: 0.7, orrin: 1.4, strawfiend: 0.6, gourdknight: 0.7, norgul: 1.4, snowbrute: 0.6, frostguard: 0.7, mauler: 1.4, moonbot: 0.6, mechguard: 0.7, lorcan: 1.4, coralguard: 0.6, shellknight: 0.7, kragor: 1.4, footman: 0.6, blackknight: 0.7, shogun: 1.3, samurai: 0.6, ronin: 0.7, ninja: 0.55, baron: 1.3, trooper: 0.6, shocktrooper: 0.7, napoleon: 1.2, grenadier: 0.6, crow: 0.6, hound: 0.7, outlawboss: 1.2, outlaw: 0.6, snake: 0.6, coyote: 0.6, blackbeard: 1.3, piratecaptain: 1.2, pirate: 0.6, crab: 0.7, dragon: 1.8, goblin: 0.5, darkknight: 0.6, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
+const BODY_RADIUS: Record<string, number> = { hakoa: 1.4, islander: 0.6, firedancer: 0.7, xarg: 1.4, xenodrone: 0.6, xenoguard: 0.7, wyndrel: 1.4, darkapprentice: 0.6, warlock: 0.7, valdor: 1.4, vikingraider: 0.6, berserker: 0.7, ulgor: 1.4, tunnelgoblin: 0.6, rockgolem: 0.7, tobor: 1.4, windupsoldier: 0.6, tincaptain: 0.7, sabu: 1.4, dustraider: 0.6, thornguard: 0.7, rokko: 1.4, vinecreeper: 0.6, junglestalker: 0.7, qazar: 1.4, tombmummy: 0.6, jackalguard: 0.7, orrin: 1.4, strawfiend: 0.6, gourdknight: 0.7, norgul: 1.4, snowbrute: 0.6, frostguard: 0.7, mauler: 1.4, moonbot: 0.6, mechguard: 0.7, lorcan: 1.4, coralguard: 0.6, shellknight: 0.7, kragor: 1.4, footman: 0.6, blackknight: 0.7, shogun: 1.3, samurai: 0.6, ronin: 0.7, ninja: 0.55, baron: 1.3, trooper: 0.6, shocktrooper: 0.7, napoleon: 1.2, grenadier: 0.6, crow: 0.6, hound: 0.7, outlawboss: 1.2, outlaw: 0.6, snake: 0.6, coyote: 0.6, blackbeard: 1.3, piratecaptain: 1.2, pirate: 0.6, crab: 0.7, dragon: 1.8, goblin: 0.5, darkknight: 0.6, mammoth: 1.6, goldbull: 0.9, banditking: 1.2, bear: 1.4, thief: 0.6, megarobot: 1.4, trex: 1.4, crassus: 1.0, guardrobot: 1.0, boar: 0.6, cat: 0.6, wolf: 0.6, gladiator: 0.6, bandit: 0.6 };
 
 class Pickup {
   age = 0;
@@ -297,7 +300,7 @@ export class Game {
   shopZ!: Shop;
   shopB!: Shop;
   shopD!: Shop;
-  shopE!: Shop; shopI!: Shop; shopWW!: Shop; shopJ!: Shop; shopH!: Shop; shopK!: Shop; shopL!: Shop; shopM!: Shop; shopN!: Shop; shopO!: Shop; shopQ!: Shop; shopR!: Shop; shopS!: Shop; shopT!: Shop; shopU!: Shop; shopV!: Shop; shopW!: Shop;
+  shopE!: Shop; shopI!: Shop; shopWW!: Shop; shopJ!: Shop; shopH!: Shop; shopK!: Shop; shopL!: Shop; shopM!: Shop; shopN!: Shop; shopO!: Shop; shopQ!: Shop; shopR!: Shop; shopS!: Shop; shopT!: Shop; shopU!: Shop; shopV!: Shop; shopW!: Shop; shopX!: Shop;
   shopF!: Shop;
   shopG!: Shop;
   shopUi: ShopUI;
@@ -324,6 +327,7 @@ export class Game {
   ulgor: Ulgor | null = null;
   valdor: Valdor | null = null;
   wyndrel: Wyndrel | null = null;
+  xarg: Xarg | null = null;
   bull: Enemy | null = null;
   /** The extra storylines (side quests), by id. */
   side: Record<string, SideQuest> = {};
@@ -371,6 +375,7 @@ export class Game {
   landU!: LandU;
   landV!: LandV;
   landW!: LandW;
+  landX!: LandX;
   landZEnabled = false;
   landB!: LandB;
   extras!: Extras;
@@ -459,6 +464,7 @@ export class Game {
     this.landU = buildLandU(this.scene);
     this.landV = buildLandV(this.scene);
     this.landW = buildLandW(this.scene);
+    this.landX = buildLandX(this.scene);
     this.landB = buildLandB(this.scene);
     this.landD = buildLandD(this.scene);
     this.landE = buildLandE(this.scene);
@@ -495,7 +501,7 @@ export class Game {
     this.shopZ = new Shop(this.wallet(), onShop, 'Z');
     this.shopB = new Shop(this.wallet(), onShop, 'B');
     this.shopD = new Shop(this.wallet(), onShop, 'D');
-    this.shopE = new Shop(this.wallet(), onShop, 'E'); this.shopI = new Shop(this.wallet(), onShop, 'I'); this.shopWW = new Shop(this.wallet(), onShop, 'WW'); this.shopJ = new Shop(this.wallet(), onShop, 'J'); this.shopH = new Shop(this.wallet(), onShop, 'H'); this.shopK = new Shop(this.wallet(), onShop, 'K'); this.shopL = new Shop(this.wallet(), onShop, 'L'); this.shopM = new Shop(this.wallet(), onShop, 'M'); this.shopN = new Shop(this.wallet(), onShop, 'N'); this.shopO = new Shop(this.wallet(), onShop, 'O'); this.shopQ = new Shop(this.wallet(), onShop, 'Q'); this.shopR = new Shop(this.wallet(), onShop, 'R'); this.shopS = new Shop(this.wallet(), onShop, 'S'); this.shopT = new Shop(this.wallet(), onShop, 'T'); this.shopU = new Shop(this.wallet(), onShop, 'U'); this.shopV = new Shop(this.wallet(), onShop, 'V'); this.shopW = new Shop(this.wallet(), onShop, 'W');
+    this.shopE = new Shop(this.wallet(), onShop, 'E'); this.shopI = new Shop(this.wallet(), onShop, 'I'); this.shopWW = new Shop(this.wallet(), onShop, 'WW'); this.shopJ = new Shop(this.wallet(), onShop, 'J'); this.shopH = new Shop(this.wallet(), onShop, 'H'); this.shopK = new Shop(this.wallet(), onShop, 'K'); this.shopL = new Shop(this.wallet(), onShop, 'L'); this.shopM = new Shop(this.wallet(), onShop, 'M'); this.shopN = new Shop(this.wallet(), onShop, 'N'); this.shopO = new Shop(this.wallet(), onShop, 'O'); this.shopQ = new Shop(this.wallet(), onShop, 'Q'); this.shopR = new Shop(this.wallet(), onShop, 'R'); this.shopS = new Shop(this.wallet(), onShop, 'S'); this.shopT = new Shop(this.wallet(), onShop, 'T'); this.shopU = new Shop(this.wallet(), onShop, 'U'); this.shopV = new Shop(this.wallet(), onShop, 'V'); this.shopW = new Shop(this.wallet(), onShop, 'W'); this.shopX = new Shop(this.wallet(), onShop, 'X');
     this.shopF = new Shop(this.wallet(), onShop, 'F');
     this.shopG = new Shop(this.wallet(), onShop, 'G');
     this.shopUi = new ShopUI(this.shop, this.weapons, () => this.coins, () => this.parts, () => this.gear, () => this.closeShop());
@@ -585,7 +591,7 @@ export class Game {
       cheer: () => { this.sfx('fanfare'); this.effects.confetti(PLACES_G.nest.x, heightAt(PLACES_G.nest.x, PLACES_G.nest.z) + 8, PLACES_G.nest.z); this.hud.toast('All of Grandville cheers!'); },
       message: (t) => { this.hud.toast(t); this.sfx('quest'); },
     });
-    const sideLetter: Record<string, [string, string]> = { P: ['P', '#b02a2a'], G: ['G', '#2f5fd0'], F: ['F', '#c4622a'], E: ['E', '#e8a02a'], A: ['A', '#e8452c'], B: ['B', '#c98a2e'], C: ['C', '#18a374'], D: ['D', '#6a3fb0'], Z: ['Z', '#2f9bdc'], I: ['I', '#d03a4a'], J: ['J', '#3b9a6b'], H: ['H', '#e8a02a'], K: ['K', '#6a3fb0'], L: ['L', '#2ab0d0'], M: ['M', '#4ac0ff'], N: ['N', '#3a8ad0'], O: ['O', '#e8862a'], Q: ['Q', '#e8a030'], R: ['R', '#2fa84a'], S: ['S', '#e8862a'], T: ['T', '#e84a4a'], U: ['U', '#c87a2a'], V: ['V', '#4a6a9a'], W: ['W', '#7a4ac8'] };
+    const sideLetter: Record<string, [string, string]> = { P: ['P', '#b02a2a'], G: ['G', '#2f5fd0'], F: ['F', '#c4622a'], E: ['E', '#e8a02a'], A: ['A', '#e8452c'], B: ['B', '#c98a2e'], C: ['C', '#18a374'], D: ['D', '#6a3fb0'], Z: ['Z', '#2f9bdc'], I: ['I', '#d03a4a'], J: ['J', '#3b9a6b'], H: ['H', '#e8a02a'], K: ['K', '#6a3fb0'], L: ['L', '#2ab0d0'], M: ['M', '#4ac0ff'], N: ['N', '#3a8ad0'], O: ['O', '#e8862a'], Q: ['Q', '#e8a030'], R: ['R', '#2fa84a'], S: ['S', '#e8862a'], T: ['T', '#e84a4a'], U: ['U', '#c87a2a'], V: ['V', '#4a6a9a'], W: ['W', '#7a4ac8'], X: ['X', '#2ac8a0'] };
     for (const def of SIDE_QUESTS) {
       this.side[def.id] = new SideQuest(def, {
         giveCoins: (n) => { this.coins += n; this.effects.damageNumber(this.hero.x, this.hero.y + 3.4, this.hero.z, `+${n}`, '#f5b81b'); },
@@ -623,7 +629,7 @@ export class Game {
     };
     this.events.on('arenaWon', () => this.questC.onGamesWon());
     this.events.on('talkFinished', (e) => { this.quest.onTalkEnded(e.id); this.questC.onTalkEnded(e.id); this.questZ.onTalkEnded(e.id); this.questB.onTalkEnded(e.id); this.questD.onTalkEnded(e.id); this.questE.onTalkEnded(e.id); this.questF.onTalkEnded(e.id); this.questG.onTalkEnded(e.id); for (const q of Object.values(this.side)) q.onTalkEnded(e.id); this.updateFactoryLock(); });
-    this.events.on('heroDefeated', () => { for (const q of Object.values(this.side)) q.onHeroDefeated(); this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.blackbeard?.resetFight(); this.baron?.resetFight(); this.shogun?.resetFight(); this.hakoa?.resetFight(); this.kragor?.resetFight(); this.lorcan?.resetFight(); this.mauler?.resetFight(); this.norgul?.resetFight(); this.orrin?.resetFight(); this.qazar?.resetFight(); this.rokko?.resetFight(); this.sabu?.resetFight(); this.tobor?.resetFight(); this.ulgor?.resetFight(); this.valdor?.resetFight(); this.wyndrel?.resetFight(); this.arena.onHeroDefeated(); });
+    this.events.on('heroDefeated', () => { for (const q of Object.values(this.side)) q.onHeroDefeated(); this.trex?.resetFight(); this.champion?.resetFight(); this.mega?.resetFight(); this.king?.resetFight(); this.mammoth?.resetFight(); this.blackbeard?.resetFight(); this.baron?.resetFight(); this.shogun?.resetFight(); this.hakoa?.resetFight(); this.kragor?.resetFight(); this.lorcan?.resetFight(); this.mauler?.resetFight(); this.norgul?.resetFight(); this.orrin?.resetFight(); this.qazar?.resetFight(); this.rokko?.resetFight(); this.sabu?.resetFight(); this.tobor?.resetFight(); this.ulgor?.resetFight(); this.valdor?.resetFight(); this.wyndrel?.resetFight(); this.xarg?.resetFight(); this.arena.onHeroDefeated(); });
     this.events.on('boughtWeapon', () => { this.sfx('buy'); this.saveGame(); });
     this.events.on('soldPart', () => { this.sfx('coin'); this.saveGame(); });
     this.events.on('fireLit', () => this.sfx('fire'));
@@ -737,6 +743,7 @@ export class Game {
     window.addEventListener('beforeunload', () => this.saveGame());
     if (opts.enemies !== false) this.spawnDefaultEnemies();
     if (opts.startLand === 'P' && this.landPEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.P.x, LAND_WAKE.P.z); this.rig.yaw = -Math.PI / 2; this.gear.add('ship'); }   // a pirate starts with a ship
+    if (opts.startLand === 'X' && !opts.save) { this.hero.teleport(LAND_WAKE.X.x, LAND_WAKE.X.z); this.rig.yaw = Math.PI; }
     if (opts.startLand === 'W' && !opts.save) { this.hero.teleport(LAND_WAKE.W.x, LAND_WAKE.W.z); this.rig.yaw = Math.PI; }
     if (opts.startLand === 'V' && !opts.save) { this.hero.teleport(LAND_WAKE.V.x, LAND_WAKE.V.z); this.rig.yaw = Math.PI; }
     if (opts.startLand === 'U' && !opts.save) { this.hero.teleport(LAND_WAKE.U.x, LAND_WAKE.U.z); this.rig.yaw = Math.PI; }
@@ -876,6 +883,12 @@ export class Game {
     void pokiBreak((m) => this.adMute(m));      // on Poki: an ad at this calm moment
   }
 
+  /** In the Land of X: the glowing ring that leads home. */
+  private stepPortalX() {
+    if (this.landId !== 'X' || this.travel) return;
+    const h = this.hero;
+    if (Math.hypot(h.x - PORTAL_X.x, h.z - PORTAL_X.z) < 3.2) this.startTravel({ x: 0, z: 4.5, yaw: 0 }, 'Welcome home to the Land of A!');
+  }
   /** In the Land of W: the glowing ring that leads home. */
   private stepPortalW() {
     if (this.landId !== 'W' || this.travel) return;
@@ -1006,8 +1019,8 @@ export class Game {
   }
   /** The lands you may travel to: you need the letter (your belly letter, or one you won), and the land must be open. */
   travelLands(): { id: LandId; name: string; open: boolean; here: boolean }[] {
-    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, G: this.landGEnabled, P: this.landPEnabled, Z: this.landZEnabled, I: true, J: true, H: true, K: true, L: true, M: true, N: true, O: true, Q: true, R: true, S: true, T: true, U: true, V: true, W: true };
-    return (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z', 'I', 'J', 'H', 'K', 'L', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'P'] as LandId[]).map((id) => ({
+    const enabled: Record<LandId, boolean> = { A: true, B: this.landBEnabled, C: this.landCEnabled, D: this.landDEnabled, E: this.landEEnabled, F: this.landFEnabled, G: this.landGEnabled, P: this.landPEnabled, Z: this.landZEnabled, I: true, J: true, H: true, K: true, L: true, M: true, N: true, O: true, Q: true, R: true, S: true, T: true, U: true, V: true, W: true, X: true };
+    return (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Z', 'I', 'J', 'H', 'K', 'L', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'P'] as LandId[]).map((id) => ({
       id, name: LAND_LOOK[id].name, here: this.landId === id,
       open: enabled[id],   // every land is always open: travel any time
     }));
@@ -1142,7 +1155,7 @@ export class Game {
     const choices = d.shop ? [{ label: 'Shop', id: 'shop' }, { label: 'Bye', id: 'close' }] : [];
     this.dialogue.start(npc.name, lines, choices, (id) => {
       this.dialogue.close();
-      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : npc.id === 'zara' ? this.shopZ : npc.id === 'brea' ? this.shopB : npc.id === 'dara' ? this.shopD : npc.id === 'eva' ? this.shopE : npc.id === 'gwen' ? this.shopG : npc.id === 'fiona' ? this.shopF : (npc.id === 'erik' || npc.id === 'edda' || npc.id === 'egon') ? this.shopI : npc.id === 'ike' ? this.shopWW : npc.id === 'jun' ? this.shopJ : npc.id === 'wren' ? this.shopW : npc.id === 'vida' ? this.shopV : npc.id === 'uma' ? this.shopU : npc.id === 'tara' ? this.shopT : npc.id === 'saba' ? this.shopS : npc.id === 'rita' ? this.shopR : npc.id === 'qalima' ? this.shopQ : npc.id === 'olga' ? this.shopO : npc.id === 'nina' ? this.shopN : npc.id === 'mia' ? this.shopM : npc.id === 'lani' ? this.shopL : npc.id === 'kira' ? this.shopK : npc.id === 'hana' ? this.shopH : this.shop); this.shopUi.setOpen(true); }
+      if (id === 'shop') { this.shopUi.use(npc.id === 'cassia' ? this.shopC : npc.id === 'zara' ? this.shopZ : npc.id === 'brea' ? this.shopB : npc.id === 'dara' ? this.shopD : npc.id === 'eva' ? this.shopE : npc.id === 'gwen' ? this.shopG : npc.id === 'fiona' ? this.shopF : (npc.id === 'erik' || npc.id === 'edda' || npc.id === 'egon') ? this.shopI : npc.id === 'ike' ? this.shopWW : npc.id === 'jun' ? this.shopJ : npc.id === 'xavi' ? this.shopX : npc.id === 'wren' ? this.shopW : npc.id === 'vida' ? this.shopV : npc.id === 'uma' ? this.shopU : npc.id === 'tara' ? this.shopT : npc.id === 'saba' ? this.shopS : npc.id === 'rita' ? this.shopR : npc.id === 'qalima' ? this.shopQ : npc.id === 'olga' ? this.shopO : npc.id === 'nina' ? this.shopN : npc.id === 'mia' ? this.shopM : npc.id === 'lani' ? this.shopL : npc.id === 'kira' ? this.shopK : npc.id === 'hana' ? this.shopH : this.shop); this.shopUi.setOpen(true); }
       else this.endTalk(true);
     });
     this.events.emit('talked', { id: npc.id });
@@ -1696,6 +1709,9 @@ export class Game {
     } else if (type === 'blackbeard' && !this.blackbeard) {
       const b = this.addEnemy(new Blackbeard()); this.setupBoss(b); this.blackbeard = b;
       this.poofAt(b.x, heightAt(b.x, b.z), b.z); this.sfx('horn');
+    } else if (type === 'xarg' && !this.xarg) {
+      const b = this.addEnemy(new Xarg()); this.setupBoss(b); this.xarg = b;
+      this.poofAt(b.x, heightAt(b.x, b.z), b.z); this.sfx('horn');
     } else if (type === 'wyndrel' && !this.wyndrel) {
       const b = this.addEnemy(new Wyndrel()); this.setupBoss(b); this.wyndrel = b;
       this.poofAt(b.x, heightAt(b.x, b.z), b.z); this.sfx('horn');
@@ -1962,7 +1978,7 @@ export class Game {
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
 
   spawnDefaultEnemies() {
-    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B, ...SPAWNS_D, ...SPAWNS_E, ...SPAWNS_F, ...SPAWNS_G, ...SPAWNS_P, ...SPAWNS_I, ...SPAWNS_J, ...SPAWNS_H, ...SPAWNS_K, ...SPAWNS_L, ...SPAWNS_M, ...SPAWNS_N, ...SPAWNS_O, ...SPAWNS_Q, ...SPAWNS_R, ...SPAWNS_S, ...SPAWNS_T, ...SPAWNS_U, ...SPAWNS_V, ...SPAWNS_W].forEach(([t, x, z], i) => {
+    [...SPAWNS, ...SPAWNS_C, ...SPAWNS_Z, ...SPAWNS_FAR, ...SPAWNS_B, ...SPAWNS_D, ...SPAWNS_E, ...SPAWNS_F, ...SPAWNS_G, ...SPAWNS_P, ...SPAWNS_I, ...SPAWNS_J, ...SPAWNS_H, ...SPAWNS_K, ...SPAWNS_L, ...SPAWNS_M, ...SPAWNS_N, ...SPAWNS_O, ...SPAWNS_Q, ...SPAWNS_R, ...SPAWNS_S, ...SPAWNS_T, ...SPAWNS_U, ...SPAWNS_V, ...SPAWNS_W, ...SPAWNS_X].forEach(([t, x, z], i) => {
       const e = new Enemy(t, x, z);
       const far = [LAND_B_CENTER, LAND_C_CENTER, LAND_Z_CENTER, LAND_D_CENTER, { x: 0, z: 0 }].every((c) => Math.hypot(x - c.x, z - c.z) > 110);
       if (far && e.maxHp <= 200 && ((i * 2654435761) >>> 0) % 100 < 14) e.makeElite();   // now and then a tough one (red glow)
@@ -2314,6 +2330,8 @@ export class Game {
     this.landV.update(this.time);
     this.landW.group.visible = this.landId === 'W';
     this.landW.update(this.time);
+    this.landX.group.visible = this.landId === 'X';
+    this.landX.update(this.time);
     this.stepPortalH();
     this.stepPortalK();
     this.stepPortalL();
@@ -2327,6 +2345,7 @@ export class Game {
     this.stepPortalU();
     this.stepPortalV();
     this.stepPortalW();
+    this.stepPortalX();
     this.landJ.group.visible = this.landId === 'J';
     this.landJ.update(this.time);
     this.stepPortalJ();
@@ -2401,13 +2420,13 @@ export class Game {
     // quest log, marker, Spark, boss bar
     const hereLand = landAt(h.x, h.z);
     const pq = this.side.pirate;
-    const wq = this.side.war, sgq = this.side.shogun, hkq = this.side.hakoa, krq = this.side.kragor, lq = this.side.lorcan, mq = this.side.mauler, nq = this.side.norgul, oq = this.side.orrin, qq = this.side.qazar, rq = this.side.rokko, sfq = this.side.sabu, tq = this.side.tobor, uq = this.side.ulgor, vq = this.side.valdor, wzq = this.side.wyndrel;
-    const obj = hereLand === 'P' ? { title: 'The Pirate Island', text: pq?.state.done ? 'Blackbeard is beaten! Sail home when you are ready: press H at the pier, then sail north.' : 'Talk to Pip in Port Skull (the golden !).', target: pq && !pq.started ? { x: SIDE.pip.x, z: SIDE.pip.z, label: 'Pip' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'G' ? this.questG.objective() : hereLand === 'W' ? { title: "Wizard Realm", text: wzq?.state.done ? "Wyndrel is beaten and the realm is quiet! The glowing ring near the village takes you home." : "Talk to Archmage Willa in Wandmere Village (the golden !).", target: wzq && !wzq.started ? { x: SIDE.willa.x, z: SIDE.willa.z, label: "Willa" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'V' ? { title: "Viking North", text: vq?.state.done ? "Valdor is beaten and the north is quiet! The glowing ring near the village takes you home." : "Talk to Jarl Vera in Vallen Village (the golden !).", target: vq && !vq.started ? { x: SIDE.vera.x, z: SIDE.vera.z, label: "Vera" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'U' ? { title: "Underground Mines", text: uq?.state.done ? "Ulgor is beaten and the mines are quiet! The glowing ring near the village takes you home." : "Talk to Foreman Ulla in Underhill Village (the golden !).", target: uq && !uq.started ? { x: SIDE.ulla.x, z: SIDE.ulla.z, label: "Ulla" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'T' ? { title: "Toy Town", text: tq?.state.done ? "Tobor is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Mayor Tilly in Tinkerton Village (the golden !).", target: tq && !tq.started ? { x: SIDE.tilly.x, z: SIDE.tilly.z, label: "Tilly" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'S' ? { title: "The golden savanna", text: sfq?.state.done ? "Sabu is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Chief Sana in Serengo Village (the golden !).", target: sfq && !sfq.started ? { x: SIDE.sana.x, z: SIDE.sana.z, label: "Sana" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'R' ? { title: "The rainforest", text: rq?.state.done ? "Rokko is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Chief Raya in Rootwick Village (the golden !).", target: rq && !rq.started ? { x: SIDE.raya.x, z: SIDE.raya.z, label: "Raya" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'Q' ? { title: "The desert land", text: qq?.state.done ? "Qazar is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Queen Qira in Qadira Village (the golden !).", target: qq && !qq.started ? { x: SIDE.qira.x, z: SIDE.qira.z, label: "Qira" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'O' ? { title: "The autumn orchard", text: oq?.state.done ? "Orrin is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Mayor Olive in Oakhaven Village (the golden !).", target: oq && !oq.started ? { x: SIDE.olive.x, z: SIDE.olive.z, label: "Olive" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'N' ? { title: "The far North", text: nq?.state.done ? "Norgul is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Elder Nora in Nordvik Village (the golden !).", target: nq && !nq.started ? { x: SIDE.nora.x, z: SIDE.nora.z, label: "Nora" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'M' ? { title: "The Moon, far future", text: mq?.state.done ? "Mauler is beaten and the base is quiet! The glowing ring near the base takes you home." : "Talk to Commander Mira in Meridian Base (the golden !).", target: mq && !mq.started ? { x: SIDE.mira.x, z: SIDE.mira.z, label: "Mira" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'L' ? { title: "Atlantis long ago", text: lq?.state.done ? "Lorcan is beaten and the city is quiet! The glowing ring near the city takes you home." : "Talk to Queen Lyra in Lumina City (the golden !).", target: lq && !lq.started ? { x: SIDE.lyra.x, z: SIDE.lyra.z, label: "Lyra" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'K' ? { title: 'Knights long ago', text: krq?.state.done ? 'Kragor is beaten and the kingdom is quiet! The glowing ring near the town takes you home.' : 'Talk to King Kaspar in Kingsbridge Town (the golden !).', target: krq && !krq.started ? { x: SIDE.kaspar.x, z: SIDE.kaspar.z, label: 'Kaspar' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'H' ? { title: 'Hawaii long ago', text: hkq?.state.done ? 'Hakoa is beaten and the island is quiet! The glowing ring near the village takes you home.' : 'Talk to Elder Hoku in Hula Village (the golden !).', target: hkq && !hkq.started ? { x: SIDE.hoku.x, z: SIDE.hoku.z, label: 'Hoku' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'J' ? { title: 'Japan long ago', text: sgq?.state.done ? 'The Shogun is beaten and the valley is quiet! The glowing ring near the village takes you home.' : "Talk to Elder Jiro in Jiro Village (the golden !).", target: sgq && !sgq.started ? { x: SIDE.jiro.x, z: SIDE.jiro.z, label: 'Jiro' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'I' ? { title: 'The Great War', text: wq?.state.done ? 'The Baron is beaten and the guns are quiet! The glowing ring near the camp takes you home.' : 'Talk to Captain Ivor in Camp Ivor (the golden !).', target: wq && !wq.started ? { x: SIDE.ivor.x, z: SIDE.ivor.z, label: 'Captain Ivor' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'F' ? this.questF.objective() : hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
+    const wq = this.side.war, sgq = this.side.shogun, hkq = this.side.hakoa, krq = this.side.kragor, lq = this.side.lorcan, mq = this.side.mauler, nq = this.side.norgul, oq = this.side.orrin, qq = this.side.qazar, rq = this.side.rokko, sfq = this.side.sabu, tq = this.side.tobor, uq = this.side.ulgor, vq = this.side.valdor, wzq = this.side.wyndrel, xrq = this.side.xarg;
+    const obj = hereLand === 'P' ? { title: 'The Pirate Island', text: pq?.state.done ? 'Blackbeard is beaten! Sail home when you are ready: press H at the pier, then sail north.' : 'Talk to Pip in Port Skull (the golden !).', target: pq && !pq.started ? { x: SIDE.pip.x, z: SIDE.pip.z, label: 'Pip' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'G' ? this.questG.objective() : hereLand === 'X' ? { title: "Area X", text: xrq?.state.done ? "Xarg is beaten and the base is quiet! The glowing ring near the base takes you home." : "Talk to Commander Xena in Xeno Base (the golden !).", target: xrq && !xrq.started ? { x: SIDE.xena.x, z: SIDE.xena.z, label: "Xena" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'W' ? { title: "Wizard Realm", text: wzq?.state.done ? "Wyndrel is beaten and the realm is quiet! The glowing ring near the village takes you home." : "Talk to Archmage Willa in Wandmere Village (the golden !).", target: wzq && !wzq.started ? { x: SIDE.willa.x, z: SIDE.willa.z, label: "Willa" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'V' ? { title: "Viking North", text: vq?.state.done ? "Valdor is beaten and the north is quiet! The glowing ring near the village takes you home." : "Talk to Jarl Vera in Vallen Village (the golden !).", target: vq && !vq.started ? { x: SIDE.vera.x, z: SIDE.vera.z, label: "Vera" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'U' ? { title: "Underground Mines", text: uq?.state.done ? "Ulgor is beaten and the mines are quiet! The glowing ring near the village takes you home." : "Talk to Foreman Ulla in Underhill Village (the golden !).", target: uq && !uq.started ? { x: SIDE.ulla.x, z: SIDE.ulla.z, label: "Ulla" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'T' ? { title: "Toy Town", text: tq?.state.done ? "Tobor is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Mayor Tilly in Tinkerton Village (the golden !).", target: tq && !tq.started ? { x: SIDE.tilly.x, z: SIDE.tilly.z, label: "Tilly" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'S' ? { title: "The golden savanna", text: sfq?.state.done ? "Sabu is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Chief Sana in Serengo Village (the golden !).", target: sfq && !sfq.started ? { x: SIDE.sana.x, z: SIDE.sana.z, label: "Sana" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'R' ? { title: "The rainforest", text: rq?.state.done ? "Rokko is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Chief Raya in Rootwick Village (the golden !).", target: rq && !rq.started ? { x: SIDE.raya.x, z: SIDE.raya.z, label: "Raya" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'Q' ? { title: "The desert land", text: qq?.state.done ? "Qazar is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Queen Qira in Qadira Village (the golden !).", target: qq && !qq.started ? { x: SIDE.qira.x, z: SIDE.qira.z, label: "Qira" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'O' ? { title: "The autumn orchard", text: oq?.state.done ? "Orrin is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Mayor Olive in Oakhaven Village (the golden !).", target: oq && !oq.started ? { x: SIDE.olive.x, z: SIDE.olive.z, label: "Olive" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'N' ? { title: "The far North", text: nq?.state.done ? "Norgul is beaten and the village is quiet! The glowing ring near the village takes you home." : "Talk to Elder Nora in Nordvik Village (the golden !).", target: nq && !nq.started ? { x: SIDE.nora.x, z: SIDE.nora.z, label: "Nora" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'M' ? { title: "The Moon, far future", text: mq?.state.done ? "Mauler is beaten and the base is quiet! The glowing ring near the base takes you home." : "Talk to Commander Mira in Meridian Base (the golden !).", target: mq && !mq.started ? { x: SIDE.mira.x, z: SIDE.mira.z, label: "Mira" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'L' ? { title: "Atlantis long ago", text: lq?.state.done ? "Lorcan is beaten and the city is quiet! The glowing ring near the city takes you home." : "Talk to Queen Lyra in Lumina City (the golden !).", target: lq && !lq.started ? { x: SIDE.lyra.x, z: SIDE.lyra.z, label: "Lyra" } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'K' ? { title: 'Knights long ago', text: krq?.state.done ? 'Kragor is beaten and the kingdom is quiet! The glowing ring near the town takes you home.' : 'Talk to King Kaspar in Kingsbridge Town (the golden !).', target: krq && !krq.started ? { x: SIDE.kaspar.x, z: SIDE.kaspar.z, label: 'Kaspar' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'H' ? { title: 'Hawaii long ago', text: hkq?.state.done ? 'Hakoa is beaten and the island is quiet! The glowing ring near the village takes you home.' : 'Talk to Elder Hoku in Hula Village (the golden !).', target: hkq && !hkq.started ? { x: SIDE.hoku.x, z: SIDE.hoku.z, label: 'Hoku' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'J' ? { title: 'Japan long ago', text: sgq?.state.done ? 'The Shogun is beaten and the valley is quiet! The glowing ring near the village takes you home.' : "Talk to Elder Jiro in Jiro Village (the golden !).", target: sgq && !sgq.started ? { x: SIDE.jiro.x, z: SIDE.jiro.z, label: 'Jiro' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'I' ? { title: 'The Great War', text: wq?.state.done ? 'The Baron is beaten and the guns are quiet! The glowing ring near the camp takes you home.' : 'Talk to Captain Ivor in Camp Ivor (the golden !).', target: wq && !wq.started ? { x: SIDE.ivor.x, z: SIDE.ivor.z, label: 'Captain Ivor' } : undefined as { x: number; z: number; label: string } | undefined } : hereLand === 'F' ? this.questF.objective() : hereLand === 'E' ? this.questE.objective() : hereLand === 'D' ? this.questD.objective() : hereLand === 'B' ? this.questB.objective() : hereLand === 'Z' ? this.questZ.objective() : hereLand === 'C' ? this.questC.objective() : this.quest.objective();
     this.hud.setQuest(obj.title, obj.text, obj.target?.label ?? null, obj.target ? Math.hypot(obj.target.x - h.x, obj.target.z - h.z) : null);
     const landQuests = Object.values(this.side).filter((q) => q.def.land === hereLand);
     const sq = landQuests.find((q) => q.started && !q.state.done);   // an extra quest only shows once you have found it (a golden ! over the person)
     const so = sq ? sq.objective() : null;
-    const mainDone = hereLand === 'P' || hereLand === 'I' || hereLand === 'J' || hereLand === 'H' || hereLand === 'K' || hereLand === 'L' || hereLand === 'M' || hereLand === 'N' || hereLand === 'O' || hereLand === 'Q' || hereLand === 'R' || hereLand === 'S' || hereLand === 'T' || hereLand === 'U' || hereLand === 'V' || hereLand === 'W' ? true : hereLand === 'G' ? this.questG.completed : hereLand === 'F' ? this.questF.completed : hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
+    const mainDone = hereLand === 'P' || hereLand === 'I' || hereLand === 'J' || hereLand === 'H' || hereLand === 'K' || hereLand === 'L' || hereLand === 'M' || hereLand === 'N' || hereLand === 'O' || hereLand === 'Q' || hereLand === 'R' || hereLand === 'S' || hereLand === 'T' || hereLand === 'U' || hereLand === 'V' || hereLand === 'W' || hereLand === 'X' ? true : hereLand === 'G' ? this.questG.completed : hereLand === 'F' ? this.questF.completed : hereLand === 'E' ? this.questE.completed : hereLand === 'D' ? this.questD.completed : hereLand === 'B' ? this.questB.completed : hereLand === 'Z' ? this.questZ.completed : hereLand === 'C' ? this.questC.completed : this.quest.completed;
     this.hud.setSide(sq && so ? so.title : null, so?.text ?? '', so?.target ? Math.hypot(so.target.x - h.x, so.target.z - h.z) : null);
     this.marker.setTarget(mainDone && so ? so.target : (obj.target ?? null));
     this.updateSideMarks(sq);
@@ -2441,9 +2460,9 @@ export class Game {
     this.sparkMesh.visible = this.quest.step === 4 && !this.quest.state.hasSpark;
     this.sparkMesh.position.y = heightAt(PLACES.spark.x, PLACES.spark.z) + 1.6 + Math.sin(this.time * 3) * 0.25;
     this.sparkMesh.rotation.y = this.time * 2;
-    const bosses = [this.trex, this.champion, this.mega, this.king, this.dragon, this.captain, this.outlawBoss, this.napoleonBoss, this.mammoth, this.blackbeard, this.baron, this.shogun, this.hakoa, this.kragor, this.lorcan, this.mauler, this.norgul, this.orrin, this.qazar, this.rokko, this.sabu, this.tobor, this.ulgor, this.valdor, this.wyndrel].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
+    const bosses = [this.trex, this.champion, this.mega, this.king, this.dragon, this.captain, this.outlawBoss, this.napoleonBoss, this.mammoth, this.blackbeard, this.baron, this.shogun, this.hakoa, this.kragor, this.lorcan, this.mauler, this.norgul, this.orrin, this.qazar, this.rokko, this.sabu, this.tobor, this.ulgor, this.valdor, this.wyndrel, this.xarg].filter((b): b is Trex => !!b && !b.dead && Math.hypot(b.x - h.x, b.z - h.z) < 50);
     const tx = bosses[0] ?? null;
-    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : tx.type === 'dragon' ? 'Dragon' : tx.type === 'blackbeard' ? 'Blackbeard' : tx.type === 'baron' ? 'Baron Ironwing' : tx.type === 'shogun' ? 'Shogun Jakuro' : tx.type === 'wyndrel' ? "Wyndrel the Dark Wizard" : tx.type === 'valdor' ? "Valdor the Storm Jarl" : tx.type === 'ulgor' ? "Ulgor the Mole King" : tx.type === 'tobor' ? "Tobor the Toy King" : tx.type === 'sabu' ? "Sabu the Savanna King" : tx.type === 'rokko' ? "Rokko the Jungle King" : tx.type === 'qazar' ? "Qazar the Scorpion King" : tx.type === 'orrin' ? "Orrin the Owl King" : tx.type === 'norgul' ? "Norgul the Frost King" : tx.type === 'mauler' ? "Major Mauler" : tx.type === 'lorcan' ? "Lorcan the Drowned King" : tx.type === 'kragor' ? 'Kragor the Black Knight' : tx.type === 'hakoa' ? 'Hakoa the Lava Giant' : tx.type === 'piratecaptain' ? 'Captain Ebon' : tx.type === 'outlawboss' ? 'Big Fargo' : tx.type === 'napoleon' ? 'Napoleon' : tx.type === 'mammoth' ? 'Mammoth' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
+    this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : tx.type === 'dragon' ? 'Dragon' : tx.type === 'blackbeard' ? 'Blackbeard' : tx.type === 'baron' ? 'Baron Ironwing' : tx.type === 'shogun' ? 'Shogun Jakuro' : tx.type === 'xarg' ? "Xarg the Alien Overlord" : tx.type === 'wyndrel' ? "Wyndrel the Dark Wizard" : tx.type === 'valdor' ? "Valdor the Storm Jarl" : tx.type === 'ulgor' ? "Ulgor the Mole King" : tx.type === 'tobor' ? "Tobor the Toy King" : tx.type === 'sabu' ? "Sabu the Savanna King" : tx.type === 'rokko' ? "Rokko the Jungle King" : tx.type === 'qazar' ? "Qazar the Scorpion King" : tx.type === 'orrin' ? "Orrin the Owl King" : tx.type === 'norgul' ? "Norgul the Frost King" : tx.type === 'mauler' ? "Major Mauler" : tx.type === 'lorcan' ? "Lorcan the Drowned King" : tx.type === 'kragor' ? 'Kragor the Black Knight' : tx.type === 'hakoa' ? 'Hakoa the Lava Giant' : tx.type === 'piratecaptain' ? 'Captain Ebon' : tx.type === 'outlawboss' ? 'Big Fargo' : tx.type === 'napoleon' ? 'Napoleon' : tx.type === 'mammoth' ? 'Mammoth' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
     this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }

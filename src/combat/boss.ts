@@ -18,6 +18,7 @@ import { CASTLE_T } from '../world/landT';
 import { HOLD_U } from '../world/landU';
 import { HALL_V } from '../world/landV';
 import { TOWER_W } from '../world/landW';
+import { SHIP_X } from '../world/landX';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -514,4 +515,15 @@ export const WYNDREL_MOVES: BossMoves = {
 /** wyndrel, the boss of the Land of W. Works like the T-Rex with his own numbers. */
 export class Wyndrel extends Trex {
   constructor(x: number = TOWER_W.x, z: number = TOWER_W.z + 12) { super(x, z, WYNDREL_MOVES, 'wyndrel'); }
+}
+
+/** Xarg the Alien Overlord: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three xeno guards at half health. */
+export const XARG_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'xenoguard', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "XENO GUARDS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** xarg, the boss of the Land of X. Works like the T-Rex with his own numbers. */
+export class Xarg extends Trex {
+  constructor(x: number = SHIP_X.x, z: number = SHIP_X.z + 12) { super(x, z, XARG_MOVES, 'xarg'); }
 }

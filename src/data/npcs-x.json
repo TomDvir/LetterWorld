@@ -1,0 +1,222 @@
+[
+ {
+  "id": "xena",
+  "name": "Xena",
+  "role": "ruler",
+  "letter": "X",
+  "x": 22492,
+  "z": 3036,
+  "color": 2803872,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Xeno Base, traveller! I am Commander Xena. We study the stars, we fix the saucers and we share the snacks.",
+     "Nobody fights inside the base. Out on the X-Trail it is another story. Xarg the Alien Overlord has taken the Mothership!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xavi",
+  "name": "Xavi",
+  "role": "shop",
+  "letter": "X",
+  "x": 22478,
+  "z": 3058,
+  "color": 4892920,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Xavi's shop! Ray spears, plasma maces, laser axes, space suits and bubble helmets.",
+     "I buy animal parts too. A snake skin makes a good cable cover. Do not tell the snakes."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xander",
+  "name": "Xander",
+  "role": "villager",
+  "letter": "X",
+  "x": 22524,
+  "z": 3045,
+  "color": 15219360,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Xander the crystal hunter. Xylo crystals hum when you are close. Mine hum all the time. I may be a crystal.",
+     "Three of my best crystals rolled into Xylo Fields. They hum when they are happy, so just listen."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xia",
+  "name": "Xia",
+  "role": "villager",
+  "letter": "X",
+  "x": 22379,
+  "z": 2945,
+  "color": 16306224,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Xia, the pod keeper. Pods hold baby aliens. Baby aliens are very small and very loud.",
+     "Three pods rolled off into the Crash Site, and xeno guards are camping there. Please bring them back."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xan",
+  "name": "Xan",
+  "role": "villager",
+  "letter": "X",
+  "x": 22613,
+  "z": 3088,
+  "color": 5933800,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Quick! I am Xan, probe pilot. Probes are small, fast and a little bit rude. Mine beeps at me.",
+     "Three probes zoomed off across Xenon Lake. Catch them before they dive into the goo."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xiu",
+  "name": "Xiu",
+  "role": "villager",
+  "letter": "X",
+  "x": 22617,
+  "z": 2981,
+  "color": 10115808,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Xiu, keeper of X-Ray Hill. I watch the sky with a very large dish. It mostly hears static.",
+     "Three gadgets blew off the top of the hill in the dust storm. A scientist without gadgets is only a person in a coat."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xyla",
+  "name": "Xyla",
+  "role": "villager",
+  "letter": "X",
+  "x": 22514,
+  "z": 3062,
+  "color": 3852394,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Xyla, the goo scientist. Green goo is interesting. Blue goo is very interesting. Pink goo is a mistake.",
+     "Three goo samples escaped onto the X-Trail, and snakes are sniffing them. Please be quick."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xerxes",
+  "name": "Xerxes",
+  "role": "villager",
+  "letter": "X",
+  "x": 22486,
+  "z": 3070,
+  "color": 2803904,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Xerxes. I check the samples. Twice. Then I check them again. Something wriggled. I will check again.",
+     "Three sample jars fell off my cart near the gate, and crows are hopping about. Be careful."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xixi",
+  "name": "Xixi",
+  "role": "child",
+  "letter": "X",
+  "x": 22512,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Xixi! I have an alien friend! His name is Bob! He is green and very shy!",
+     "When I grow up I will fly a saucer. Only a small one. Only to the shops."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "xolo",
+  "name": "Xolo",
+  "role": "villager",
+  "letter": "X",
+  "x": 22496,
+  "z": 3020,
+  "color": 6969994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Xolo, base guard. Halt! State your name and your planet. Oh, it is you. Carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very grumpy robot vacuum."
+    ]
+   }
+  ]
+ }
+]

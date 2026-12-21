@@ -15,6 +15,7 @@ import { PORTAL_T } from '../world/landT';
 import { PORTAL_U } from '../world/landU';
 import { PORTAL_V } from '../world/landV';
 import { PORTAL_W } from '../world/landW';
+import { PORTAL_X } from '../world/landX';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -90,6 +91,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     portalU: () => PORTAL_U,
     portalV: () => PORTAL_V,
     portalW: () => PORTAL_W,
+    portalX: () => PORTAL_X,
+    xarg: () => game.xarg ? { hp: game.xarg.hp, dead: game.xarg.dead, x: game.xarg.x, z: game.xarg.z } : null,
+    hurtXarg: (n: number) => { game.xarg?.takeDamage(n); },
     wyndrel: () => game.wyndrel ? { hp: game.wyndrel.hp, dead: game.wyndrel.dead, x: game.wyndrel.x, z: game.wyndrel.z } : null,
     hurtWyndrel: (n: number) => { game.wyndrel?.takeDamage(n); },
     valdor: () => game.valdor ? { hp: game.valdor.hp, dead: game.valdor.dead, x: game.valdor.x, z: game.valdor.z } : null,

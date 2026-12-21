@@ -598,3 +598,7 @@ None yet.
 ## Round 70: Land of W (wizards)
 - Decision 160. `src/gfx/landW.ts` (worst draw calls 98). Tests added (491 unit tests pass). Ike's shop id `W` is now `WW`.
 - Next lands: X, Y.
+
+## Round 71: Land of X (Area X)
+- Decision 161. `src/gfx/landX.ts` (worst draw calls 100). Tests added (498 unit tests pass).
+- Next land: Y (Yeti mountains), the last one.

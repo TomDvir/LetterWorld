@@ -1,6 +1,6 @@
 import { PIRATE_ISLETS } from './isles';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
-import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER, LAND_O_CENTER, LAND_Q_CENTER, LAND_R_CENTER, LAND_S_CENTER, LAND_T_CENTER, LAND_U_CENTER, LAND_V_CENTER, LAND_W_CENTER } from './lands';
+import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER, LAND_O_CENTER, LAND_Q_CENTER, LAND_R_CENTER, LAND_S_CENTER, LAND_T_CENTER, LAND_U_CENTER, LAND_V_CENTER, LAND_W_CENTER, LAND_X_CENTER } from './lands';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H, LAND_H_RADIUS } from './landH';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
@@ -14,6 +14,7 @@ import { TOWN_T, MEADOW_T, LAKE_T, HILL_T, YARD_T, ROAD_T, GATE_T, CASTLE_T } fr
 import { TOWN_U, CAVERN_U, LAKE_U, RIDGE_U, QUARRY_U, ROAD_U, GATE_U, HOLD_U } from './landU';
 import { TOWN_V, FARM_V, FJORD_V, HILL_V, FOREST_V, ROAD_V, GATE_V, HALL_V } from './landV';
 import { TOWN_W, GARDEN_W, LAKE_W, HILL_W, WOOD_W, ROAD_W, GATE_W, TOWER_W } from './landW';
+import { TOWN_X, FIELD_X, LAKE_X, HILL_X, CRASH_X, ROAD_X, GATE_X, SHIP_X } from './landX';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -74,6 +75,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'x_ship', name: "Xarg's Mothership", x: SHIP_X.x, z: SHIP_X.z, r: SHIP_X.r + 12 },
+  { id: 'x_gate', name: "X-Gate", x: GATE_X.x, z: GATE_X.z, r: GATE_X.r },
+  { id: 'x_hill', name: "X-Ray Hill", x: HILL_X.x, z: HILL_X.z, r: HILL_X.r },
+  { id: 'x_crash', name: "Crash Site", x: CRASH_X.x, z: CRASH_X.z, r: CRASH_X.r },
+  { id: 'x_lake', name: "Xenon Lake", x: LAKE_X.x, z: LAKE_X.z, r: LAKE_X.r },
+  { id: 'x_field', name: "Xylo Fields", x: FIELD_X.x, z: FIELD_X.z, r: FIELD_X.r },
+  { id: 'x_road', name: "X-Trail", x: ROAD_X.x, z: ROAD_X.z, r: ROAD_X.r },
+  { id: 'x_town', name: "Xeno Base", x: TOWN_X.x, z: TOWN_X.z, r: TOWN_X.r + 30 },
   { id: 'w_tower', name: "Wyndrel's Tower", x: TOWER_W.x, z: TOWER_W.z, r: TOWER_W.r + 12 },
   { id: 'w_gate', name: "Warding Gate", x: GATE_W.x, z: GATE_W.z, r: GATE_W.r },
   { id: 'w_hill', name: "Wonder Hill", x: HILL_W.x, z: HILL_W.z, r: HILL_W.r },
@@ -274,6 +283,7 @@ export const SAFE_RADIUS_T = 85;
 export const SAFE_RADIUS_U = 85;
 export const SAFE_RADIUS_V = 85;
 export const SAFE_RADIUS_W = 85;
+export const SAFE_RADIUS_X = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
@@ -290,6 +300,7 @@ export const inSafeZone = (x: number, z: number) => {
   if (land === 'U') return Math.hypot(x - TOWN_U.x, z - TOWN_U.z) <= SAFE_RADIUS_U;
   if (land === 'V') return Math.hypot(x - TOWN_V.x, z - TOWN_V.z) <= SAFE_RADIUS_V;
   if (land === 'W') return Math.hypot(x - TOWN_W.x, z - TOWN_W.z) <= SAFE_RADIUS_W;
+  if (land === 'X') return Math.hypot(x - TOWN_X.x, z - TOWN_X.z) <= SAFE_RADIUS_X;
   if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
@@ -376,6 +387,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  x_town: { x: TOWN_X.x, z: TOWN_X.z + 6 },
+  x_field: { x: FIELD_X.x, z: FIELD_X.z + 8 },
+  x_lake: { x: LAKE_X.x, z: LAKE_X.z + 8 },
+  x_hill: { x: HILL_X.x, z: HILL_X.z + 20 },
+  x_crash: { x: CRASH_X.x, z: CRASH_X.z + 12 },
+  x_road: { x: ROAD_X.x, z: ROAD_X.z },
+  x_gate: { x: GATE_X.x, z: GATE_X.z + 14 },
+  x_ship: { x: SHIP_X.x, z: SHIP_X.z + 40 },
   w_town: { x: TOWN_W.x, z: TOWN_W.z + 6 },
   w_garden: { x: GARDEN_W.x, z: GARDEN_W.z + 8 },
   w_lake: { x: LAKE_W.x, z: LAKE_W.z + 8 },
@@ -1098,6 +1117,26 @@ export const SPAWNS_W: [EnemyType, number, number][] = (() => {
     const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
     const r = 270 + (i % 3) * 20;
     out.push([(['darkapprentice', 'boar', 'darkapprentice', 'crow', 'warlock'] as EnemyType[])[i % 5], LAND_W_CENTER.x + Math.cos(a) * r, LAND_W_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** The creatures of the Land of X. Appended last so old saves still match. */
+export const SPAWNS_X: [EnemyType, number, number][] = (() => {
+  const G = GATE_X, K = SHIP_X, B = CRASH_X, T = HILL_X, Ch = ROAD_X, S = FIELD_X;
+  const out: [EnemyType, number, number][] = [
+    ['xenodrone', G.x - 50, G.z + 6], ['xenodrone', G.x - 20, G.z - 5], ['xenodrone', G.x + 10, G.z + 8], ['xenodrone', G.x + 40, G.z - 6], ['xenodrone', G.x + 70, G.z + 6], ['xenodrone', G.x - 80, G.z - 4],
+    ['xenodrone', B.x + 10, B.z + 10], ['xenodrone', B.x - 14, B.z + 4], ['snake', B.x + 2, B.z - 16], ['snake', B.x + 24, B.z - 6],
+    ['xenoguard', K.x - 12, K.z + 18], ['xenoguard', K.x + 14, K.z + 16], ['xenoguard', K.x - 24, K.z + 6], ['xenoguard', K.x + 26, K.z + 4], ['xenoguard', K.x, K.z + 28],
+    ['xenodrone', Ch.x - 60, Ch.z - 10], ['xenodrone', Ch.x + 55, Ch.z + 12], ['xenodrone', T.x - 10, T.z - 30], ['xenodrone', T.x + 20, T.z - 22],
+    ['snake', S.x - 30, S.z + 40], ['snake', S.x + 10, S.z + 50], ['snake', S.x + 40, S.z + 30], ['snake', B.x - 30, B.z + 40], ['snake', S.x + 60, S.z + 55],
+    ['crow', Ch.x - 80, Ch.z + 40], ['crow', Ch.x + 80, Ch.z + 30], ['crow', G.x + 20, G.z + 40], ['crow', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 270 + (i % 3) * 20;
+    out.push([(['xenodrone', 'snake', 'xenodrone', 'crow', 'xenoguard'] as EnemyType[])[i % 5], LAND_X_CENTER.x + Math.cos(a) * r, LAND_X_CENTER.z + Math.sin(a) * r]);
   }
   return out;
 })();

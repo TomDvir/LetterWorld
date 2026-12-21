@@ -1770,13 +1770,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'orb_hammer', text: "Orb Hammer" },
   },
+  {
+    id: 'xarg', land: 'X', title: "Xarg's Mothership", giver: 'xena', giverName: 'Xena', place: SIDE.xena,
+    intro: ["Welcome, traveller! I am Commander Xena of Xeno Base, in the land of the stars.", "Xarg the Alien Overlord has parked his Mothership at the end of the X-Trail. His xeno drones and xeno guards keep the whole base afraid.", "First find the three power cores on the X-Trail. Then we march on the Mothership. Talk to me again and we begin!"],
+    reminder: ["Three power cores, six xeno drones, protect the base, four xeno guards, the X-Gate, hold X-Ray Hill, then Xarg. Keep your helmet on, traveller!"],
+    ready: ["Xarg is beaten and the Mothership is ours! Hear that? Quiet. Soft, humming, space quiet.", "Take the Quantum Blade. It hums and glows and it cuts through armour like butter.", "And take the letter X! Wear it and a great pulse of rays bursts out around you and knocks your enemies about!"],
+    thanks: ["The base is safe, traveller. I am going to sit and watch the stars for a week. With a warm cup of space cocoa."],
+    steps: [
+      { kind: 'visit', text: "Find the three power cores on the X-Trail.", label: "Power core", coins: 25, points: SIDE.xcores, radius: 3.6, start: "The power cores glow on the trail!" },
+      { kind: 'kill', text: "Beat six xeno drones on the trail and at the crash site.", label: "Xeno drones", coins: 30, type: "xenodrone", count: 6, place: SIDE.xcores[0] },
+      { kind: 'defend', text: "Protect the base: beat three waves of xeno drones.", label: "The base", coins: 45, type: "xenodrone", count: 2, waves: 3, place: SIDE.xTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four xeno guards near the Mothership.", label: "Xeno guards", coins: 45, type: "xenoguard", count: 4, place: SIDE.xShip },
+      { kind: 'visit', text: "Go through the X-Gate: run to the banner.", label: "X-Gate", coins: 35, points: [SIDE.xGate], radius: 5 },
+      { kind: 'defend', text: "Hold X-Ray Hill: beat two waves of xeno drones.", label: "X-Ray Hill", coins: 45, type: "xenodrone", count: 3, waves: 2, place: SIDE.xrayGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Xarg the Alien Overlord under his Mothership!", label: "Xarg", coins: 110, type: "xarg", place: SIDE.xShip, start: "Xarg beams down from the Mothership!" },
+    ],
+    reward: { weapon: 'quantum_blade', text: 'Quantum Blade and the letter X', letter: 'X' },
+  },
+  {
+    id: 'x_crystals', land: 'X', title: "Xander's humming crystals", giver: 'xander', giverName: 'Xander', place: SIDE.xander,
+    intro: ["Hello! I am Xander the crystal hunter. Three of my best crystals rolled into Xylo Fields!", "Find the three crystals, then beat three snakes. They like warm rocks. Talk to me again to begin!"],
+    reminder: ["Three crystals, then three snakes. Look for the gold glow in the fields!"],
+    ready: ["My crystals are home! Hum, hum, hum. Lovely.", "Take the Xylo Club. It is pink, it is hard, and it hums while it hits."],
+    thanks: ["Best crystals in the galaxy. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three crystals in Xylo Fields.", label: "Crystal", coins: 25, points: SIDE.xcrystals, radius: 3.6, start: "The crystals glow gold!" },
+      { kind: 'kill', text: "Beat three snakes.", label: "Snakes", coins: 40, type: "snake", count: 3, place: SIDE.crystalGuard },
+    ],
+    reward: { weapon: 'xylo_club', text: "Xylo Club" },
+  },
+  {
+    id: 'x_pods', land: 'X', title: "Xia's rolling pods", giver: 'xia', giverName: 'Xia', place: SIDE.xia,
+    intro: ["Hello! I am Xia, the pod keeper. Three pods rolled off into the Crash Site, and xeno guards are camping there!", "Find the three pods, beat four xeno drones, and hold the crash site. Talk to me again to begin!"],
+    reminder: ["Three pods, four xeno drones, then hold the crash site. Shh, they are sleeping!"],
+    ready: ["My pods are safe! Wiggle, wiggle, squeak. Lovely.", "Take the Pod Mace. It is gold, it is round, and it goes BLORP."],
+    thanks: ["Best pods in the galaxy. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three pods at the Crash Site.", label: "Pod", coins: 30, points: SIDE.xpods, radius: 3.4, start: "The pods glow gold!" },
+      { kind: 'kill', text: "Beat four xeno drones.", label: "Xeno drones", coins: 45, type: "xenodrone", count: 4, place: SIDE.podGuard },
+      { kind: 'defend', text: "Hold the crash site: beat two waves of xeno drones.", label: "The crash site", coins: 45, type: "xenodrone", count: 3, waves: 2, place: SIDE.podGuard, radius: 9 },
+    ],
+    reward: { weapon: 'pod_mace', text: "Pod Mace" },
+  },
+  {
+    id: 'x_probes', land: 'X', title: "Xan's runaway probes", giver: 'xan', giverName: 'Xan', place: SIDE.xan,
+    intro: ["Quick! I am Xan. Three probes zoomed off across Xenon Lake!", "Run to all three probes in 80 seconds. Then hold the lake: two waves of xeno drones who want to steal them. Talk to me again to begin!"],
+    reminder: ["Three probes in 80 seconds, then two waves at the lake. Quick!"],
+    ready: ["All three probes are back! Hear that? Beep, beep, beep. Lovely.", "Take the Probe Whip. It is blue, it is zappy, and it goes ZZZT."],
+    thanks: ["A good pilot never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three probes: 80 seconds!", label: "Probe", coins: 35, points: SIDE.xprobes, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of xeno drones.", label: "The lake", coins: 40, type: "xenodrone", count: 2, waves: 2, place: SIDE.probeGuard, radius: 9 },
+    ],
+    reward: { weapon: 'probe_whip', text: "Probe Whip" },
+  },
+  {
+    id: 'x_gadgets', land: 'X', title: "Xiu's blown-away gadgets", giver: 'xiu', giverName: 'Xiu', place: SIDE.xiu,
+    intro: ["Hello! I am Xiu, keeper of X-Ray Hill. Three gadgets blew off the top of the hill in the dust storm!", "Find the three gadgets, then hold X-Ray Hill against two waves of xeno drones. Talk to me again and we begin."],
+    reminder: ["Three gadgets, then hold X-Ray Hill against two waves. Beep boop."],
+    ready: ["The gadgets are back! Beep, boop, whirr! A scientist is whole again!", "Take the Gadget Halberd. It is purple, it is long, and it beeps at enemies until they give up."],
+    thanks: ["Everything beeps again. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three gadgets.", label: "Gadget", coins: 30, points: SIDE.xgadgets, radius: 3.8, start: "The gadgets glow gold!" },
+      { kind: 'defend', text: "Hold X-Ray Hill: beat two waves of xeno drones.", label: "X-Ray Hill", coins: 45, type: "xenodrone", count: 3, waves: 2, place: SIDE.xrayGuard, radius: 10 },
+    ],
+    reward: { weapon: 'gadget_halberd', text: "Gadget Halberd" },
+  },
+  {
+    id: 'x_slimes', land: 'X', title: "Xyla's escaped goo", giver: 'xyla', giverName: 'Xyla', place: SIDE.xyla,
+    intro: ["Oh dear! I am Xyla. Three goo samples escaped onto the X-Trail, and now snakes are sniffing them!", "Find the three samples and beat four snakes. Talk to me again to begin!"],
+    reminder: ["Three goo samples, then four snakes. Look for the gold glow on the trail!"],
+    ready: ["My goo is safe! Glop, glop, glop. All three. Well, almost three.", "Take the Slime Staff. It is green, it is gloopy, and it goes SPLAT."],
+    thanks: ["Best goo in the galaxy. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three goo samples on the X-Trail.", label: "Goo sample", coins: 30, points: SIDE.xslimes, radius: 3.6, start: "The goo glows gold!" },
+      { kind: 'kill', text: "Beat four snakes.", label: "Snakes", coins: 45, type: "snake", count: 4, place: SIDE.slimeGuard },
+    ],
+    reward: { weapon: 'slime_staff', text: "Slime Staff" },
+  },
+  {
+    id: 'x_samples', land: 'X', title: "Xerxes's sample jars", giver: 'xerxes', giverName: 'Xerxes', place: SIDE.xerxes,
+    intro: ["I am Xerxes. Three sample jars fell off my cart near the gate, and now crows are hopping about!", "Find the three jars and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three jars, then four crows. Look for the gold glow."],
+    ready: ["All three jars are safe! Something is still wriggling. I will check again.", "Take the Sample Hammer. It is teal, it is heavy, and it goes CLINK BONK."],
+    thanks: ["The jars are home. Three. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three sample jars.", label: "Sample jar", coins: 30, points: SIDE.xsamples, radius: 3.6, start: "The jars glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.sampleGuard },
+    ],
+    reward: { weapon: 'sample_hammer', text: "Sample Hammer" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor', 'wyndrel']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor', 'wyndrel', 'xarg']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

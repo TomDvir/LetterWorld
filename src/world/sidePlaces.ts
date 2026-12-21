@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_X, FIELD_X, LAKE_X, HILL_X, CRASH_X, ROAD_X, GATE_X, SHIP_X } from './landX';
 import { TOWN_W, GARDEN_W, LAKE_W, HILL_W, WOOD_W, ROAD_W, GATE_W, TOWER_W } from './landW';
 import { TOWN_V, FARM_V, FJORD_V, HILL_V, FOREST_V, ROAD_V, GATE_V, HALL_V } from './landV';
 import { TOWN_U, CAVERN_U, LAKE_U, RIDGE_U, QUARRY_U, ROAD_U, GATE_U, HOLD_U } from './landU';
@@ -132,6 +133,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of X: Xarg's Mothership and six more stories
+  xena: { x: TOWN_X.x + (-8), z: TOWN_X.z + (-12) }, xcores: [{ x: ROAD_X.x + (-48), z: ROAD_X.z + (12) }, { x: ROAD_X.x + (44), z: ROAD_X.z + (-18) }, { x: ROAD_X.x + (4), z: ROAD_X.z + (30) }],
+  xGate: { x: GATE_X.x + (0), z: GATE_X.z + (10) }, xShip: { x: SHIP_X.x + (0), z: SHIP_X.z + (14) }, xTownGuard: { x: TOWN_X.x + (-14), z: TOWN_X.z + (-20) }, xrayGuard: { x: HILL_X.x + (0), z: HILL_X.z + (15) },
+  xander: { x: TOWN_X.x + (24), z: TOWN_X.z + (-3) }, xcrystals: [{ x: FIELD_X.x + (20), z: FIELD_X.z + (14) }, { x: FIELD_X.x + (-22), z: FIELD_X.z + (18) }, { x: FIELD_X.x + (4), z: FIELD_X.z + (-24) }], crystalGuard: { x: FIELD_X.x + (8), z: FIELD_X.z + (-6) },
+  xia: { x: CRASH_X.x + (14), z: CRASH_X.z + (20) }, xpods: [{ x: CRASH_X.x + (-30), z: CRASH_X.z + (-30) }, { x: CRASH_X.x + (30), z: CRASH_X.z + (-24) }, { x: CRASH_X.x + (4), z: CRASH_X.z + (40) }], podGuard: { x: CRASH_X.x + (-6), z: CRASH_X.z + (4) },
+  xan: { x: LAKE_X.x + (-12), z: LAKE_X.z + (18) }, xprobes: [{ x: LAKE_X.x + (-40), z: LAKE_X.z + (-30) }, { x: LAKE_X.x + (46), z: LAKE_X.z + (-34) }, { x: LAKE_X.x + (6), z: LAKE_X.z + (40) }], probeGuard: { x: LAKE_X.x + (16), z: LAKE_X.z + (-6) },
+  xiu: { x: HILL_X.x + (-18), z: HILL_X.z + (26) }, xgadgets: [{ x: HILL_X.x + (6), z: HILL_X.z + (18) }, { x: CRASH_X.x + (30), z: CRASH_X.z + (-30) }, { x: ROAD_X.x + (70), z: ROAD_X.z + (-10) }],
+  xyla: { x: TOWN_X.x + (14), z: TOWN_X.z + (14) }, xslimes: [{ x: ROAD_X.x + (-40), z: ROAD_X.z + (40) }, { x: ROAD_X.x + (40), z: ROAD_X.z + (36) }, { x: TOWN_X.x + (6), z: TOWN_X.z + (-62) }], slimeGuard: { x: ROAD_X.x + (8), z: ROAD_X.z + (30) },
+  xerxes: { x: TOWN_X.x + (-14), z: TOWN_X.z + (22) }, xsamples: [{ x: ROAD_X.x + (-62), z: ROAD_X.z + (-24) }, { x: FIELD_X.x + (-10), z: FIELD_X.z + (56) }, { x: LAKE_X.x + (30), z: LAKE_X.z + (56) }], sampleGuard: { x: FIELD_X.x + (6), z: FIELD_X.z + (40) },
+  xixi: { x: TOWN_X.x + (12), z: TOWN_X.z + (18) }, xolo: { x: TOWN_X.x + (-4), z: TOWN_X.z + (-28) },
   // Land of W: Wyndrel's Tower and six more stories
   willa: { x: TOWN_W.x + (-8), z: TOWN_W.z + (-12) }, wstars: [{ x: ROAD_W.x + (-48), z: ROAD_W.z + (12) }, { x: ROAD_W.x + (44), z: ROAD_W.z + (-18) }, { x: ROAD_W.x + (4), z: ROAD_W.z + (30) }],
   wGate: { x: GATE_W.x + (0), z: GATE_W.z + (10) }, wTower: { x: TOWER_W.x + (0), z: TOWER_W.z + (14) }, wTownGuard: { x: TOWN_W.x + (-14), z: TOWN_W.z + (-20) }, wonderGuard: { x: HILL_W.x + (0), z: HILL_W.z + (15) },
