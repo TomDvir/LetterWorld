@@ -1230,13 +1230,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'ankh_halberd', text: "Ankh Halberd" },
   },
+  {
+    id: 'rokko', land: 'R', title: "Rokko the Jungle King", giver: 'raya', giverName: 'Raya', place: SIDE.raya,
+    intro: ["Welcome, traveller! I am Chief Raya of Rootwick, deep in the rainforest.", "Rokko the Jungle King has taken the Treetop Fortress at the end of the Jungle Path. His vine creepers and jungle stalkers keep the whole village afraid.", "First find the three golden idols on the Jungle Path. Then we march on the fortress. Talk to me again and we begin!"],
+    reminder: ["Three idols, six vine creepers, protect the village, four jungle stalkers, the Vine Gate, hold Rainbow Falls, then Rokko. Watch out for slippery mud, traveller!"],
+    ready: ["Rokko is beaten and the fortress is ours! Hear that? Quiet. Green, dripping jungle quiet.", "Take the Jungle Blade. It is sharp as a thorn and it cuts through any vine.", "And take the letter R! Wear it and a great whip of vines lashes out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit under a big leaf for a week. With a coconut."],
+    steps: [
+      { kind: 'visit', text: "Find the three golden idols on the Jungle Path.", label: "Golden idol", coins: 25, points: SIDE.ridols, radius: 3.6, start: "The golden idols glow on the path!" },
+      { kind: 'kill', text: "Beat six vine creepers on the path and in the ruins.", label: "Vine creepers", coins: 30, type: "vinecreeper", count: 6, place: SIDE.ridols[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of vine creepers.", label: "The village", coins: 45, type: "vinecreeper", count: 2, waves: 3, place: SIDE.rTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four jungle stalkers near the fortress.", label: "Jungle stalkers", coins: 45, type: "junglestalker", count: 4, place: SIDE.rFortress },
+      { kind: 'visit', text: "Go through the Vine Gate: run to the banner.", label: "Vine Gate", coins: 35, points: [SIDE.rGate], radius: 5 },
+      { kind: 'defend', text: "Hold Rainbow Falls: beat two waves of vine creepers.", label: "Rainbow Falls", coins: 45, type: "vinecreeper", count: 3, waves: 2, place: SIDE.fallsGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Rokko the Jungle King at the foot of his treetop fortress!", label: "Rokko", coins: 110, type: "rokko", place: SIDE.rFortress, start: "Rokko drops down from the treetops!" },
+    ],
+    reward: { weapon: 'jungle_blade', text: 'Jungle Blade and the letter R', letter: 'R' },
+  },
+  {
+    id: 'r_fruit', land: 'R', title: "Rafi's runaway fruit", giver: 'rafi', giverName: 'Rafi', place: SIDE.rafi,
+    intro: ["Hello! I am Rafi the fruit picker. Three baskets of my best fruit rolled away into Fern Gully!", "Find the three baskets, then beat three boars. They think the fruit is lunch. Talk to me again to begin!"],
+    reminder: ["Three baskets, then three boars. Look for the gold glow in the ferns!"],
+    ready: ["My fruit is home! Juicy, sweet and only a little boar-bitten.", "Take the Fruit Hook. It is orange, it is sturdy, and it hooks enemies right off their feet."],
+    thanks: ["Best fruit in the jungle. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three fruit baskets in Fern Gully.", label: "Fruit basket", coins: 25, points: SIDE.rbaskets, radius: 3.6, start: "The baskets glow gold in the ferns!" },
+      { kind: 'kill', text: "Beat three boars.", label: "Boars", coins: 40, type: "boar", count: 3, place: SIDE.fruitGuard },
+    ],
+    reward: { weapon: 'fruit_hook', text: "Fruit Hook" },
+  },
+  {
+    id: 'r_orchids', land: 'R', title: "Ronan's rare orchids", giver: 'ronan', giverName: 'Ronan', place: SIDE.ronan,
+    intro: ["Hello! I am Ronan, keeper of the Mossy Ruins. Three rare orchids grow among the stones, and vine creepers are camping there!", "Find the three orchids, beat four vine creepers, and hold the ruins. Talk to me again to begin!"],
+    reminder: ["Three orchids, four vine creepers, then hold the ruins. Mind the moss."],
+    ready: ["My orchids are safe! Pink, rare and not one petal crushed. Well, one.", "Take the Orchid Staff. It is pink, it is gentle, and it smells wonderful."],
+    thanks: ["Best orchids in the jungle. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three orchids in the Mossy Ruins.", label: "Orchid", coins: 30, points: SIDE.rorchids, radius: 3.4, start: "The orchids glow gold in the moss!" },
+      { kind: 'kill', text: "Beat four vine creepers.", label: "Vine creepers", coins: 45, type: "vinecreeper", count: 4, place: SIDE.orchidGuard },
+      { kind: 'defend', text: "Hold the ruins: beat two waves of vine creepers.", label: "The ruins", coins: 45, type: "vinecreeper", count: 3, waves: 2, place: SIDE.orchidGuard, radius: 9 },
+    ],
+    reward: { weapon: 'orchid_staff', text: "Orchid Staff" },
+  },
+  {
+    id: 'r_paddles', land: 'R', title: "Rio's lost paddles", giver: 'rio', giverName: 'Rio', place: SIDE.rio,
+    intro: ["Shh! I am Rio. Three canoe paddles washed away at Rapids River!", "Run to all three paddles in 80 seconds. Then hold the river: two waves of vine creepers who want to sink the canoes. Talk to me again to begin!"],
+    reminder: ["Three paddles in 80 seconds, then two waves at the river. Quietly, please."],
+    ready: ["All three paddles are back! Hear that? Splash, splash, splash. Lovely.", "Take the Paddle Mace. It is orange, it is flat, and it goes SPLAT."],
+    thanks: ["A good guide never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three paddles: 80 seconds!", label: "Paddle", coins: 35, points: SIDE.rpaddles, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the river: beat two waves of vine creepers.", label: "The river", coins: 40, type: "vinecreeper", count: 2, waves: 2, place: SIDE.paddleGuard, radius: 9 },
+    ],
+    reward: { weapon: 'paddle_mace', text: "Paddle Mace" },
+  },
+  {
+    id: 'r_crystals', land: 'R', title: "Rue's rainbow crystals", giver: 'rue', giverName: 'Rue', place: SIDE.rue,
+    intro: ["Hello! I am Rue, keeper of Rainbow Falls. Three rainbow crystals fell from the cliff and the rainbow is going dim!", "Find the three crystals, then hold Rainbow Falls against two waves of vine creepers. Talk to me again and we begin."],
+    reminder: ["Three crystals, then hold Rainbow Falls against two waves. I will keep a colour for you."],
+    ready: ["The crystals shine! The rainbow is back! Red, orange, yellow, green, blue and purple!", "Take the Rainbow Halberd. It is colourful, it is long, and it keeps all enemies far away."],
+    thanks: ["Wow. Every day, wow. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three rainbow crystals.", label: "Crystal", coins: 30, points: SIDE.rcrystals, radius: 3.8, start: "The crystals glow gold!" },
+      { kind: 'defend', text: "Hold Rainbow Falls: beat two waves of vine creepers.", label: "Rainbow Falls", coins: 45, type: "vinecreeper", count: 3, waves: 2, place: SIDE.fallsGuard, radius: 10 },
+    ],
+    reward: { weapon: 'rainbow_halberd', text: "Rainbow Halberd" },
+  },
+  {
+    id: 'r_frogs', land: 'R', title: "Rosie's tree frogs", giver: 'rosie', giverName: 'Rosie', place: SIDE.rosie,
+    intro: ["Oh dear! I am Rosie. Three tiny glowing tree frogs hopped onto the Jungle Path, and now crows are chasing them!", "Find the three frogs and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three frogs, then four crows. Look for the gold glow on the path!"],
+    ready: ["My frogs are safe! Forty-six now. I counted. Twice.", "Take the Frog Whip. It is green, it is long, and it goes ribbit."],
+    thanks: ["Best frogs in the jungle. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three tree frogs on the Jungle Path.", label: "Tree frog", coins: 30, points: SIDE.rfrogs, radius: 3.6, start: "The frogs glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.frogGuard },
+    ],
+    reward: { weapon: 'frog_whip', text: "Frog Whip" },
+  },
+  {
+    id: 'r_monkeys', land: 'R', title: "Remy's baby monkeys", giver: 'remy', giverName: 'Remy', place: SIDE.remy,
+    intro: ["I am Remy. Three of my baby monkeys swung off down the path, and now boars are snuffling around them!", "Find the three monkeys and beat four boars. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three monkeys, then four boars. Walk slowly. Say hello if they look at you."],
+    ready: ["All three monkeys are safe! They said thank you. Well, they hooted. That is the same thing.", "Take the Monkey Club. It is brown, it is bouncy, and it goes OOH OOH."],
+    thanks: ["The monkeys are home. Twenty. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three baby monkeys.", label: "Monkey", coins: 30, points: SIDE.rmonkeys, radius: 3.6, start: "The monkeys glow gold!" },
+      { kind: 'kill', text: "Beat four boars.", label: "Boars", coins: 45, type: "boar", count: 4, place: SIDE.monkeyGuard },
+    ],
+    reward: { weapon: 'monkey_club', text: "Monkey Club" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

@@ -166,6 +166,17 @@ export class Effects {
         this.add(ball, 0.5, (f, k) => { const d = 1.5 + k * e.range; f.obj.position.set(e.x + Math.sin(ang) * d, 1.5 + Math.sin(k * Math.PI) * 0.8, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - k * 0.6; });
         this.flash(e.x + Math.sin(ang) * 2, 0.1, e.z + Math.cos(ang) * 2, 0xffa63a, 2.4, 0.3); this.sparks(e.x + Math.sin(ang) * 2.4, 1.5, e.z + Math.cos(ang) * 2.4, 0xcfd5e2, 6, 2, 0.5, 1);
       }
+    } else if (e.type === 'vinelash') {
+      for (let k = 0; k < 3; k++) {                                    // three golden shockwave rings, then flying sparks
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.3 - k * 0.07, 6, 36), new THREE.MeshBasicMaterial({ color: k === 1 ? 0xc8ff8a : 0x4ac84a, transparent: true, depthWrite: false }));
+        ring.rotation.x = Math.PI / 2;
+        this.add(ring, 0.55 + k * 0.1, (f, t) => { const r = 1.2 + Math.max(0, t - k * 0.06) * e.radius; f.obj.position.set(e.x, 0.5 + k * 0.2, e.z); f.obj.scale.setScalar(r); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - t * 0.85; });
+      }
+      for (let i = 0; i < 10; i++) {
+        const ang = i / 10 * Math.PI * 2, spark = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x2a8a3a : 0xf0ffd0, transparent: true, depthWrite: false }));
+        this.add(spark, 0.6, (f, t) => { const d = 1 + t * e.radius * 0.9; f.obj.position.set(e.x + Math.sin(ang) * d, 0.6 + Math.sin(t * Math.PI) * 1.2, e.z + Math.cos(ang) * d); ((f.obj as THREE.Mesh).material as THREE.Material).opacity = 1 - t * 0.7; });
+      }
+      this.flash(e.x, 0.1, e.z, 0x2a8a3a, e.radius * 1.6, 0.35);
     } else if (e.type === 'sandstorm') {
       for (let k = 0; k < 3; k++) {                                    // three golden shockwave rings, then flying sparks
         const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.3 - k * 0.07, 6, 36), new THREE.MeshBasicMaterial({ color: k === 1 ? 0xffe8a0 : 0xf0c060, transparent: true, depthWrite: false }));

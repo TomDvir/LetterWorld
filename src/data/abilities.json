@@ -109,5 +109,11 @@
   "damage": 34,
   "stun": 1.5,
   "push": 8
+ },
+ "vinelash": {
+  "radius": 12,
+  "damage": 34,
+  "stun": 1.4,
+  "push": 7
  }
 }

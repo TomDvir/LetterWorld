@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_R, FERN_R, RIVER_R, FALLS_R, RUINS_R, ROAD_R, GATE_R, FORT_R } from './landR';
 import { TOWN_Q, DUNES_Q, OASIS_Q, PYR_Q, QUARRY_Q, ROAD_Q, GATE_Q, TOMB_Q } from './landQ';
 import { TOWN_O, ORCHARD_O, POND_O, HILL_O, WOODS_O, ROAD_O, GATE_O, TOWER_O } from './landO';
 import { TOWN_N, SNOW_N, LAKE_N, AURORA_N, PINES_N, SLED_N, ICEGATE_N, ICEPAL_N } from './landN';
@@ -126,6 +127,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of R: Rokko's Treetop Fortress and six more stories
+  raya: { x: TOWN_R.x + (-8), z: TOWN_R.z + (-12) }, ridols: [{ x: ROAD_R.x + (-48), z: ROAD_R.z + (12) }, { x: ROAD_R.x + (44), z: ROAD_R.z + (-18) }, { x: ROAD_R.x + (4), z: ROAD_R.z + (30) }],
+  rGate: { x: GATE_R.x + (0), z: GATE_R.z + (10) }, rFortress: { x: FORT_R.x + (0), z: FORT_R.z + (14) }, rTownGuard: { x: TOWN_R.x + (-14), z: TOWN_R.z + (-20) }, fallsGuard: { x: FALLS_R.x + (0), z: FALLS_R.z + (15) },
+  rafi: { x: TOWN_R.x + (24), z: TOWN_R.z + (-3) }, rbaskets: [{ x: FERN_R.x + (20), z: FERN_R.z + (14) }, { x: FERN_R.x + (-22), z: FERN_R.z + (18) }, { x: FERN_R.x + (4), z: FERN_R.z + (-24) }], fruitGuard: { x: FERN_R.x + (8), z: FERN_R.z + (-6) },
+  ronan: { x: RUINS_R.x + (14), z: RUINS_R.z + (20) }, rorchids: [{ x: RUINS_R.x + (-30), z: RUINS_R.z + (-30) }, { x: RUINS_R.x + (30), z: RUINS_R.z + (-24) }, { x: RUINS_R.x + (4), z: RUINS_R.z + (40) }], orchidGuard: { x: RUINS_R.x + (-6), z: RUINS_R.z + (4) },
+  rio: { x: RIVER_R.x + (-12), z: RIVER_R.z + (18) }, rpaddles: [{ x: RIVER_R.x + (-40), z: RIVER_R.z + (-30) }, { x: RIVER_R.x + (46), z: RIVER_R.z + (-34) }, { x: RIVER_R.x + (6), z: RIVER_R.z + (40) }], paddleGuard: { x: RIVER_R.x + (16), z: RIVER_R.z + (-6) },
+  rue: { x: FALLS_R.x + (-18), z: FALLS_R.z + (26) }, rcrystals: [{ x: FALLS_R.x + (6), z: FALLS_R.z + (18) }, { x: RUINS_R.x + (30), z: RUINS_R.z + (-30) }, { x: ROAD_R.x + (70), z: ROAD_R.z + (-10) }],
+  rosie: { x: TOWN_R.x + (14), z: TOWN_R.z + (14) }, rfrogs: [{ x: ROAD_R.x + (-40), z: ROAD_R.z + (40) }, { x: ROAD_R.x + (40), z: ROAD_R.z + (36) }, { x: TOWN_R.x + (6), z: TOWN_R.z + (-62) }], frogGuard: { x: ROAD_R.x + (8), z: ROAD_R.z + (30) },
+  remy: { x: TOWN_R.x + (-14), z: TOWN_R.z + (22) }, rmonkeys: [{ x: ROAD_R.x + (-62), z: ROAD_R.z + (-24) }, { x: FERN_R.x + (-10), z: FERN_R.z + (56) }, { x: RIVER_R.x + (30), z: RIVER_R.z + (56) }], monkeyGuard: { x: FERN_R.x + (6), z: FERN_R.z + (40) },
+  rory: { x: TOWN_R.x + (12), z: TOWN_R.z + (18) }, rolf: { x: TOWN_R.x + (-4), z: TOWN_R.z + (-28) },
   // Land of Q: Qazar's Tomb and six more stories
   qira: { x: TOWN_Q.x + (-8), z: TOWN_Q.z + (-12) }, qscarabs: [{ x: ROAD_Q.x + (-48), z: ROAD_Q.z + (12) }, { x: ROAD_Q.x + (44), z: ROAD_Q.z + (-18) }, { x: ROAD_Q.x + (4), z: ROAD_Q.z + (30) }],
   qGate: { x: GATE_Q.x + (0), z: GATE_Q.z + (10) }, qTomb: { x: TOMB_Q.x + (0), z: TOMB_Q.z + (14) }, qTownGuard: { x: TOWN_Q.x + (-14), z: TOWN_Q.z + (-20) }, pyrGuard: { x: PYR_Q.x + (0), z: PYR_Q.z + (15) },

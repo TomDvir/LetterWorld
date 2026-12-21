@@ -145,7 +145,11 @@
  },
  "R": {
   "color": 3108845,
-  "ability": null
+  "ability": {
+   "name": "Vine Lash",
+   "cooldown": 22,
+   "id": "vinelash"
+  }
  },
  "S": {
   "color": 4892927,

@@ -1439,5 +1439,105 @@
   "kind": "melee",
   "base": "halberd",
   "gem": 15777840
+ },
+ "bamboo_spear": {
+  "name": "Bamboo spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 13162608
+ },
+ "jungle_mace": {
+  "name": "Jungle mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 6982202
+ },
+ "jungle_machete": {
+  "name": "Jungle machete",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 10137760
+ },
+ "jungle_blade": {
+  "name": "Jungle Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 3858528
+ },
+ "fruit_hook": {
+  "name": "Fruit hook",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15764010
+ },
+ "orchid_staff": {
+  "name": "Orchid staff",
+  "price": 999,
+  "damage": 72,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15757480
+ },
+ "paddle_mace": {
+  "name": "Paddle mace",
+  "price": 999,
+  "damage": 68,
+  "reach": 2.5,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 14191162
+ },
+ "rainbow_halberd": {
+  "name": "Rainbow halberd",
+  "price": 999,
+  "damage": 70,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 10111696
+ },
+ "frog_whip": {
+  "name": "Frog whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 3858506
+ },
+ "monkey_club": {
+  "name": "Monkey club",
+  "price": 999,
+  "damage": 64,
+  "reach": 2.9,
+  "swing": 0.42,
+  "kind": "melee",
+  "base": "club",
+  "gem": 9067056
  }
 }

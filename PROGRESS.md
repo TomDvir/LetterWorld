@@ -574,3 +574,7 @@ None yet.
 ## Round 64: Land of Q (desert)
 - Decision 154. `src/gfx/landQ.ts` (worst draw calls 101). Tests added.
 - Next lands: R, S, T, U, V, W, X, Y.
+
+## Round 65: Land of R (rainforest)
+- Decision 155. `src/gfx/landR.ts` (worst draw calls 104). Tests added.
+- Next lands: S, T, U, V, W, X, Y.

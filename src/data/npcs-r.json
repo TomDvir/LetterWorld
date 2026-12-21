@@ -1,0 +1,222 @@
+[
+ {
+  "id": "raya",
+  "name": "Raya",
+  "role": "ruler",
+  "letter": "R",
+  "x": 13492,
+  "z": 3036,
+  "color": 3123274,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Rootwick, traveller! I am Chief Raya. This is a village in the trees, where it rains a little every day.",
+     "Nobody fights inside the village. Out on the Jungle Path it is another story. Rokko the Jungle King has taken the Treetop Fortress!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rita",
+  "name": "Rita",
+  "role": "shop",
+  "letter": "R",
+  "x": 13478,
+  "z": 3058,
+  "color": 15757480,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Rita's shop! Bamboo spears, jungle maces, machetes, leaf ponchos and feather crowns.",
+     "I buy animal parts too. Snake skins make wonderful belts. Please do not tell the snakes."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rafi",
+  "name": "Rafi",
+  "role": "villager",
+  "letter": "R",
+  "x": 13524,
+  "z": 3045,
+  "color": 15764010,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Rafi the fruit picker. I have picked ten thousand mangoes. My arms are very long now. Look.",
+     "Three baskets of my best fruit rolled into Fern Gully. Ferns are very good at hiding baskets."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ronan",
+  "name": "Ronan",
+  "role": "villager",
+  "letter": "R",
+  "x": 13379,
+  "z": 2945,
+  "color": 6982218,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Ronan, keeper of the Mossy Ruins. The old stones here are older than anyone. They do not say much.",
+     "Three rare orchids grow among the ruins, but vine creepers are camping there. Please pick them for me."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rio",
+  "name": "Rio",
+  "role": "villager",
+  "letter": "R",
+  "x": 13613,
+  "z": 3088,
+  "color": 2788048,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Rio and I am the river guide of Rapids River. The river is loud, so I whisper. It makes no sense.",
+     "Three canoe paddles washed away down the rapids. Without paddles, a canoe is just a very long bathtub."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rue",
+  "name": "Rue",
+  "role": "villager",
+  "letter": "R",
+  "x": 13617,
+  "z": 2981,
+  "color": 10111696,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Rue, keeper of Rainbow Falls. Every day the water makes a rainbow. Every day I say wow. Every day.",
+     "Three rainbow crystals fell from the cliff. Without them the rainbow gets a bit shy."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rosie",
+  "name": "Rosie",
+  "role": "villager",
+  "letter": "R",
+  "x": 13514,
+  "z": 3062,
+  "color": 15253568,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Rosie the frog collector. I do not collect frogs. I just count them. Forty-three so far.",
+     "Three tiny glowing tree frogs hopped onto the Jungle Path. The crows think they are snacks. They are not."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "remy",
+  "name": "Remy",
+  "role": "villager",
+  "letter": "R",
+  "x": 13486,
+  "z": 3070,
+  "color": 9067056,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Remy. I look after the baby monkeys. Seventeen of them. I am quite sure there were twenty.",
+     "Some of them swung off down the path. They are small, quick, and very good at being somewhere else."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rory",
+  "name": "Rory",
+  "role": "child",
+  "letter": "R",
+  "x": 13512,
+  "z": 3066,
+  "color": 14170682,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Rory! I want to be a jungle explorer! I have a stick. It is a very good stick.",
+     "One day I will find a hidden temple. Right after I find my other shoe."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rolf",
+  "name": "Rolf",
+  "role": "villager",
+  "letter": "R",
+  "x": 13496,
+  "z": 3020,
+  "color": 4872762,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Rolf, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very rude parrot."
+    ]
+   }
+  ]
+ }
+]

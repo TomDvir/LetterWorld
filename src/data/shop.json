@@ -210,6 +210,18 @@
     "linen_robe",
     "pharaoh_headdress"
    ]
+  },
+  "R": {
+   "title": "Rita's shop",
+   "weapons": [
+    "bamboo_spear",
+    "jungle_mace",
+    "jungle_machete"
+   ],
+   "gear": [
+    "leaf_poncho",
+    "feather_crown"
+   ]
   }
  },
  "gear": {
@@ -392,6 +404,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A tall striped headdress with a golden snake: every hit hurts 20% less. Works with the other armour too."
+  },
+  "leaf_poncho": {
+   "name": "Leaf poncho",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A thick poncho of big leaves: every hit hurts 35% less. Works with the other armour too."
+  },
+  "feather_crown": {
+   "name": "Feather crown",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A bright crown of jungle feathers: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {
