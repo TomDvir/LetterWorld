@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 
 test('the world is alive: many animations run, the letter leans when it runs and stretches in the air, people sway and hop, and the land stays cheap to draw', async ({ page }) => {
   test.setTimeout(150000);

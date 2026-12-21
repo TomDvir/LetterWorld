@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 
 test('the lands are alive: flickering fires, ponds you can wade through, birds; and each land plays its own tune', async ({ page }) => {
   test.setTimeout(150000);

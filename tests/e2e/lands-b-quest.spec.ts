@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const BX = -1500;
 const talkAll = async (page: any, id: string) => {
@@ -94,7 +94,7 @@ test('The stolen bronze from start to the letter B, with real talking, the chest
 });
 
 test('the quest survives saving at every step; the chest and the bars are where they should be', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(300000);
   const errors = watch(page);
   await page.goto('/?b=1&empty=1&start=A'); await ready(page);
   const stuck = await page.evaluate(() => {

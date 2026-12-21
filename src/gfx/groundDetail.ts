@@ -11,9 +11,9 @@ interface Palette { cell?: number; flowers: number[]; bush: number[]; tuft: numb
 type DetailLand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'J' | 'P';
 
 const SPEC: Record<DetailLand, { c: { x: number; z: number }; r: number; h: (x: number, z: number) => number; minH: number; p: Palette }> = {
-  A: { c: { x: 0, z: 0 }, r: 380, h: heightAt, minH: -1.2, p: { flowers: [0xff6a8a, 0xffd23a, 0xffffff, 0xb06aff], bush: [0x3f8a3a, 0x2f7a30], tuft: [0x3a8a3a, 0x5aa84a], nFlowers: 3300, nTufts: 4200, nBushes: 300 } },
+  A: { c: { x: 0, z: 0 }, r: 380, h: heightAt, minH: -1.2, p: { flowers: [0xff6a8a, 0xffd23a, 0xffffff, 0xb06aff], bush: [0x3f8a3a, 0x2f7a30], tuft: [0x3a8a3a, 0x5aa84a], nFlowers: 2400, nTufts: 3000, nBushes: 250 } },
   B: { c: LAND_B_CENTER, r: 380, h: heightAt, minH: -1.2, p: { cell: 200, flowers: [0xb06ad0, 0xe08ad0, 0xffffff, 0xffd23a], bush: [0x4a7a3a, 0x3a6a30], tuft: [0x6a9a4a, 0x5a8a3a], nFlowers: 100, nTufts: 120, nBushes: 0 } },
-  C: { c: LAND_C_CENTER, r: 380, h: heightAt, minH: -1.2, p: { flowers: [0xe03a2a, 0xffd23a, 0xffffff], bush: [0x6a8a4a, 0x5a7a3a], tuft: [0x9aaa5a, 0x8a9a4a], nFlowers: 2700, nTufts: 3900, nBushes: 300 } },
+  C: { c: LAND_C_CENTER, r: 380, h: heightAt, minH: -1.2, p: { flowers: [0xe03a2a, 0xffd23a, 0xffffff], bush: [0x6a8a4a, 0x5a7a3a], tuft: [0x9aaa5a, 0x8a9a4a], nFlowers: 1500, nTufts: 2200, nBushes: 200 } },
   D: { c: LAND_D_CENTER, r: 380, h: heightAt, minH: -1.2, p: { flowers: [0xe8e8f8, 0xc8a0ff, 0xffd23a], bush: [0x3a5a3a, 0x2a4a30], tuft: [0x5a7a4a, 0x4a6a3a], nFlowers: 1500, nTufts: 3300, nBushes: 240 } },
   E: { c: LAND_E_CENTER, r: 380, h: heightEGround, minH: SEA_LEVEL_E + 0.5, p: { flowers: [0xff5a8a, 0xff9a2a, 0xffe03a, 0xffffff], bush: [0x2f9a4a, 0x1f8a3a], tuft: [0x4aba5a, 0x3aaa4a], nFlowers: 3300, nTufts: 4200, nBushes: 330 } },
   F: { c: LAND_F_CENTER, r: 380, h: heightAt, minH: -1.2, p: { flowers: [0xe8a02a, 0xe86a3a, 0xffe08a], bush: [0x8a8a4a, 0xa89a5a], tuft: [0xc8b060, 0xb8a050], nFlowers: 1200, nTufts: 3300, nBushes: 390 } },

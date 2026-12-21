@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const FOG_A = 0xdff1ff, FOG_C = 0xfff0d8;
 
@@ -60,7 +60,7 @@ test('the gate in the Land of A: sealed before the letter A is won, then it open
   // walk through it
   const mid = await page.evaluate(() => { const l = (window as any).__lw; l.setKey('KeyW', true); for (let i = 0; i < 400; i++) { l.advance(0.05); if (l.state().travelling) break; } l.setKey('KeyW', false); return l.state(); });
   expect(mid.travelling).toBe(true);                           // the screen is fading
-  await expect.poll(async () => parseFloat(await page.locator('#fade').evaluate((e: HTMLElement) => getComputedStyle(e).opacity)), { timeout: 3000, intervals: [10] }).toBeGreaterThan(0.85);   // nearly black (the fade back starts soon after)
+  await expect.poll(async () => parseFloat(await page.locator('#fade').evaluate((e: HTMLElement) => getComputedStyle(e).opacity)), { timeout: 8000, intervals: [10] }).toBeGreaterThan(0.85);   // nearly black (the fade back starts soon after)
   const inC = await page.evaluate(() => { const l = (window as any).__lw; l.advance(1); return l.state(); });
   expect(inC.land).toBe('C');
   expect(inC.travelling).toBe(false);

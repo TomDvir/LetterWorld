@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const walkThrough = (page: any, x: number, z: number, yaw: number) => page.evaluate(([a, b, c]: number[]) => {
   const l = (window as any).__lw;
@@ -22,7 +22,7 @@ test('the real journey with a plain link: new game in the Land of A, win the let
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   // the start screen says where each letter begins
   await expect(page.locator('[data-pick="A"]')).toContainText('caveman Land of A');
   await expect(page.locator('[data-pick="C"]')).toContainText('Roman Land of C');
@@ -67,13 +67,13 @@ test('choosing C on the start screen begins in the Land of C (and with ?lands=0 
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
-  await page.click('#new-game'); await page.click('[data-pick="C"]'); await ready(page);
+  await page.fill('#username', 'Tester'); await page.click('#new-game'); await page.click('[data-pick="C"]'); await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'c_forum');
   expect((await st(page)).land).toBe('C');
   await page.goto('/?lands=0');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?lands=0');
-  await page.click('#new-game'); await page.click('[data-pick="C"]'); await ready(page);
+  await page.fill('#username', 'Tester'); await page.click('#new-game'); await page.click('[data-pick="C"]'); await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'village');
   const s = await st(page);
   expect(s.land).toBe('A'); expect(s.visual.belly).toBe('C'); expect(s.landCEnabled).toBe(false);

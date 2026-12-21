@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const talkAll = async (page: any, id: string) => {
   await page.evaluate((i: string) => (window as any).__lw.standNear(i), id);

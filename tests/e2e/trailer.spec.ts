@@ -5,7 +5,7 @@ test('the trailer plays shots in every land with captions, then no errors', asyn
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/?trailer=1');
-  await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+  await page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
   await expect(page.locator('#trailer')).toBeVisible();
   const seen = new Set<string>();
   for (let i = 0; i < 8; i++) {

@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const FOG_C = 0xfff0d8, FOG_Z = 0xd6e6f5;
 const walkThrough = (page: any, x: number, z: number, yaw: number) => page.evaluate(([a, b, c]: number[]) => {
@@ -128,10 +128,10 @@ test('in the Land of Z: defeat wakes you at city hall; saving and Continue bring
   await page.goto('/?z=1');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?z=1');
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('[data-pick="Z"]')).toContainText('modern Land of Z');
   await page.goto('/?lands=0');
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('[data-pick="Z"]')).toContainText('Land of A');
   expect(errors).toEqual([]);
 });

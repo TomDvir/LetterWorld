@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const go = (page: any, x: number, z: number, yaw: number, pitch = 0.28) => page.evaluate(([a, b, c, d]: number[]) => { const l = (window as any).__lw; l.teleport(a, b); l.setCamera(c, d); l.advance(0.3); }, [x, z, yaw, pitch]);
 const walk = (page: any, x: number, z: number, yaw: number, seconds: number) => page.evaluate(([a, b, c, d]: number[]) => {
   const l = (window as any).__lw; l.teleport(a, b); l.setCamera(c, 0.25); l.setKey('KeyW', true); l.advance(d); l.setKey('KeyW', false); return l.state().hero;

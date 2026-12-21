@@ -2259,6 +2259,7 @@ export class Game {
     // animals and robots walk around trees, rocks and buildings instead of through them (flying ones fly over)
     for (const e of this.enemies) {
       if (e.dead || e.flyY > 1.2) continue;
+      if (Math.abs(e.x - this.hero.x) > 200 || Math.abs(e.z - this.hero.z) > 200) continue;      // far away: nobody sees them bump into things
       [e.x, e.z] = pushOut(e.x, e.z, 0.5);
     }
     this.stepTrain(dt);
@@ -2429,7 +2430,11 @@ export class Game {
     const s = Math.max(0.4, 1 - (h.y - ground) * 0.25);
     this.shadow.scale.set(s, 1, s);
     this.views.forEach((v) => v.sync(this.time));
-    this.npcViews.forEach((v) => { v.setQuestMarkIfChanged(Object.values(this.side).some((q) => q.def.giver === v.npc.id && !q.started)); v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z)); });
+    const waiting = new Set<string>(); for (const q of Object.values(this.side)) if (!q.started) waiting.add(q.def.giver);      // who has a story to tell (worked out once, not once per person)
+    this.npcViews.forEach((v) => {
+      if (v.placed && (Math.abs(v.npc.x - h.x) > 300 || Math.abs(v.npc.z - h.z) > 300)) return;                   // people far away are out of sight: leave them alone
+      v.setQuestMarkIfChanged(waiting.has(v.npc.id)); v.sync(this.time, h.x, h.z, heightAt(v.npc.x, v.npc.z));
+    });
     const near = this.paused ? null : nearestTalkable(this.npcs, h.x, h.z);
     const atFire = !this.paused && this.quest.canLightFire() && Math.hypot(h.x - CAMPFIRE.x, h.z - CAMPFIRE.z) <= FIRE_RADIUS;
     const atGate = !this.paused && !near && this.nearGate();

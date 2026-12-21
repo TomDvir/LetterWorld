@@ -606,3 +606,7 @@ None yet.
 ## Round 72: Land of Y (yeti mountains) - the last new land
 - Decision 162. `src/gfx/landY.ts` (worst draw calls 95). Tests added (505 unit tests pass).
 - Every letter now has a land. Next: the glitch-hunt pass across the whole game.
+
+## Round 73: Glitch hunt
+- Decision 163. Full e2e sweep fixed stale tests, a triangle-budget overrun in Land C, and a per-step cost that grew with every land (now only nearby NPCs/enemies are processed).
+- Known: start-up is about 15 s in the slow test browser (all 26 lands built at load). Lazy building of far lands is the next performance step.

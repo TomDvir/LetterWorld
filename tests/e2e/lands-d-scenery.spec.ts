@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 
 test('the castle town of D: buildings, towers and forest exist, stay light for the graphics card, and are solid', async ({ page }) => {
   const errors: string[] = [];

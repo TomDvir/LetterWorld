@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const stand = (page: any, id: string) => page.evaluate((i: string) => { const l = (window as any).__lw; l.standNear(i); l.advance(0.2); }, id);
 const E = async (page: any) => { await page.keyboard.press('KeyE'); await page.waitForTimeout(130); };

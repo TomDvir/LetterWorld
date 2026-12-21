@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const walkInto = (page: any, x: number, z: number, yaw: number) => page.evaluate(([a, b, c]: number[]) => {
   const l = (window as any).__lw; l.teleport(a, b); l.setCamera(c, 0.25); l.setKey('KeyW', true);
@@ -20,7 +20,7 @@ test('the whole journey with a plain link: new game, win A, gate to C, win C, ga
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await page.click('[data-pick="A"]');
   await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'village');

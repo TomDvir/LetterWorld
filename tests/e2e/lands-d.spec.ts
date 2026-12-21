@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const FOG_B = 0xf3ecd2, FOG_D = 0xcfd6e2;
 const walkInto = (page: any, x: number, z: number, yaw: number) => page.evaluate(([a, b, c]: number[]) => {
@@ -100,9 +100,9 @@ test('letter D has Dragon Breath: a cone of fire that burns and stuns; the start
   await page.goto('/'); await page.click('#continue'); await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'd_camp');
   s = await st(page); expect(s.land).toBe('D'); expect(s.fog).toBe(FOG_D);
-  await page.goto('/?d=1'); await page.evaluate(() => localStorage.clear()); await page.goto('/?d=1'); await page.click('#new-game');
+  await page.goto('/?d=1'); await page.evaluate(() => localStorage.clear()); await page.goto('/?d=1'); await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('[data-pick="D"]')).toContainText('Dragon Breath');
-  await page.goto('/?lands=0'); await page.click('#new-game');
+  await page.goto('/?lands=0'); await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('[data-pick="D"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

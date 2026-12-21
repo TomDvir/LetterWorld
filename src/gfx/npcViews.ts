@@ -81,7 +81,10 @@ export class NpcView {
   get hasQuestMark() { return this.markOn; }
 
   /** Gentle bobbing, and turn toward the hero when he is near. */
+  /** Has this person been put at their spot at least once? (far-away people are not updated every frame) */
+  placed = false;
   sync(time: number, heroX: number, heroZ: number, groundY: number) {
+    this.placed = true;
     const d = Math.hypot(heroX - this.npc.x, heroZ - this.npc.z);
     this.root.position.set(this.npc.x, groundY, this.npc.z);
     if (d < 9) {

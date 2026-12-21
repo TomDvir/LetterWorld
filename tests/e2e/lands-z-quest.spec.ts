@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 /** Walk up to a person and say everything with E (the quest keeps its promise only when they finished). */
 const talkAll = async (page: any, id: string) => {
@@ -91,7 +91,7 @@ test('Robot rebellion from start to the letter Z, with real talking, the buttons
 });
 
 test('the quest survives saving at every step, and an old save from before the quest starts it fresh', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(300000);
   const errors = watch(page);
   await page.goto('/?z=1&empty=1&start=A');
   await ready(page);

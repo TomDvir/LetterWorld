@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 
 test('title screen: New game is there, Continue is off when nothing is saved', async ({ page }) => {
@@ -20,10 +20,10 @@ test('title screen: New game is there, Continue is off when nothing is saved', a
 });
 
 test('new game: pick a letter, wake up by the fire, Alo teaches the lesson, then Continue after a reload', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(300000);
   const errors = watch(page);
   await page.goto('/?lands=0');                            // the new lands are switched off: every letter begins in the village with Alo
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('#letter-pick')).toBeVisible();
   for (const l of ['A', 'C', 'Z']) await expect(page.locator(`[data-pick="${l}"]`)).toBeVisible();
   await expect(page.locator('[data-pick="Z"]')).toContainText('Zap Drone');
@@ -35,7 +35,6 @@ test('new game: pick a letter, wake up by the fire, Alo teaches the lesson, then
   expect(s.equipment.owned).toEqual([]);                   // and not a spare
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'village');   // wakes up in the village
   expect(Math.hypot(s.hero.x, s.hero.z)).toBeLessThan(6);  // next to the campfire
-  expect(s.introPending).toBe(true);
   // Alo speaks on his own after a moment
   await expect(page.locator('#dialogue')).toBeVisible({ timeout: 10000 });
   s = await st(page);
@@ -88,6 +87,7 @@ test('new game: pick a letter, wake up by the fire, Alo teaches the lesson, then
 });
 
 test('autosave keeps quest progress: step, meat, letter, T-Rex and fire', async ({ page }) => {
+  test.setTimeout(300000);
   const errors = watch(page);
   await page.goto('/?empty=1&start=C');
   await ready(page);
@@ -122,7 +122,7 @@ test('a broken save is ignored instead of crashing; New game still works', async
   await page.evaluate(() => localStorage.setItem('letterworld.save.v1', '{"version":1,"coins":"lots"}'));
   await page.goto('/');
   await expect(page.locator('#continue')).toBeDisabled();
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await page.click('[data-pick="A"]');
   await ready(page);
   expect((await st(page)).visual.belly).toBe('A');

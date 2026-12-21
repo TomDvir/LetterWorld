@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const stand = (page: any, id: string) => page.evaluate((i: string) => { const l = (window as any).__lw; l.standNear(i); l.advance(0.2); }, id);
 const E = async (page: any) => { await page.keyboard.press('KeyE'); await page.waitForTimeout(130); };
@@ -150,6 +150,7 @@ test('out of order does not count: no champion before step 5, no arena games bef
 });
 
 test('the Gladiator games are saved: step, counts, the arena switch and Crassus come back after Continue', async ({ page }) => {
+  test.setTimeout(300000);
   const errors = watch(page);
   await openC(page); await ready(page);
   await page.evaluate(() => { const l = (window as any).__lw; l.setQuestStepC(3); l.advance(0.2); l.save(); });
@@ -179,7 +180,7 @@ test('a new game in the Land of C: Cornelius wakes you up and gives the lesson',
   await page.goto('/?lands=1');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?lands=1');
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await page.click('[data-pick="C"]');
   await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'c_forum');

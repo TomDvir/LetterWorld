@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 const FOG_A = 0xdff1ff, FOG_B = 0xf3ecd2;
 const walkInto = (page: any, x: number, z: number, yaw: number) => page.evaluate(([a, b, c]: number[]) => {
@@ -103,9 +103,9 @@ test('letter B has its power Bull Rush: a dash that hurts and stuns; the start s
   expect(r.moved).toBeGreaterThan(6); expect(r.hp).toBeLessThan(40); expect(r.stunned).toBe(true); expect(r.cd).toBeGreaterThan(20);
   await page.goto('/?b=1');
   await page.evaluate(() => localStorage.clear());
-  await page.goto('/?b=1'); await page.click('#new-game');
+  await page.goto('/?b=1'); await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('[data-pick="B"]')).toContainText('Bull Rush');
-  await page.goto('/?lands=0'); await page.click('#new-game');
+  await page.goto('/?lands=0'); await page.fill('#username', 'Tester'); await page.click('#new-game');
   await expect(page.locator('[data-pick="B"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

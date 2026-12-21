@@ -6,7 +6,7 @@ const watch = (page: any) => {
   page.on('pageerror', (e: any) => errors.push(String(e)));
   return errors;
 };
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 const st = (page: any) => page.evaluate(() => (window as any).__lw.state());
 
 test('everybody in the Land of Z can be reached: walking to each person is not blocked by a building', async ({ page }) => {
@@ -77,7 +77,7 @@ test('a new game in the Land of Z: Zack wakes you up and gives the lesson', asyn
   await page.goto('/?z=1');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/?z=1');
-  await page.click('#new-game');
+  await page.fill('#username', 'Tester'); await page.click('#new-game');
   await page.click('[data-pick="Z"]');
   await ready(page);
   await page.waitForFunction(() => (window as any).__lw.state().zone === 'z_hall');

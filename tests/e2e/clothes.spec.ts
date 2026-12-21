@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 40000 });
+const ready = (page: any) => page.waitForFunction(() => (window as any).__lw?.ready === true, null, { timeout: 90000 });
 
 test('everybody wears real clothes: every person is dressed (many pieces), the shapes are sound, they stand on legs on the ground, and the scenes stay cheap to draw', async ({ page }) => {
   test.setTimeout(240000);
