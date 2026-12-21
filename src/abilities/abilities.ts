@@ -20,6 +20,7 @@ export type FxEvent =
   | { type: 'meteor'; x: number; z: number; radius: number }
   | { type: 'blizzard'; x: number; z: number; radius: number }
   | { type: 'leafstorm'; x: number; z: number; radius: number }
+  | { type: 'sandstorm'; x: number; z: number; radius: number }
   | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
@@ -171,6 +172,18 @@ export class AbilityManager {
       // the Leaf Storm: a whirl of autumn leaves bursts out around the hero; everything near is hurt, dazed and pushed back
       const p = params.leafstorm;
       this.ctx.fx({ type: 'leafstorm', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - hero.x, t.z - hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
+      return true;
+    }
+    if (id === 'sandstorm') {
+      // the Sand Storm: a whirl of golden sand bursts out around the hero; everything near is hurt, blinded and pushed back
+      const p = params.sandstorm;
+      this.ctx.fx({ type: 'sandstorm', x: hero.x, z: hero.z, radius: p.radius });
       for (const t of this.ctx.targets()) {
         if (t.dead) continue;
         const d = Math.hypot(t.x - hero.x, t.z - hero.z);

@@ -1140,13 +1140,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'owl_whip', text: "Owl Whip" },
   },
+  {
+    id: 'qazar', land: 'Q', title: "Qazar the Scorpion King", giver: 'qira', giverName: 'Qira', place: SIDE.qira,
+    intro: ["Welcome, traveller! I am Queen Qira of Qadira, in the land of sun and sand.", "Qazar the Scorpion King has taken the Tomb at the end of the Sand Road. His tomb mummies and jackal guards keep the whole village afraid.", "First find the three golden scarabs on the Sand Road. Then we march on the tomb. Talk to me again and we begin!"],
+    reminder: ["Three scarabs, six tomb mummies, protect the village, four jackal guards, the Sun Gate, hold Pyramid Hill, then Qazar. Take a big drink of water, traveller!"],
+    ready: ["Qazar is beaten and the tomb is ours! Hear that? Quiet. Warm, golden desert quiet.", "Take the Scarab Blade. It shines like the sun on a beetle's back, and it cuts through bandages and stone.", "And take the letter Q! Wear it and a great storm of sand whirls out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit in the shade for a week. With a very cold drink."],
+    steps: [
+      { kind: 'visit', text: "Find the three golden scarabs on the Sand Road.", label: "Golden scarab", coins: 25, points: SIDE.qscarabs, radius: 3.6, start: "The golden scarabs glow on the road!" },
+      { kind: 'kill', text: "Beat six tomb mummies on the road and in the quarry.", label: "Tomb mummies", coins: 30, type: "tombmummy", count: 6, place: SIDE.qscarabs[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of tomb mummies.", label: "The village", coins: 45, type: "tombmummy", count: 2, waves: 3, place: SIDE.qTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four jackal guards near the tomb.", label: "Jackal guards", coins: 45, type: "jackalguard", count: 4, place: SIDE.qTomb },
+      { kind: 'visit', text: "Go through the Sun Gate: run to the banner.", label: "Sun Gate", coins: 35, points: [SIDE.qGate], radius: 5 },
+      { kind: 'defend', text: "Hold Pyramid Hill: beat two waves of tomb mummies.", label: "Pyramid Hill", coins: 45, type: "tombmummy", count: 3, waves: 2, place: SIDE.pyrGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Qazar the Scorpion King at the door of his tomb!", label: "Qazar", coins: 110, type: "qazar", place: SIDE.qTomb, start: "Qazar bursts out of the tomb!" },
+    ],
+    reward: { weapon: 'scarab_blade', text: 'Scarab Blade and the letter Q', letter: 'Q' },
+  },
+  {
+    id: 'q_jars', land: 'Q', title: "Qadir's runaway jars", giver: 'qadir', giverName: 'Qadir', place: SIDE.qadir,
+    intro: ["Hello! I am Qadir the water carrier. Three of my water jars rolled away across the Golden Dunes!", "Find the three jars, then beat three wolves. They think the water is for them. Talk to me again to begin!"],
+    reminder: ["Three jars, then three wolves. Look for the gold glow in the sand!"],
+    ready: ["My jars are home! Full, cool and not a drop spilled. Well, a few drops.", "Take the Water Hook. It is blue, it is cool, and it hooks enemies right off their feet."],
+    thanks: ["Best water in the desert. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three water jars in the Golden Dunes.", label: "Water jar", coins: 25, points: SIDE.qjars, radius: 3.6, start: "The jars glow gold in the sand!" },
+      { kind: 'kill', text: "Beat three wolves.", label: "Wolves", coins: 40, type: "wolf", count: 3, place: SIDE.jarGuard },
+    ],
+    reward: { weapon: 'water_hook', text: "Water Hook" },
+  },
+  {
+    id: 'q_tablets', land: 'Q', title: "Qasim's lost tablets", giver: 'qasim', giverName: 'Qasim', place: SIDE.qasim,
+    intro: ["Hello! I am Qasim the stonecutter. Three stone tablets fell off my cart in the Quarry, and tomb mummies are camping there!", "Find the three tablets, beat four tomb mummies, and hold the quarry. Talk to me again to begin!"],
+    reminder: ["Three tablets, four tomb mummies, then hold the quarry. Mind the dust."],
+    ready: ["My tablets are home! Smooth, heavy and covered in very important writing.", "Take the Tablet Hammer. It is heavy, it is pale, and it goes BONK."],
+    thanks: ["Best stone in the desert. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three stone tablets in the Quarry.", label: "Stone tablet", coins: 30, points: SIDE.qtablets, radius: 3.4, start: "The tablets glow gold in the dust!" },
+      { kind: 'kill', text: "Beat four tomb mummies.", label: "Tomb mummies", coins: 45, type: "tombmummy", count: 4, place: SIDE.tabletGuard },
+      { kind: 'defend', text: "Hold the quarry: beat two waves of tomb mummies.", label: "The quarry", coins: 45, type: "tombmummy", count: 3, waves: 2, place: SIDE.tabletGuard, radius: 9 },
+    ],
+    reward: { weapon: 'tablet_hammer', text: "Tablet Hammer" },
+  },
+  {
+    id: 'q_lotus', land: 'Q', title: "Qamar's floating lotus", giver: 'qamar', giverName: 'Qamar', place: SIDE.qamar,
+    intro: ["Shh! I am Qamar. Three sacred lotus flowers floated away across Qasr Oasis!", "Run to all three lotus flowers in 80 seconds. Then hold the oasis: two waves of tomb mummies who want to spoil the pool. Talk to me again to begin!"],
+    reminder: ["Three lotus flowers in 80 seconds, then two waves at the oasis. Quietly, please."],
+    ready: ["All three lotus flowers are home! Hear that? Splash, splash, plop. Lovely.", "Take the Lotus Staff. It is pink, it is gentle, and it smells wonderful."],
+    thanks: ["A good gardener never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three lotus flowers: 80 seconds!", label: "Lotus flower", coins: 35, points: SIDE.qlotus, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the oasis: beat two waves of tomb mummies.", label: "The oasis", coins: 40, type: "tombmummy", count: 2, waves: 2, place: SIDE.lotusGuard, radius: 9 },
+    ],
+    reward: { weapon: 'lotus_staff', text: "Lotus Staff" },
+  },
+  {
+    id: 'q_torches', land: 'Q', title: "Qetu's pyramid torches", giver: 'qetu', giverName: 'Qetu', place: SIDE.qetu,
+    intro: ["Hello! I am Qetu, keeper of Pyramid Hill. The three torches near the pyramid went out and travellers keep getting lost!", "Light the three torches, then hold Pyramid Hill against two waves of tomb mummies. Talk to me again and we begin."],
+    reminder: ["Three torches, then hold Pyramid Hill against two waves. I will keep a spark for you."],
+    ready: ["The torches burn! I can see the whole pyramid! Mostly sand, but still.", "Take the Torch Staff. It glows warm, it is light, and it burns a little when it hits."],
+    thanks: ["Sleep well tonight. The torches are burning. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Light the three torches.", label: "Torch", coins: 30, points: SIDE.qtorches, radius: 3.8, start: "The torches glow gold!" },
+      { kind: 'defend', text: "Hold Pyramid Hill: beat two waves of tomb mummies.", label: "Pyramid Hill", coins: 45, type: "tombmummy", count: 3, waves: 2, place: SIDE.pyrGuard, radius: 10 },
+    ],
+    reward: { weapon: 'torch_staff', text: "Torch Staff" },
+  },
+  {
+    id: 'q_scrolls', land: 'Q', title: "Qiana's blown scrolls", giver: 'qiana', giverName: 'Qiana', place: SIDE.qiana,
+    intro: ["Oh dear! I am Qiana. Three of my scrolls blew onto the Sand Road, and now crows are pecking at them!", "Find the three scrolls and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three scrolls, then four crows. Look for the gold glow on the road!"],
+    ready: ["My scrolls are home! Not one is torn! Well, two. Maybe three.", "Take the Papyrus Whip. It is pale, it is long, and it stings more than it looks."],
+    thanks: ["Best scrolls in the desert. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three scrolls on the Sand Road.", label: "Scroll", coins: 30, points: SIDE.qpapyrus, radius: 3.6, start: "The scrolls glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.scrollGuard },
+    ],
+    reward: { weapon: 'papyrus_whip', text: "Papyrus Whip" },
+  },
+  {
+    id: 'q_cats', land: 'Q', title: "Quentin's lost cats", giver: 'quentin', giverName: 'Quentin', place: SIDE.quentin,
+    intro: ["I am Quentin. Three of my temple cats wandered off down the road, and now wolves are circling them!", "Find the three cats and beat four wolves. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three cats, then four wolves. Walk slowly. Say hello if they look at you."],
+    ready: ["All three cats are safe! They said thank you. Well, they yawned. That is the same thing.", "Take the Ankh Halberd. It is golden, it is long, and it keeps all the wolves far away."],
+    thanks: ["The cats are home. Twenty-four. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lost cats.", label: "Cat", coins: 30, points: SIDE.qcats, radius: 3.6, start: "The cats glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.catGuard },
+    ],
+    reward: { weapon: 'ankh_halberd', text: "Ankh Halberd" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

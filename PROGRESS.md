@@ -570,3 +570,7 @@ None yet.
 ## Round 63: ground detail for the older lands
 - Decision 153. `src/gfx/groundDetail.ts` (`addLandDetail`). Triangle budget checked with the land scenery e2e tests (B 397k/400k, so B has only a little).
 - Next: more detail ideas per old land (buildings, animals), then lands Q to Y.
+
+## Round 64: Land of Q (desert)
+- Decision 154. `src/gfx/landQ.ts` (worst draw calls 101). Tests added.
+- Next lands: R, S, T, U, V, W, X, Y.

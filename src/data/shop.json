@@ -198,6 +198,18 @@
     "leaf_cloak",
     "acorn_cap"
    ]
+  },
+  "Q": {
+   "title": "Qalima's shop",
+   "weapons": [
+    "sun_spear",
+    "sand_mace",
+    "curved_khopesh"
+   ],
+   "gear": [
+    "linen_robe",
+    "pharaoh_headdress"
+   ]
   }
  },
  "gear": {
@@ -368,6 +380,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A tough little cap made from a giant acorn: every hit hurts 20% less. Works with the other armour too."
+  },
+  "linen_robe": {
+   "name": "Linen robe",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A thick, cool linen robe: every hit hurts 35% less. Works with the other armour too."
+  },
+  "pharaoh_headdress": {
+   "name": "Pharaoh headdress",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A tall striped headdress with a golden snake: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

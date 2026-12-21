@@ -1339,5 +1339,105 @@
   "kind": "melee",
   "base": "whip",
   "gem": 9071176
+ },
+ "sun_spear": {
+  "name": "Sun spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 15777840
+ },
+ "sand_mace": {
+  "name": "Sand mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 13673560
+ },
+ "curved_khopesh": {
+  "name": "Curved khopesh",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 13148216
+ },
+ "scarab_blade": {
+  "name": "Scarab Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 2146480
+ },
+ "water_hook": {
+  "name": "Water hook",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 3844312
+ },
+ "tablet_hammer": {
+  "name": "Tablet hammer",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 14207128
+ },
+ "lotus_staff": {
+  "name": "Lotus staff",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15764160
+ },
+ "torch_staff": {
+  "name": "Torch staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 16747050
+ },
+ "papyrus_whip": {
+  "name": "Papyrus whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 16051408
+ },
+ "ankh_halberd": {
+  "name": "Ankh halberd",
+  "price": 999,
+  "damage": 70,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 15777840
  }
 }

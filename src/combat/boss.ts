@@ -11,6 +11,7 @@ import { PALACE_L } from '../world/landL';
 import { FORTRESS_M } from '../world/landM';
 import { ICEPAL_N } from '../world/landN';
 import { TOWER_O } from '../world/landO';
+import { TOMB_Q } from '../world/landQ';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -430,4 +431,15 @@ export const ORRIN_MOVES: BossMoves = {
 /** orrin, the boss of the Land of O. Works like the T-Rex with his own numbers. */
 export class Orrin extends Trex {
   constructor(x: number = TOWER_O.x, z: number = TOWER_O.z + 12) { super(x, z, ORRIN_MOVES, 'orrin'); }
+}
+
+/** Qazar the Scorpion King: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three jackal guards at half health. */
+export const QAZAR_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'jackalguard', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "JACKAL GUARDS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** qazar, the boss of the Land of Q. Works like the T-Rex with his own numbers. */
+export class Qazar extends Trex {
+  constructor(x: number = TOMB_Q.x, z: number = TOMB_Q.z + 12) { super(x, z, QAZAR_MOVES, 'qazar'); }
 }

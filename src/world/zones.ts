@@ -1,12 +1,13 @@
 import { PIRATE_ISLETS } from './isles';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
-import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER, LAND_O_CENTER } from './lands';
+import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER, LAND_O_CENTER, LAND_Q_CENTER } from './lands';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H, LAND_H_RADIUS } from './landH';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
 import { TOWN_M, CRATERS_M, SOLAR_M, RADAR_M, QUARRY_M, ROAD_M, GATE_M, FORTRESS_M } from './landM';
 import { TOWN_N, SNOW_N, LAKE_N, AURORA_N, PINES_N, SLED_N, ICEGATE_N, ICEPAL_N } from './landN';
 import { TOWN_O, ORCHARD_O, POND_O, HILL_O, WOODS_O, ROAD_O, GATE_O, TOWER_O } from './landO';
+import { TOWN_Q, DUNES_Q, OASIS_Q, PYR_Q, QUARRY_Q, ROAD_Q, GATE_Q, TOMB_Q } from './landQ';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -67,6 +68,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'q_tomb', name: "Qazar's Tomb", x: TOMB_Q.x, z: TOMB_Q.z, r: TOMB_Q.r + 12 },
+  { id: 'q_gate', name: "Sun Gate", x: GATE_Q.x, z: GATE_Q.z, r: GATE_Q.r },
+  { id: 'q_pyramid', name: "Pyramid Hill", x: PYR_Q.x, z: PYR_Q.z, r: PYR_Q.r },
+  { id: 'q_quarry', name: "Quarry", x: QUARRY_Q.x, z: QUARRY_Q.z, r: QUARRY_Q.r },
+  { id: 'q_oasis', name: "Qasr Oasis", x: OASIS_Q.x, z: OASIS_Q.z, r: OASIS_Q.r },
+  { id: 'q_dunes', name: "Golden Dunes", x: DUNES_Q.x, z: DUNES_Q.z, r: DUNES_Q.r },
+  { id: 'q_road', name: "Sand Road", x: ROAD_Q.x, z: ROAD_Q.z, r: ROAD_Q.r },
+  { id: 'q_town', name: "Qadira Village", x: TOWN_Q.x, z: TOWN_Q.z, r: TOWN_Q.r + 30 },
   { id: 'o_tower', name: "Orrin's Owl Tower", x: TOWER_O.x, z: TOWER_O.z, r: TOWER_O.r + 12 },
   { id: 'o_gate', name: "Orchard Gate", x: GATE_O.x, z: GATE_O.z, r: GATE_O.r },
   { id: 'o_hill', name: "Owl Hill", x: HILL_O.x, z: HILL_O.z, r: HILL_O.r },
@@ -204,6 +213,7 @@ export const SAFE_RADIUS_L = 85;
 export const SAFE_RADIUS_M = 85;
 export const SAFE_RADIUS_N = 85;
 export const SAFE_RADIUS_O = 85;
+export const SAFE_RADIUS_Q = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
@@ -213,6 +223,7 @@ export const inSafeZone = (x: number, z: number) => {
   if (land === 'M') return Math.hypot(x - TOWN_M.x, z - TOWN_M.z) <= SAFE_RADIUS_M;
   if (land === 'N') return Math.hypot(x - TOWN_N.x, z - TOWN_N.z) <= SAFE_RADIUS_N;
   if (land === 'O') return Math.hypot(x - TOWN_O.x, z - TOWN_O.z) <= SAFE_RADIUS_O;
+  if (land === 'Q') return Math.hypot(x - TOWN_Q.x, z - TOWN_Q.z) <= SAFE_RADIUS_Q;
   if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
@@ -299,6 +310,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  q_town: { x: TOWN_Q.x, z: TOWN_Q.z + 6 },
+  q_dunes: { x: DUNES_Q.x, z: DUNES_Q.z + 8 },
+  q_oasis: { x: OASIS_Q.x, z: OASIS_Q.z + 8 },
+  q_pyramid: { x: PYR_Q.x, z: PYR_Q.z + 20 },
+  q_quarry: { x: QUARRY_Q.x, z: QUARRY_Q.z + 12 },
+  q_road: { x: ROAD_Q.x, z: ROAD_Q.z },
+  q_gate: { x: GATE_Q.x, z: GATE_Q.z + 14 },
+  q_tomb: { x: TOMB_Q.x, z: TOMB_Q.z + 40 },
   o_town: { x: TOWN_O.x, z: TOWN_O.z + 6 },
   o_orchard: { x: ORCHARD_O.x, z: ORCHARD_O.z + 8 },
   o_pond: { x: POND_O.x, z: POND_O.z + 8 },
@@ -825,6 +844,26 @@ export const SPAWNS_O: [EnemyType, number, number][] = (() => {
     const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
     const r = 270 + (i % 3) * 20;
     out.push([(['strawfiend', 'boar', 'strawfiend', 'crow', 'gourdknight'] as EnemyType[])[i % 5], LAND_O_CENTER.x + Math.cos(a) * r, LAND_O_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** The creatures of the Land of Q. Appended last so old saves still match. */
+export const SPAWNS_Q: [EnemyType, number, number][] = (() => {
+  const G = GATE_Q, K = TOMB_Q, B = QUARRY_Q, T = PYR_Q, Ch = ROAD_Q, S = DUNES_Q;
+  const out: [EnemyType, number, number][] = [
+    ['tombmummy', G.x - 50, G.z + 6], ['tombmummy', G.x - 20, G.z - 5], ['tombmummy', G.x + 10, G.z + 8], ['tombmummy', G.x + 40, G.z - 6], ['tombmummy', G.x + 70, G.z + 6], ['tombmummy', G.x - 80, G.z - 4],
+    ['tombmummy', B.x + 10, B.z + 10], ['tombmummy', B.x - 14, B.z + 4], ['wolf', B.x + 2, B.z - 16], ['wolf', B.x + 24, B.z - 6],
+    ['jackalguard', K.x - 12, K.z + 18], ['jackalguard', K.x + 14, K.z + 16], ['jackalguard', K.x - 24, K.z + 6], ['jackalguard', K.x + 26, K.z + 4], ['jackalguard', K.x, K.z + 28],
+    ['tombmummy', Ch.x - 60, Ch.z - 10], ['tombmummy', Ch.x + 55, Ch.z + 12], ['tombmummy', T.x - 10, T.z - 30], ['tombmummy', T.x + 20, T.z - 22],
+    ['wolf', S.x - 30, S.z + 40], ['wolf', S.x + 10, S.z + 50], ['wolf', S.x + 40, S.z + 30], ['wolf', B.x - 30, B.z + 40], ['wolf', S.x + 60, S.z + 55],
+    ['crow', Ch.x - 80, Ch.z + 40], ['crow', Ch.x + 80, Ch.z + 30], ['crow', G.x + 20, G.z + 40], ['crow', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 270 + (i % 3) * 20;
+    out.push([(['tombmummy', 'wolf', 'tombmummy', 'crow', 'jackalguard'] as EnemyType[])[i % 5], LAND_Q_CENTER.x + Math.cos(a) * r, LAND_Q_CENTER.z + Math.sin(a) * r]);
   }
   return out;
 })();

@@ -103,5 +103,11 @@
   "damage": 34,
   "stun": 1.4,
   "push": 8
+ },
+ "sandstorm": {
+  "radius": 12,
+  "damage": 34,
+  "stun": 1.5,
+  "push": 8
  }
 }

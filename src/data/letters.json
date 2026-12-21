@@ -137,7 +137,11 @@
  },
  "Q": {
   "color": 15222060,
-  "ability": null
+  "ability": {
+   "name": "Sand Storm",
+   "cooldown": 22,
+   "id": "sandstorm"
+  }
  },
  "R": {
   "color": 3108845,

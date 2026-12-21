@@ -1,0 +1,222 @@
+[
+ {
+  "id": "qira",
+  "name": "Qira",
+  "role": "ruler",
+  "letter": "Q",
+  "x": 11992,
+  "z": 3036,
+  "color": 2779856,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Qadira, traveller! I am Queen Qira. The sun is hot, the sand is gold and the river is far away.",
+     "Nobody fights inside the village. Out on the Sand Road it is another story. Qazar the Scorpion King has taken the Tomb!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qalima",
+  "name": "Qalima",
+  "role": "shop",
+  "letter": "Q",
+  "x": 11978,
+  "z": 3058,
+  "color": 13123626,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Qalima's shop! Sun spears, sand maces, curved khopesh axes, linen robes and headdresses.",
+     "I buy animal parts too. Jackal fur makes the softest sandals in the whole desert."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qadir",
+  "name": "Qadir",
+  "role": "villager",
+  "letter": "Q",
+  "x": 12024,
+  "z": 3045,
+  "color": 14196784,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Qadir the water carrier. A jar of water in the desert is worth more than gold. Ask any camel.",
+     "Three of my water jars rolled away into the Golden Dunes. Dunes are good at hiding things."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qasim",
+  "name": "Qasim",
+  "role": "villager",
+  "letter": "Q",
+  "x": 11879,
+  "z": 2945,
+  "color": 9071162,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Qasim the stonecutter. I have cut so many blocks that I now dream in squares.",
+     "Three stone tablets fell off my cart in the Quarry. They have very important writing on them. I think."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qamar",
+  "name": "Qamar",
+  "role": "villager",
+  "letter": "Q",
+  "x": 12113,
+  "z": 3088,
+  "color": 2138272,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Qamar and I look after the sacred lotus flowers of Qasr Oasis. They are shy. And pink.",
+     "Three lotus flowers floated away across the pool. Please bring them back before the sun sets."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qetu",
+  "name": "Qetu",
+  "role": "villager",
+  "letter": "Q",
+  "x": 12117,
+  "z": 2981,
+  "color": 9071312,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Qetu, keeper of Pyramid Hill. The pyramid has been here for a thousand years. It is very patient.",
+     "Three torches near the pyramid have gone out. It is very dark in there. And a little bit spooky."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qiana",
+  "name": "Qiana",
+  "role": "villager",
+  "letter": "Q",
+  "x": 12014,
+  "z": 3062,
+  "color": 15773896,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Qiana the scribe. I write everything on papyrus. Shopping lists, poems, and complaints about the heat.",
+     "Three of my scrolls blew onto the Sand Road. The crows think they are very tasty. They are not."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "quentin",
+  "name": "Quentin",
+  "role": "villager",
+  "letter": "Q",
+  "x": 11986,
+  "z": 3070,
+  "color": 12085802,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Quentin. I look after the temple cats. Twenty-one of them. I am quite sure there were twenty-four.",
+     "Some cats wandered off down the road. Cats are never lost. They are just somewhere else, on purpose."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "quico",
+  "name": "Quico",
+  "role": "child",
+  "letter": "Q",
+  "x": 12012,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Quico! I want to be a pharaoh when I grow up! I already have a very nice hat. It is a bucket.",
+     "One day I will build a pyramid. A small one. Maybe out of sand. It keeps falling over."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "qorin",
+  "name": "Qorin",
+  "role": "villager",
+  "letter": "Q",
+  "x": 11996,
+  "z": 3020,
+  "color": 6969914,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Qorin, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very rude camel."
+    ]
+   }
+  ]
+ }
+]

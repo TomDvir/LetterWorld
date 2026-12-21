@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_Q, DUNES_Q, OASIS_Q, PYR_Q, QUARRY_Q, ROAD_Q, GATE_Q, TOMB_Q } from './landQ';
 import { TOWN_O, ORCHARD_O, POND_O, HILL_O, WOODS_O, ROAD_O, GATE_O, TOWER_O } from './landO';
 import { TOWN_N, SNOW_N, LAKE_N, AURORA_N, PINES_N, SLED_N, ICEGATE_N, ICEPAL_N } from './landN';
 import { TOWN_M, CRATERS_M, SOLAR_M, RADAR_M, QUARRY_M, ROAD_M, GATE_M, FORTRESS_M } from './landM';
@@ -125,6 +126,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of Q: Qazar's Tomb and six more stories
+  qira: { x: TOWN_Q.x + (-8), z: TOWN_Q.z + (-12) }, qscarabs: [{ x: ROAD_Q.x + (-48), z: ROAD_Q.z + (12) }, { x: ROAD_Q.x + (44), z: ROAD_Q.z + (-18) }, { x: ROAD_Q.x + (4), z: ROAD_Q.z + (30) }],
+  qGate: { x: GATE_Q.x + (0), z: GATE_Q.z + (10) }, qTomb: { x: TOMB_Q.x + (0), z: TOMB_Q.z + (14) }, qTownGuard: { x: TOWN_Q.x + (-14), z: TOWN_Q.z + (-20) }, pyrGuard: { x: PYR_Q.x + (0), z: PYR_Q.z + (15) },
+  qadir: { x: TOWN_Q.x + (24), z: TOWN_Q.z + (-3) }, qjars: [{ x: DUNES_Q.x + (20), z: DUNES_Q.z + (14) }, { x: DUNES_Q.x + (-22), z: DUNES_Q.z + (18) }, { x: DUNES_Q.x + (4), z: DUNES_Q.z + (-24) }], jarGuard: { x: DUNES_Q.x + (8), z: DUNES_Q.z + (-6) },
+  qasim: { x: QUARRY_Q.x + (14), z: QUARRY_Q.z + (20) }, qtablets: [{ x: QUARRY_Q.x + (-30), z: QUARRY_Q.z + (-30) }, { x: QUARRY_Q.x + (30), z: QUARRY_Q.z + (-24) }, { x: QUARRY_Q.x + (4), z: QUARRY_Q.z + (40) }], tabletGuard: { x: QUARRY_Q.x + (-6), z: QUARRY_Q.z + (4) },
+  qamar: { x: OASIS_Q.x + (-12), z: OASIS_Q.z + (18) }, qlotus: [{ x: OASIS_Q.x + (-40), z: OASIS_Q.z + (-30) }, { x: OASIS_Q.x + (46), z: OASIS_Q.z + (-34) }, { x: OASIS_Q.x + (6), z: OASIS_Q.z + (40) }], lotusGuard: { x: OASIS_Q.x + (16), z: OASIS_Q.z + (-6) },
+  qetu: { x: PYR_Q.x + (-18), z: PYR_Q.z + (26) }, qtorches: [{ x: PYR_Q.x + (6), z: PYR_Q.z + (18) }, { x: QUARRY_Q.x + (30), z: QUARRY_Q.z + (-30) }, { x: ROAD_Q.x + (70), z: ROAD_Q.z + (-10) }],
+  qiana: { x: TOWN_Q.x + (14), z: TOWN_Q.z + (14) }, qpapyrus: [{ x: ROAD_Q.x + (-40), z: ROAD_Q.z + (40) }, { x: ROAD_Q.x + (40), z: ROAD_Q.z + (36) }, { x: TOWN_Q.x + (6), z: TOWN_Q.z + (-62) }], scrollGuard: { x: ROAD_Q.x + (8), z: ROAD_Q.z + (30) },
+  quentin: { x: TOWN_Q.x + (-14), z: TOWN_Q.z + (22) }, qcats: [{ x: ROAD_Q.x + (-62), z: ROAD_Q.z + (-24) }, { x: DUNES_Q.x + (-10), z: DUNES_Q.z + (56) }, { x: OASIS_Q.x + (30), z: OASIS_Q.z + (56) }], catGuard: { x: DUNES_Q.x + (6), z: DUNES_Q.z + (40) },
+  quico: { x: TOWN_Q.x + (12), z: TOWN_Q.z + (18) }, qorin: { x: TOWN_Q.x + (-4), z: TOWN_Q.z + (-28) },
   // Land of O: Orrin's Owl Tower and six more stories
   olive: { x: TOWN_O.x + (-8), z: TOWN_O.z + (-12) }, oacorns: [{ x: ROAD_O.x + (-48), z: ROAD_O.z + (12) }, { x: ROAD_O.x + (44), z: ROAD_O.z + (-18) }, { x: ROAD_O.x + (4), z: ROAD_O.z + (30) }],
   oGate: { x: GATE_O.x + (0), z: GATE_O.z + (10) }, oTower: { x: TOWER_O.x + (0), z: TOWER_O.z + (14) }, oTownGuard: { x: TOWN_O.x + (-14), z: TOWN_O.z + (-20) }, owlGuard: { x: HILL_O.x + (0), z: HILL_O.z + (15) },
