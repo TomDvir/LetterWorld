@@ -14,6 +14,7 @@ import { TOWER_O } from '../world/landO';
 import { TOMB_Q } from '../world/landQ';
 import { FORT_R } from '../world/landR';
 import { KRAAL_S } from '../world/landSafari';
+import { CASTLE_T } from '../world/landT';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -466,4 +467,15 @@ export const SABU_MOVES: BossMoves = {
 /** sabu, the boss of the Land of S. Works like the T-Rex with his own numbers. */
 export class Sabu extends Trex {
   constructor(x: number = KRAAL_S.x, z: number = KRAAL_S.z + 12) { super(x, z, SABU_MOVES, 'sabu'); }
+}
+
+/** Tobor the Toy King: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three tin captains at half health. */
+export const TOBOR_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'tincaptain', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "TIN CAPTAINS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** tobor, the boss of the Land of T. Works like the T-Rex with his own numbers. */
+export class Tobor extends Trex {
+  constructor(x: number = CASTLE_T.x, z: number = CASTLE_T.z + 12) { super(x, z, TOBOR_MOVES, 'tobor'); }
 }

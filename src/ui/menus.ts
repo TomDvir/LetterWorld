@@ -11,6 +11,7 @@ const LETTER_INFO: Record<string, { name: string; text: string; cd: number; star
   D: { name: 'Dragon Breath', text: 'Breathe a blast of fire in front of you. Enemies in the flames are burned and stunned.', cd: 24, start: 'You begin in the Land of A (the dragon kingdom is coming later).' },
   C: { name: 'Roman Shield Wall', text: 'A horn sounds and shields surround you. You take almost no damage for 5 seconds.', cd: 25, start: 'You begin in the Roman Land of C.' },
   P: { name: 'Broadside', text: 'Your cannons fire out of both sides at once. Great at sea against pirate ships and monsters.', cd: 24, start: 'You begin on the pirate island, the Land of P, with your own ship.' },
+  T: { name: "Toy Tumble", text: "A tumble of toy blocks and balls bursts out all around you. Everything near you is hurt, dazed for a moment and pushed back.", cd: 22, start: "You begin in Tinkerton Village in the Land of T, the land of toys." },
   S: { name: "Thunder Stampede", text: "A thundering stampede of dust bursts out all around you. Everything near you is hurt, stunned for a moment and thrown far back.", cd: 22, start: "You begin in Serengo Village in the Land of S, in the golden savanna." },
   R: { name: "Vine Lash", text: "Thick green vines lash out all around you. Everything near you is hurt, tangled for a moment and pushed back.", cd: 22, start: "You begin in Rootwick Village in the Land of R, deep in the rainforest." },
   Q: { name: "Sand Storm", text: "A storm of golden sand whirls out all around you. Everything near you is hurt, blinded for a moment and pushed back.", cd: 22, start: "You begin in Qadira Village in the Land of Q, the desert land of sun and sand." },
@@ -106,8 +107,8 @@ export class Menus {
   hideTitle() { this.title.style.display = 'none'; }
 
   // ----- letter pick -----
-  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false, landI = false, landJ = false, landH = false, landK = false, landL = false, landM = false, landN = false, landO = false, landQ = false, landR = false, landS = false) {
-    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), ...(landI ? ['I'] : []), ...(landJ ? ['J'] : []), ...(landH ? ['H'] : []), ...(landK ? ['K'] : []), ...(landL ? ['L'] : []), ...(landM ? ['M'] : []), ...(landN ? ['N'] : []), ...(landO ? ['O'] : []), ...(landQ ? ['Q'] : []), ...(landR ? ['R'] : []), ...(landS ? ['S'] : []), 'Z'].map((l) => {
+  showLetterPick(landZ: boolean, onPick: (letter: string) => void, onBack: () => void, landB = false, landD = false, landE = false, landF = false, landG = false, landP = false, landI = false, landJ = false, landH = false, landK = false, landL = false, landM = false, landN = false, landO = false, landQ = false, landR = false, landS = false, landT = false) {
+    const cards = ['A', ...(landB ? ['B'] : []), 'C', ...(landD ? ['D'] : []), ...(landE ? ['E'] : []), ...(landF ? ['F'] : []), ...(landG ? ['G'] : []), ...(landP ? ['P'] : []), ...(landI ? ['I'] : []), ...(landJ ? ['J'] : []), ...(landH ? ['H'] : []), ...(landK ? ['K'] : []), ...(landL ? ['L'] : []), ...(landM ? ['M'] : []), ...(landN ? ['N'] : []), ...(landO ? ['O'] : []), ...(landQ ? ['Q'] : []), ...(landR ? ['R'] : []), ...(landS ? ['S'] : []), ...(landT ? ['T'] : []), 'Z'].map((l) => {
       const i = { ...LETTER_INFO[l] };
       if (l === 'B') i.start = 'You begin in the Bronze Age Land of B.';
       if (l === 'G') i.start = 'You begin in the French town of Grandville in the Land of G, in the age of Napoleon (1805).';

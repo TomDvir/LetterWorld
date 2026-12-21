@@ -582,3 +582,7 @@ None yet.
 ## Round 66: Land of S (safari)
 - Decision 156. `src/gfx/landSafari.ts` (worst draw calls 102). Tests added.
 - Next lands: T, U, V, W, X, Y.
+
+## Round 67: Land of T (Toy Town)
+- Decision 157. `src/gfx/landT.ts`. Tests added. Quest-spot teddies are not solid.
+- Next lands: U, V, W, X, Y.

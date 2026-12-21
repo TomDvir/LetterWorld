@@ -1,5 +1,5 @@
 /** The lands of the game. They sit far apart in one world, so every position is a plain world position. */
-export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J' | 'H' | 'K' | 'L' | 'M' | 'N' | 'O' | 'Q' | 'R' | 'S';
+export type LandId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J' | 'H' | 'K' | 'L' | 'M' | 'N' | 'O' | 'Q' | 'R' | 'S' | 'T';
 
 /**
  * Is the Land of C open to players? Yes: since stage C6 the gate in the Land of A opens after the letter A is won,
@@ -81,8 +81,9 @@ export const LAND_N_CENTER = { x: 9000, z: 3000 };
 export const LAND_O_CENTER = { x: 10500, z: 3000 };
 export const LAND_Q_CENTER = { x: 12000, z: 3000 };
 export const LAND_R_CENTER = { x: 13500, z: 3000 };
-export const LAND_S_CENTER = { x: 15000, z: 3000 };                // the Land of S                // the Land of R                // the Land of Q                // the Land of O                // the Land of N                // the Land of M                // the Land of L                // the Land of K (the kingdom of knights): east of the Land of H                // the Land of H (Hawaii): east of the Land of J
-export function landAt(x: number, z: number): LandId { return z > 1500 ? (x < -2250 ? 'P' : x > 14250 ? 'S' : x > 12750 ? 'R' : x > 11250 ? 'Q' : x > 9750 ? 'O' : x > 8250 ? 'N' : x > 6750 ? 'M' : x > 5250 ? 'L' : x > 3750 ? 'K' : x > 2250 ? 'H' : x > 750 ? 'J' : 'I') : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_G ? 'G' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
+export const LAND_S_CENTER = { x: 15000, z: 3000 };
+export const LAND_T_CENTER = { x: 16500, z: 3000 };                // the Land of T                // the Land of S                // the Land of R                // the Land of Q                // the Land of O                // the Land of N                // the Land of M                // the Land of L                // the Land of K (the kingdom of knights): east of the Land of H                // the Land of H (Hawaii): east of the Land of J
+export function landAt(x: number, z: number): LandId { return z > 1500 ? (x < -2250 ? 'P' : x > 15750 ? 'T' : x > 14250 ? 'S' : x > 12750 ? 'R' : x > 11250 ? 'Q' : x > 9750 ? 'O' : x > 8250 ? 'N' : x > 6750 ? 'M' : x > 5250 ? 'L' : x > 3750 ? 'K' : x > 2250 ? 'H' : x > 750 ? 'J' : 'I') : x > BORDER_Z ? 'Z' : x > BORDER_C ? 'C' : x < BORDER_G ? 'G' : x < BORDER_F ? 'F' : x < BORDER_E ? 'E' : x < BORDER_D ? 'D' : x < BORDER_B ? 'B' : 'A'; }
 
 export interface LandLook { name: string; fogColor: number; fogNear: number; fogFar: number; background: number }
 export const LAND_LOOK: Record<LandId, LandLook> = {
@@ -104,6 +105,7 @@ export const LAND_LOOK: Record<LandId, LandLook> = {
   Q: { name: 'Land of Q', fogColor: 0xf4dca8, fogNear: 120, fogFar: 580, background: 0xf8e0a8 },
   R: { name: 'Land of R', fogColor: 0xcfe8d4, fogNear: 100, fogFar: 520, background: 0xc4e4d0 },
   S: { name: 'Land of S', fogColor: 0xf8e4b8, fogNear: 120, fogFar: 580, background: 0xf8dca0 },
+  T: { name: 'Land of T', fogColor: 0xeaf4ff, fogNear: 120, fogFar: 580, background: 0xcfe9ff },
   J: { name: 'Land of J', fogColor: 0xf0dfe6, fogNear: 110, fogFar: 600, background: 0xe9e2ee },
   I: { name: 'Land of I', fogColor: 0xc9c3b0, fogNear: 110, fogFar: 600, background: 0xbdb8a6 },
 };
@@ -129,6 +131,7 @@ export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
   Q: { x: LAND_Q_CENTER.x, z: LAND_Q_CENTER.z + 70 },
   R: { x: LAND_R_CENTER.x, z: LAND_R_CENTER.z + 70 },
   S: { x: LAND_S_CENTER.x, z: LAND_S_CENTER.z + 70 },
+  T: { x: LAND_T_CENTER.x, z: LAND_T_CENTER.z + 70 },
   P: { x: LAND_P_CENTER.x, z: LAND_P_CENTER.z - 150 },
 };
 

@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_T, MEADOW_T, LAKE_T, HILL_T, YARD_T, ROAD_T, GATE_T, CASTLE_T } from './landT';
 import { TOWN_S, PLAINS_S, LAKE_S, ROCK_S, BAOBAB_S, ROAD_S, GATE_S, KRAAL_S } from './landSafari';
 import { TOWN_R, FERN_R, RIVER_R, FALLS_R, RUINS_R, ROAD_R, GATE_R, FORT_R } from './landR';
 import { TOWN_Q, DUNES_Q, OASIS_Q, PYR_Q, QUARRY_Q, ROAD_Q, GATE_Q, TOMB_Q } from './landQ';
@@ -128,6 +129,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of T: Tobor's Toy Castle and six more stories
+  tilly: { x: TOWN_T.x + (-8), z: TOWN_T.z + (-12) }, tcogs: [{ x: ROAD_T.x + (-48), z: ROAD_T.z + (12) }, { x: ROAD_T.x + (44), z: ROAD_T.z + (-18) }, { x: ROAD_T.x + (4), z: ROAD_T.z + (30) }],
+  tGate: { x: GATE_T.x + (0), z: GATE_T.z + (10) }, tCastle: { x: CASTLE_T.x + (0), z: CASTLE_T.z + (14) }, tTownGuard: { x: TOWN_T.x + (-14), z: TOWN_T.z + (-20) }, tumbleGuard: { x: HILL_T.x + (0), z: HILL_T.z + (15) },
+  toby: { x: TOWN_T.x + (24), z: TOWN_T.z + (-3) }, tteddies: [{ x: MEADOW_T.x + (20), z: MEADOW_T.z + (14) }, { x: MEADOW_T.x + (-22), z: MEADOW_T.z + (18) }, { x: MEADOW_T.x + (4), z: MEADOW_T.z + (-24) }], teddyGuard: { x: MEADOW_T.x + (8), z: MEADOW_T.z + (-6) },
+  tamsin: { x: YARD_T.x + (14), z: YARD_T.z + (20) }, tcarriages: [{ x: YARD_T.x + (-30), z: YARD_T.z + (-30) }, { x: YARD_T.x + (30), z: YARD_T.z + (-24) }, { x: YARD_T.x + (4), z: YARD_T.z + (40) }], carriageGuard: { x: YARD_T.x + (-6), z: YARD_T.z + (4) },
+  tess: { x: LAKE_T.x + (-12), z: LAKE_T.z + (18) }, tducks: [{ x: LAKE_T.x + (-40), z: LAKE_T.z + (-30) }, { x: LAKE_T.x + (46), z: LAKE_T.z + (-34) }, { x: LAKE_T.x + (6), z: LAKE_T.z + (40) }], rubberGuard: { x: LAKE_T.x + (16), z: LAKE_T.z + (-6) },
+  theo: { x: HILL_T.x + (-18), z: HILL_T.z + (26) }, tkeys: [{ x: HILL_T.x + (6), z: HILL_T.z + (18) }, { x: YARD_T.x + (30), z: YARD_T.z + (-30) }, { x: ROAD_T.x + (70), z: ROAD_T.z + (-10) }],
+  trudy: { x: TOWN_T.x + (14), z: TOWN_T.z + (14) }, tpuzzles: [{ x: ROAD_T.x + (-40), z: ROAD_T.z + (40) }, { x: ROAD_T.x + (40), z: ROAD_T.z + (36) }, { x: TOWN_T.x + (6), z: TOWN_T.z + (-62) }], puzzleGuard: { x: ROAD_T.x + (8), z: ROAD_T.z + (30) },
+  tim: { x: TOWN_T.x + (-14), z: TOWN_T.z + (22) }, tcars: [{ x: ROAD_T.x + (-62), z: ROAD_T.z + (-24) }, { x: MEADOW_T.x + (-10), z: MEADOW_T.z + (56) }, { x: LAKE_T.x + (30), z: LAKE_T.z + (56) }], carGuard: { x: MEADOW_T.x + (6), z: MEADOW_T.z + (40) },
+  tia: { x: TOWN_T.x + (12), z: TOWN_T.z + (18) }, trent: { x: TOWN_T.x + (-4), z: TOWN_T.z + (-28) },
   // Land of S: Sabu's Kraal and six more stories
   sana: { x: TOWN_S.x + (-8), z: TOWN_S.z + (-12) }, shorns: [{ x: ROAD_S.x + (-48), z: ROAD_S.z + (12) }, { x: ROAD_S.x + (44), z: ROAD_S.z + (-18) }, { x: ROAD_S.x + (4), z: ROAD_S.z + (30) }],
   sGate: { x: GATE_S.x + (0), z: GATE_S.z + (10) }, sKraal: { x: KRAAL_S.x + (0), z: KRAAL_S.z + (14) }, sTownGuard: { x: TOWN_S.x + (-14), z: TOWN_S.z + (-20) }, sunRockGuard: { x: ROCK_S.x + (0), z: ROCK_S.z + (15) },

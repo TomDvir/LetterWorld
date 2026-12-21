@@ -1410,13 +1410,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'giraffe_hook', text: "Giraffe Hook" },
   },
+  {
+    id: 'tobor', land: 'T', title: "Tobor the Toy King", giver: 'tilly', giverName: 'Tilly', place: SIDE.tilly,
+    intro: ["Welcome, traveller! I am Mayor Tilly of Tinkerton, in the land of toys.", "Tobor the Toy King has taken the Toy Castle at the end of the Track Road. His wind-up soldiers and tin captains keep the whole village afraid.", "First find the three golden cogs on the Track Road. Then we march on the castle. Talk to me again and we begin!"],
+    reminder: ["Three cogs, six wind-up soldiers, protect the village, four tin captains, the Tin Gate, hold Tumble Hill, then Tobor. Do not step on any bricks, traveller!"],
+    ready: ["Tobor is beaten and the castle is ours! Hear that? Quiet. Soft, squeaky toy-box quiet.", "Take the Wind-up Blade. It ticks and tocks and it cuts through tin like butter.", "And take the letter T! Wear it and a great tumble of toys bursts out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit in the toy box for a week. With a warm cup of cocoa."],
+    steps: [
+      { kind: 'visit', text: "Find the three golden cogs on the Track Road.", label: "Golden cog", coins: 25, points: SIDE.tcogs, radius: 3.6, start: "The golden cogs glow on the road!" },
+      { kind: 'kill', text: "Beat six wind-up soldiers on the road and in the meadow.", label: "Wind-up soldiers", coins: 30, type: "windupsoldier", count: 6, place: SIDE.tcogs[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of wind-up soldiers.", label: "The village", coins: 45, type: "windupsoldier", count: 2, waves: 3, place: SIDE.tTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four tin captains near the castle.", label: "Tin captains", coins: 45, type: "tincaptain", count: 4, place: SIDE.tCastle },
+      { kind: 'visit', text: "Go through the Tin Gate: run to the banner.", label: "Tin Gate", coins: 35, points: [SIDE.tGate], radius: 5 },
+      { kind: 'defend', text: "Hold Tumble Hill: beat two waves of wind-up soldiers.", label: "Tumble Hill", coins: 45, type: "windupsoldier", count: 3, waves: 2, place: SIDE.tumbleGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Tobor the Toy King at the gate of his castle!", label: "Tobor", coins: 110, type: "tobor", place: SIDE.tCastle, start: "Tobor clanks out of his Toy Castle!" },
+    ],
+    reward: { weapon: 'windup_blade', text: 'Wind-up Blade and the letter T', letter: 'T' },
+  },
+  {
+    id: 't_teddies', land: 'T', title: "Toby's wandering teddies", giver: 'toby', giverName: 'Toby', place: SIDE.toby,
+    intro: ["Hello! I am Toby the toy tester. Three of my best teddy bears wandered off into Teddy Meadow!", "Find the three teddies, then beat three wolves. They think teddies are snacks. Talk to me again to begin!"],
+    reminder: ["Three teddies, then three wolves. Look for the gold glow in the grass!"],
+    ready: ["My teddies are home! Soft, fluffy and only a little bit chewed.", "Take the Teddy Club. It is brown, it is fluffy, and it hugs enemies very hard."],
+    thanks: ["Best teddies in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three teddy bears in Teddy Meadow.", label: "Teddy bear", coins: 25, points: SIDE.tteddies, radius: 3.6, start: "The teddies glow gold in the grass!" },
+      { kind: 'kill', text: "Beat three wolves.", label: "Wolves", coins: 40, type: "wolf", count: 3, place: SIDE.teddyGuard },
+    ],
+    reward: { weapon: 'teddy_club', text: "Teddy Club" },
+  },
+  {
+    id: 't_carriages', land: 'T', title: "Tamsin's loose carriages", giver: 'tamsin', giverName: 'Tamsin', place: SIDE.tamsin,
+    intro: ["Hello! I am Tamsin, the train driver. Three of my carriages rolled loose in the Train Yard, and wind-up soldiers are camping there!", "Find the three carriages, beat four wind-up soldiers, and hold the yard. Talk to me again to begin!"],
+    reminder: ["Three carriages, four wind-up soldiers, then hold the yard. Choo choo!"],
+    ready: ["My carriages are back on the track! Choo choo! Toot toot!", "Take the Carriage Mace. It is heavy, it is red, and it goes CLUNK."],
+    thanks: ["Best train in the land. Choo choo! Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three carriages in the Train Yard.", label: "Carriage", coins: 30, points: SIDE.tcarriages, radius: 3.4, start: "The carriages glow gold!" },
+      { kind: 'kill', text: "Beat four wind-up soldiers.", label: "Wind-up soldiers", coins: 45, type: "windupsoldier", count: 4, place: SIDE.carriageGuard },
+      { kind: 'defend', text: "Hold the yard: beat two waves of wind-up soldiers.", label: "The yard", coins: 45, type: "windupsoldier", count: 3, waves: 2, place: SIDE.carriageGuard, radius: 9 },
+    ],
+    reward: { weapon: 'carriage_mace', text: "Carriage Mace" },
+  },
+  {
+    id: 't_ducks', land: 'T', title: "Tess's rubber ducks", giver: 'tess', giverName: 'Tess', place: SIDE.tess,
+    intro: ["Shh! I am Tess. Three rubber ducks floated off across Tub Lake!", "Run to all three ducks in 80 seconds. Then hold the lake: two waves of wind-up soldiers who want to pop the bubbles. Talk to me again to begin!"],
+    reminder: ["Three ducks in 80 seconds, then two waves at the lake. Quietly, please."],
+    ready: ["All three ducks are back! Hear that? Squeak, squeak, squeak. Lovely.", "Take the Ducky Whip. It is yellow, it is bouncy, and it goes SQUEAK."],
+    thanks: ["A good duck keeper never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three rubber ducks: 80 seconds!", label: "Rubber duck", coins: 35, points: SIDE.tducks, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of wind-up soldiers.", label: "The lake", coins: 40, type: "windupsoldier", count: 2, waves: 2, place: SIDE.rubberGuard, radius: 9 },
+    ],
+    reward: { weapon: 'ducky_whip', text: "Ducky Whip" },
+  },
+  {
+    id: 't_keys', land: 'T', title: "Theo's wind-up keys", giver: 'theo', giverName: 'Theo', place: SIDE.theo,
+    intro: ["Hello! I am Theo, keeper of Tumble Hill. Three wind-up keys fell off the toys on the hill and nothing will tick!", "Find the three keys, then hold Tumble Hill against two waves of wind-up soldiers. Talk to me again and we begin."],
+    reminder: ["Three keys, then hold Tumble Hill against two waves. Tick tock."],
+    ready: ["The keys are back! Tick tock, tick tock, whirr! Everything works again!", "Take the Key Halberd. It is golden, it is long, and it winds up enemies until they stop."],
+    thanks: ["Everything ticks again. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three wind-up keys.", label: "Wind-up key", coins: 30, points: SIDE.tkeys, radius: 3.8, start: "The keys glow gold!" },
+      { kind: 'defend', text: "Hold Tumble Hill: beat two waves of wind-up soldiers.", label: "Tumble Hill", coins: 45, type: "windupsoldier", count: 3, waves: 2, place: SIDE.tumbleGuard, radius: 10 },
+    ],
+    reward: { weapon: 'key_halberd', text: "Key Halberd" },
+  },
+  {
+    id: 't_puzzles', land: 'T', title: "Trudy's puzzle pieces", giver: 'trudy', giverName: 'Trudy', place: SIDE.trudy,
+    intro: ["Oh dear! I am Trudy. Three jigsaw pieces blew onto the Track Road, and now crows are pecking at them!", "Find the three pieces and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three puzzle pieces, then four crows. Look for the gold glow on the road!"],
+    ready: ["My puzzle is complete! Every piece fits! Well, almost every piece.", "Take the Puzzle Staff. It is purple, it is clever, and it fits right into enemies."],
+    thanks: ["Best puzzle in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three puzzle pieces on the Track Road.", label: "Puzzle piece", coins: 30, points: SIDE.tpuzzles, radius: 3.6, start: "The puzzle pieces glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.puzzleGuard },
+    ],
+    reward: { weapon: 'puzzle_staff', text: "Puzzle Staff" },
+  },
+  {
+    id: 't_cars', land: 'T', title: "Tim's runaway cars", giver: 'tim', giverName: 'Tim', place: SIDE.tim,
+    intro: ["I am Tim. Three of my toy cars zoomed off down the road, and now wolves are chasing them!", "Find the three cars and beat four wolves. Walk up slowly. They are shy. Talk to me again to begin!"],
+    reminder: ["Three cars, then four wolves. Walk slowly. Say hello if they look at you."],
+    ready: ["All three cars are safe! They said vroom. Well, I said vroom for them.", "Take the Toy Car Hammer. It is green, it is fast, and it goes VROOM BONK."],
+    thanks: ["The cars are home. Fourteen. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three runaway toy cars.", label: "Toy car", coins: 30, points: SIDE.tcars, radius: 3.6, start: "The cars glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.carGuard },
+    ],
+    reward: { weapon: 'toycar_hammer', text: "Toy Car Hammer" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

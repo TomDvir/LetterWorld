@@ -11,6 +11,7 @@ import { PORTAL_O } from '../world/landO';
 import { PORTAL_Q } from '../world/landQ';
 import { PORTAL_R } from '../world/landR';
 import { PORTAL_S } from '../world/landSafari';
+import { PORTAL_T } from '../world/landT';
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { factoryButton } from '../world/cityZ';
@@ -82,6 +83,9 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     portalQ: () => PORTAL_Q,
     portalR: () => PORTAL_R,
     portalS: () => PORTAL_S,
+    portalT: () => PORTAL_T,
+    tobor: () => game.tobor ? { hp: game.tobor.hp, dead: game.tobor.dead, x: game.tobor.x, z: game.tobor.z } : null,
+    hurtTobor: (n: number) => { game.tobor?.takeDamage(n); },
     sabu: () => game.sabu ? { hp: game.sabu.hp, dead: game.sabu.dead, x: game.sabu.x, z: game.sabu.z } : null,
     hurtSabu: (n: number) => { game.sabu?.takeDamage(n); },
     rokko: () => game.rokko ? { hp: game.rokko.hp, dead: game.rokko.dead, x: game.rokko.x, z: game.rokko.z } : null,

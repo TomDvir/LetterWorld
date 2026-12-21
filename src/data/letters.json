@@ -161,7 +161,11 @@
  },
  "T": {
   "color": 9064416,
-  "ability": null
+  "ability": {
+   "name": "Toy Tumble",
+   "cooldown": 22,
+   "id": "toytumble"
+  }
  },
  "U": {
   "color": 16103451,

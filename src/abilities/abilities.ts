@@ -23,6 +23,7 @@ export type FxEvent =
   | { type: 'sandstorm'; x: number; z: number; radius: number }
   | { type: 'vinelash'; x: number; z: number; radius: number }
   | { type: 'stampede'; x: number; z: number; radius: number }
+  | { type: 'toytumble'; x: number; z: number; radius: number }
   | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
@@ -210,6 +211,18 @@ export class AbilityManager {
       // the Thunder Stampede: a thundering cloud of dust bursts out around the hero; everything near is hurt, stunned and thrown back
       const p = params.stampede;
       this.ctx.fx({ type: 'stampede', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - hero.x, t.z - hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
+      return true;
+    }
+    if (id === 'toytumble') {
+      // the Toy Tumble: a tumble of toy blocks and balls bursts out around the hero; everything near is hurt, dazed and pushed back
+      const p = params.toytumble;
+      this.ctx.fx({ type: 'toytumble', x: hero.x, z: hero.z, radius: p.radius });
       for (const t of this.ctx.targets()) {
         if (t.dead) continue;
         const d = Math.hypot(t.x - hero.x, t.z - hero.z);

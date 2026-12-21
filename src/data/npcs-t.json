@@ -1,0 +1,222 @@
+[
+ {
+  "id": "tilly",
+  "name": "Tilly",
+  "role": "ruler",
+  "letter": "T",
+  "x": 16492,
+  "z": 3036,
+  "color": 15223370,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Tinkerton, traveller! I am Mayor Tilly. Everything here is made of wood, tin and good ideas.",
+     "Nobody fights inside the village. Out on the Track Road it is another story. Tobor the Toy King has taken the Toy Castle!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tara",
+  "name": "Tara",
+  "role": "shop",
+  "letter": "T",
+  "x": 16478,
+  "z": 3058,
+  "color": 16281776,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Tara's shop! Crayon spears, block maces, tin axes, cardboard vests and bucket helmets.",
+     "I buy animal parts too. A wolf pelt makes a very fine toy blanket. Do not tell the teddies."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "toby",
+  "name": "Toby",
+  "role": "villager",
+  "letter": "T",
+  "x": 16524,
+  "z": 3045,
+  "color": 16293936,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Toby the toy tester. I test every toy ten times. Three of them have squeaked back at me.",
+     "Three of my best teddy bears wandered off into Teddy Meadow. Teddies are very good at hiding in the grass."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tamsin",
+  "name": "Tamsin",
+  "role": "villager",
+  "letter": "T",
+  "x": 16379,
+  "z": 2945,
+  "color": 3832552,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Tamsin, the train driver. Choo choo! I say it fifty times a day. It never gets old. Choo.",
+     "Three of my carriages rolled loose in the Train Yard, and tin soldiers are camping there. Please bring them back."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tess",
+  "name": "Tess",
+  "role": "villager",
+  "letter": "T",
+  "x": 16613,
+  "z": 3088,
+  "color": 16306224,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Shh! I am Tess and I look after the rubber ducks of Tub Lake. They squeak when they are happy. They squeak when they are sad too.",
+     "Three rubber ducks floated off across the lake. Please catch them before the bath water gets cold."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "theo",
+  "name": "Theo",
+  "role": "villager",
+  "letter": "T",
+  "x": 16617,
+  "z": 2981,
+  "color": 10115808,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Theo, keeper of Tumble Hill. My tower of blocks is the tallest tower in the whole land. It leans a bit. Just a bit.",
+     "Three wind-up keys fell off the toys on the hill. Without keys, nothing can tick, tock or whirr."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trudy",
+  "name": "Trudy",
+  "role": "villager",
+  "letter": "T",
+  "x": 16514,
+  "z": 3062,
+  "color": 3852362,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Trudy the puzzle maker. I make puzzles with a thousand pieces. I always lose one. Always the sky one.",
+     "Three jigsaw pieces blew onto the Track Road. The crows think they are crunchy. They are cardboard."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tim",
+  "name": "Tim",
+  "role": "villager",
+  "letter": "T",
+  "x": 16486,
+  "z": 3070,
+  "color": 2803904,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Tim. I look after the toy cars. Eleven of them. I am quite sure there were fourteen.",
+     "Some cars zoomed off down the road. They have no brakes. They have no drivers. They have a lot of speed."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tia",
+  "name": "Tia",
+  "role": "child",
+  "letter": "T",
+  "x": 16512,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Tia! I want to be a toy maker when I grow up! I made a robot. It walks into walls. I love it.",
+     "One day I will build a toy that builds toys. Then I will have a nap."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trent",
+  "name": "Trent",
+  "role": "villager",
+  "letter": "T",
+  "x": 16496,
+  "z": 3020,
+  "color": 6969994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Trent, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very rude jack-in-the-box."
+    ]
+   }
+  ]
+ }
+]
