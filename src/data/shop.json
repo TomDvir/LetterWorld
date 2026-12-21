@@ -294,6 +294,18 @@
     "space_suit",
     "bubble_helmet"
    ]
+  },
+  "Y": {
+   "title": "Yuki's shop",
+   "weapons": [
+    "yak_spear",
+    "yeti_mace",
+    "mountain_axe"
+   ],
+   "gear": [
+    "wool_vest",
+    "fur_hat"
+   ]
   }
  },
  "gear": {
@@ -560,6 +572,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A clear helmet with a glowing visor: every hit hurts 20% less. Works with the other armour too."
+  },
+  "wool_vest": {
+   "name": "Wool vest",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A thick yak-wool vest: every hit hurts 35% less. Works with the other armour too."
+  },
+  "fur_hat": {
+   "name": "Fur hat",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A big warm fur hat with ear flaps: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

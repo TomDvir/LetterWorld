@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_Y, PASTURE_Y, LAKE_Y, PEAK_Y, VALLEY_Y, ROAD_Y, GATE_Y, DEN_Y } from './landY';
 import { TOWN_X, FIELD_X, LAKE_X, HILL_X, CRASH_X, ROAD_X, GATE_X, SHIP_X } from './landX';
 import { TOWN_W, GARDEN_W, LAKE_W, HILL_W, WOOD_W, ROAD_W, GATE_W, TOWER_W } from './landW';
 import { TOWN_V, FARM_V, FJORD_V, HILL_V, FOREST_V, ROAD_V, GATE_V, HALL_V } from './landV';
@@ -133,6 +134,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of Y: Yarok's Ice Den and six more stories
+  yara: { x: TOWN_Y.x + (-8), z: TOWN_Y.z + (-12) }, ybells: [{ x: ROAD_Y.x + (-48), z: ROAD_Y.z + (12) }, { x: ROAD_Y.x + (44), z: ROAD_Y.z + (-18) }, { x: ROAD_Y.x + (4), z: ROAD_Y.z + (30) }],
+  yGate: { x: GATE_Y.x + (0), z: GATE_Y.z + (10) }, yDen: { x: DEN_Y.x + (0), z: DEN_Y.z + (14) }, yTownGuard: { x: TOWN_Y.x + (-14), z: TOWN_Y.z + (-20) }, peakGuard: { x: PEAK_Y.x + (0), z: PEAK_Y.z + (15) },
+  yusuf: { x: TOWN_Y.x + (24), z: TOWN_Y.z + (-3) }, yyaks: [{ x: PASTURE_Y.x + (20), z: PASTURE_Y.z + (14) }, { x: PASTURE_Y.x + (-22), z: PASTURE_Y.z + (18) }, { x: PASTURE_Y.x + (4), z: PASTURE_Y.z + (-24) }], yakGuard: { x: PASTURE_Y.x + (8), z: PASTURE_Y.z + (-6) },
+  yvonne: { x: VALLEY_Y.x + (14), z: VALLEY_Y.z + (20) }, yscarves: [{ x: VALLEY_Y.x + (-30), z: VALLEY_Y.z + (-30) }, { x: VALLEY_Y.x + (30), z: VALLEY_Y.z + (-24) }, { x: VALLEY_Y.x + (4), z: VALLEY_Y.z + (40) }], scarfGuard: { x: VALLEY_Y.x + (-6), z: VALLEY_Y.z + (4) },
+  yago: { x: LAKE_Y.x + (-12), z: LAKE_Y.z + (18) }, ysleds: [{ x: LAKE_Y.x + (-40), z: LAKE_Y.z + (-30) }, { x: LAKE_Y.x + (46), z: LAKE_Y.z + (-34) }, { x: LAKE_Y.x + (6), z: LAKE_Y.z + (40) }], slideGuard: { x: LAKE_Y.x + (16), z: LAKE_Y.z + (-6) },
+  yorick: { x: PEAK_Y.x + (-18), z: PEAK_Y.z + (26) }, yropes: [{ x: PEAK_Y.x + (6), z: PEAK_Y.z + (18) }, { x: VALLEY_Y.x + (30), z: VALLEY_Y.z + (-30) }, { x: ROAD_Y.x + (70), z: ROAD_Y.z + (-10) }],
+  yelena: { x: TOWN_Y.x + (14), z: TOWN_Y.z + (14) }, ykettles: [{ x: ROAD_Y.x + (-40), z: ROAD_Y.z + (40) }, { x: ROAD_Y.x + (40), z: ROAD_Y.z + (36) }, { x: TOWN_Y.x + (6), z: TOWN_Y.z + (-62) }], kettleGuard: { x: ROAD_Y.x + (8), z: ROAD_Y.z + (30) },
+  yan: { x: TOWN_Y.x + (-14), z: TOWN_Y.z + (22) }, ydumplings: [{ x: ROAD_Y.x + (-62), z: ROAD_Y.z + (-24) }, { x: PASTURE_Y.x + (-10), z: PASTURE_Y.z + (56) }, { x: LAKE_Y.x + (30), z: LAKE_Y.z + (56) }], dumplingGuard: { x: PASTURE_Y.x + (6), z: PASTURE_Y.z + (40) },
+  yoyo: { x: TOWN_Y.x + (12), z: TOWN_Y.z + (18) }, yosef: { x: TOWN_Y.x + (-4), z: TOWN_Y.z + (-28) },
   // Land of X: Xarg's Mothership and six more stories
   xena: { x: TOWN_X.x + (-8), z: TOWN_X.z + (-12) }, xcores: [{ x: ROAD_X.x + (-48), z: ROAD_X.z + (12) }, { x: ROAD_X.x + (44), z: ROAD_X.z + (-18) }, { x: ROAD_X.x + (4), z: ROAD_X.z + (30) }],
   xGate: { x: GATE_X.x + (0), z: GATE_X.z + (10) }, xShip: { x: SHIP_X.x + (0), z: SHIP_X.z + (14) }, xTownGuard: { x: TOWN_X.x + (-14), z: TOWN_X.z + (-20) }, xrayGuard: { x: HILL_X.x + (0), z: HILL_X.z + (15) },

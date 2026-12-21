@@ -2139,5 +2139,105 @@
   "kind": "melee",
   "base": "mace",
   "gem": 2803904
+ },
+ "yak_spear": {
+  "name": "Yak spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 12107980
+ },
+ "yeti_mace": {
+  "name": "Yeti mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 9099519
+ },
+ "mountain_axe": {
+  "name": "Mountain axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 9079442
+ },
+ "avalanche_blade": {
+  "name": "Avalanche Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 14479615
+ },
+ "yakhorn_club": {
+  "name": "Yak-horn club",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15260864
+ },
+ "scarf_whip": {
+  "name": "Scarf whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 15219360
+ },
+ "sled_hammer": {
+  "name": "Sled hammer",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.6,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 13122106
+ },
+ "rope_halberd": {
+  "name": "Rope halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 13148240
+ },
+ "kettle_mace": {
+  "name": "Kettle mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 6974072
+ },
+ "dumpling_staff": {
+  "name": "Dumpling staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15788240
  }
 }

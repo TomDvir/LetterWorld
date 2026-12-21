@@ -1239,5 +1239,50 @@
    0
   ],
   "part": ""
+ },
+ "yeticub": {
+  "name": "Yeti cub",
+  "hp": 80,
+  "damage": 14,
+  "speed": 5.2,
+  "aggro": 13,
+  "reach": 2.3,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   5,
+   8
+  ],
+  "part": ""
+ },
+ "yetiwarrior": {
+  "name": "Yeti warrior",
+  "hp": 125,
+  "damage": 18,
+  "speed": 5.2,
+  "aggro": 15,
+  "reach": 2.5,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   8,
+   12
+  ],
+  "part": ""
+ },
+ "yarok": {
+  "name": "Yarok the Yeti King",
+  "hp": 1100,
+  "damage": 20,
+  "speed": 5.3,
+  "aggro": 55,
+  "reach": 3.4,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

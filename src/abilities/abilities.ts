@@ -28,6 +28,7 @@ export type FxEvent =
   | { type: 'stormstrike'; x: number; z: number; radius: number }
   | { type: 'arcaneburst'; x: number; z: number; radius: number }
   | { type: 'xraypulse'; x: number; z: number; radius: number }
+  | { type: 'avalanche'; x: number; z: number; radius: number }
   | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
@@ -275,6 +276,18 @@ export class AbilityManager {
       // the X-Ray Pulse: a pulse of glowing rays bursts out around the hero; everything near is hurt, dazed and pushed back
       const p = params.xraypulse;
       this.ctx.fx({ type: 'xraypulse', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - hero.x, t.z - hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
+      return true;
+    }
+    if (id === 'avalanche') {
+      // the Avalanche: a rush of snow and ice tumbles out around the hero; everything near is hurt, dazed and pushed back
+      const p = params.avalanche;
+      this.ctx.fx({ type: 'avalanche', x: hero.x, z: hero.z, radius: p.radius });
       for (const t of this.ctx.targets()) {
         if (t.dead) continue;
         const d = Math.hypot(t.x - hero.x, t.z - hero.z);

@@ -1860,13 +1860,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'sample_hammer', text: "Sample Hammer" },
   },
+  {
+    id: 'yarok', land: 'Y', title: "Yarok's Ice Den", giver: 'yara', giverName: 'Yara', place: SIDE.yara,
+    intro: ["Welcome, traveller! I am Chief Yara of Yakton, in the land of the high mountains.", "Yarok the Yeti King has taken the Ice Den at the end of Yonder Pass. His yeti cubs and yeti warriors keep the whole village afraid.", "First find the three golden bells on Yonder Pass. Then we march on the Den. Talk to me again and we begin!"],
+    reminder: ["Three bells, six yeti cubs, protect the village, four yeti warriors, the Yew Gate, hold Yodel Peak, then Yarok. Hold on to your hat, traveller!"],
+    ready: ["Yarok is beaten and the Den is ours! Hear that? Quiet. Soft, snow-on-the-mountain quiet.", "Take the Avalanche Blade. It sparkles and chills and it cuts through ice like butter.", "And take the letter Y! Wear it and a great avalanche bursts out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit by the fire for a week. With a warm cup of butter tea."],
+    steps: [
+      { kind: 'visit', text: "Find the three golden bells on Yonder Pass.", label: "Golden bell", coins: 25, points: SIDE.ybells, radius: 3.6, start: "The golden bells ring on the pass!" },
+      { kind: 'kill', text: "Beat six yeti cubs on the pass and in the valley.", label: "Yeti cubs", coins: 30, type: "yeticub", count: 6, place: SIDE.ybells[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of yeti cubs.", label: "The village", coins: 45, type: "yeticub", count: 2, waves: 3, place: SIDE.yTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four yeti warriors near the Den.", label: "Yeti warriors", coins: 45, type: "yetiwarrior", count: 4, place: SIDE.yDen },
+      { kind: 'visit', text: "Go through the Yew Gate: run to the banner.", label: "Yew Gate", coins: 35, points: [SIDE.yGate], radius: 5 },
+      { kind: 'defend', text: "Hold Yodel Peak: beat two waves of yeti cubs.", label: "Yodel Peak", coins: 45, type: "yeticub", count: 3, waves: 2, place: SIDE.peakGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Yarok the Yeti King at the mouth of his Ice Den!", label: "Yarok", coins: 110, type: "yarok", place: SIDE.yDen, start: "Yarok roars out of his Ice Den!" },
+    ],
+    reward: { weapon: 'avalanche_blade', text: 'Avalanche Blade and the letter Y', letter: 'Y' },
+  },
+  {
+    id: 'y_yaks', land: 'Y', title: "Yusuf's wandering yaks", giver: 'yusuf', giverName: 'Yusuf', place: SIDE.yusuf,
+    intro: ["Hello! I am Yusuf, the yak herder. Three of my yaks wandered off into Yak Pasture!", "Find the three yaks, then beat three wolves. They think yaks are snacks. Talk to me again to begin!"],
+    reminder: ["Three yaks, then three wolves. Look for the gold glow in the grass!"],
+    ready: ["My yaks are home! Big, hairy and only a little bit grumpy.", "Take the Yak-horn Club. It is pale, it is curved, and it goes HONK."],
+    thanks: ["Best yaks in the mountains. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three yaks in Yak Pasture.", label: "Yak", coins: 25, points: SIDE.yyaks, radius: 3.6, start: "The yaks glow gold!" },
+      { kind: 'kill', text: "Beat three wolves.", label: "Wolves", coins: 40, type: "wolf", count: 3, place: SIDE.yakGuard },
+    ],
+    reward: { weapon: 'yakhorn_club', text: "Yak-horn Club" },
+  },
+  {
+    id: 'y_scarves', land: 'Y', title: "Yvonne's windblown scarves", giver: 'yvonne', giverName: 'Yvonne', place: SIDE.yvonne,
+    intro: ["Hello! I am Yvonne, the scarf knitter. Three of my scarves blew off the line and landed in Yarrow Valley, and yeti warriors are camping there!", "Find the three scarves, beat four yeti cubs, and hold the valley. Talk to me again to begin!"],
+    reminder: ["Three scarves, four yeti cubs, then hold the valley. Brrr!"],
+    ready: ["My scarves are back! Soft, warm, and only a little bit chewed.", "Take the Scarf Whip. It is pink, it is long, and it goes FLUMP."],
+    thanks: ["Best scarves in the mountains. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three scarves in Yarrow Valley.", label: "Scarf", coins: 30, points: SIDE.yscarves, radius: 3.4, start: "The scarves glow gold!" },
+      { kind: 'kill', text: "Beat four yeti cubs.", label: "Yeti cubs", coins: 45, type: "yeticub", count: 4, place: SIDE.scarfGuard },
+      { kind: 'defend', text: "Hold the valley: beat two waves of yeti cubs.", label: "The valley", coins: 45, type: "yeticub", count: 3, waves: 2, place: SIDE.scarfGuard, radius: 9 },
+    ],
+    reward: { weapon: 'scarf_whip', text: "Scarf Whip" },
+  },
+  {
+    id: 'y_sleds', land: 'Y', title: "Yago's runaway sleds", giver: 'yago', giverName: 'Yago', place: SIDE.yago,
+    intro: ["Whee! I am Yago. Three sleds are sliding around Yonder Lake with nobody on them!", "Run to all three sleds in 80 seconds. Then hold the lake: two waves of yeti cubs who want to steal them. Talk to me again to begin!"],
+    reminder: ["Three sleds in 80 seconds, then two waves at the lake. Quick!"],
+    ready: ["All three sleds are back! Hear that? Swish, swish, swish. Lovely.", "Take the Sled Hammer. It is red, it is fast, and it goes WHEEE BONK."],
+    thanks: ["A good racer never brakes. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three sleds: 80 seconds!", label: "Sled", coins: 35, points: SIDE.ysleds, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of yeti cubs.", label: "The lake", coins: 40, type: "yeticub", count: 2, waves: 2, place: SIDE.slideGuard, radius: 9 },
+    ],
+    reward: { weapon: 'sled_hammer', text: "Sled Hammer" },
+  },
+  {
+    id: 'y_ropes', land: 'Y', title: "Yorick's lost ropes", giver: 'yorick', giverName: 'Yorick', place: SIDE.yorick,
+    intro: ["Hello! I am Yorick, keeper of Yodel Peak. Three climbing ropes slid off the peak in the wind!", "Find the three ropes, then hold Yodel Peak against two waves of yeti cubs. Talk to me again and we begin."],
+    reminder: ["Three ropes, then hold Yodel Peak against two waves. Yodel-ay-ee!"],
+    ready: ["The ropes are back! Yodel-ay-ee-oo! A climber is whole again!", "Take the Rope Halberd. It is long, it is strong, and it hooks enemies right off their feet."],
+    thanks: ["Everything climbs again. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three climbing ropes.", label: "Rope", coins: 30, points: SIDE.yropes, radius: 3.8, start: "The ropes glow gold!" },
+      { kind: 'defend', text: "Hold Yodel Peak: beat two waves of yeti cubs.", label: "Yodel Peak", coins: 45, type: "yeticub", count: 3, waves: 2, place: SIDE.peakGuard, radius: 10 },
+    ],
+    reward: { weapon: 'rope_halberd', text: "Rope Halberd" },
+  },
+  {
+    id: 'y_kettles', land: 'Y', title: "Yelena's rolling kettles", giver: 'yelena', giverName: 'Yelena', place: SIDE.yelena,
+    intro: ["Oh dear! I am Yelena. Three tea kettles rolled down Yonder Pass, and now wolves are sniffing around them!", "Find the three kettles and beat four wolves. Talk to me again to begin!"],
+    reminder: ["Three kettles, then four wolves. Look for the gold glow on the pass!"],
+    ready: ["My kettles are safe! Tea for everyone. Well, almost everyone.", "Take the Kettle Mace. It is grey, it is heavy, and it goes CLANG."],
+    thanks: ["Best tea in the mountains. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three tea kettles on Yonder Pass.", label: "Kettle", coins: 30, points: SIDE.ykettles, radius: 3.6, start: "The kettles glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.kettleGuard },
+    ],
+    reward: { weapon: 'kettle_mace', text: "Kettle Mace" },
+  },
+  {
+    id: 'y_dumplings', land: 'Y', title: "Yan's dumpling baskets", giver: 'yan', giverName: 'Yan', place: SIDE.yan,
+    intro: ["I am Yan. Three baskets of dumplings fell off my cart near the gate, and now crows are hopping about!", "Find the three baskets and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three baskets, then four crows. Look for the gold glow."],
+    ready: ["All three baskets are safe! Still warm. Mostly.", "Take the Dumpling Staff. It is white, it is soft, and it goes FLUMP BONK."],
+    thanks: ["The dumplings are home. Three baskets. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three dumpling baskets.", label: "Dumpling basket", coins: 30, points: SIDE.ydumplings, radius: 3.6, start: "The baskets glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.dumplingGuard },
+    ],
+    reward: { weapon: 'dumpling_staff', text: "Dumpling Staff" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor', 'wyndrel', 'xarg']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor', 'wyndrel', 'xarg', 'yarok']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

@@ -1,0 +1,222 @@
+[
+ {
+  "id": "yara",
+  "name": "Yara",
+  "role": "ruler",
+  "letter": "Y",
+  "x": 23992,
+  "z": 3036,
+  "color": 13122106,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Yakton, traveller! I am Chief Yara. We keep yaks, we hang flags and we drink a lot of tea.",
+     "Nobody fights inside the village. Up on Yonder Pass it is another story. Yarok the Yeti King has taken the Ice Den!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yuki",
+  "name": "Yuki",
+  "role": "shop",
+  "letter": "Y",
+  "x": 23978,
+  "z": 3058,
+  "color": 4892872,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Yuki's shop! Yak spears, frost maces, mountain axes, wool vests and fur hats.",
+     "I buy animal parts too. A wolf pelt makes a fine hat for a cold peak. Do not tell the wolves."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yusuf",
+  "name": "Yusuf",
+  "role": "villager",
+  "letter": "Y",
+  "x": 24024,
+  "z": 3045,
+  "color": 15245360,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Yusuf, the yak herder. My yaks are big, hairy and very stubborn. So am I. We get along.",
+     "Three of my yaks wandered off into Yak Pasture and now will not come home. Yaks are very good at ignoring me."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yvonne",
+  "name": "Yvonne",
+  "role": "villager",
+  "letter": "Y",
+  "x": 23879,
+  "z": 2945,
+  "color": 15219360,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Yvonne, the scarf knitter. Knit one, purl one, freeze never. That is my motto.",
+     "Three of my scarves blew off the line and landed in Yarrow Valley, and yeti warriors are camping there. Please bring them back."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yago",
+  "name": "Yago",
+  "role": "villager",
+  "letter": "Y",
+  "x": 24113,
+  "z": 3088,
+  "color": 5933800,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Whee! I am Yago, sled racer. Sleds have no brakes. Brakes are only for people who like to be early.",
+     "Three sleds are sliding around Yonder Lake with nobody on them. Catch them before they slide into the ice."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yorick",
+  "name": "Yorick",
+  "role": "villager",
+  "letter": "Y",
+  "x": 24117,
+  "z": 2981,
+  "color": 10115808,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Yorick, keeper of Yodel Peak. When I yodel, the whole valley yodels back. Sometimes twice.",
+     "Three climbing ropes slid off the peak in the wind. A climber without a rope is only a very brave person falling."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yelena",
+  "name": "Yelena",
+  "role": "villager",
+  "letter": "Y",
+  "x": 24014,
+  "z": 3062,
+  "color": 3852394,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Yelena the tea maker. Butter tea is the best tea. Do not ask what is in it. It is butter.",
+     "Three tea kettles rolled down Yonder Pass, and wolves are sniffing around them. Please be quick."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yan",
+  "name": "Yan",
+  "role": "villager",
+  "letter": "Y",
+  "x": 23986,
+  "z": 3070,
+  "color": 2803904,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Yan, the dumpling cook. Dumplings are best hot. They are also best cold. They are best always.",
+     "Three baskets of dumplings fell off my cart near the gate, and crows are hopping about. Be careful."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yoyo",
+  "name": "Yoyo",
+  "role": "child",
+  "letter": "Y",
+  "x": 24012,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Yoyo! I have a pet yeti! He is little! He is called Fuzz! He is very shy!",
+     "When I grow up I will climb the biggest mountain. Then I will have a nap on top."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yosef",
+  "name": "Yosef",
+  "role": "villager",
+  "letter": "Y",
+  "x": 23996,
+  "z": 3020,
+  "color": 6969994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Yosef, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very cheeky mountain goat on the roof."
+    ]
+   }
+  ]
+ }
+]

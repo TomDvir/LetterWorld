@@ -602,3 +602,7 @@ None yet.
 ## Round 71: Land of X (Area X)
 - Decision 161. `src/gfx/landX.ts` (worst draw calls 100). Tests added (498 unit tests pass).
 - Next land: Y (Yeti mountains), the last one.
+
+## Round 72: Land of Y (yeti mountains) - the last new land
+- Decision 162. `src/gfx/landY.ts` (worst draw calls 95). Tests added (505 unit tests pass).
+- Every letter now has a land. Next: the glitch-hunt pass across the whole game.

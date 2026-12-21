@@ -19,6 +19,7 @@ import { HOLD_U } from '../world/landU';
 import { HALL_V } from '../world/landV';
 import { TOWER_W } from '../world/landW';
 import { SHIP_X } from '../world/landX';
+import { DEN_Y } from '../world/landY';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -526,4 +527,15 @@ export const XARG_MOVES: BossMoves = {
 /** xarg, the boss of the Land of X. Works like the T-Rex with his own numbers. */
 export class Xarg extends Trex {
   constructor(x: number = SHIP_X.x, z: number = SHIP_X.z + 12) { super(x, z, XARG_MOVES, 'xarg'); }
+}
+
+/** Yarok the Yeti King: a huge club swing, a ground-shaking stomp you jump over, a rolling shockwave, and three yeti warriors at half health. */
+export const YAROK_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'yetiwarrior', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "YETI WARRIORS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** yarok, the boss of the Land of Y. Works like the T-Rex with his own numbers. */
+export class Yarok extends Trex {
+  constructor(x: number = DEN_Y.x, z: number = DEN_Y.z + 12) { super(x, z, YAROK_MOVES, 'yarok'); }
 }
