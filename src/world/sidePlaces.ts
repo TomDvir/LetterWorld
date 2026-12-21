@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_U, CAVERN_U, LAKE_U, RIDGE_U, QUARRY_U, ROAD_U, GATE_U, HOLD_U } from './landU';
 import { TOWN_T, MEADOW_T, LAKE_T, HILL_T, YARD_T, ROAD_T, GATE_T, CASTLE_T } from './landT';
 import { TOWN_S, PLAINS_S, LAKE_S, ROCK_S, BAOBAB_S, ROAD_S, GATE_S, KRAAL_S } from './landSafari';
 import { TOWN_R, FERN_R, RIVER_R, FALLS_R, RUINS_R, ROAD_R, GATE_R, FORT_R } from './landR';
@@ -129,6 +130,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of U: Ulgor's Deep Hold and six more stories
+  ulla: { x: TOWN_U.x + (-8), z: TOWN_U.z + (-12) }, ucrystals: [{ x: ROAD_U.x + (-48), z: ROAD_U.z + (12) }, { x: ROAD_U.x + (44), z: ROAD_U.z + (-18) }, { x: ROAD_U.x + (4), z: ROAD_U.z + (30) }],
+  uGate: { x: GATE_U.x + (0), z: GATE_U.z + (10) }, uHold: { x: HOLD_U.x + (0), z: HOLD_U.z + (14) }, uTownGuard: { x: TOWN_U.x + (-14), z: TOWN_U.z + (-20) }, ridgeGuard: { x: RIDGE_U.x + (0), z: RIDGE_U.z + (15) },
+  ugo: { x: TOWN_U.x + (24), z: TOWN_U.z + (-3) }, urubies: [{ x: CAVERN_U.x + (20), z: CAVERN_U.z + (14) }, { x: CAVERN_U.x + (-22), z: CAVERN_U.z + (18) }, { x: CAVERN_U.x + (4), z: CAVERN_U.z + (-24) }], rubyGuard: { x: CAVERN_U.x + (8), z: CAVERN_U.z + (-6) },
+  una: { x: QUARRY_U.x + (14), z: QUARRY_U.z + (20) }, ulanterns: [{ x: QUARRY_U.x + (-30), z: QUARRY_U.z + (-30) }, { x: QUARRY_U.x + (30), z: QUARRY_U.z + (-24) }, { x: QUARRY_U.x + (4), z: QUARRY_U.z + (40) }], lanternGuard: { x: QUARRY_U.x + (-6), z: QUARRY_U.z + (4) },
+  uri: { x: LAKE_U.x + (-12), z: LAKE_U.z + (18) }, ucarts: [{ x: LAKE_U.x + (-40), z: LAKE_U.z + (-30) }, { x: LAKE_U.x + (46), z: LAKE_U.z + (-34) }, { x: LAKE_U.x + (6), z: LAKE_U.z + (40) }], cartGuard: { x: LAKE_U.x + (16), z: LAKE_U.z + (-6) },
+  udo: { x: RIDGE_U.x + (-18), z: RIDGE_U.z + (26) }, upicks: [{ x: RIDGE_U.x + (6), z: RIDGE_U.z + (18) }, { x: QUARRY_U.x + (30), z: QUARRY_U.z + (-30) }, { x: ROAD_U.x + (70), z: ROAD_U.z + (-10) }],
+  ursa: { x: TOWN_U.x + (14), z: TOWN_U.z + (14) }, umushrooms: [{ x: ROAD_U.x + (-40), z: ROAD_U.z + (40) }, { x: ROAD_U.x + (40), z: ROAD_U.z + (36) }, { x: TOWN_U.x + (6), z: TOWN_U.z + (-62) }], mushGuard: { x: ROAD_U.x + (8), z: ROAD_U.z + (30) },
+  ulf: { x: TOWN_U.x + (-14), z: TOWN_U.z + (22) }, unuggets: [{ x: ROAD_U.x + (-62), z: ROAD_U.z + (-24) }, { x: CAVERN_U.x + (-10), z: CAVERN_U.z + (56) }, { x: LAKE_U.x + (30), z: LAKE_U.z + (56) }], nuggetGuard: { x: CAVERN_U.x + (6), z: CAVERN_U.z + (40) },
+  ula: { x: TOWN_U.x + (12), z: TOWN_U.z + (18) }, urban: { x: TOWN_U.x + (-4), z: TOWN_U.z + (-28) },
   // Land of T: Tobor's Toy Castle and six more stories
   tilly: { x: TOWN_T.x + (-8), z: TOWN_T.z + (-12) }, tcogs: [{ x: ROAD_T.x + (-48), z: ROAD_T.z + (12) }, { x: ROAD_T.x + (44), z: ROAD_T.z + (-18) }, { x: ROAD_T.x + (4), z: ROAD_T.z + (30) }],
   tGate: { x: GATE_T.x + (0), z: GATE_T.z + (10) }, tCastle: { x: CASTLE_T.x + (0), z: CASTLE_T.z + (14) }, tTownGuard: { x: TOWN_T.x + (-14), z: TOWN_T.z + (-20) }, tumbleGuard: { x: HILL_T.x + (0), z: HILL_T.z + (15) },

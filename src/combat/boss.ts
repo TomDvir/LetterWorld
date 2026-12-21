@@ -15,6 +15,7 @@ import { TOMB_Q } from '../world/landQ';
 import { FORT_R } from '../world/landR';
 import { KRAAL_S } from '../world/landSafari';
 import { CASTLE_T } from '../world/landT';
+import { HOLD_U } from '../world/landU';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -478,4 +479,15 @@ export const TOBOR_MOVES: BossMoves = {
 /** tobor, the boss of the Land of T. Works like the T-Rex with his own numbers. */
 export class Tobor extends Trex {
   constructor(x: number = CASTLE_T.x, z: number = CASTLE_T.z + 12) { super(x, z, TOBOR_MOVES, 'tobor'); }
+}
+
+/** Ulgor the Mole King: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three rock golems at half health. */
+export const ULGOR_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'rockgolem', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "ROCK GOLEMS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** ulgor, the boss of the Land of U. Works like the T-Rex with his own numbers. */
+export class Ulgor extends Trex {
+  constructor(x: number = HOLD_U.x, z: number = HOLD_U.z + 12) { super(x, z, ULGOR_MOVES, 'ulgor'); }
 }

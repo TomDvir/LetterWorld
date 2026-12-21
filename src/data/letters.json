@@ -169,7 +169,11 @@
  },
  "U": {
   "color": 16103451,
-  "ability": null
+  "ability": {
+   "name": "Rock Slide",
+   "cooldown": 22,
+   "id": "rockslide"
+  }
  },
  "V": {
   "color": 15232934,

@@ -1,0 +1,222 @@
+[
+ {
+  "id": "ulla",
+  "name": "Ulla",
+  "role": "ruler",
+  "letter": "U",
+  "x": 17992,
+  "z": 3036,
+  "color": 13138474,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Underhill, traveller! I am Foreman Ulla. We dig, we sparkle and we mind our heads.",
+     "Nobody fights inside the village. Down the Minecart Road it is another story. Ulgor the Mole King has taken the Deep Hold!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "uma",
+  "name": "Uma",
+  "role": "shop",
+  "letter": "U",
+  "x": 17978,
+  "z": 3058,
+  "color": 4892872,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Uma's shop! Pick spears, drill maces, stone axes, rock vests and miner helmets.",
+     "I buy animal parts too. A snake skin makes a very good tool belt. Do not tell the snakes."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ugo",
+  "name": "Ugo",
+  "role": "villager",
+  "letter": "U",
+  "x": 18024,
+  "z": 3045,
+  "color": 15219290,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Ugo the gem cutter. I have cut a thousand rubies. I keep nine hundred in my pockets. Do not tell the foreman.",
+     "Three of my best rubies rolled into Ruby Cavern. Rubies glow when they are happy. This is why they are easy to lose."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "una",
+  "name": "Una",
+  "role": "villager",
+  "letter": "U",
+  "x": 17879,
+  "z": 2945,
+  "color": 16306224,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Una, the lamp lighter. Click, glow, click, glow. It is a very bright job.",
+     "Three of my lanterns went out in Ore Quarry, and rock golems are lurking in the dark. Please bring light back."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "uri",
+  "name": "Uri",
+  "role": "villager",
+  "letter": "U",
+  "x": 18113,
+  "z": 3088,
+  "color": 5933800,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Quick! I am Uri, minecart driver. Brakes are for people who do not enjoy themselves.",
+     "Three of my carts are rolling around Umber Lake. Catch them before they roll in and go splash."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "udo",
+  "name": "Udo",
+  "role": "villager",
+  "letter": "U",
+  "x": 18117,
+  "z": 2981,
+  "color": 10115808,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Udo, keeper of Upper Ridge. I have a very big pick. I have lost it. It is very big. How?",
+     "Three pickaxes slid off the Ridge in the last rockfall. A miner without a pick is only a tall person in a hat."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ursa",
+  "name": "Ursa",
+  "role": "villager",
+  "letter": "U",
+  "x": 18014,
+  "z": 3062,
+  "color": 3852394,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Ursa the mushroom farmer. Glow-caps need no sun, no rain and no attention. I give them a lot of attention.",
+     "Three glow-caps came loose on the Minecart Road, and the snakes think they are snacks. They are not snacks."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ulf",
+  "name": "Ulf",
+  "role": "villager",
+  "letter": "U",
+  "x": 17986,
+  "z": 3070,
+  "color": 13138506,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Ulf. I pan for gold nuggets. I find one every week. Sometimes it is a bolt.",
+     "Three golden nuggets fell out of my sack on the way to the gate. Wolves have been sniffing about."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ula",
+  "name": "Ula",
+  "role": "child",
+  "letter": "U",
+  "x": 18012,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Ula! I found a rock that looks like a cat! It is a cat. It is a cat that is a rock. I named it Pebbles!",
+     "When I grow up I will dig to the other side of the world. Then I will say hello."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "urban",
+  "name": "Urban",
+  "role": "villager",
+  "letter": "U",
+  "x": 17996,
+  "z": 3020,
+  "color": 6969994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Urban, village guard. Halt! Mind your head on the way in. Oh, it is you. Carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very grumpy bat."
+    ]
+   }
+  ]
+ }
+]

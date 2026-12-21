@@ -1739,5 +1739,105 @@
   "kind": "melee",
   "base": "mace",
   "gem": 3852362
+ },
+ "pick_spear": {
+  "name": "Pick spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 12107980
+ },
+ "drill_mace": {
+  "name": "Drill mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 16288298
+ },
+ "stone_axe": {
+  "name": "Stone axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 9079442
+ },
+ "crystal_blade": {
+  "name": "Crystal Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 7006456
+ },
+ "ruby_club": {
+  "name": "Ruby club",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15219290
+ },
+ "lantern_mace": {
+  "name": "Lantern mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 16306224
+ },
+ "cart_whip": {
+  "name": "Cart whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 9071178
+ },
+ "miner_halberd": {
+  "name": "Miner halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 12107980
+ },
+ "glowcap_staff": {
+  "name": "Glowcap staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 3860648
+ },
+ "nugget_hammer": {
+  "name": "Nugget hammer",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.6,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 15777840
  }
 }

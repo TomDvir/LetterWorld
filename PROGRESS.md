@@ -586,3 +586,7 @@ None yet.
 ## Round 67: Land of T (Toy Town)
 - Decision 157. `src/gfx/landT.ts`. Tests added. Quest-spot teddies are not solid.
 - Next lands: U, V, W, X, Y.
+
+## Round 68: Land of U (underground mines)
+- Decision 158. `src/gfx/landU.ts` (worst draw calls 98). Tests added (477 unit tests pass).
+- Next lands: V, W, X, Y.

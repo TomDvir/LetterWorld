@@ -1,6 +1,6 @@
 import { PIRATE_ISLETS } from './isles';
 import { VILLAGE_J, DOJO_J, PADDY_J, TEMPLE_J, BAMBOO_J, CHERRY_J, GATE_J, CASTLE_J, LAND_J_RADIUS } from './landJ';
-import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER, LAND_O_CENTER, LAND_Q_CENTER, LAND_R_CENTER, LAND_S_CENTER, LAND_T_CENTER } from './lands';
+import { LAND_J_CENTER, LAND_H_CENTER, LAND_K_CENTER, LAND_L_CENTER, LAND_M_CENTER, LAND_N_CENTER, LAND_O_CENTER, LAND_Q_CENTER, LAND_R_CENTER, LAND_S_CENTER, LAND_T_CENTER, LAND_U_CENTER } from './lands';
 import { VILLAGE_H, BEACH_H, LAGOON_H, TIKI_H, JUNGLE_H, TRAIL_H, GATE_H, VOLCANO_H, LAND_H_RADIUS } from './landH';
 import { TOWN_K, JOUST_K, LAKE_K, WATCH_K, FOREST_K, ROAD_K, GATE_K, CASTLE_K } from './landK';
 import { TOWN_L, CORAL_L, LAGOON_L, TEMPLE_L, KELP_L, ROAD_L, GATE_L, PALACE_L } from './landL';
@@ -11,6 +11,7 @@ import { TOWN_Q, DUNES_Q, OASIS_Q, PYR_Q, QUARRY_Q, ROAD_Q, GATE_Q, TOMB_Q } fro
 import { TOWN_R, FERN_R, RIVER_R, FALLS_R, RUINS_R, ROAD_R, GATE_R, FORT_R } from './landR';
 import { TOWN_S, PLAINS_S, LAKE_S, ROCK_S, BAOBAB_S, ROAD_S, GATE_S, KRAAL_S } from './landSafari';
 import { TOWN_T, MEADOW_T, LAKE_T, HILL_T, YARD_T, ROAD_T, GATE_T, CASTLE_T } from './landT';
+import { TOWN_U, CAVERN_U, LAKE_U, RIDGE_U, QUARRY_U, ROAD_U, GATE_U, HOLD_U } from './landU';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I, LAND_I_RADIUS } from './landI';
 import { HAMLETS, PONDS } from './hamlets';
 import { KEEP, SMITHY, CAVE } from './placesD';
@@ -71,6 +72,14 @@ export const ZONES: Zone[] = [
   { id: 'p_jungle', name: 'Parrot Jungle', x: JUNGLE_P.x, z: JUNGLE_P.z, r: JUNGLE_P.r + 6 },
   { id: 'p_town', name: 'Port Skull', x: TOWN_P.x, z: TOWN_P.z, r: 85 },
   // Land of I
+  { id: 'u_hold', name: "Ulgor's Deep Hold", x: HOLD_U.x, z: HOLD_U.z, r: HOLD_U.r + 12 },
+  { id: 'u_gate', name: "Under Gate", x: GATE_U.x, z: GATE_U.z, r: GATE_U.r },
+  { id: 'u_ridge', name: "Upper Ridge", x: RIDGE_U.x, z: RIDGE_U.z, r: RIDGE_U.r },
+  { id: 'u_quarry', name: "Ore Quarry", x: QUARRY_U.x, z: QUARRY_U.z, r: QUARRY_U.r },
+  { id: 'u_lake', name: "Umber Lake", x: LAKE_U.x, z: LAKE_U.z, r: LAKE_U.r },
+  { id: 'u_cavern', name: "Ruby Cavern", x: CAVERN_U.x, z: CAVERN_U.z, r: CAVERN_U.r },
+  { id: 'u_road', name: "Minecart Road", x: ROAD_U.x, z: ROAD_U.z, r: ROAD_U.r },
+  { id: 'u_town', name: "Underhill Village", x: TOWN_U.x, z: TOWN_U.z, r: TOWN_U.r + 30 },
   { id: 't_castle', name: "Tobor's Toy Castle", x: CASTLE_T.x, z: CASTLE_T.z, r: CASTLE_T.r + 12 },
   { id: 't_gate', name: "Tin Gate", x: GATE_T.x, z: GATE_T.z, r: GATE_T.r },
   { id: 't_hill', name: "Tumble Hill", x: HILL_T.x, z: HILL_T.z, r: HILL_T.r },
@@ -244,6 +253,7 @@ export const SAFE_RADIUS_Q = 85;
 export const SAFE_RADIUS_R = 85;
 export const SAFE_RADIUS_S = 85;
 export const SAFE_RADIUS_T = 85;
+export const SAFE_RADIUS_U = 85;
 /** Safe places: animals, bandits and robots never chase the hero inside them. */
 export const inSafeZone = (x: number, z: number) => {
   const land = landAt(x, z);
@@ -257,6 +267,7 @@ export const inSafeZone = (x: number, z: number) => {
   if (land === 'R') return Math.hypot(x - TOWN_R.x, z - TOWN_R.z) <= SAFE_RADIUS_R;
   if (land === 'S') return Math.hypot(x - TOWN_S.x, z - TOWN_S.z) <= SAFE_RADIUS_S;
   if (land === 'T') return Math.hypot(x - TOWN_T.x, z - TOWN_T.z) <= SAFE_RADIUS_T;
+  if (land === 'U') return Math.hypot(x - TOWN_U.x, z - TOWN_U.z) <= SAFE_RADIUS_U;
   if (land === 'J') return Math.hypot(x - VILLAGE_J.x, z - VILLAGE_J.z) <= SAFE_RADIUS_J;
   if (land === 'I') return Math.hypot(x - CAMP_I.x, z - CAMP_I.z) <= SAFE_RADIUS_I;
   if (land === 'Z') return Math.hypot(x - CITY_HALL.x, z - CITY_HALL.z) <= SAFE_RADIUS_Z;
@@ -343,6 +354,14 @@ export const TELEPORTS: Record<string, { x: number; z: number }> = {
   z_park: { x: PARK.x, z: PARK.z },
   z_station: { x: STATION.x, z: STATION.z },
   z_gate: { x: GATE_Z.x + 8, z: GATE_Z.z },
+  u_town: { x: TOWN_U.x, z: TOWN_U.z + 6 },
+  u_cavern: { x: CAVERN_U.x, z: CAVERN_U.z + 8 },
+  u_lake: { x: LAKE_U.x, z: LAKE_U.z + 8 },
+  u_ridge: { x: RIDGE_U.x, z: RIDGE_U.z + 20 },
+  u_quarry: { x: QUARRY_U.x, z: QUARRY_U.z + 12 },
+  u_road: { x: ROAD_U.x, z: ROAD_U.z },
+  u_gate: { x: GATE_U.x, z: GATE_U.z + 14 },
+  u_hold: { x: HOLD_U.x, z: HOLD_U.z + 40 },
   t_town: { x: TOWN_T.x, z: TOWN_T.z + 6 },
   t_meadow: { x: MEADOW_T.x, z: MEADOW_T.z + 8 },
   t_lake: { x: LAKE_T.x, z: LAKE_T.z + 8 },
@@ -981,6 +1000,26 @@ export const SPAWNS_T: [EnemyType, number, number][] = (() => {
     const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
     const r = 270 + (i % 3) * 20;
     out.push([(['windupsoldier', 'wolf', 'windupsoldier', 'crow', 'tincaptain'] as EnemyType[])[i % 5], LAND_T_CENTER.x + Math.cos(a) * r, LAND_T_CENTER.z + Math.sin(a) * r]);
+  }
+  return out;
+})();
+
+/** The creatures of the Land of U. Appended last so old saves still match. */
+export const SPAWNS_U: [EnemyType, number, number][] = (() => {
+  const G = GATE_U, K = HOLD_U, B = QUARRY_U, T = RIDGE_U, Ch = ROAD_U, S = CAVERN_U;
+  const out: [EnemyType, number, number][] = [
+    ['tunnelgoblin', G.x - 50, G.z + 6], ['tunnelgoblin', G.x - 20, G.z - 5], ['tunnelgoblin', G.x + 10, G.z + 8], ['tunnelgoblin', G.x + 40, G.z - 6], ['tunnelgoblin', G.x + 70, G.z + 6], ['tunnelgoblin', G.x - 80, G.z - 4],
+    ['tunnelgoblin', B.x + 10, B.z + 10], ['tunnelgoblin', B.x - 14, B.z + 4], ['wolf', B.x + 2, B.z - 16], ['wolf', B.x + 24, B.z - 6],
+    ['rockgolem', K.x - 12, K.z + 18], ['rockgolem', K.x + 14, K.z + 16], ['rockgolem', K.x - 24, K.z + 6], ['rockgolem', K.x + 26, K.z + 4], ['rockgolem', K.x, K.z + 28],
+    ['tunnelgoblin', Ch.x - 60, Ch.z - 10], ['tunnelgoblin', Ch.x + 55, Ch.z + 12], ['tunnelgoblin', T.x - 10, T.z - 30], ['tunnelgoblin', T.x + 20, T.z - 22],
+    ['wolf', S.x - 30, S.z + 40], ['wolf', S.x + 10, S.z + 50], ['wolf', S.x + 40, S.z + 30], ['wolf', B.x - 30, B.z + 40], ['wolf', S.x + 60, S.z + 55],
+    ['snake', Ch.x - 80, Ch.z + 40], ['snake', Ch.x + 80, Ch.z + 30], ['snake', G.x + 20, G.z + 40], ['snake', B.x - 30, B.z - 30],
+  ];
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI + 0.3 + (i / (n - 1)) * (Math.PI - 0.6);
+    const r = 270 + (i % 3) * 20;
+    out.push([(['tunnelgoblin', 'wolf', 'tunnelgoblin', 'snake', 'rockgolem'] as EnemyType[])[i % 5], LAND_U_CENTER.x + Math.cos(a) * r, LAND_U_CENTER.z + Math.sin(a) * r]);
   }
   return out;
 })();

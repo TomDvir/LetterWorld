@@ -246,6 +246,18 @@
     "cardboard_vest",
     "bucket_helmet"
    ]
+  },
+  "U": {
+   "title": "Uma's shop",
+   "weapons": [
+    "pick_spear",
+    "drill_mace",
+    "stone_axe"
+   ],
+   "gear": [
+    "rock_vest",
+    "miner_helmet"
+   ]
   }
  },
  "gear": {
@@ -464,6 +476,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A bright bucket worn as a helmet: every hit hurts 20% less. Works with the other armour too."
+  },
+  "rock_vest": {
+   "name": "Rock vest",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A tough vest of slate plates: every hit hurts 35% less. Works with the other armour too."
+  },
+  "miner_helmet": {
+   "name": "Miner helmet",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A hard hat with a lamp: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

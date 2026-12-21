@@ -1500,13 +1500,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'toycar_hammer', text: "Toy Car Hammer" },
   },
+  {
+    id: 'ulgor', land: 'U', title: "Ulgor's Deep Hold", giver: 'ulla', giverName: 'Ulla', place: SIDE.ulla,
+    intro: ["Welcome, traveller! I am Foreman Ulla of Underhill, in the land under the mountain.", "Ulgor the Mole King has taken the Deep Hold at the end of the Minecart Road. His tunnel goblins and rock golems keep the whole village afraid.", "First find the three glowing crystals on the Minecart Road. Then we march on the Hold. Talk to me again and we begin!"],
+    reminder: ["Three crystals, six tunnel goblins, protect the village, four rock golems, the Under Gate, hold Upper Ridge, then Ulgor. Mind your head, traveller!"],
+    ready: ["Ulgor is beaten and the Hold is ours! Hear that? Quiet. Soft, dripping, cave quiet.", "Take the Crystal Blade. It hums and glows and it cuts through rock like butter.", "And take the letter U! Wear it and a great rock slide bursts out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit by the lamp for a week. With a warm cup of mushroom soup."],
+    steps: [
+      { kind: 'visit', text: "Find the three glowing crystals on the Minecart Road.", label: "Glowing crystal", coins: 25, points: SIDE.ucrystals, radius: 3.6, start: "The crystals glow on the road!" },
+      { kind: 'kill', text: "Beat six tunnel goblins in the mines.", label: "Tunnel goblins", coins: 30, type: "tunnelgoblin", count: 6, place: SIDE.ucrystals[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of tunnel goblins.", label: "The village", coins: 45, type: "tunnelgoblin", count: 2, waves: 3, place: SIDE.uTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four rock golems near the Hold.", label: "Rock golems", coins: 45, type: "rockgolem", count: 4, place: SIDE.uHold },
+      { kind: 'visit', text: "Go through the Under Gate: run to the banner.", label: "Under Gate", coins: 35, points: [SIDE.uGate], radius: 5 },
+      { kind: 'defend', text: "Hold Upper Ridge: beat two waves of tunnel goblins.", label: "Upper Ridge", coins: 45, type: "tunnelgoblin", count: 3, waves: 2, place: SIDE.ridgeGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Ulgor the Mole King at the gate of his Deep Hold!", label: "Ulgor", coins: 110, type: "ulgor", place: SIDE.uHold, start: "Ulgor bursts out of the Deep Hold!" },
+    ],
+    reward: { weapon: 'crystal_blade', text: 'Crystal Blade and the letter U', letter: 'U' },
+  },
+  {
+    id: 'u_rubies', land: 'U', title: "Ugo's lost rubies", giver: 'ugo', giverName: 'Ugo', place: SIDE.ugo,
+    intro: ["Hello! I am Ugo the gem cutter. Three of my best rubies rolled into Ruby Cavern!", "Find the three rubies, then beat three snakes. They like warm rocks. Talk to me again to begin!"],
+    reminder: ["Three rubies, then three snakes. Look for the gold glow in the cavern!"],
+    ready: ["My rubies are home! Shiny, red and only a little bit licked.", "Take the Ruby Club. It is red, it is hard, and it hits like a dropped mountain."],
+    thanks: ["Best rubies in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three rubies in Ruby Cavern.", label: "Ruby", coins: 25, points: SIDE.urubies, radius: 3.6, start: "The rubies glow gold!" },
+      { kind: 'kill', text: "Beat three snakes.", label: "Snakes", coins: 40, type: "snake", count: 3, place: SIDE.rubyGuard },
+    ],
+    reward: { weapon: 'ruby_club', text: "Ruby Club" },
+  },
+  {
+    id: 'u_lanterns', land: 'U', title: "Una's dark lanterns", giver: 'una', giverName: 'Una', place: SIDE.una,
+    intro: ["Hello! I am Una, the lamp lighter. Three lanterns went out in Ore Quarry, and rock golems are lurking in the dark!", "Find the three lanterns, beat four tunnel goblins, and hold the quarry. Talk to me again to begin!"],
+    reminder: ["Three lanterns, four tunnel goblins, then hold the quarry. Click, glow!"],
+    ready: ["My lanterns are lit again! Click, glow, click, glow. So bright!", "Take the Lantern Mace. It is golden, it is warm, and it goes CLUNK."],
+    thanks: ["Best light in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lanterns in Ore Quarry.", label: "Lantern", coins: 30, points: SIDE.ulanterns, radius: 3.4, start: "The lanterns glow gold!" },
+      { kind: 'kill', text: "Beat four tunnel goblins.", label: "Tunnel goblins", coins: 45, type: "tunnelgoblin", count: 4, place: SIDE.lanternGuard },
+      { kind: 'defend', text: "Hold the quarry: beat two waves of tunnel goblins.", label: "The quarry", coins: 45, type: "tunnelgoblin", count: 3, waves: 2, place: SIDE.lanternGuard, radius: 9 },
+    ],
+    reward: { weapon: 'lantern_mace', text: "Lantern Mace" },
+  },
+  {
+    id: 'u_carts', land: 'U', title: "Uri's runaway carts", giver: 'uri', giverName: 'Uri', place: SIDE.uri,
+    intro: ["Quick! I am Uri. Three minecarts are rolling around Umber Lake!", "Run to all three carts in 80 seconds. Then hold the lake: two waves of tunnel goblins who want to steal the ore. Talk to me again to begin!"],
+    reminder: ["Three carts in 80 seconds, then two waves at the lake. Quick!"],
+    ready: ["All three carts are back! Hear that? Rattle, rattle, rattle. Lovely.", "Take the Cart Whip. It is long, it is brown, and it goes CRACK."],
+    thanks: ["A good driver never brakes. Well, almost never. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three minecarts: 80 seconds!", label: "Minecart", coins: 35, points: SIDE.ucarts, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of tunnel goblins.", label: "The lake", coins: 40, type: "tunnelgoblin", count: 2, waves: 2, place: SIDE.cartGuard, radius: 9 },
+    ],
+    reward: { weapon: 'cart_whip', text: "Cart Whip" },
+  },
+  {
+    id: 'u_picks', land: 'U', title: "Udo's lost pickaxes", giver: 'udo', giverName: 'Udo', place: SIDE.udo,
+    intro: ["Hello! I am Udo, keeper of Upper Ridge. Three pickaxes slid off the Ridge in the rockfall!", "Find the three picks, then hold Upper Ridge against two waves of tunnel goblins. Talk to me again and we begin."],
+    reminder: ["Three picks, then hold Upper Ridge against two waves. Clink clink."],
+    ready: ["The picks are back! Clink, clink, clink! A miner is whole again!", "Take the Miner Halberd. It is long, it is sharp, and it digs enemies out of the ground."],
+    thanks: ["Everything digs again. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three pickaxes.", label: "Pickaxe", coins: 30, points: SIDE.upicks, radius: 3.8, start: "The picks glow gold!" },
+      { kind: 'defend', text: "Hold Upper Ridge: beat two waves of tunnel goblins.", label: "Upper Ridge", coins: 45, type: "tunnelgoblin", count: 3, waves: 2, place: SIDE.ridgeGuard, radius: 10 },
+    ],
+    reward: { weapon: 'miner_halberd', text: "Miner Halberd" },
+  },
+  {
+    id: 'u_mushrooms', land: 'U', title: "Ursa's glow-caps", giver: 'ursa', giverName: 'Ursa', place: SIDE.ursa,
+    intro: ["Oh dear! I am Ursa. Three glow-caps came loose on the Minecart Road, and now snakes are nibbling at them!", "Find the three glow-caps and beat four snakes. Talk to me again to begin!"],
+    reminder: ["Three glow-caps, then four snakes. Look for the gold glow on the road!"],
+    ready: ["My glow-caps are safe! They glow so happily. Well, they glow.", "Take the Glowcap Staff. It is green, it is bright, and it lights up enemies from the inside."],
+    thanks: ["Best mushrooms in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three glow-caps on the Minecart Road.", label: "Glow-cap", coins: 30, points: SIDE.umushrooms, radius: 3.6, start: "The glow-caps glow gold!" },
+      { kind: 'kill', text: "Beat four snakes.", label: "Snakes", coins: 45, type: "snake", count: 4, place: SIDE.mushGuard },
+    ],
+    reward: { weapon: 'glowcap_staff', text: "Glowcap Staff" },
+  },
+  {
+    id: 'u_nuggets', land: 'U', title: "Ulf's gold nuggets", giver: 'ulf', giverName: 'Ulf', place: SIDE.ulf,
+    intro: ["I am Ulf. Three of my gold nuggets fell out of my sack on the way to the gate, and now wolves are sniffing about!", "Find the three nuggets and beat four wolves. Walk up slowly. Talk to me again to begin!"],
+    reminder: ["Three nuggets, then four wolves. Look for the gold glow."],
+    ready: ["All three nuggets are safe! Real gold this time. I checked. Twice.", "Take the Nugget Hammer. It is golden, it is heavy, and it goes BONK."],
+    thanks: ["The nuggets are home. Three. I counted. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three gold nuggets.", label: "Gold nugget", coins: 30, points: SIDE.unuggets, radius: 3.6, start: "The nuggets glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.nuggetGuard },
+    ],
+    reward: { weapon: 'nugget_hammer', text: "Nugget Hammer" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);
