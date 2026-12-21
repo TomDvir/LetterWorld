@@ -1,0 +1,222 @@
+[
+ {
+  "id": "willa",
+  "name": "Willa",
+  "role": "ruler",
+  "letter": "W",
+  "x": 20992,
+  "z": 3036,
+  "color": 8014536,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Wandmere, traveller! I am Archmage Willa. We have wands, we have owls and we have a lot of tea.",
+     "Nobody casts spells at each other inside the village. Out on the Wand Road it is another story. Wyndrel the Dark Wizard has taken the Tower!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wren",
+  "name": "Wren",
+  "role": "shop",
+  "letter": "W",
+  "x": 20978,
+  "z": 3058,
+  "color": 4892872,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Wren's shop! Star spears, moon maces, wizard axes, robes and pointy hats.",
+     "I buy animal parts too. A boar tusk makes a fine wand handle. Do not tell the boars."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wilbur",
+  "name": "Wilbur",
+  "role": "villager",
+  "letter": "W",
+  "x": 21024,
+  "z": 3045,
+  "color": 3852394,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Wilbur the potion maker. I stir, I sniff and I say hmm. The best potions start with a toadstool.",
+     "Three glowing toadstools rolled off into Whisper Garden. Toadstools glow when they are happy, which is why they are so easy to lose."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "winnie",
+  "name": "Winnie",
+  "role": "villager",
+  "letter": "W",
+  "x": 20879,
+  "z": 2945,
+  "color": 15245360,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Winnie, the librarian. Shh! Books are sleeping. Some of them snore. Do not wake the big one.",
+     "Three spell books flew off and landed near Willow Wood, and warlocks are camping there. Please bring them back."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wesley",
+  "name": "Wesley",
+  "role": "villager",
+  "letter": "W",
+  "x": 21113,
+  "z": 3088,
+  "color": 5933800,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Quick! I am Wesley, broom racer. Brooms are not for sweeping. Brooms are for going FAST.",
+     "Three brooms are zooming over Wishing Lake with nobody on them. Catch them before they swoop into the water."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wallace",
+  "name": "Wallace",
+  "role": "villager",
+  "letter": "W",
+  "x": 21117,
+  "z": 2981,
+  "color": 10115808,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Wallace, keeper of Wonder Hill. I look at stars through a very large tube. They look back.",
+     "Three wands fell off the top of the hill in the wind. A wizard without a wand is only a man in a pointy hat."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wilma",
+  "name": "Wilma",
+  "role": "villager",
+  "letter": "W",
+  "x": 21014,
+  "z": 3062,
+  "color": 13123722,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Wilma the witch. I have seven black cats. They are all named Fluff. It makes calling them easy.",
+     "Three of my Fluffs wandered down the Wand Road, and boars are snuffling about. Do be careful."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wyatt",
+  "name": "Wyatt",
+  "role": "villager",
+  "letter": "W",
+  "x": 20986,
+  "z": 3070,
+  "color": 2803904,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Wyatt, the fortune teller. I see great things in your future. Also a small thing. It is a sandwich.",
+     "Three of my crystal balls rolled out of the shop and across the road. Crows have been hopping about. Be careful."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wynn",
+  "name": "Wynn",
+  "role": "child",
+  "letter": "W",
+  "x": 21012,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Wynn! I am a wizard in training! I can make a spoon float! Well, I can make a spoon wobble.",
+     "When I grow up I will turn my brother into a frog. Only for ten minutes."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "walter",
+  "name": "Walter",
+  "role": "villager",
+  "letter": "W",
+  "x": 20996,
+  "z": 3020,
+  "color": 6969994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Walter, village guard. Halt! State your name and your favourite spell. Oh, it is you. Carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very grumpy broom."
+    ]
+   }
+  ]
+ }
+]

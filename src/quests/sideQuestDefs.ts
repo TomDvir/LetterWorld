@@ -1680,13 +1680,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'raven_hammer', text: "Raven Hammer" },
   },
+  {
+    id: 'wyndrel', land: 'W', title: "Wyndrel's Tower", giver: 'willa', giverName: 'Willa', place: SIDE.willa,
+    intro: ["Welcome, traveller! I am Archmage Willa of Wandmere, in the land of wizards.", "Wyndrel the Dark Wizard has taken the Tower at the end of the Wand Road. His dark apprentices and warlocks keep the whole village afraid.", "First find the three fallen stars on the Wand Road. Then we march on the Tower. Talk to me again and we begin!"],
+    reminder: ["Three stars, six dark apprentices, protect the village, four warlocks, the Warding Gate, hold Wonder Hill, then Wyndrel. Do not let go of your wand, traveller!"],
+    ready: ["Wyndrel is beaten and the Tower is ours! Hear that? Quiet. Soft, twinkling, magic quiet.", "Take the Arcane Blade. It hums and glows and it cuts through spells like butter.", "And take the letter W! Wear it and a great burst of magic goes off around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit by the fire for a week. With a warm cup of moon tea."],
+    steps: [
+      { kind: 'visit', text: "Find the three fallen stars on the Wand Road.", label: "Fallen star", coins: 25, points: SIDE.wstars, radius: 3.6, start: "The fallen stars glow on the road!" },
+      { kind: 'kill', text: "Beat six dark apprentices on the road and in the wood.", label: "Dark apprentices", coins: 30, type: "darkapprentice", count: 6, place: SIDE.wstars[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of dark apprentices.", label: "The village", coins: 45, type: "darkapprentice", count: 2, waves: 3, place: SIDE.wTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four warlocks near the Tower.", label: "Warlocks", coins: 45, type: "warlock", count: 4, place: SIDE.wTower },
+      { kind: 'visit', text: "Go through the Warding Gate: run to the banner.", label: "Warding Gate", coins: 35, points: [SIDE.wGate], radius: 5 },
+      { kind: 'defend', text: "Hold Wonder Hill: beat two waves of dark apprentices.", label: "Wonder Hill", coins: 45, type: "darkapprentice", count: 3, waves: 2, place: SIDE.wonderGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Wyndrel the Dark Wizard at the door of his Tower!", label: "Wyndrel", coins: 110, type: "wyndrel", place: SIDE.wTower, start: "Wyndrel sweeps out of his Tower!" },
+    ],
+    reward: { weapon: 'arcane_blade', text: 'Arcane Blade and the letter W', letter: 'W' },
+  },
+  {
+    id: 'w_toads', land: 'W', title: "Wilbur's glowing toadstools", giver: 'wilbur', giverName: 'Wilbur', place: SIDE.wilbur,
+    intro: ["Hello! I am Wilbur the potion maker. Three glowing toadstools rolled off into Whisper Garden!", "Find the three toadstools, then beat three boars. They think toadstools are snacks. Talk to me again to begin!"],
+    reminder: ["Three toadstools, then three boars. Look for the gold glow in the garden!"],
+    ready: ["My toadstools are home! Spotty, glowy and only a little bit chewed.", "Take the Toadstool Club. It is red, it is spotty, and it goes BOING."],
+    thanks: ["Best toadstools in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three toadstools in Whisper Garden.", label: "Toadstool", coins: 25, points: SIDE.wtoads, radius: 3.6, start: "The toadstools glow gold!" },
+      { kind: 'kill', text: "Beat three boars.", label: "Boars", coins: 40, type: "boar", count: 3, place: SIDE.toadGuard },
+    ],
+    reward: { weapon: 'toadstool_club', text: "Toadstool Club" },
+  },
+  {
+    id: 'w_books', land: 'W', title: "Winnie's flown-away spell books", giver: 'winnie', giverName: 'Winnie', place: SIDE.winnie,
+    intro: ["Shh! I am Winnie, the librarian. Three spell books flew off and landed near Willow Wood, and warlocks are camping there!", "Find the three books, beat four dark apprentices, and hold the wood. Talk to me again to begin!"],
+    reminder: ["Three books, four dark apprentices, then hold the wood. Shh!"],
+    ready: ["My books are back on the shelf! Flap, flap, thump. Lovely.", "Take the Spellbook Mace. It is blue, it is heavy, and it goes THUMP."],
+    thanks: ["Best library in the land. Shh. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three spell books near Willow Wood.", label: "Spell book", coins: 30, points: SIDE.wbooks, radius: 3.4, start: "The books glow gold!" },
+      { kind: 'kill', text: "Beat four dark apprentices.", label: "Dark apprentices", coins: 45, type: "darkapprentice", count: 4, place: SIDE.bookGuard },
+      { kind: 'defend', text: "Hold the wood: beat two waves of dark apprentices.", label: "The wood", coins: 45, type: "darkapprentice", count: 3, waves: 2, place: SIDE.bookGuard, radius: 9 },
+    ],
+    reward: { weapon: 'spellbook_mace', text: "Spellbook Mace" },
+  },
+  {
+    id: 'w_brooms', land: 'W', title: "Wesley's runaway brooms", giver: 'wesley', giverName: 'Wesley', place: SIDE.wesley,
+    intro: ["Quick! I am Wesley. Three brooms are zooming over Wishing Lake with nobody on them!", "Run to all three brooms in 80 seconds. Then hold the lake: two waves of dark apprentices who want to steal them. Talk to me again to begin!"],
+    reminder: ["Three brooms in 80 seconds, then two waves at the lake. Quick!"],
+    ready: ["All three brooms are back! Hear that? Whoosh, whoosh, whoosh. Lovely.", "Take the Broom Whip. It is long, it is bristly, and it goes SWISH."],
+    thanks: ["A good racer never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three brooms: 80 seconds!", label: "Broom", coins: 35, points: SIDE.wbrooms, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the lake: beat two waves of dark apprentices.", label: "The lake", coins: 40, type: "darkapprentice", count: 2, waves: 2, place: SIDE.broomGuard, radius: 9 },
+    ],
+    reward: { weapon: 'broom_whip', text: "Broom Whip" },
+  },
+  {
+    id: 'w_wands', land: 'W', title: "Wallace's lost wands", giver: 'wallace', giverName: 'Wallace', place: SIDE.wallace,
+    intro: ["Hello! I am Wallace, keeper of Wonder Hill. Three wands fell off the top of the hill in the wind!", "Find the three wands, then hold Wonder Hill against two waves of dark apprentices. Talk to me again and we begin."],
+    reminder: ["Three wands, then hold Wonder Hill against two waves. Wands up!"],
+    ready: ["The wands are back! Zap, zap, zap! A wizard is whole again!", "Take the Wand Halberd. It is long, it is wooden, and it zaps enemies from far away."],
+    thanks: ["Everything is magic again. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three wands.", label: "Wand", coins: 30, points: SIDE.wwands, radius: 3.8, start: "The wands glow gold!" },
+      { kind: 'defend', text: "Hold Wonder Hill: beat two waves of dark apprentices.", label: "Wonder Hill", coins: 45, type: "darkapprentice", count: 3, waves: 2, place: SIDE.wonderGuard, radius: 10 },
+    ],
+    reward: { weapon: 'wand_halberd', text: "Wand Halberd" },
+  },
+  {
+    id: 'w_cats', land: 'W', title: "Wilma's wandering cats", giver: 'wilma', giverName: 'Wilma', place: SIDE.wilma,
+    intro: ["Oh dear! I am Wilma. Three of my black cats wandered down the Wand Road, and now boars are snuffling about!", "Find the three cats and beat four boars. Talk to me again to begin!"],
+    reminder: ["Three cats, then four boars. Look for the gold glow on the road!"],
+    ready: ["My Fluffs are safe! Purr, purr, purr. All three. Well, all the ones I counted.", "Take the Cat Staff. It is black, it is soft, and it goes MEOW BONK."],
+    thanks: ["Best cats in the land. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three black cats on the Wand Road.", label: "Black cat", coins: 30, points: SIDE.wcats, radius: 3.6, start: "The cats glow gold!" },
+      { kind: 'kill', text: "Beat four boars.", label: "Boars", coins: 45, type: "boar", count: 4, place: SIDE.blackcatGuard },
+    ],
+    reward: { weapon: 'cat_staff', text: "Cat Staff" },
+  },
+  {
+    id: 'w_balls', land: 'W', title: "Wyatt's crystal balls", giver: 'wyatt', giverName: 'Wyatt', place: SIDE.wyatt,
+    intro: ["I am Wyatt. Three of my crystal balls rolled out of the shop and across the road, and now crows are hopping about!", "Find the three crystal balls and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three crystal balls, then four crows. Look for the gold glow."],
+    ready: ["All three crystal balls are safe! I see great things in your future. A medal. And a sandwich.", "Take the Orb Hammer. It is blue, it is round, and it goes BONK."],
+    thanks: ["The crystal balls are home. Three. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three crystal balls.", label: "Crystal ball", coins: 30, points: SIDE.wballs, radius: 3.6, start: "The crystal balls glow gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.ballGuard },
+    ],
+    reward: { weapon: 'orb_hammer', text: "Orb Hammer" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor', 'wyndrel']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

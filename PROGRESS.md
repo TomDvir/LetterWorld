@@ -594,3 +594,7 @@ None yet.
 ## Round 69: Land of V (Vikings)
 - Decision 159. `src/gfx/landV.ts` (worst draw calls 98). Tests added (484 unit tests pass). The sailing music key `V` is now `SEA`.
 - Next lands: W, X, Y.
+
+## Round 70: Land of W (wizards)
+- Decision 160. `src/gfx/landW.ts` (worst draw calls 98). Tests added (491 unit tests pass). Ike's shop id `W` is now `WW`.
+- Next lands: X, Y.

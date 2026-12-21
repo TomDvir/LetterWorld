@@ -5,7 +5,7 @@ import { FIXED_PRICE } from '../../src/core/balance';
 
 describe('your tank and your horse', () => {
   it('the tank is sold in Ike\'s store and costs a fixed price in the real game', () => {
-    expect(SHOPS.W.gear).toContain('tank');
+    expect(SHOPS.WW.gear).toContain('tank');
     expect(GEAR.tank.name).toBe('Your own tank');
     expect(FIXED_PRICE.tank).toBe(600);
   });

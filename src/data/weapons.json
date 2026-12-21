@@ -1939,5 +1939,105 @@
   "kind": "melee",
   "base": "mace",
   "gem": 2763316
+ },
+ "star_spear": {
+  "name": "Star spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 15786080
+ },
+ "moon_mace": {
+  "name": "Moon mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 13160688
+ },
+ "wizard_axe": {
+  "name": "Wizard axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 10115808
+ },
+ "arcane_blade": {
+  "name": "Arcane Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 12615935
+ },
+ "toadstool_club": {
+  "name": "Toadstool club",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15219290
+ },
+ "spellbook_mace": {
+  "name": "Spellbook mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 4864712
+ },
+ "broom_whip": {
+  "name": "Broom whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 11569738
+ },
+ "wand_halberd": {
+  "name": "Wand halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 6965802
+ },
+ "cat_staff": {
+  "name": "Cat staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 2763316
+ },
+ "orb_hammer": {
+  "name": "Orb hammer",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.6,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 7006456
  }
 }

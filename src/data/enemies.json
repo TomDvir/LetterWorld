@@ -1149,5 +1149,50 @@
    0
   ],
   "part": ""
+ },
+ "darkapprentice": {
+  "name": "Dark apprentice",
+  "hp": 80,
+  "damage": 14,
+  "speed": 5.2,
+  "aggro": 13,
+  "reach": 2.3,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   5,
+   8
+  ],
+  "part": ""
+ },
+ "warlock": {
+  "name": "Warlock",
+  "hp": 125,
+  "damage": 18,
+  "speed": 5.2,
+  "aggro": 15,
+  "reach": 2.5,
+  "windup": 0.55,
+  "cooldown": 1.9,
+  "coins": [
+   8,
+   12
+  ],
+  "part": ""
+ },
+ "wyndrel": {
+  "name": "Wyndrel the Dark Wizard",
+  "hp": 1100,
+  "damage": 20,
+  "speed": 5.3,
+  "aggro": 55,
+  "reach": 3.4,
+  "windup": 1.2,
+  "cooldown": 3.0,
+  "coins": [
+   0,
+   0
+  ],
+  "part": ""
  }
 }

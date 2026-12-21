@@ -26,6 +26,7 @@ export type FxEvent =
   | { type: 'toytumble'; x: number; z: number; radius: number }
   | { type: 'rockslide'; x: number; z: number; radius: number }
   | { type: 'stormstrike'; x: number; z: number; radius: number }
+  | { type: 'arcaneburst'; x: number; z: number; radius: number }
   | { type: 'shuriken'; x: number; z: number; dx: number; dz: number; range: number; halfAngle: number }
   | { type: 'barrage'; x: number; z: number; radius: number }
   | { type: 'echo'; x: number; z: number; radius: number }
@@ -249,6 +250,18 @@ export class AbilityManager {
       // the Storm Strike: a storm of lightning and wind bursts out around the hero; everything near is hurt, dazed and pushed back
       const p = params.stormstrike;
       this.ctx.fx({ type: 'stormstrike', x: hero.x, z: hero.z, radius: p.radius });
+      for (const t of this.ctx.targets()) {
+        if (t.dead) continue;
+        const d = Math.hypot(t.x - hero.x, t.z - hero.z);
+        if (d > p.radius) continue;
+        t.takeDamage(p.damage); t.stun(p.stun); t.knock(hero.x, hero.z, p.push);
+      }
+      return true;
+    }
+    if (id === 'arcaneburst') {
+      // the Arcane Burst: a burst of sparkling magic goes off around the hero; everything near is hurt, dazed and pushed back
+      const p = params.arcaneburst;
+      this.ctx.fx({ type: 'arcaneburst', x: hero.x, z: hero.z, radius: p.radius });
       for (const t of this.ctx.targets()) {
         if (t.dead) continue;
         const d = Math.hypot(t.x - hero.x, t.z - hero.z);

@@ -63,10 +63,10 @@ describe('the Land of I (the First World War)', () => {
     expect(people.filter((n) => n.role === 'shop').map((n) => n.id)).toEqual(['ike']);
   });
   it('Ike sells his own things: shop W', () => {
-    expect(SHOPS.W.title).toBe("Ike's supply store");
-    for (const w of SHOPS.W.weapons) expect(weaponInfo(w as any).price).toBeLessThan(999);
-    for (const g of SHOPS.W.gear.filter((x) => x !== 'tank')) expect(GEAR[g].damageTaken).toBeLessThan(1);
-    expect(SHOPS.W.gear).toContain('tank');
+    expect(SHOPS.WW.title).toBe("Ike's supply store");
+    for (const w of SHOPS.WW.weapons) expect(weaponInfo(w as any).price).toBeLessThan(999);
+    for (const g of SHOPS.WW.gear.filter((x) => x !== 'tank')) expect(GEAR[g].damageTaken).toBeLessThan(1);
+    expect(SHOPS.WW.gear).toContain('tank');
   });
 });
 

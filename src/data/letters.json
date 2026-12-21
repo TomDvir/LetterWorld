@@ -185,7 +185,11 @@
  },
  "W": {
   "color": 4892927,
-  "ability": null
+  "ability": {
+   "name": "Arcane Burst",
+   "cooldown": 22,
+   "id": "arcaneburst"
+  }
  },
  "X": {
   "color": 13195322,

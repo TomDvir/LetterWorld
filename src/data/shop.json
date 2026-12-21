@@ -102,7 +102,7 @@
     "captain_coat"
    ]
   },
-  "W": {
+  "WW": {
    "title": "Ike's supply store",
    "weapons": [
     "trench_mace",
@@ -269,6 +269,18 @@
    "gear": [
     "fur_vest",
     "horned_helmet"
+   ]
+  },
+  "W": {
+   "title": "Wren's shop",
+   "weapons": [
+    "star_spear",
+    "moon_mace",
+    "wizard_axe"
+   ],
+   "gear": [
+    "wizard_robe",
+    "pointy_hat"
    ]
   }
  },
@@ -512,6 +524,18 @@
    "price": 130,
    "damageTaken": 0.8,
    "text": "Always on. A strong iron helmet with horns: every hit hurts 20% less. Works with the other armour too."
+  },
+  "wizard_robe": {
+   "name": "Wizard robe",
+   "price": 220,
+   "damageTaken": 0.65,
+   "text": "Always on. A deep purple robe stitched with spells: every hit hurts 35% less. Works with the other armour too."
+  },
+  "pointy_hat": {
+   "name": "Pointy hat",
+   "price": 130,
+   "damageTaken": 0.8,
+   "text": "Always on. A tall pointy hat with a gold star: every hit hurts 20% less. Works with the other armour too."
   }
  },
  "sell": {

@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_W, GARDEN_W, LAKE_W, HILL_W, WOOD_W, ROAD_W, GATE_W, TOWER_W } from './landW';
 import { TOWN_V, FARM_V, FJORD_V, HILL_V, FOREST_V, ROAD_V, GATE_V, HALL_V } from './landV';
 import { TOWN_U, CAVERN_U, LAKE_U, RIDGE_U, QUARRY_U, ROAD_U, GATE_U, HOLD_U } from './landU';
 import { TOWN_T, MEADOW_T, LAKE_T, HILL_T, YARD_T, ROAD_T, GATE_T, CASTLE_T } from './landT';
@@ -131,6 +132,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of W: Wyndrel's Tower and six more stories
+  willa: { x: TOWN_W.x + (-8), z: TOWN_W.z + (-12) }, wstars: [{ x: ROAD_W.x + (-48), z: ROAD_W.z + (12) }, { x: ROAD_W.x + (44), z: ROAD_W.z + (-18) }, { x: ROAD_W.x + (4), z: ROAD_W.z + (30) }],
+  wGate: { x: GATE_W.x + (0), z: GATE_W.z + (10) }, wTower: { x: TOWER_W.x + (0), z: TOWER_W.z + (14) }, wTownGuard: { x: TOWN_W.x + (-14), z: TOWN_W.z + (-20) }, wonderGuard: { x: HILL_W.x + (0), z: HILL_W.z + (15) },
+  wilbur: { x: TOWN_W.x + (24), z: TOWN_W.z + (-3) }, wtoads: [{ x: GARDEN_W.x + (20), z: GARDEN_W.z + (14) }, { x: GARDEN_W.x + (-22), z: GARDEN_W.z + (18) }, { x: GARDEN_W.x + (4), z: GARDEN_W.z + (-24) }], toadGuard: { x: GARDEN_W.x + (8), z: GARDEN_W.z + (-6) },
+  winnie: { x: WOOD_W.x + (14), z: WOOD_W.z + (20) }, wbooks: [{ x: WOOD_W.x + (-30), z: WOOD_W.z + (-30) }, { x: WOOD_W.x + (30), z: WOOD_W.z + (-24) }, { x: WOOD_W.x + (4), z: WOOD_W.z + (40) }], bookGuard: { x: WOOD_W.x + (-6), z: WOOD_W.z + (4) },
+  wesley: { x: LAKE_W.x + (-12), z: LAKE_W.z + (18) }, wbrooms: [{ x: LAKE_W.x + (-40), z: LAKE_W.z + (-30) }, { x: LAKE_W.x + (46), z: LAKE_W.z + (-34) }, { x: LAKE_W.x + (6), z: LAKE_W.z + (40) }], broomGuard: { x: LAKE_W.x + (16), z: LAKE_W.z + (-6) },
+  wallace: { x: HILL_W.x + (-18), z: HILL_W.z + (26) }, wwands: [{ x: HILL_W.x + (6), z: HILL_W.z + (18) }, { x: WOOD_W.x + (30), z: WOOD_W.z + (-30) }, { x: ROAD_W.x + (70), z: ROAD_W.z + (-10) }],
+  wilma: { x: TOWN_W.x + (14), z: TOWN_W.z + (14) }, wcats: [{ x: ROAD_W.x + (-40), z: ROAD_W.z + (40) }, { x: ROAD_W.x + (40), z: ROAD_W.z + (36) }, { x: TOWN_W.x + (6), z: TOWN_W.z + (-62) }], blackcatGuard: { x: ROAD_W.x + (8), z: ROAD_W.z + (30) },
+  wyatt: { x: TOWN_W.x + (-14), z: TOWN_W.z + (22) }, wballs: [{ x: ROAD_W.x + (-62), z: ROAD_W.z + (-24) }, { x: GARDEN_W.x + (-10), z: GARDEN_W.z + (56) }, { x: LAKE_W.x + (30), z: LAKE_W.z + (56) }], ballGuard: { x: GARDEN_W.x + (6), z: GARDEN_W.z + (40) },
+  wynn: { x: TOWN_W.x + (12), z: TOWN_W.z + (18) }, walter: { x: TOWN_W.x + (-4), z: TOWN_W.z + (-28) },
   // Land of V: Valdor's Great Hall and six more stories
   vera: { x: TOWN_V.x + (-8), z: TOWN_V.z + (-12) }, vrunes: [{ x: ROAD_V.x + (-48), z: ROAD_V.z + (12) }, { x: ROAD_V.x + (44), z: ROAD_V.z + (-18) }, { x: ROAD_V.x + (4), z: ROAD_V.z + (30) }],
   vGate: { x: GATE_V.x + (0), z: GATE_V.z + (10) }, vHall: { x: HALL_V.x + (0), z: HALL_V.z + (14) }, vTownGuard: { x: TOWN_V.x + (-14), z: TOWN_V.z + (-20) }, vigilGuard: { x: HILL_V.x + (0), z: HILL_V.z + (15) },
