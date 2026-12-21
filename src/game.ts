@@ -107,6 +107,36 @@ import { readMuted, writeMuted, writeSave, type SaveData } from './core/save';
 import { SLOTS } from './hero/equipment';
 import { WEAPON_IDS } from './combat/weapons';
 
+/** Colour of the sunlight in each land (the sky tint, the sun, the sky light and the bounce light from the ground). */
+const LAND_LIGHT: Partial<Record<LandId, { sky?: number; sun: number; hemi: number; ground: number }>> = {
+  F: { sky: 0xffe6c8, sun: 0xffd9a0, hemi: 0xfff0dc, ground: 0xc8905a },
+  H: { sun: 0xfff2c8, hemi: 0xfffbe8, ground: 0x9ac8a0 },
+  L: { sky: 0xc8f0ff, sun: 0xc8f4ff, hemi: 0xd8f8ff, ground: 0x4a9ab8 },
+  N: { sky: 0xe6f0ff, sun: 0xe6eeff, hemi: 0xeef4ff, ground: 0x9ab0d0 },
+  O: { sky: 0xffe0b0, sun: 0xffd890, hemi: 0xfff0d0, ground: 0xb08a4a },
+  K: { sun: 0xfff0d8, hemi: 0xffffff, ground: 0x8a9aa0 },
+  E: { sun: 0xfff6e0, hemi: 0xf0fbff, ground: 0x7ab0c0 },
+  B: { sun: 0xfff4dc, hemi: 0xffffff, ground: 0x8a9a7a },
+  C: { sun: 0xffe8c0, hemi: 0xfff6e8, ground: 0xb09a7a },
+};
+
+/** A sun and a few soft clouds that ride on the sky dome (so they follow the camera and are always far away). */
+function addSkyDecor(sky: THREE.Mesh) {
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(26, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff4c8, fog: false }));
+  sun.position.set(300, 380, 260); sun.userData.keep = true; sky.add(sun);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(48, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff4c8, transparent: true, opacity: 0.25, fog: false, depthWrite: false }));
+  glow.position.copy(sun.position); glow.userData.keep = true; sky.add(glow);
+  const n = 16, clouds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.9 }), n);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.sin(i * 7.3) * 0.3, el = 0.28 + ((i * 37) % 10) / 40, r = 560, w = 40 + ((i * 53) % 30);
+    p.set(Math.cos(a) * r * Math.cos(el), r * Math.sin(el), Math.sin(a) * r * Math.cos(el)); sc.set(w, w * 0.28, w * 0.45);
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); clouds.setMatrixAt(i, m.compose(p, q, sc));
+  }
+  clouds.frustumCulled = false; clouds.userData.keep = true; sky.add(clouds);
+}
+
+
 export interface GameOptions {
   startLetter: string;
   menus: Menus;
@@ -339,6 +369,8 @@ export class Game {
   heroArm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1, 7), new THREE.MeshToonMaterial({ color: 0xf4f4f4 }));
   weaponMesh: THREE.Group | null = null;
   shadow = blobShadow();
+  private hemiLight = new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6);
+  private sunLight = new THREE.DirectionalLight(0xffffff, 2);
   private acc = 0;
   private last = performance.now();
   time = 0;
@@ -370,11 +402,12 @@ export class Game {
     this.menus.muteBtn.tabIndex = -1;
     this.menus.muteBtn.onclick = () => { this.toggleMute(); this.menus.muteBtn.blur(); };
     this.scene.background = new THREE.Color(0xbfe3ff);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 2);
+    this.scene.add(this.hemiLight);
+    const sun = this.sunLight;
     sun.position.set(30, 60, 20);
     this.scene.add(sun);
     this.land = buildLandA(this.scene);
+    addSkyDecor(this.land.sky);
     this.landC = buildLandC(this.scene, font);
     this.landZ = buildLandZ(this.scene);
     this.landI = buildLandI(this.scene);
@@ -734,7 +767,10 @@ export class Game {
   private applyLandLook(land: LandId) {
     const look = LAND_LOOK[land];
     this.scene.background = new THREE.Color(look.background);
-    (this.land.sky.material as THREE.MeshBasicMaterial).color.setHex(land === 'I' ? 0xa9a59a : land === 'J' ? 0xf4e2ea : land === 'M' ? 0x2a2a58 : 0xffffff);   // a grey, smoky sky over the front line
+    (this.land.sky.material as THREE.MeshBasicMaterial).color.setHex(land === 'I' ? 0xa9a59a : land === 'J' ? 0xf4e2ea : land === 'M' ? 0x2a2a58 : (LAND_LIGHT[land]?.sky ?? 0xffffff));   // a grey, smoky sky over the front line
+    const lt = LAND_LIGHT[land];                                                              // each land has its own colour of sunlight
+    this.sunLight.color.setHex(lt?.sun ?? 0xffffff); this.hemiLight.color.setHex(lt?.hemi ?? 0xffffff); this.hemiLight.groundColor.setHex(lt?.ground ?? 0x8899aa);
+    this.land.sky.children.forEach((c) => { c.visible = land !== 'M' && land !== 'I'; });
     const far = this.sailingShip && (land === 'E' || land === 'P') ? 850 : look.fogFar;      // at sea you see far, so the ships and monsters show
     this.scene.fog = new THREE.Fog(look.fogColor, look.fogNear, far);
     if (!this.trailer) this.synth.setLand(this.sailingShip ? 'V' : land);       // (the trailer chooses its own tunes)

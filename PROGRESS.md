@@ -563,3 +563,6 @@ None yet.
 ## Round 61: Land of O (autumn orchard)
 - Decision 151. `src/gfx/landO.ts` (worst draw calls 104). Tests added. Owner then asked to make all the lands prettier: next round.
 - Next lands: Q, R, S, T, U, V, W, X, Y.
+
+## Round 62: prettier skies and light for all lands
+- Decision 152. Sun, clouds and per-land light colour. Next: per-land detail passes (more trees, flowers, houses, animals) for the older lands, one land per round.
