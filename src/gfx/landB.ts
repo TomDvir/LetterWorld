@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { wildflowers, streetLamps } from './flora';
 import { mergeStatic } from './mergeStatic';
 import { addCollider, removeColliders } from '../world/colliders';
@@ -144,6 +145,7 @@ export function buildLandB(scene: THREE.Scene): LandB {
   group.add(mergeStatic(fixed));   // the village and everything standing in the land: a few draw calls
   const west = buildGate({ x: GATE_B_WEST.x, z: GATE_B_WEST.z, yaw: Math.PI / 2, closed: ['Sealed gate', 'Win the letter B', 'The Land of D is behind it!'], open: ['Land of D', 'this way!', 'walk through the gate'], tag: 'gateWallBW' });
   group.add(west.group);
+  addLandDetail(group, 'B');
   scene.add(group);
   return { group, update: scenery.update, setAGateOpen, setBGateOpen: west.setOpen, counts: { buildings: scenery.counts.buildings, trees: scenery.counts.trees, fields: scenery.counts.fields, stones: scenery.counts.stones, huts: scenery.counts.huts } };
 }

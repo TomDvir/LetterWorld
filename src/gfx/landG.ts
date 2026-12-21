@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { BASE_G, CRATER_G, GARDEN_G, LANDING_G, HILLS_G, NEST_G, OBSERVATORY_G, PAD_G, heightAt, smooth } from '../world/terrain';
 import { GATE_F_WEST, GATE_G, LAND_G_CENTER } from '../world/lands';
 import { buildGate } from './gates';
@@ -64,6 +65,7 @@ export function buildLandG(scene: THREE.Scene): LandG {
   group.add(east.group);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
+  addLandDetail(group, 'G');
   scene.add(group);
   return { group, update: scenery.update, counts: scenery.counts };
 }

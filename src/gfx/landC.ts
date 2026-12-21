@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { mergeStatic } from './mergeStatic';
 import { buildLetter, type Font } from './letterMesh';
 import { Rng } from '../core/rng';
@@ -467,6 +468,7 @@ export function buildLandC(scene: THREE.Scene, font?: Font): LandC {
   const merged = mergeStatic(fixed);   // all the buildings and camp pieces: a few draw calls
   group.add(merged);
   const flameMesh = merged.children.find((c) => c.userData.keep);
+  addLandDetail(group, 'C');
   scene.add(group);
   return {
     group, setEastGateOpen, counts: { buildings, trees: olives.length + cypress.length, bays, crowd: crowdSpots.length },

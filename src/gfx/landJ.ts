@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { LAND_J_CENTER as C } from '../world/lands';
 import { BAMBOO_J, CASTLE_J, CHERRY_J, DOJO_J, GATE_J, LAND_J_RADIUS, PADDY_J, PORTAL_J, TEMPLE_J, VILLAGE_J, heightJ } from '../world/landJ';
 import { SIDE } from '../world/sidePlaces';
@@ -294,6 +295,7 @@ export function buildLandJ(scene: THREE.Scene): LandJ {
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
+  addLandDetail(group, 'J');
   scene.add(group);
   return { group, update: () => {}, counts: { buildings, trees, pagodas } };
 }

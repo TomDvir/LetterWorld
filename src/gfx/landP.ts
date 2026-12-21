@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { BAY_P, CAMP_P, FORT_P, ISLAND_P, JUNGLE_P, SEA_LEVEL_E, TOWN_P, heightAt, heightPGround, smooth } from '../world/terrain';
 import { LAND_P_CENTER } from '../world/lands';
 import { buildSceneryP } from './sceneryP';
@@ -61,6 +62,7 @@ export function buildLandP(scene: THREE.Scene): LandP {
   const scenery = buildSceneryP(group, fixed);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
+  addLandDetail(group, 'P');
   scene.add(group);
   // the ocean: from the sea of the Land of E all the way past the island
   const zFrom = 660, zTo = LAND_P_CENTER.z + 420;

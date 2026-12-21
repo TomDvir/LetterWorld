@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { wildflowers, streetLamps } from './flora';
 import { COVE, HARBOUR, HILL_E, JUNGLE, NEW_SHORE, PALACE, PIER, SEA_LEVEL_E, TOWN_E, coastE, heightAt, heightEGround, smooth } from '../world/terrain';
 import { GATE_D_WEST, GATE_E, GATE_E_WEST, LAND_E_CENTER } from '../world/lands';
@@ -78,6 +79,7 @@ export function buildLandE(scene: THREE.Scene): LandE {
     seaPos.needsUpdate = true;
   });
   void PIER;
+  addLandDetail(group, 'E');
   scene.add(group);
   return { group, setEGateOpen: west.setOpen, update: (t: number) => { sea.position.y = SEA_LEVEL_E + Math.sin(t * 0.8) * 0.08; scenery.update(t); }, counts: scenery.counts };
 }

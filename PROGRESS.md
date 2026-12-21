@@ -566,3 +566,7 @@ None yet.
 
 ## Round 62: prettier skies and light for all lands
 - Decision 152. Sun, clouds and per-land light colour. Next: per-land detail passes (more trees, flowers, houses, animals) for the older lands, one land per round.
+
+## Round 63: ground detail for the older lands
+- Decision 153. `src/gfx/groundDetail.ts` (`addLandDetail`). Triangle budget checked with the land scenery e2e tests (B 397k/400k, so B has only a little).
+- Next: more detail ideas per old land (buildings, animals), then lands Q to Y.

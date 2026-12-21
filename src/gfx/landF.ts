@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { CANYON, DRY_GULCH, HIDEOUT, MINE_F, RANCH, STATION_F, TOWN_F, heightAt, smooth } from '../world/terrain';
 import { GATE_E_WEST, GATE_F, GATE_F_WEST, LAND_F_CENTER } from '../world/lands';
 import { buildGate } from './gates';
@@ -66,6 +67,7 @@ export function buildLandF(scene: THREE.Scene): LandF {
   group.add(west.group);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
+  addLandDetail(group, 'F');
   scene.add(group);
   return { group, setFGateOpen: west.setOpen, update: scenery.update, counts: scenery.counts };
 }

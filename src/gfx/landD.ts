@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { wildflowers, streetLamps } from './flora';
 import { CASTLE, DARK_FOREST, FARMLAND, KNIGHT_CAMP, LAIR, PEAK, TOWN_D, heightAt, smooth } from '../world/terrain';
 import { GATE_D, GATE_D_WEST, LAND_D_CENTER } from '../world/lands';
@@ -64,6 +65,7 @@ export function buildLandD(scene: THREE.Scene): LandD {
   group.add(west.group);
   paintVertexColors(fixed);
   group.add(mergeStatic(fixed));
+  addLandDetail(group, 'D');
   scene.add(group);
   return { group, update: scenery.update, setDGateOpen: west.setOpen, counts: scenery.counts };
 }

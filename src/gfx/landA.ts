@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addLandDetail } from './groundDetail';
 import { Rng } from '../core/rng';
 import { mergeStatic } from './mergeStatic';
 import { butterflies } from './ambient';
@@ -376,6 +377,7 @@ export function buildLandA(scene: THREE.Scene): LandA {
     clouds.push(c); group.add(c);
   }
 
+  addLandDetail(group, 'A');
   scene.add(group);
   return {
     group,
