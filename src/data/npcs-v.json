@@ -1,0 +1,222 @@
+[
+ {
+  "id": "vera",
+  "name": "Vera",
+  "role": "ruler",
+  "letter": "V",
+  "x": 19492,
+  "z": 3036,
+  "color": 12073530,
+  "scale": 1.2,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Vallen, traveller! I am Jarl Vera. Our ships are fast, our beards are long and our soup is hot.",
+     "Nobody fights inside the village. Out on the Vorn Road it is another story. Valdor the Storm Jarl has taken the Great Hall!"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vida",
+  "name": "Vida",
+  "role": "shop",
+  "letter": "V",
+  "x": 19478,
+  "z": 3058,
+  "color": 4885192,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Welcome to Vida's shop! Long spears, rune maces, viking axes, fur vests and horned helmets.",
+     "I buy animal parts too. A wolf pelt keeps you warm all winter. Do not tell the wolves."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vidar",
+  "name": "Vidar",
+  "role": "villager",
+  "letter": "V",
+  "x": 19524,
+  "z": 3045,
+  "color": 15245360,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Vidar the shepherd. My sheep are the fluffiest in all the north. They are also the fastest. Nobody knows why.",
+     "Three of my sheep ran off to Valley Farm. Sheep are very good at hiding. They are very bad at being quiet."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vigdis",
+  "name": "Vigdis",
+  "role": "villager",
+  "letter": "V",
+  "x": 19379,
+  "z": 2945,
+  "color": 14211304,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Vigdis, the horn blower. Boom! That is the sound of breakfast. Boom boom! That is lunch.",
+     "Three war horns were dropped in Valkyrie Forest, and berserkers are camping there. Please bring them back."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "viggo",
+  "name": "Viggo",
+  "role": "villager",
+  "letter": "V",
+  "x": 19613,
+  "z": 3088,
+  "color": 3836506,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Hello! I am Viggo, the boat builder. I have built forty boats. Thirty-nine of them float. We do not talk about the other one.",
+     "Three little boats drifted away on the fjord. Catch them before they reach the open sea."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vali",
+  "name": "Vali",
+  "role": "villager",
+  "letter": "V",
+  "x": 19617,
+  "z": 2981,
+  "color": 10115808,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Vali, keeper of Vigil Hill. I watch for ships all day long. Mostly I see seagulls.",
+     "Three shields rolled off the top of the hill in the wind. A viking without a shield is only a very loud farmer."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vilma",
+  "name": "Vilma",
+  "role": "villager",
+  "letter": "V",
+  "x": 19514,
+  "z": 3062,
+  "color": 15235626,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Vilma the amber hunter. Amber is old tree juice that went hard. Do not lick it. I have checked.",
+     "Three lumps of amber fell out of my bag on the Vorn Road. The ravens like shiny things. The ravens are not to be trusted."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "voss",
+  "name": "Voss",
+  "role": "villager",
+  "letter": "V",
+  "x": 19486,
+  "z": 3070,
+  "color": 2803904,
+  "scale": 1.0,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Voss. I look after the ravens. I have six. They tell me everything. It is mostly rude.",
+     "Three of my ravens flew off down the road. Wolves have been hanging about. Be careful."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vivi",
+  "name": "Vivi",
+  "role": "child",
+  "letter": "V",
+  "x": 19512,
+  "z": 3066,
+  "color": 15233162,
+  "scale": 0.7,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "I am Vivi! I am going to be a viking when I grow up! I have a wooden axe and a very scary face. Grr!",
+     "My dad says vikings also do the dishes. I do not believe him."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "valen",
+  "name": "Valen",
+  "role": "villager",
+  "letter": "V",
+  "x": 19496,
+  "z": 3020,
+  "color": 6969994,
+  "scale": 1.1,
+  "dialogues": [
+   {
+    "steps": [
+     0,
+     99
+    ],
+    "lines": [
+     "Valen, village guard. Halt! Who goes there? Oh, it is you. Please carry on.",
+     "I have guarded this gate for nine years. The most dangerous thing I have seen is a very rude goat."
+    ]
+   }
+  ]
+ }
+]

@@ -4,6 +4,7 @@ import { LAND_P_CENTER as PCC } from './lands';
 import { PIRATE_ISLETS as ISL } from './isles';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, FRONT_I, HILL_I, NO_MANS_LAND_I, TANK_PARK_I, VILLAGE_I } from './landI';
 import { LAND_I_CENTER as IC } from './lands';
+import { TOWN_V, FARM_V, FJORD_V, HILL_V, FOREST_V, ROAD_V, GATE_V, HALL_V } from './landV';
 import { TOWN_U, CAVERN_U, LAKE_U, RIDGE_U, QUARRY_U, ROAD_U, GATE_U, HOLD_U } from './landU';
 import { TOWN_T, MEADOW_T, LAKE_T, HILL_T, YARD_T, ROAD_T, GATE_T, CASTLE_T } from './landT';
 import { TOWN_S, PLAINS_S, LAKE_S, ROCK_S, BAOBAB_S, ROAD_S, GATE_S, KRAAL_S } from './landSafari';
@@ -130,6 +131,16 @@ export const SIDE = {
   jiko: { x: TEMPLE_J.x - 18, z: TEMPLE_J.z + 26 }, shrineLamps: [{ x: TEMPLE_J.x + 6, z: TEMPLE_J.z + 18 }, { x: BAMBOO_J.x + 30, z: BAMBOO_J.z - 30 }, { x: CHERRY_J.x + 70, z: CHERRY_J.z - 10 }],
   jade: { x: VILLAGE_J.x + 12, z: VILLAGE_J.z + 18 }, jomon: { x: VILLAGE_J.x - 4, z: VILLAGE_J.z - 28 },
   kites: [{ x: BAMBOO_J.x + 40, z: BAMBOO_J.z + 30 }, { x: CHERRY_J.x - 70, z: CHERRY_J.z + 20 }, { x: PADDY_J.x + 30, z: PADDY_J.z - 40 }], kiteGuard: { x: BAMBOO_J.x + 8, z: BAMBOO_J.z - 12 },
+  // Land of V: Valdor's Great Hall and six more stories
+  vera: { x: TOWN_V.x + (-8), z: TOWN_V.z + (-12) }, vrunes: [{ x: ROAD_V.x + (-48), z: ROAD_V.z + (12) }, { x: ROAD_V.x + (44), z: ROAD_V.z + (-18) }, { x: ROAD_V.x + (4), z: ROAD_V.z + (30) }],
+  vGate: { x: GATE_V.x + (0), z: GATE_V.z + (10) }, vHall: { x: HALL_V.x + (0), z: HALL_V.z + (14) }, vTownGuard: { x: TOWN_V.x + (-14), z: TOWN_V.z + (-20) }, vigilGuard: { x: HILL_V.x + (0), z: HILL_V.z + (15) },
+  vidar: { x: TOWN_V.x + (24), z: TOWN_V.z + (-3) }, vsheep: [{ x: FARM_V.x + (20), z: FARM_V.z + (14) }, { x: FARM_V.x + (-22), z: FARM_V.z + (18) }, { x: FARM_V.x + (4), z: FARM_V.z + (-24) }], vsheepGuard: { x: FARM_V.x + (8), z: FARM_V.z + (-6) },
+  vigdis: { x: FOREST_V.x + (14), z: FOREST_V.z + (20) }, vhorns: [{ x: FOREST_V.x + (-30), z: FOREST_V.z + (-30) }, { x: FOREST_V.x + (30), z: FOREST_V.z + (-24) }, { x: FOREST_V.x + (4), z: FOREST_V.z + (40) }], hornGuard: { x: FOREST_V.x + (-6), z: FOREST_V.z + (4) },
+  viggo: { x: FJORD_V.x + (-12), z: FJORD_V.z + (18) }, vboats: [{ x: FJORD_V.x + (-40), z: FJORD_V.z + (-30) }, { x: FJORD_V.x + (46), z: FJORD_V.z + (-34) }, { x: FJORD_V.x + (6), z: FJORD_V.z + (40) }], boatGuard: { x: FJORD_V.x + (16), z: FJORD_V.z + (-6) },
+  vali: { x: HILL_V.x + (-18), z: HILL_V.z + (26) }, vshields: [{ x: HILL_V.x + (6), z: HILL_V.z + (18) }, { x: FOREST_V.x + (30), z: FOREST_V.z + (-30) }, { x: ROAD_V.x + (70), z: ROAD_V.z + (-10) }],
+  vilma: { x: TOWN_V.x + (14), z: TOWN_V.z + (14) }, vamber: [{ x: ROAD_V.x + (-40), z: ROAD_V.z + (40) }, { x: ROAD_V.x + (40), z: ROAD_V.z + (36) }, { x: TOWN_V.x + (6), z: TOWN_V.z + (-62) }], amberGuard: { x: ROAD_V.x + (8), z: ROAD_V.z + (30) },
+  voss: { x: TOWN_V.x + (-14), z: TOWN_V.z + (22) }, vravens: [{ x: ROAD_V.x + (-62), z: ROAD_V.z + (-24) }, { x: FARM_V.x + (-10), z: FARM_V.z + (56) }, { x: FJORD_V.x + (30), z: FJORD_V.z + (56) }], ravenGuard: { x: FARM_V.x + (6), z: FARM_V.z + (40) },
+  vivi: { x: TOWN_V.x + (12), z: TOWN_V.z + (18) }, valen: { x: TOWN_V.x + (-4), z: TOWN_V.z + (-28) },
   // Land of U: Ulgor's Deep Hold and six more stories
   ulla: { x: TOWN_U.x + (-8), z: TOWN_U.z + (-12) }, ucrystals: [{ x: ROAD_U.x + (-48), z: ROAD_U.z + (12) }, { x: ROAD_U.x + (44), z: ROAD_U.z + (-18) }, { x: ROAD_U.x + (4), z: ROAD_U.z + (30) }],
   uGate: { x: GATE_U.x + (0), z: GATE_U.z + (10) }, uHold: { x: HOLD_U.x + (0), z: HOLD_U.z + (14) }, uTownGuard: { x: TOWN_U.x + (-14), z: TOWN_U.z + (-20) }, ridgeGuard: { x: RIDGE_U.x + (0), z: RIDGE_U.z + (15) },

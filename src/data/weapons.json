@@ -1839,5 +1839,105 @@
   "kind": "melee",
   "base": "mace",
   "gem": 15777840
+ },
+ "longship_spear": {
+  "name": "Longship spear",
+  "price": 110,
+  "damage": 35,
+  "reach": 3.2,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "spear",
+  "gem": 12107980
+ },
+ "rune_mace": {
+  "name": "Rune mace",
+  "price": 125,
+  "damage": 38,
+  "reach": 2.5,
+  "swing": 0.55,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 4885192
+ },
+ "viking_axe": {
+  "name": "Viking axe",
+  "price": 165,
+  "damage": 43,
+  "reach": 2.8,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "axe",
+  "gem": 9079442
+ },
+ "storm_blade": {
+  "name": "Storm Blade",
+  "price": 999,
+  "damage": 95,
+  "reach": 3.1,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "longsword",
+  "gem": 9099519
+ },
+ "woolly_club": {
+  "name": "Woolly club",
+  "price": 999,
+  "damage": 66,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15790320
+ },
+ "horn_mace": {
+  "name": "Horn mace",
+  "price": 999,
+  "damage": 72,
+  "reach": 2.5,
+  "swing": 0.6,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 15260864
+ },
+ "oar_whip": {
+  "name": "Oar whip",
+  "price": 999,
+  "damage": 60,
+  "reach": 3.4,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "whip",
+  "gem": 9071162
+ },
+ "shield_halberd": {
+  "name": "Shield halberd",
+  "price": 999,
+  "damage": 68,
+  "reach": 3.3,
+  "swing": 0.58,
+  "kind": "melee",
+  "base": "halberd",
+  "gem": 13122106
+ },
+ "amber_staff": {
+  "name": "Amber staff",
+  "price": 999,
+  "damage": 62,
+  "reach": 3.0,
+  "swing": 0.45,
+  "kind": "melee",
+  "base": "club",
+  "gem": 15769632
+ },
+ "raven_hammer": {
+  "name": "Raven hammer",
+  "price": 999,
+  "damage": 70,
+  "reach": 2.6,
+  "swing": 0.5,
+  "kind": "melee",
+  "base": "mace",
+  "gem": 2763316
  }
 }

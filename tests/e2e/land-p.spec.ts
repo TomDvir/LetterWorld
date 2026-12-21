@@ -151,7 +151,7 @@ test('customize your ship and the island shop', async ({ page }) => {
     const s = l.state(); const at = l.musicLand(); l.pressH(); l.advance(0.3);
     return { before, at, after: l.musicLand(), a: a?.ok, b: b?.ok, look: s.shipLook, coins: s.coins };
   });
-  expect(r.before).toBe('E'); expect(r.at).toBe('V'); expect(r.after).toBe('E');   // the sailing tune plays only at sea
+  expect(r.before).toBe('E'); expect(r.at).toBe('SEA'); expect(r.after).toBe('E');   // the sailing tune plays only at sea
   expect(r.a).toBe(true); expect(r.b).toBe(true);
   expect(r.look).toMatchObject({ paint: 2, figure: 1, sail: 3 });
   expect(errors).toEqual([]);

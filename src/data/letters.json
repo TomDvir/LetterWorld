@@ -177,7 +177,11 @@
  },
  "V": {
   "color": 15232934,
-  "ability": null
+  "ability": {
+   "name": "Storm Strike",
+   "cooldown": 22,
+   "id": "stormstrike"
+  }
  },
  "W": {
   "color": 4892927,

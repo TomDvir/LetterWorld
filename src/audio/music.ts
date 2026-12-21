@@ -21,7 +21,7 @@ const MELODY: number[] = [
 ];
 
 /** Every land has its own tune: its own notes, speed and instrument, so you can hear where you are. */
-export type MusicLand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J' | 'H' | 'K' | 'L' | 'M' | 'N' | 'O' | 'Q' | 'R' | 'S' | 'T' | 'U' | 'V';
+export type MusicLand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'Z' | 'I' | 'J' | 'H' | 'K' | 'L' | 'M' | 'N' | 'O' | 'Q' | 'R' | 'S' | 'T' | 'U' | 'V' | 'SEA';
 export type Drums = 'toms' | 'folk' | 'march' | 'war' | 'chime' | 'techno' | 'flamenco' | 'gallop' | 'parade';
 export interface LandSound { bpm: number; scale: number[]; wave: OscillatorType; pluck: boolean; oct: number; drums: Drums; bass: boolean; vibrato: number }
 /**
@@ -36,6 +36,7 @@ export interface LandSound { bpm: number; scale: number[]; wave: OscillatorType;
  *  P pirates: a swaying sea shanty on an accordion-like saw wave over a hand drum and a rolling bass.
  *  V the voyage (while you sail your ship): a bold, rolling sea tune on a soft horn over slow waves of drums, like a brave journey over the sea.
  *  I First World War: a slow, solemn march: a lone bugle-like horn over a steady snare and a deep, low drone, in a minor key.
+ *  V the viking north: a strong rowing march of low drums and a proud, bold horn tune, like a longship sailing out.
  *  U the mines: a slow, echoing tune of low drips and a steady pick-and-hammer march, like a cavern full of busy miners.
  *  T the toy town: a bouncy music-box tune of high plinks over a cheerful march, like a wind-up toy parade.
  *  S the savanna: a steady, rolling tune on plucked strings over a deep drum beat, like a long walk across the plains at sunset.
@@ -59,8 +60,9 @@ export const LAND_MUSIC: Record<MusicLand, LandSound> = {
   F: { bpm: 94, scale: [196.0, 220.0, 246.94, 293.66, 329.63, 392.0, 440.0, 493.88], wave: 'sawtooth', pluck: true, oct: 1, drums: 'gallop', bass: true, vibrato: 6 },
   G: { bpm: 120, scale: [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25], wave: 'square', pluck: false, oct: 2, drums: 'parade', bass: true, vibrato: 4 },
   P: { bpm: 116, scale: [196.0, 220.0, 246.94, 261.63, 293.66, 329.63, 370.0, 392.0], wave: 'sawtooth', pluck: false, oct: 1, drums: 'folk', bass: true, vibrato: 8 },
-  V: { bpm: 92, scale: [293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33], wave: 'triangle', pluck: false, oct: 1, drums: 'toms', bass: true, vibrato: 5 },
+  SEA: { bpm: 92, scale: [293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33], wave: 'triangle', pluck: false, oct: 1, drums: 'toms', bass: true, vibrato: 5 },
   I: { bpm: 84, scale: [220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0], wave: 'triangle', pluck: false, oct: 1, drums: 'march', bass: true, vibrato: 4 },
+  V: { bpm: 100, scale: [220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0], wave: 'sawtooth', pluck: false, oct: 1, drums: 'toms', bass: true, vibrato: 0 },
   U: { bpm: 92, scale: [261.63, 293.66, 311.13, 349.23, 392.0, 415.3, 466.16, 523.25], wave: 'triangle', pluck: true, oct: 1, drums: 'toms', bass: true, vibrato: 0 },
   T: { bpm: 120, scale: [392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 783.99, 880.0], wave: 'square', pluck: true, oct: 1, drums: 'march', bass: true, vibrato: 0 },
   S: { bpm: 100, scale: [261.63, 293.66, 311.13, 392.0, 440.0, 466.16, 523.25, 587.33], wave: 'triangle', pluck: true, oct: 1, drums: 'toms', bass: true, vibrato: 4 },
@@ -78,7 +80,8 @@ export const LAND_MUSIC: Record<MusicLand, LandSound> = {
 export const stepSecondsOf = (land: MusicLand) => 60 / LAND_MUSIC[land].bpm / 2;
 const ARPEGGIO = [0, 2, 4, 7, 4, 2, 5, 3, 0, 3, 5, 7, 6, 4, 2, 1];
 // One melody of 64 steps per land (degrees into the land's scale, -1 = rest).
-const MELODIES: Record<'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'V' | 'I' | 'J' | 'H' | 'K' | 'L' | 'M' | 'N' | 'O' | 'Q' | 'R' | 'S' | 'T' | 'U', number[]> = {
+const MELODIES: Record<'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'SEA' | 'I' | 'J' | 'H' | 'K' | 'L' | 'M' | 'N' | 'O' | 'Q' | 'R' | 'S' | 'T' | 'U' | 'V', number[]> = {
+  V: [0, -1, 0, 2, 4, -1, 2, 0, 3, -1, 3, 4, 5, -1, 4, -1, 4, -1, 4, 5, 6, -1, 5, 4, 3, -1, 2, 3, 4, -1, -1, -1, 0, -1, 2, 4, 6, -1, 5, 4, 3, -1, 2, 0, 2, -1, -1, -1, 5, -1, 5, 6, 7, -1, 6, 5, 4, -1, 2, 3, 0, -1, -1, -1],
   U: [0, -1, 2, -1, 3, 2, 0, -1, 4, -1, 3, 2, 0, -1, -1, -1, 5, -1, 4, -1, 3, 2, 3, -1, 2, -1, 0, -1, 2, -1, -1, -1, 0, 0, 2, 3, 4, -1, 3, 2, 5, 5, 4, 3, 2, -1, -1, -1, 6, 5, 4, 3, 2, 3, 4, -1, 3, 2, 0, -1, 0, -1, -1, -1],
   T: [0, 2, 4, 2, 0, -1, 4, -1, 5, 4, 2, 0, 2, -1, -1, -1, 4, 5, 6, 5, 4, 2, 4, -1, 5, -1, 4, 2, 0, -1, -1, -1, 0, 0, 2, 4, 5, -1, 4, 2, 3, 3, 2, 0, 2, -1, -1, -1, 6, 5, 4, 2, 4, 5, 6, -1, 5, 4, 2, 0, 0, -1, -1, -1],
   S: [0, -1, 2, 3, -1, 4, 3, 2, 0, -1, -1, 2, 3, -1, -1, -1, 4, -1, 5, 6, -1, 5, 4, 3, 4, -1, 3, 2, 0, -1, -1, -1, 0, 2, 3, 4, 5, 4, 3, 2, 3, -1, 2, -1, 0, -1, -1, -1, 6, -1, 5, 4, 3, -1, 2, 0, 0, -1, -1, -1, -1, -1, -1, -1],
@@ -96,7 +99,7 @@ const MELODIES: Record<'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'P' | 'V' | 'I' | 'J'
       5, -1, 4, -1, 2, -1, 4, -1, 7, -1, -1, -1, 5, -1, 4, -1, 2, -1, 1, -1, 0, -1, 1, -1, 0, -1, -1, -1, -1, -1, -1, -1],
   I: [0, -1, -1, 0, 2, -1, 4, -1, 4, -1, -1, -1, 2, -1, 0, -1, 0, -1, -1, 0, 2, -1, 5, -1, 4, -1, -1, -1, 2, -1, -1, -1,
       4, -1, -1, 4, 7, -1, 6, -1, 5, -1, -1, -1, 4, -1, 2, -1, 3, -1, 2, -1, 0, -1, 2, -1, 0, -1, -1, -1, 0, -1, -1, -1],
-  V: [0, -1, -1, 2, 4, -1, 4, -1, 5, -1, 4, -1, 2, -1, -1, -1, 0, -1, -1, 2, 4, -1, 5, -1, 7, -1, 6, -1, 4, -1, -1, -1,
+  SEA: [0, -1, -1, 2, 4, -1, 4, -1, 5, -1, 4, -1, 2, -1, -1, -1, 0, -1, -1, 2, 4, -1, 5, -1, 7, -1, 6, -1, 4, -1, -1, -1,
       5, -1, -1, 5, 7, -1, 7, -1, 6, -1, 5, -1, 4, -1, -1, -1, 4, -1, 2, -1, 4, 5, 4, 2, 0, -1, -1, -1, 0, -1, -1, -1],
   P: [4, -1, 4, 5, 4, -1, 2, -1, 0, -1, 2, 4, 5, -1, 4, -1, 4, -1, 4, 5, 6, -1, 5, 4, 2, -1, 0, 2, 4, -1, -1, -1,
       5, -1, 5, 6, 7, -1, 6, 5, 4, -1, 2, 4, 5, -1, 4, -1, 4, 2, 0, 2, 4, 5, 4, 2, 0, -1, 2, -1, 0, -1, -1, -1],
@@ -123,11 +126,12 @@ const bassOf = (land: MusicLand, i: number, inBar: number): number | null => {
   if (land === 'B') return inBar === 0 ? 0 : inBar === 4 ? 3 : null;                       // a droning root and fifth
   if (land === 'C') return inBar === 0 ? 0 : inBar === 4 ? 4 : null;                       // horn on beats one and three
   if (land === 'G') return inBar === 0 ? 0 : inBar === 4 ? 4 : null;                       // a bass drum beat: root and fifth
-  if (land === 'V') return inBar === 0 ? (Math.floor(i / 8) % 2 ? 4 : 0) : inBar === 4 ? 2 : null;       // slow rolling waves of bass
+  if (land === 'SEA') return inBar === 0 ? (Math.floor(i / 8) % 2 ? 4 : 0) : inBar === 4 ? 2 : null;       // slow rolling waves of bass
   if (land === 'P') return inBar === 0 ? 0 : inBar === 3 ? 4 : inBar === 6 ? 2 : null;       // a rolling, swaying bass
   if (land === 'F') return inBar === 0 ? 0 : inBar === 4 ? 2 : null;                       // a plodding root and third
   if (land === 'E') return inBar === 0 ? 0 : inBar === 4 ? 4 : inBar === 6 ? 3 : null;                // a rocking root, fifth and fourth
   if (land === 'D') return inBar === 0 ? (Math.floor(i / 8) % 2 ? 2 : 0) : null;            // one long low note every bar
+  if (land === 'V') return inBar === 0 ? 0 : inBar === 4 ? 2 : null;
   if (land === 'U') return inBar === 0 ? 0 : inBar === 4 ? 2 : null;
   if (land === 'T') return inBar === 0 ? 0 : inBar === 4 ? 2 : null;
   if (land === 'S') return inBar === 0 ? 0 : inBar === 4 ? 2 : null;
@@ -148,7 +152,7 @@ const bassOf = (land: MusicLand, i: number, inBar: number): number | null => {
 /** The chords under the tune: for each of the 8 bars, the root degree of a three-note chord (degree, +2, +4). Every land moves differently. */
 const CHORDS: Record<MusicLand, number[]> = {
   A: [0, 0, 3, 3, 0, 0, 4, 0], B: [0, 3, 4, 0, 0, 3, 4, 0], C: [0, 4, 3, 4, 0, 4, 5, 0],
-  P: [0, 0, 3, 0, 4, 3, 0, 0], V: [0, 3, 4, 0, 0, 3, 4, 0], D: [0, 0, 2, 1, 0, 0, 3, 1], G: [0, 3, 1, 4, 0, 3, 5, 4], I: [0, 0, 5, 3, 0, 0, 4, 0], J: [0, 0, 3, 2, 0, 0, 4, 0], H: [0, 3, 4, 0, 0, 3, 4, 0], K: [0, 0, 3, 4, 0, 0, 3, 4], L: [0, 3, 5, 2, 0, 3, 4, 0], M: [0, 0, 3, 2, 0, 0, 4, 3], N: [0, 2, 3, 0, 0, 2, 4, 0], O: [0, 3, 4, 0, 0, 3, 4, 0], Q: [0, 1, 0, 2, 0, 1, 2, 0], R: [0, 3, 4, 0, 3, 4, 2, 0], S: [0, 2, 3, 0, 0, 2, 4, 0], T: [0, 3, 4, 0, 0, 3, 4, 0], U: [0, 3, 4, 0, 0, 3, 4, 0], E: [0, 1, 0, 1, 0, 3, 1, 0], F: [0, 0, 3, 3, 4, 3, 0, 0], Z: [0, 5, 3, 4, 0, 5, 3, 4],
+  P: [0, 0, 3, 0, 4, 3, 0, 0], SEA: [0, 3, 4, 0, 0, 3, 4, 0], D: [0, 0, 2, 1, 0, 0, 3, 1], G: [0, 3, 1, 4, 0, 3, 5, 4], I: [0, 0, 5, 3, 0, 0, 4, 0], J: [0, 0, 3, 2, 0, 0, 4, 0], H: [0, 3, 4, 0, 0, 3, 4, 0], K: [0, 0, 3, 4, 0, 0, 3, 4], L: [0, 3, 5, 2, 0, 3, 4, 0], M: [0, 0, 3, 2, 0, 0, 4, 3], N: [0, 2, 3, 0, 0, 2, 4, 0], O: [0, 3, 4, 0, 0, 3, 4, 0], Q: [0, 1, 0, 2, 0, 1, 2, 0], R: [0, 3, 4, 0, 3, 4, 2, 0], S: [0, 2, 3, 0, 0, 2, 4, 0], T: [0, 3, 4, 0, 0, 3, 4, 0], U: [0, 3, 4, 0, 0, 3, 4, 0], V: [0, 3, 4, 0, 0, 3, 4, 0], E: [0, 1, 0, 1, 0, 3, 1, 0], F: [0, 0, 3, 3, 4, 3, 0, 0], Z: [0, 5, 3, 4, 0, 5, 3, 4],
 };
 /** How each land's chords sound: wave, volume and how long they ring (in bars), and the "weather of sound" (a swell of wind or waves). */
 export const PAD: Record<MusicLand, { wave: OscillatorType; vol: number; bars: number; swell: 'wind' | 'waves' | 'hum' | null }> = {
@@ -158,6 +162,7 @@ export const PAD: Record<MusicLand, { wave: OscillatorType; vol: number; bars: n
   I: { wave: 'triangle', vol: 0.04, bars: 1, swell: 'hum' },
   J: { wave: 'triangle', vol: 0.035, bars: 1, swell: 'wind' },
   H: { wave: 'triangle', vol: 0.04, bars: 0.5, swell: 'waves' },
+  V: { wave: 'triangle', vol: 0.03, bars: 0.5, swell: 'wind' },
   U: { wave: 'triangle', vol: 0.03, bars: 0.5, swell: 'hum' },
   T: { wave: 'triangle', vol: 0.03, bars: 0.5, swell: null },
   S: { wave: 'triangle', vol: 0.04, bars: 0.5, swell: 'wind' },
@@ -170,7 +175,7 @@ export const PAD: Record<MusicLand, { wave: OscillatorType; vol: number; bars: n
   K: { wave: 'sawtooth', vol: 0.03, bars: 0.5, swell: 'wind' },
   G: { wave: 'triangle', vol: 0.04, bars: 1, swell: 'hum' },
   P: { wave: 'triangle', vol: 0.035, bars: 0.5, swell: 'waves' },
-  V: { wave: 'triangle', vol: 0.045, bars: 1, swell: 'waves' },
+  SEA: { wave: 'triangle', vol: 0.045, bars: 1, swell: 'waves' },
   Z: { wave: 'square', vol: 0.014, bars: 0.25, swell: 'hum' },
 };
 

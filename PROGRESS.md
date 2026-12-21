@@ -590,3 +590,7 @@ None yet.
 ## Round 68: Land of U (underground mines)
 - Decision 158. `src/gfx/landU.ts` (worst draw calls 98). Tests added (477 unit tests pass).
 - Next lands: V, W, X, Y.
+
+## Round 69: Land of V (Vikings)
+- Decision 159. `src/gfx/landV.ts` (worst draw calls 98). Tests added (484 unit tests pass). The sailing music key `V` is now `SEA`.
+- Next lands: W, X, Y.

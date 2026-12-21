@@ -1590,13 +1590,103 @@ const BASE_QUESTS: SideQuestDef[] = [
     ],
     reward: { weapon: 'nugget_hammer', text: "Nugget Hammer" },
   },
+  {
+    id: 'valdor', land: 'V', title: "Valdor's Great Hall", giver: 'vera', giverName: 'Vera', place: SIDE.vera,
+    intro: ["Welcome, traveller! I am Jarl Vera of Vallen, in the land of the north.", "Valdor the Storm Jarl has taken the Great Hall at the end of the Vorn Road. His viking raiders and berserkers keep the whole village afraid.", "First find the three rune stones on the Vorn Road. Then we march on the Hall. Talk to me again and we begin!"],
+    reminder: ["Three rune stones, six viking raiders, protect the village, four berserkers, the Valknut Gate, hold Vigil Hill, then Valdor. Keep your shield up, traveller!"],
+    ready: ["Valdor is beaten and the Hall is ours! Hear that? Quiet. Soft, wind-in-the-sails quiet.", "Take the Storm Blade. It hums like thunder and it cuts through iron like butter.", "And take the letter V! Wear it and a great storm bursts out around you and knocks your enemies about!"],
+    thanks: ["The village is safe, traveller. I am going to sit by the fire for a week. With a warm bowl of fish soup."],
+    steps: [
+      { kind: 'visit', text: "Find the three rune stones on the Vorn Road.", label: "Rune stone", coins: 25, points: SIDE.vrunes, radius: 3.6, start: "The rune stones glow on the road!" },
+      { kind: 'kill', text: "Beat six viking raiders on the road and in the forest.", label: "Viking raiders", coins: 30, type: "vikingraider", count: 6, place: SIDE.vrunes[0] },
+      { kind: 'defend', text: "Protect the village: beat three waves of viking raiders.", label: "The village", coins: 45, type: "vikingraider", count: 2, waves: 3, place: SIDE.vTownGuard, radius: 9 },
+      { kind: 'kill', text: "Beat four berserkers near the Hall.", label: "Berserkers", coins: 45, type: "berserker", count: 4, place: SIDE.vHall },
+      { kind: 'visit', text: "Go through the Valknut Gate: run to the banner.", label: "Valknut Gate", coins: 35, points: [SIDE.vGate], radius: 5 },
+      { kind: 'defend', text: "Hold Vigil Hill: beat two waves of viking raiders.", label: "Vigil Hill", coins: 45, type: "vikingraider", count: 3, waves: 2, place: SIDE.vigilGuard, radius: 10 },
+      { kind: 'boss', text: "Beat Valdor the Storm Jarl at the doors of his Great Hall!", label: "Valdor", coins: 110, type: "valdor", place: SIDE.vHall, start: "Valdor storms out of his Great Hall!" },
+    ],
+    reward: { weapon: 'storm_blade', text: 'Storm Blade and the letter V', letter: 'V' },
+  },
+  {
+    id: 'v_sheep', land: 'V', title: "Vidar's runaway sheep", giver: 'vidar', giverName: 'Vidar', place: SIDE.vidar,
+    intro: ["Hello! I am Vidar the shepherd. Three of my fluffiest sheep ran off to Valley Farm!", "Find the three sheep, then beat three wolves. They think sheep are snacks. Talk to me again to begin!"],
+    reminder: ["Three sheep, then three wolves. Look for the gold glow in the grass!"],
+    ready: ["My sheep are home! Fluffy, loud and only a little bit muddy.", "Take the Woolly Club. It is soft, it is white, and it hits like a very angry cloud."],
+    thanks: ["Best sheep in the north. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three sheep at Valley Farm.", label: "Sheep", coins: 25, points: SIDE.vsheep, radius: 3.6, start: "The sheep glow gold!" },
+      { kind: 'kill', text: "Beat three wolves.", label: "Wolves", coins: 40, type: "wolf", count: 3, place: SIDE.vsheepGuard },
+    ],
+    reward: { weapon: 'woolly_club', text: "Woolly Club" },
+  },
+  {
+    id: 'v_horns', land: 'V', title: "Vigdis's lost war horns", giver: 'vigdis', giverName: 'Vigdis', place: SIDE.vigdis,
+    intro: ["Hello! I am Vigdis, the horn blower. Three war horns were dropped in Valkyrie Forest, and berserkers are camping there!", "Find the three horns, beat four viking raiders, and hold the forest. Talk to me again to begin!"],
+    reminder: ["Three horns, four viking raiders, then hold the forest. Boom!"],
+    ready: ["My horns are back! Boom! Boom! Boom! Oh, that is a good one.", "Take the Horn Mace. It is bone white, it is heavy, and it goes BOOM."],
+    thanks: ["Best horns in the north. Boom! Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three war horns in Valkyrie Forest.", label: "War horn", coins: 30, points: SIDE.vhorns, radius: 3.4, start: "The horns glow gold!" },
+      { kind: 'kill', text: "Beat four viking raiders.", label: "Viking raiders", coins: 45, type: "vikingraider", count: 4, place: SIDE.hornGuard },
+      { kind: 'defend', text: "Hold the forest: beat two waves of viking raiders.", label: "The forest", coins: 45, type: "vikingraider", count: 3, waves: 2, place: SIDE.hornGuard, radius: 9 },
+    ],
+    reward: { weapon: 'horn_mace', text: "Horn Mace" },
+  },
+  {
+    id: 'v_boats', land: 'V', title: "Viggo's drifting boats", giver: 'viggo', giverName: 'Viggo', place: SIDE.viggo,
+    intro: ["Hello! I am Viggo, the boat builder. Three little boats drifted away on the fjord!", "Run to all three boats in 80 seconds. Then hold the fjord: two waves of viking raiders who want to steal them. Talk to me again to begin!"],
+    reminder: ["Three boats in 80 seconds, then two waves at the fjord. Quick!"],
+    ready: ["All three boats are back! Hear that? Creak, creak, creak. Lovely.", "Take the Oar Whip. It is long, it is wooden, and it goes SPLASH."],
+    thanks: ["A good boat builder never gives up. Thank you!"],
+    steps: [
+      { kind: 'timed', text: "Run to all three little boats: 80 seconds!", label: "Boat", coins: 35, points: SIDE.vboats, radius: 3.6, seconds: 80 },
+      { kind: 'defend', text: "Hold the fjord: beat two waves of viking raiders.", label: "The fjord", coins: 40, type: "vikingraider", count: 2, waves: 2, place: SIDE.boatGuard, radius: 9 },
+    ],
+    reward: { weapon: 'oar_whip', text: "Oar Whip" },
+  },
+  {
+    id: 'v_shields', land: 'V', title: "Vali's lost shields", giver: 'vali', giverName: 'Vali', place: SIDE.vali,
+    intro: ["Hello! I am Vali, keeper of Vigil Hill. Three shields rolled off the top of the hill in the wind!", "Find the three shields, then hold Vigil Hill against two waves of viking raiders. Talk to me again and we begin."],
+    reminder: ["Three shields, then hold Vigil Hill against two waves. Shields up!"],
+    ready: ["The shields are back! Clang, clang, clang! A viking is whole again!", "Take the Shield Halberd. It is red, it is long, and it pokes enemies from far away."],
+    thanks: ["Everything is guarded again. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three shields.", label: "Shield", coins: 30, points: SIDE.vshields, radius: 3.8, start: "The shields glow gold!" },
+      { kind: 'defend', text: "Hold Vigil Hill: beat two waves of viking raiders.", label: "Vigil Hill", coins: 45, type: "vikingraider", count: 3, waves: 2, place: SIDE.vigilGuard, radius: 10 },
+    ],
+    reward: { weapon: 'shield_halberd', text: "Shield Halberd" },
+  },
+  {
+    id: 'v_amber', land: 'V', title: "Vilma's lost amber", giver: 'vilma', giverName: 'Vilma', place: SIDE.vilma,
+    intro: ["Oh dear! I am Vilma. Three lumps of amber fell out of my bag on the Vorn Road, and now ravens are pecking at them!", "Find the three lumps and beat four crows. Talk to me again to begin!"],
+    reminder: ["Three lumps of amber, then four crows. Look for the gold glow on the road!"],
+    ready: ["My amber is safe! Warm, golden and not even a little bit licked.", "Take the Amber Staff. It is golden, it is old, and it glows like a tiny sun."],
+    thanks: ["Best amber in the north. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three lumps of amber on the Vorn Road.", label: "Amber", coins: 30, points: SIDE.vamber, radius: 3.6, start: "The amber glows gold!" },
+      { kind: 'kill', text: "Beat four crows.", label: "Crows", coins: 45, type: "crow", count: 4, place: SIDE.amberGuard },
+    ],
+    reward: { weapon: 'amber_staff', text: "Amber Staff" },
+  },
+  {
+    id: 'v_ravens', land: 'V', title: "Voss's lost ravens", giver: 'voss', giverName: 'Voss', place: SIDE.voss,
+    intro: ["I am Voss. Three of my ravens flew off down the road, and now wolves are hanging about!", "Find the three ravens and beat four wolves. Walk up slowly. Talk to me again to begin!"],
+    reminder: ["Three ravens, then four wolves. Look for the gold glow."],
+    ready: ["All three ravens are safe! They said something rude. I will not repeat it.", "Take the Raven Hammer. It is black, it is heavy, and it goes CAW BONK."],
+    thanks: ["The ravens are home. Six again. I counted. Twice. Thank you!"],
+    steps: [
+      { kind: 'visit', text: "Find the three ravens.", label: "Raven", coins: 30, points: SIDE.vravens, radius: 3.6, start: "The ravens glow gold!" },
+      { kind: 'kill', text: "Beat four wolves.", label: "Wolves", coins: 45, type: "wolf", count: 4, place: SIDE.ravenGuard },
+    ],
+    reward: { weapon: 'raven_hammer', text: "Raven Hammer" },
+  },
 ];
 
 /**
  * Longer storylines: every extra story that has a fight gets one more chapter at the end ("The trouble is not over!"):
  * more of the same enemies, for more coins. (The stories with their own hand-made chapters are left as they are.)
  */
-const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor']);
+const HAND_MADE = new Set(['mammoth', 'bull', 'race', 'train', 'treasure', 'sword', 'harvest', 'watch', 'pirate', 'war', 'shogun', 'hakoa', 'kragor', 'lorcan', 'mauler', 'norgul', 'orrin', 'qazar', 'rokko', 'sabu', 'tobor', 'ulgor', 'valdor']);
 function longer(d: SideQuestDef): SideQuestDef {
   if (HAND_MADE.has(d.id)) return d;
   const fight = d.steps.find((s) => (s.kind === 'kill' || s.kind === 'defend') && s.type);

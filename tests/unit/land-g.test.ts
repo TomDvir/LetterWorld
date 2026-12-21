@@ -78,9 +78,9 @@ describe('the Land of G: the world', () => {
 describe('the sailing music', () => {
   it('has its own tune (voyage V): a melody, a bass and waves; not like any land', () => {
     const notes = (l: any) => Array.from({ length: 64 }, (_, i) => stepEvents(i, l).flute).join();
-    expect(notes('V')).not.toBe(notes('E')); expect(notes('V')).not.toBe(notes('P'));
-    expect(Array.from({ length: 64 }, (_, i) => stepEvents(i, 'V').flute).filter((n) => n !== null).length).toBeGreaterThan(20);
-    expect(stepEvents(0, 'V').bass).not.toBeNull();
-    expect(LAND_MUSIC.V.bpm).toBe(92);
+    expect(notes('SEA')).not.toBe(notes('E')); expect(notes('SEA')).not.toBe(notes('P'));
+    expect(Array.from({ length: 64 }, (_, i) => stepEvents(i, 'SEA').flute).filter((n) => n !== null).length).toBeGreaterThan(20);
+    expect(stepEvents(0, 'SEA').bass).not.toBeNull();
+    expect(LAND_MUSIC.SEA.bpm).toBe(92);
   });
 });

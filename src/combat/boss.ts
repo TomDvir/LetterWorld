@@ -16,6 +16,7 @@ import { FORT_R } from '../world/landR';
 import { KRAAL_S } from '../world/landSafari';
 import { CASTLE_T } from '../world/landT';
 import { HOLD_U } from '../world/landU';
+import { HALL_V } from '../world/landV';
 import { SIDE } from '../world/sidePlaces';
 import { inSafeZone } from '../world/zones';
 
@@ -490,4 +491,15 @@ export const ULGOR_MOVES: BossMoves = {
 /** ulgor, the boss of the Land of U. Works like the T-Rex with his own numbers. */
 export class Ulgor extends Trex {
   constructor(x: number = HOLD_U.x, z: number = HOLD_U.z + 12) { super(x, z, ULGOR_MOVES, 'ulgor'); }
+}
+
+/** Valdor the Storm Jarl: a huge hammer swing, a ground-shaking stomp you jump over, a rolling shockwave, and three berserkers at half health. */
+export const VALDOR_MOVES: BossMoves = {
+  stompRadius: 8, stompWindup: 1.2, stompDamage: 13, stompStun: 1, stompCooldown: 8,
+  callTime: 1.1, callType: 'berserker', callOffsets: [[-6, -3], [-6, 3], [0, -7]], callText: "BERSERKERS, TO ME!", leash: 30, firstStompIn: 7, special: 'quake', specialCooldown: 11,
+};
+
+/** valdor, the boss of the Land of V. Works like the T-Rex with his own numbers. */
+export class Valdor extends Trex {
+  constructor(x: number = HALL_V.x, z: number = HALL_V.z + 12) { super(x, z, VALDOR_MOVES, 'valdor'); }
 }
