@@ -215,6 +215,7 @@ export class Game {
   targets: Target[] = [];
   views: TargetView[] = [];
   enemyViews: EnemyView[] = [];
+  pendingViews: Enemy[] = [];
   projectiles: { p: Projectile; mesh: THREE.Mesh }[] = [];
   pickups: { p: Pickup; mesh: THREE.Mesh }[] = [];
   coins = 0;
@@ -454,23 +455,24 @@ export class Game {
     addSkyDecor(this.land.sky);
     this.landC = buildLandC(this.scene, font);
     this.landZ = buildLandZ(this.scene);
-    this.landI = buildLandI(this.scene);
-    this.landJ = buildLandJ(this.scene);
-    this.landH = buildLandH(this.scene);
-    this.landK = buildLandK(this.scene);
-    this.landL = buildLandL(this.scene);
-    this.landM = buildLandM(this.scene);
-    this.landN = buildLandN(this.scene);
-    this.landO = buildLandO(this.scene);
-    this.landQ = buildLandQ(this.scene);
-    this.landR = buildLandR(this.scene);
-    this.landS = buildLandS(this.scene);
-    this.landT = buildLandT(this.scene);
-    this.landU = buildLandU(this.scene);
-    this.landV = buildLandV(this.scene);
-    this.landW = buildLandW(this.scene);
-    this.landX = buildLandX(this.scene);
-    this.landY = buildLandY(this.scene);
+    this.lazyNext = performance.now() + 5000;
+    this.lazyBuilders['I'] = () => buildLandI(this.scene);
+    this.lazyBuilders['J'] = () => buildLandJ(this.scene);
+    this.lazyBuilders['H'] = () => buildLandH(this.scene);
+    this.lazyBuilders['K'] = () => buildLandK(this.scene);
+    this.lazyBuilders['L'] = () => buildLandL(this.scene);
+    this.lazyBuilders['M'] = () => buildLandM(this.scene);
+    this.lazyBuilders['N'] = () => buildLandN(this.scene);
+    this.lazyBuilders['O'] = () => buildLandO(this.scene);
+    this.lazyBuilders['Q'] = () => buildLandQ(this.scene);
+    this.lazyBuilders['R'] = () => buildLandR(this.scene);
+    this.lazyBuilders['S'] = () => buildLandS(this.scene);
+    this.lazyBuilders['T'] = () => buildLandT(this.scene);
+    this.lazyBuilders['U'] = () => buildLandU(this.scene);
+    this.lazyBuilders['V'] = () => buildLandV(this.scene);
+    this.lazyBuilders['W'] = () => buildLandW(this.scene);
+    this.lazyBuilders['X'] = () => buildLandX(this.scene);
+    this.lazyBuilders['Y'] = () => buildLandY(this.scene);
     this.landB = buildLandB(this.scene);
     this.landD = buildLandD(this.scene);
     this.landE = buildLandE(this.scene);
@@ -1061,6 +1063,29 @@ export class Game {
   }
 
   // ---------- wake-up scene and lesson ----------
+  // The 17 far lands are built only when needed (saves ~10 s at start-up).
+  private lazyLands = new Map<string, { group: THREE.Object3D; update(t: number): void }>();
+  private lazyBuilders: Record<string, () => { group: THREE.Object3D; update(t: number): void }> = {};
+  private lazyNext = 0;
+  ensureLand(id: string) {
+    if (this.lazyLands.has(id) || !this.lazyBuilders[id]) return;
+    const l = this.lazyBuilders[id]();
+    (this as any)['land' + id] = l;
+    this.lazyLands.set(id, l);
+  }
+  private stepLazyLands() {
+    this.ensureLand(this.landId);
+    // after the first few seconds, quietly build the neighbours of the current land, one at a time
+    const now = performance.now();
+    if (now > this.lazyNext) {
+      const row = 'HIJKLMNOQRSTUVWXY'.split('');
+      const at = row.indexOf(this.landId);
+      const near = at < 0 ? [] : [row[at + 1], row[at - 1]].filter((x) => x && !this.lazyLands.has(x));
+      if (near.length) { this.ensureLand(near[0]); this.lazyNext = now + 4000; } else this.lazyNext = now + 1000;
+    }
+    this.lazyLands.forEach((l, id) => { l.group.visible = this.landId === id; if (l.group.visible) l.update(this.time); });
+  }
+
   startIntro() {
     this.menus.fadeFromBlack();
     window.setTimeout(() => {
@@ -1664,9 +1689,8 @@ export class Game {
       const [fx, fz] = freeSpot(e.x, e.z, 0.5);
       if (fx !== e.x || fz !== e.z) { e.x = fx; e.z = fz; e.homeX = fx; e.homeZ = fz; }
     }
-    const v = new EnemyView(e);
-    v.addTo(this.scene);
-    this.enemyViews.push(v);
+    if (Math.abs(e.x - this.hero.x) < 160 && Math.abs(e.z - this.hero.z) < 160) { const v = new EnemyView(e); v.addTo(this.scene); this.enemyViews.push(v); }
+    else this.pendingViews.push(e);   // far away: the model is made when the hero gets near (faster start)
     this.registerTarget(e);
     e.onShoot = (x, z, dx, dz, dmg, speed) => this.fireSpark(x, z, dx, dz, dmg, speed, e.flyY);
     return e;
@@ -1989,6 +2013,7 @@ export class Game {
       const i = this.targets.indexOf(e); if (i >= 0) this.targets.splice(i, 1);
       const j = this.enemyViews.findIndex((v) => v.enemy === e);
       if (j >= 0) { this.enemyViews[j].removeFrom(this.scene); this.enemyViews.splice(j, 1); }
+      const pj = this.pendingViews.indexOf(e); if (pj >= 0) this.pendingViews.splice(pj, 1);
     }
   }
   private poofAt(x: number, y: number, z: number) { this.effects.poof(x, y, z); }
@@ -2320,37 +2345,6 @@ export class Game {
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
     this.stepGates();
-    this.landI.group.visible = this.landId === 'I';       // far away: do not draw it
-    this.landH.group.visible = this.landId === 'H';
-    this.landH.update(this.time);
-    this.landK.group.visible = this.landId === 'K';
-    this.landK.update(this.time);
-    this.landL.group.visible = this.landId === 'L';
-    this.landL.update(this.time);
-    this.landM.group.visible = this.landId === 'M';
-    this.landM.update(this.time);
-    this.landN.group.visible = this.landId === 'N';
-    this.landN.update(this.time);
-    this.landO.group.visible = this.landId === 'O';
-    this.landO.update(this.time);
-    this.landQ.group.visible = this.landId === 'Q';
-    this.landQ.update(this.time);
-    this.landR.group.visible = this.landId === 'R';
-    this.landR.update(this.time);
-    this.landS.group.visible = this.landId === 'S';
-    this.landS.update(this.time);
-    this.landT.group.visible = this.landId === 'T';
-    this.landT.update(this.time);
-    this.landU.group.visible = this.landId === 'U';
-    this.landU.update(this.time);
-    this.landV.group.visible = this.landId === 'V';
-    this.landV.update(this.time);
-    this.landW.group.visible = this.landId === 'W';
-    this.landW.update(this.time);
-    this.landX.group.visible = this.landId === 'X';
-    this.landX.update(this.time);
-    this.landY.group.visible = this.landId === 'Y';
-    this.landY.update(this.time);
     this.stepPortalH();
     this.stepPortalK();
     this.stepPortalL();
@@ -2366,8 +2360,7 @@ export class Game {
     this.stepPortalW();
     this.stepPortalX();
     this.stepPortalY();
-    this.landJ.group.visible = this.landId === 'J';
-    this.landJ.update(this.time);
+    this.stepLazyLands();
     this.stepPortalJ();
     this.stepPortalI();
     const zn = zoneAt(this.hero.x, this.hero.z);
@@ -2488,6 +2481,14 @@ export class Game {
     const tx = bosses[0] ?? null;
     this.hud.setBoss(tx ? (tx.type === 'crassus' ? 'Champion Crassus' : tx.type === 'megarobot' ? 'Mega Robot' : tx.type === 'banditking' ? 'Bandit King' : tx.type === 'dragon' ? 'Dragon' : tx.type === 'blackbeard' ? 'Blackbeard' : tx.type === 'baron' ? 'Baron Ironwing' : tx.type === 'shogun' ? 'Shogun Jakuro' : tx.type === 'yarok' ? "Yarok the Yeti King" : tx.type === 'xarg' ? "Xarg the Alien Overlord" : tx.type === 'wyndrel' ? "Wyndrel the Dark Wizard" : tx.type === 'valdor' ? "Valdor the Storm Jarl" : tx.type === 'ulgor' ? "Ulgor the Mole King" : tx.type === 'tobor' ? "Tobor the Toy King" : tx.type === 'sabu' ? "Sabu the Savanna King" : tx.type === 'rokko' ? "Rokko the Jungle King" : tx.type === 'qazar' ? "Qazar the Scorpion King" : tx.type === 'orrin' ? "Orrin the Owl King" : tx.type === 'norgul' ? "Norgul the Frost King" : tx.type === 'mauler' ? "Major Mauler" : tx.type === 'lorcan' ? "Lorcan the Drowned King" : tx.type === 'kragor' ? 'Kragor the Black Knight' : tx.type === 'hakoa' ? 'Hakoa the Lava Giant' : tx.type === 'piratecaptain' ? 'Captain Ebon' : tx.type === 'outlawboss' ? 'Big Fargo' : tx.type === 'napoleon' ? 'Napoleon' : tx.type === 'mammoth' ? 'Mammoth' : 'T-Rex') : null, tx ? tx.hp / tx.maxHp : 1);
     this.hud.setRound(this.arena.active ? `Round ${this.arena.round} of 3  ·  gladiators left: ${this.enemies.filter((e) => e.temporary && !e.dead).length}` : null);
+    if (this.pendingViews.length) {
+      const keep: Enemy[] = []; let made = 0;
+      for (const e of this.pendingViews) {
+        if (made < 12 && Math.abs(e.x - h.x) < 160 && Math.abs(e.z - h.z) < 160) { const v = new EnemyView(e); v.addTo(this.scene); this.enemyViews.push(v); made++; }
+        else keep.push(e);
+      }
+      this.pendingViews = keep;
+    }
     this.enemyViews.forEach((v) => { const e = v.enemy; const near = Math.hypot(e.x - h.x, e.z - h.z) < 120; v.cull(near); if (near) v.sync(this.time, STEP); });
     for (const pk of this.pickups) { pk.mesh.rotation.y = this.time * 4; pk.mesh.position.y = heightAt(pk.p.x, pk.p.z) + 0.7 + Math.sin(this.time * 3) * 0.1; }
     this.hud.update(this.equipment, this.abilities, h.hp, h.maxHp, { coins: this.coins, weapon: weaponInfo(this.weapons.held).name });

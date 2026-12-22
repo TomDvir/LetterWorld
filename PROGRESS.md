@@ -610,3 +610,7 @@ None yet.
 ## Round 73: Glitch hunt
 - Decision 163. Full e2e sweep fixed stale tests, a triangle-budget overrun in Land C, and a per-step cost that grew with every land (now only nearby NPCs/enemies are processed).
 - Known: start-up is about 15 s in the slow test browser (all 26 lands built at load). Lazy building of far lands is the next performance step.
+
+## Round 74: Faster start
+- Decision 164. Lazy land building (`ensureLand`, `stepLazyLands` in game.ts) and lazy enemy models (`pendingViews`). Full e2e run: 262 of 263 passed; the one failure was an old triangle limit, now aligned. 505 unit tests pass.
+- Next idea: make the 9 older lands lazy too (about 2.5 s more).
