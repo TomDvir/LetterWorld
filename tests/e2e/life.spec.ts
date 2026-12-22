@@ -13,7 +13,7 @@ test('the lands are alive: flickering fires, ponds you can wade through, birds; 
   const errors = watch(page);
   await page.goto('/?lands=1&b=1&z=1&empty=1&start=A'); await ready(page);
   const info = await page.evaluate(() => (window as any).__lw.renderInfo());
-  expect(info.life.flames).toBeGreaterThanOrEqual(6); expect(info.life.birds).toBeGreaterThanOrEqual(10); expect(info.life.ponds).toBe(3);
+  expect(info.life.flames).toBeGreaterThanOrEqual(3); expect(info.life.birds).toBeGreaterThanOrEqual(10); expect(info.life.ponds).toBe(3);
   // wading: standing in the middle of a pond puts the hero's feet below the water
   const r = await page.evaluate(() => {
     const l = (window as any).__lw; const out: any[] = [];

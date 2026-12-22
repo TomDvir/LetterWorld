@@ -614,3 +614,6 @@ None yet.
 ## Round 74: Faster start
 - Decision 164. Lazy land building (`ensureLand`, `stepLazyLands` in game.ts) and lazy enemy models (`pendingViews`). Full e2e run: 262 of 263 passed; the one failure was an old triangle limit, now aligned. 505 unit tests pass.
 - Next idea: make the 9 older lands lazy too (about 2.5 s more).
+
+## Round 75: Faster start, part 2
+- Decision 165. All lands except A are lazy now (`ensureLand`). Full e2e: 261 of 263 passed; the two failures (pirate start inside a house, an old fire count) are fixed and pass.

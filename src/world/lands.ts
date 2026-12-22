@@ -147,7 +147,7 @@ export const LAND_WAKE: Record<LandId, { x: number; z: number }> = {
   W: { x: LAND_W_CENTER.x, z: LAND_W_CENTER.z + 70 },
   X: { x: LAND_X_CENTER.x, z: LAND_X_CENTER.z + 70 },
   Y: { x: LAND_Y_CENTER.x, z: LAND_Y_CENTER.z + 70 },
-  P: { x: LAND_P_CENTER.x, z: LAND_P_CENTER.z - 150 },
+  P: { x: LAND_P_CENTER.x, z: LAND_P_CENTER.z - 130 },
 };
 
 /** The gates. Walking through an open gate takes the hero to the next land. */

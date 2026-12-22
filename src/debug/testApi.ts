@@ -164,6 +164,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     visibleMeshes: () => { const out: Record<string, number> = {}; game.scene.traverse((o: any) => { if (o.isMesh && o.visible) { let v = true, p = o.parent; while (p) { if (!p.visible) v = false; p = p.parent; } if (v) { const k = (o.isInstancedMesh ? 'inst:' : '') + (o.material?.map ? 'tex' : o.material?.vertexColors ? 'vc' : 'plain'); out[k] = (out[k] ?? 0) + 1; } } }); return out; },
     teleportNames: () => Object.keys(TELEPORTS),
     /** Is the hero standing inside a tree, building or other solid thing? */
+    ensureLand: (id: string) => game.ensureLand(id),
     heroStuck: () => overlaps(game.hero.x, game.hero.z, 0.5),
     carCircles: () => game.landZ.carCircles().map((c) => ({ ...c })),
     hutSite: () => hutSites()[0],

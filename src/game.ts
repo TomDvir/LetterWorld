@@ -362,9 +362,9 @@ export class Game {
   get questStep() { return this.quest.step; }
   set questStep(n: number) { this.quest.jumpTo(n); if (n === 5) this.spawnTrex(); this.land.setFireLit(n >= 6); this.refreshGate(); }
   zoneId = '';
-  landC!: LandC;
+  get landC(): LandC { this.ensureLand('C'); return this.lazyLands.get('C') as unknown as LandC; }
   landId: LandId = 'A';
-  landZ!: LandZ;
+  get landZ(): LandZ { this.ensureLand('Z'); return this.lazyLands.get('Z') as unknown as LandZ; }
   landI!: LandI;
   landJ!: LandJ;
   landH!: LandH;
@@ -383,19 +383,19 @@ export class Game {
   landX!: LandX;
   landY!: LandY;
   landZEnabled = false;
-  landB!: LandB;
+  get landB(): LandB { this.ensureLand('B'); return this.lazyLands.get('B') as unknown as LandB; }
   extras!: Extras;
   life!: Life;
   landBEnabled = false;
   gateWestOpen = false;
-  landD!: LandD;
+  get landD(): LandD { this.ensureLand('D'); return this.lazyLands.get('D') as unknown as LandD; }
   landDEnabled = false;
-  landE!: LandE;
+  get landE(): LandE { this.ensureLand('E'); return this.lazyLands.get('E') as unknown as LandE; }
   landEEnabled = false;
-  landF!: LandF;
+  get landF(): LandF { this.ensureLand('F'); return this.lazyLands.get('F') as unknown as LandF; }
   landFEnabled = false;
-  landG!: LandG;
-  landP!: LandP;
+  get landG(): LandG { this.ensureLand('G'); return this.lazyLands.get('G') as unknown as LandG; }
+  get landP(): LandP { this.ensureLand('P'); return this.lazyLands.get('P') as unknown as LandP; }
   landGEnabled = false;
   landPEnabled = false;
   gateFWestOpen = false;
@@ -453,8 +453,14 @@ export class Game {
     this.scene.add(sun);
     this.land = buildLandA(this.scene);
     addSkyDecor(this.land.sky);
-    this.landC = buildLandC(this.scene, font);
-    this.landZ = buildLandZ(this.scene);
+    this.lazyBuilders['C'] = () => buildLandC(this.scene, font);
+    this.lazyBuilders['Z'] = () => buildLandZ(this.scene);
+    this.lazyBuilders['B'] = () => buildLandB(this.scene);
+    this.lazyBuilders['D'] = () => buildLandD(this.scene);
+    this.lazyBuilders['E'] = () => buildLandE(this.scene);
+    this.lazyBuilders['F'] = () => buildLandF(this.scene);
+    this.lazyBuilders['G'] = () => buildLandG(this.scene);
+    this.lazyBuilders['P'] = () => buildLandP(this.scene);
     this.lazyNext = performance.now() + 5000;
     this.lazyBuilders['I'] = () => buildLandI(this.scene);
     this.lazyBuilders['J'] = () => buildLandJ(this.scene);
@@ -473,12 +479,6 @@ export class Game {
     this.lazyBuilders['W'] = () => buildLandW(this.scene);
     this.lazyBuilders['X'] = () => buildLandX(this.scene);
     this.lazyBuilders['Y'] = () => buildLandY(this.scene);
-    this.landB = buildLandB(this.scene);
-    this.landD = buildLandD(this.scene);
-    this.landE = buildLandE(this.scene);
-    this.landF = buildLandF(this.scene);
-    this.landG = buildLandG(this.scene);
-    this.landP = buildLandP(this.scene);
     this.extras = buildExtras(this.scene);
     this.life = buildLife(this.scene);
     this.landCEnabled = !!opts.landC;
@@ -776,7 +776,7 @@ export class Game {
     if (opts.startLand === 'B' && this.landBEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.B.x, LAND_WAKE.B.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.startLand === 'Z' && this.landZEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.Z.x, LAND_WAKE.Z.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.save) this.applySave(opts.save);
-    this.landId = landAt(this.hero.x, this.hero.z);
+    this.landId = landAt(this.hero.x, this.hero.z); this.ensureLand(this.landId); if (this.landId === "E") this.ensureLand("P");
     this.applyLandLook(this.landId);
     this.refreshGate();
     this.lastStep = this.quest.step;
@@ -846,18 +846,18 @@ export class Game {
     this.land.setGateOpen(this.gateOpen);
     // the east gate of the Land of C opens when the letter C is won (and the Land of Z is open to players)
     this.gateBWestOpen = this.landDEnabled && this.questB.completed;
-    this.landB.setBGateOpen(this.gateBWestOpen);
+    (this.lazyLands.get('B') as any)?.setBGateOpen(this.gateBWestOpen);
     this.gateDWestOpen = this.landEEnabled && this.questD.completed;
-    this.landD.setDGateOpen(this.gateDWestOpen);
+    (this.lazyLands.get('D') as any)?.setDGateOpen(this.gateDWestOpen);
     this.gateEWestOpen = this.landFEnabled && this.questE.completed;
-    this.landE.setEGateOpen(this.gateEWestOpen);
+    (this.lazyLands.get('E') as any)?.setEGateOpen(this.gateEWestOpen);
     this.gateFWestOpen = this.landGEnabled && this.questF.completed;
-    this.landF.setFGateOpen(this.gateFWestOpen);
+    (this.lazyLands.get('F') as any)?.setFGateOpen(this.gateFWestOpen);
     this.gateWestOpen = this.landBEnabled && this.quest.completed;
-    this.landB.setAGateOpen(this.gateWestOpen);
+    (this.lazyLands.get('B') as any)?.setAGateOpen(this.gateWestOpen);
     this.gateCOpen = this.landZEnabled && this.questC.completed;
     this.updateFactoryLock();
-    this.landC.setEastGateOpen(this.gateCOpen);
+    (this.lazyLands.get('C') as any)?.setEastGateOpen(this.gateCOpen);
   }
 
   /** Walk through a gate: fade to black, appear at the other gate, fade back. */
@@ -883,7 +883,7 @@ export class Game {
     this.hero.teleport(a.x, a.z);
     this.hero.hurtTimer = 1.2;
     this.rig.yaw = a.yaw;
-    this.landId = landAt(a.x, a.z);
+    this.landId = landAt(a.x, a.z); this.ensureLand(this.landId); if (this.landId === "E") this.ensureLand("P");
     this.applyLandLook(this.landId);
     this.menus.fadeFromBlack();
     this.hud.toast(t.message ?? `Welcome to the ${LAND_LOOK[this.landId].name}!`);
@@ -1070,20 +1070,22 @@ export class Game {
   ensureLand(id: string) {
     if (this.lazyLands.has(id) || !this.lazyBuilders[id]) return;
     const l = this.lazyBuilders[id]();
-    (this as any)['land' + id] = l;
     this.lazyLands.set(id, l);
+    if (id === 'B' || id === 'D' || id === 'E' || id === 'F' || id === 'C') this.refreshGate();
   }
   private stepLazyLands() {
-    this.ensureLand(this.landId);
+    this.ensureLand(this.landId); if (this.landId === 'E') this.ensureLand('P');
     // after the first few seconds, quietly build the neighbours of the current land, one at a time
     const now = performance.now();
     if (now > this.lazyNext) {
       const row = 'HIJKLMNOQRSTUVWXY'.split('');
       const at = row.indexOf(this.landId);
-      const near = at < 0 ? [] : [row[at + 1], row[at - 1]].filter((x) => x && !this.lazyLands.has(x));
+      const old: Record<string, string[]> = { A: ['B', 'C'], C: ['A', 'Z'], B: ['D'], D: ['E'], E: ['F'], F: ['G'], Z: ['C'], G: ['F'], P: ['E'] };
+      const cand = at < 0 ? (old[this.landId] ?? []) : [row[at + 1], row[at - 1]];
+      const near = cand.filter((x) => x && !this.lazyLands.has(x));
       if (near.length) { this.ensureLand(near[0]); this.lazyNext = now + 4000; } else this.lazyNext = now + 1000;
     }
-    this.lazyLands.forEach((l, id) => { l.group.visible = this.landId === id; if (l.group.visible) l.update(this.time); });
+    this.lazyLands.forEach((l, id) => { if ('CZBDEFGP'.includes(id)) return; l.group.visible = this.landId === id; if (l.group.visible) l.update(this.time); });
   }
 
   startIntro() {
@@ -2331,16 +2333,9 @@ export class Game {
     if (this.hero.hp <= 0) this.defeat();
     this.effects.update(dt, this.hero, this.time);
     this.land.update(this.time);
-    this.landC.update(this.time);
-    this.landZ.update(this.time);
-    this.landB.update(this.time);
-    this.landD.update(this.time);
+    for (const id of 'CZBDEFGP') (this.lazyLands.get(id) as any)?.update(this.time);
     runAnimations(this.time);
-    this.landE.update(this.time);
-    this.landF.update(this.time);
-    this.landG.update(this.time);
-    this.landP.update(this.time);
-    this.landP.ocean.visible = this.landId === 'E' || this.landId === 'P'; this.landP.isles.visible = this.landP.ocean.visible;
+    { const P = this.lazyLands.get('P') as any; if (P) { P.ocean.visible = this.landId === 'E' || this.landId === 'P'; P.isles.visible = P.ocean.visible; } }
     this.life.update(this.time, this.hero.x, this.hero.z);
     const nowLand = landAt(this.hero.x, this.hero.z);
     if (nowLand !== this.landId) { this.landId = nowLand; this.applyLandLook(nowLand); }
