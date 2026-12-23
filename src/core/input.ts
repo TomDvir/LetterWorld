@@ -1,3 +1,7 @@
+/** Ask for the mouse; the browser may refuse (already locked, window not in front), which is fine. */
+export function lockPointer(el: HTMLElement) {
+  try { (el.requestPointerLock?.() as unknown as Promise<void> | undefined)?.catch?.(() => {}); } catch { /* refused */ }
+}
 /** Keyboard and mouse state. Tests can also set keys directly. */
 export class Input {
   private down = new Set<string>();
@@ -21,7 +25,7 @@ export class Input {
     });
     window.addEventListener('keyup', (e) => this.setKey(e.code, false));
     window.addEventListener('blur', () => this.down.clear());
-    el.addEventListener('click', () => { if (!this.locked) el.requestPointerLock?.(); });
+    el.addEventListener('click', () => { if (!this.locked) lockPointer(el); });
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked;
       this.locked = document.pointerLockElement === el;

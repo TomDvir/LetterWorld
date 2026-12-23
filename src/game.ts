@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Input } from './core/input';
+import { Input, lockPointer } from './core/input';
 import { Rng } from './core/rng';
 import { Events } from './core/events';
 import { HeroBody } from './hero/heroBody';
@@ -1059,7 +1059,7 @@ export class Game {
   }
   closePause(relock = false) {
     this.menus.hidePause();
-    if (relock) this.renderer.domElement.requestPointerLock?.();
+    if (relock) lockPointer(this.renderer.domElement);
   }
 
   // ---------- wake-up scene and lesson ----------
@@ -1071,12 +1071,21 @@ export class Game {
     if (this.lazyLands.has(id) || !this.lazyBuilders[id]) return;
     const l = this.lazyBuilders[id]();
     this.lazyLands.set(id, l);
+    this.freeEnemiesIn(id);
     if (id === 'B' || id === 'D' || id === 'E' || id === 'F' || id === 'C') this.refreshGate();
   }
   /** Gate walls are built by the neighbouring land, so the neighbours of the old lands are built at once. */
   private ensureGateKeepers(id: string) {
     const nb: Record<string, string[]> = { A: ['B', 'C'], C: ['A', 'Z'], B: ['A', 'D'], D: ['B', 'E'], E: ['D', 'F', 'P'], F: ['E', 'G'], G: ['F'], Z: ['C'], P: ['E'] };
     for (const n of nb[id] ?? []) this.ensureLand(n);
+  }
+  /** Animals were placed before this land's trees and houses existed: move any that are inside one. */
+  private freeEnemiesIn(id: string) {
+    for (const e of [...this.enemyViews.map((v) => v.enemy), ...this.pendingViews]) {
+      if ((e.cfg as any).flying || landAt(e.x, e.z) !== id || !overlaps(e.x, e.z, 0.5)) continue;
+      const [x, z] = freeSpot(e.x, e.z, 0.5);
+      e.x = x; e.z = z; e.homeX = x; e.homeZ = z;
+    }
   }
   private stepLazyLands() {
     this.ensureLand(this.landId); this.ensureGateKeepers(this.landId);

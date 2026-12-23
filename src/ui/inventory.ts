@@ -52,6 +52,7 @@ export class InventoryUI {
         #inventory .hint{font-size:13px;color:#5b6275;margin-top:10px}
       </style>
       <div class="box" role="dialog" aria-label="Inventory">
+        <button id="inv-close" style="float:right;font-weight:800">✕ Close</button>
         <h2>Your letters</h2>
         <p>Pick a body part, then pick a letter to wear. Only worn letters give their power.</p>
         <div class="row">
@@ -72,6 +73,7 @@ export class InventoryUI {
       }));
     this.el.querySelectorAll<HTMLButtonElement>('[data-weapon]').forEach((b) =>
       b.addEventListener('click', () => { if (this.weapons.hold(b.dataset.weapon as WeaponId)) { this.onWeapon(); this.render(); } }));
+    this.el.querySelector<HTMLButtonElement>('#inv-close')!.addEventListener('click', () => this.setOpen(false));
     this.el.querySelector<HTMLButtonElement>('#inv-remove')!.addEventListener('click', () => {
       if (this.selected && eq.unequip(this.selected)) { this.onChange(); this.render(); }
     });

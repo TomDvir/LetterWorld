@@ -8,6 +8,17 @@
   <style>
     html, body { margin: 0; height: 100%; background: #bfe3ff; overflow: hidden; font-family: system-ui, sans-serif; }
     canvas { display: block; touch-action: none; }
+    /* narrow computer windows: the start-up hint would cover the health bar, so it moves to the bottom right */
+    @media (max-width: 1100px) { #hud { max-width: calc(100vw - 280px) !important; } #hint { top: auto !important; left: auto !important; right: 12px !important; bottom: 76px !important; transform: none !important; max-width: 240px; border-radius: 14px !important; } }
+    /* phones held upright: nothing on top of anything else */
+    @media (max-width: 600px) {
+      body.touch #t-top { left: auto !important; right: 8px; transform: none !important; top: 124px !important; }
+      body.touch #t-pow { bottom: max(186px, calc(env(safe-area-inset-bottom) + 176px)) !important; }
+      body.touch #side-quest { top: 176px !important; max-width: 230px !important; }
+      body.touch #zone { top: 250px !important; font-size: 24px !important; white-space: nowrap; }
+      body.touch #toast { top: 290px !important; width: 80vw; font-size: 16px !important; }
+      body.touch #quest { max-width: calc(100vw - 110px) !important; }
+    }
     #msg { position: fixed; inset: 0; display: none; place-items: center; font-size: 20px; color: #1f2433; text-align: center; padding: 24px; }
   </style>
 </head>

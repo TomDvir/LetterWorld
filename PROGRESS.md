@@ -626,3 +626,6 @@ None yet.
 
 ## Round 78: Detail in the new lands
 - Decision 168. Full e2e: 262 of 263 passed; the one failure (Land B triangle limit) fixed by trimming B's props, then re-run green. 505 unit tests pass.
+
+## Round 79: Glitch hunt 3
+- Decision 169. Full e2e: 262 of 263 passed; the one failure (wolves inside trees) was a real lazy-load bug, fixed; related specs re-run green. 505 unit tests pass.
