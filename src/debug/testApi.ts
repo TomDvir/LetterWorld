@@ -1,3 +1,4 @@
+import { LAND_WAKE } from '../world/lands';
 import { chooseRide } from '../hero/rides';
 import { chooseLook } from '../combat/pirateShips';
 import { PORTAL_I } from '../world/landI';
@@ -53,6 +54,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     useAbility: (slot: any) => game.abilities.use(slot),
     useKey: (n: number) => game.abilities.useKey(n),
     damageHero: (n: number) => game.hero.takeDamage(n),
+    healHero: () => { game.hero.hp = game.hero.maxHp; },
     spawnEnemy: (type: any, x: number, z: number) => game.spawnEnemy(type, x, z),
     spawnEnemyNear: (type: any, dx: number, dz: number) => game.spawnEnemy(type, game.hero.x + dx, game.hero.z + dz),
     attack: (aimAtNearest = false) => game.attack(aimAtNearest),
@@ -165,6 +167,7 @@ export function installTestApi(game: Game, extra: Record<string, unknown> = {}) 
     teleportNames: () => Object.keys(TELEPORTS),
     /** Is the hero standing inside a tree, building or other solid thing? */
     ensureLand: (id: string) => game.ensureLand(id),
+    wakeOf: (id: string) => (LAND_WAKE as any)[id],
     heroStuck: () => overlaps(game.hero.x, game.hero.z, 0.5),
     carCircles: () => game.landZ.carCircles().map((c) => ({ ...c })),
     hutSite: () => hutSites()[0],

@@ -776,7 +776,7 @@ export class Game {
     if (opts.startLand === 'B' && this.landBEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.B.x, LAND_WAKE.B.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.startLand === 'Z' && this.landZEnabled && !opts.save) { this.hero.teleport(LAND_WAKE.Z.x, LAND_WAKE.Z.z); this.rig.yaw = -Math.PI / 2; }
     if (opts.save) this.applySave(opts.save);
-    this.landId = landAt(this.hero.x, this.hero.z); this.ensureLand(this.landId); if (this.landId === "E") this.ensureLand("P");
+    this.landId = landAt(this.hero.x, this.hero.z); this.ensureLand(this.landId); this.ensureGateKeepers(this.landId);
     this.applyLandLook(this.landId);
     this.refreshGate();
     this.lastStep = this.quest.step;
@@ -883,7 +883,7 @@ export class Game {
     this.hero.teleport(a.x, a.z);
     this.hero.hurtTimer = 1.2;
     this.rig.yaw = a.yaw;
-    this.landId = landAt(a.x, a.z); this.ensureLand(this.landId); if (this.landId === "E") this.ensureLand("P");
+    this.landId = landAt(a.x, a.z); this.ensureLand(this.landId); this.ensureGateKeepers(this.landId);
     this.applyLandLook(this.landId);
     this.menus.fadeFromBlack();
     this.hud.toast(t.message ?? `Welcome to the ${LAND_LOOK[this.landId].name}!`);
@@ -1073,8 +1073,13 @@ export class Game {
     this.lazyLands.set(id, l);
     if (id === 'B' || id === 'D' || id === 'E' || id === 'F' || id === 'C') this.refreshGate();
   }
+  /** Gate walls are built by the neighbouring land, so the neighbours of the old lands are built at once. */
+  private ensureGateKeepers(id: string) {
+    const nb: Record<string, string[]> = { A: ['B', 'C'], C: ['A', 'Z'], B: ['A', 'D'], D: ['B', 'E'], E: ['D', 'F', 'P'], F: ['E', 'G'], G: ['F'], Z: ['C'], P: ['E'] };
+    for (const n of nb[id] ?? []) this.ensureLand(n);
+  }
   private stepLazyLands() {
-    this.ensureLand(this.landId); if (this.landId === 'E') this.ensureLand('P');
+    this.ensureLand(this.landId); this.ensureGateKeepers(this.landId);
     // after the first few seconds, quietly build the neighbours of the current land, one at a time
     const now = performance.now();
     if (now > this.lazyNext) {

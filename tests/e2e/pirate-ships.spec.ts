@@ -21,7 +21,8 @@ test('pirate ships on the sea: they chase and shoot your ship, your cannon sinks
   await page.evaluate(() => { const l = (window as any).__lw; l.attack(); l.advance(0.1); });
   s = await st(); expect(s.balls).toBeGreaterThan(0);
   // sink it and the ship is gone, then comes back
-  const c0 = s.coins;
+  await page.evaluate(() => (window as any).__lw.healHero());   // a ship's shots must not kill the hero in the next moment (that costs coins)
+  s = await st(); const c0 = s.coins;
   await page.evaluate(() => { const l = (window as any).__lw; l.hurtPirateShip(0, 9999); l.advance(0.2); });
   s = await st(); expect(s.pirateShips[0].dead).toBe(true); expect(s.coins - c0).toBeGreaterThanOrEqual(30);
   await page.evaluate(() => { const l = (window as any).__lw; for (let i = 0; i < 100; i++) l.advance(1); });

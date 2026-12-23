@@ -617,3 +617,6 @@ None yet.
 
 ## Round 75: Faster start, part 2
 - Decision 165. All lands except A are lazy now (`ensureLand`). Full e2e: 261 of 263 passed; the two failures (pirate start inside a house, an old fire count) are fixed and pass.
+
+## Round 76: Glitch hunt 2
+- Decision 166. Full e2e: 260 of 263 passed before the fixes; the 3 failures (A west gate, pirate coins) fixed and re-run green. 505 unit tests pass.
