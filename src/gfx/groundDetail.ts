@@ -22,6 +22,20 @@ const SPEC: Record<DetailLand, { c: { x: number; z: number }; r: number; h: (x: 
   P: { c: LAND_P_CENTER, r: 380, h: heightPGround, minH: SEA_LEVEL_E + 0.6, p: { flowers: [0xff6a8a, 0xffd23a, 0xff8a2a], bush: [0x2f8a3a, 0x1f7a30], tuft: [0x6aba4a, 0x5aaa3a], nFlowers: 2400, nTufts: 3600, nBushes: 270 } },
 };
 
+
+/** Small themed things lying around (stones, stumps, logs, mushrooms): counts and colours per land. About 20 triangles each. */
+const PROPS: Record<DetailLand, { rock: [number, number[]]; stump: [number, number]; log: [number, number]; mush: [number, number[]] }> = {
+  A: { rock: [500, [0x8a8e98, 0x9a9ea8, 0x7a7e88]], stump: [120, 0x8a6a42], log: [100, 0x7a5a38], mush: [160, [0xe03a3a, 0xf0b040]] },
+  B: { rock: [160, [0x9a8a6a, 0xaa9a7a]], stump: [50, 0x7a5a3a], log: [40, 0x6a4a2a], mush: [50, [0xc8a060, 0xe0c080]] },
+  C: { rock: [450, [0xc8b89a, 0xb8a888, 0xd8c8aa]], stump: [60, 0x8a6a42], log: [60, 0x7a5a38], mush: [60, [0xe8d8b0]] },
+  D: { rock: [550, [0x6a7a6a, 0x5a6a5a, 0x7a8a7a]], stump: [150, 0x5a4a32], log: [140, 0x4a3a28], mush: [200, [0xa070d0, 0xe0e0f0]] },
+  E: { rock: [350, [0xd8c8a0, 0xc8b890]], stump: [60, 0x8a6a42], log: [80, 0x9a8a62], mush: [60, [0xff7aa0, 0xffd06a]] },
+  F: { rock: [500, [0xb89a6a, 0xa8895a, 0xc8aa7a]], stump: [80, 0x7a5a38], log: [90, 0x6a4a2a], mush: [60, [0xd8a040]] },
+  G: { rock: [550, [0x6a8a9a, 0x5a7a8a, 0x7a9aaa]], stump: [100, 0x4a5a6a], log: [100, 0x3a4a5a], mush: [200, [0x7affd0, 0xc88aff]] },
+  J: { rock: [450, [0x8a8a90, 0x7a7a82]], stump: [120, 0x6a4a32], log: [90, 0x5a3a28], mush: [140, [0xff8ab0, 0xffffff]] },
+  P: { rock: [400, [0xb8a88a, 0xa89878]], stump: [60, 0x7a5a38], log: [120, 0x8a7a5a], mush: [60, [0xff8a2a, 0xffd23a]] },
+};
+
 /** A flat-shaded template (positions, normals) of one small thing, to be copied many times into big merged meshes. */
 function template(g: THREE.BufferGeometry) {
   const n = g.index ? g.toNonIndexed() : g;
@@ -61,6 +75,15 @@ export function addLandDetail(group: THREE.Group, land: DetailLand) {
   scatter(p.nFlowers, 0.8, (x, y, z, k) => { const s = 0.9 + k * 0.4; put(stem, x, y, z, s, k * 6.28, 0x3a8a3a); put(bloom, x, y, z, s, k * 6.28, pick(p.flowers)); });
   scatter(p.nTufts, 0.6, (x, y, z, k) => put(tuft, x, y, z, 1.1 + k * 0.9, k * 6.28, pick(p.tuft)));
   scatter(p.nBushes, 1.4, (x, y, z, k) => put(bush, x, y, z, 0.8 + k * 0.7, k * 6.28, pick(p.bush)));
+  const rockT = template(new THREE.IcosahedronGeometry(0.5, 0).scale(1.2, 0.7, 1).translate(0, 0.2, 0));
+  const stumpT = template(new THREE.CylinderGeometry(0.4, 0.5, 0.6, 6).translate(0, 0.3, 0));
+  const logT = template(new THREE.CylinderGeometry(0.22, 0.22, 2.2, 6).rotateZ(Math.PI / 2).translate(0, 0.22, 0));
+  const mushT = template(mergeGeometries([new THREE.CylinderGeometry(0.06, 0.08, 0.4, 4).translate(0, 0.2, 0), new THREE.ConeGeometry(0.3, 0.28, 6).translate(0, 0.52, 0)])!);
+  const pr = PROPS[land];
+  scatter(pr.rock[0], 1.0, (x, y, z, k) => put(rockT, x, y - 0.05, z, 0.6 + k * k * 2.2, k * 6.28, pick(pr.rock[1])));
+  scatter(pr.stump[0], 1.2, (x, y, z, k) => put(stumpT, x, y, z, 0.8 + k * 0.8, k * 6.28, pr.stump[1]));
+  scatter(pr.log[0], 1.6, (x, y, z, k) => put(logT, x, y, z, 0.8 + k * 0.7, k * 6.28, pr.log[1]));
+  scatter(pr.mush[0], 0.6, (x, y, z, k) => put(mushT, x, y, z, 0.9 + k * 0.9, k * 6.28, pick(pr.mush[1])));
   const mat = new THREE.MeshToonMaterial({ vertexColors: true });
   cells.forEach((cell) => {                                                                       // one mesh per 100 m square, so the far ones are skipped
     const g = new THREE.BufferGeometry();

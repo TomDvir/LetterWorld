@@ -620,3 +620,6 @@ None yet.
 
 ## Round 76: Glitch hunt 2
 - Decision 166. Full e2e: 260 of 263 passed before the fixes; the 3 failures (A west gate, pirate coins) fixed and re-run green. 505 unit tests pass.
+
+## Round 77: Detail in the old lands
+- Decision 167. `src/gfx/groundDetail.ts`: stones, stumps, logs, mushrooms per land. Tests pass (505 unit; more-things, world, lands, scenery e2e).
