@@ -623,3 +623,6 @@ None yet.
 
 ## Round 77: Detail in the old lands
 - Decision 167. `src/gfx/groundDetail.ts`: stones, stumps, logs, mushrooms per land. Tests pass (505 unit; more-things, world, lands, scenery e2e).
+
+## Round 78: Detail in the new lands
+- Decision 168. Full e2e: 262 of 263 passed; the one failure (Land B triangle limit) fixed by trimming B's props, then re-run green. 505 unit tests pass.

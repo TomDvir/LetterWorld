@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_Y_CENTER as C } from '../world/lands';
 import { DEN_Y, VALLEY_Y, GATE_Y, PASTURE_Y, LAKE_Y, LAND_Y_RADIUS, PORTAL_Y, ROAD_Y, TOWN_Y, PEAK_Y, heightY } from '../world/landY';
@@ -228,5 +229,6 @@ export function buildLandY(scene: THREE.Scene): LandY {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'Y');
   return { group, update: () => {}, counts: { buildings, trees, towers } };
 }

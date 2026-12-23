@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_I_CENTER as C } from '../world/lands';
 import { AIRFIELD_I, BUNKER_I, CAMP_I, CRATERS_I, FRONT_I, HILL_I, LAND_I_RADIUS, NO_MANS_LAND_I, PORTAL_I, TANK_PARK_I, TRENCHES_I, TRENCH_LINKS_I, VILLAGE_I, heightI, trenchDistance } from '../world/landI';
@@ -395,5 +396,6 @@ export function buildLandI(scene: THREE.Scene): LandI {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'I');
   return { group, update: () => {}, counts: { buildings, planes, tanks } };
 }

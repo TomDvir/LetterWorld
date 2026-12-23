@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_S_CENTER as C } from '../world/lands';
 import { KRAAL_S, BAOBAB_S, GATE_S, PLAINS_S, LAKE_S, LAND_S_RADIUS, PORTAL_S, ROAD_S, TOWN_S, ROCK_S, heightS } from '../world/landSafari';
@@ -268,5 +269,6 @@ export function buildLandS(scene: THREE.Scene): LandS {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'S');
   return { group, update: () => {}, counts: { buildings, trees, towers } };
 }

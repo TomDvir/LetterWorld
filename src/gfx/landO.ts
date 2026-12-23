@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_O_CENTER as C } from '../world/lands';
 import { TOWER_O, WOODS_O, GATE_O, ORCHARD_O, POND_O, LAND_O_RADIUS, PORTAL_O, ROAD_O, TOWN_O, HILL_O, heightO } from '../world/landO';
@@ -267,5 +268,6 @@ export function buildLandO(scene: THREE.Scene): LandO {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'O');
   return { group, update: () => {}, counts: { buildings, trees, towers } };
 }

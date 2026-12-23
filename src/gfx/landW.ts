@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_W_CENTER as C } from '../world/lands';
 import { TOWER_W, WOOD_W, GATE_W, GARDEN_W, LAKE_W, LAND_W_RADIUS, PORTAL_W, ROAD_W, TOWN_W, HILL_W, heightW } from '../world/landW';
@@ -226,5 +227,6 @@ export function buildLandW(scene: THREE.Scene): LandW {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'W');
   return { group, update: () => {}, counts: { buildings, trees, towers } };
 }

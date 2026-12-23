@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_Q_CENTER as C } from '../world/lands';
 import { TOMB_Q, QUARRY_Q, GATE_Q, DUNES_Q, OASIS_Q, LAND_Q_RADIUS, PORTAL_Q, ROAD_Q, TOWN_Q, PYR_Q, heightQ } from '../world/landQ';
@@ -264,5 +265,6 @@ export function buildLandQ(scene: THREE.Scene): LandQ {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'Q');
   return { group, update: () => {}, counts: { buildings, trees, towers } };
 }

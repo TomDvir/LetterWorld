@@ -1,3 +1,4 @@
+import { addLandDetail } from './groundDetail';
 import * as THREE from 'three';
 import { LAND_H_CENTER as C } from '../world/lands';
 import { BEACH_H, GATE_H, JUNGLE_H, LAGOON_H, LAND_H_RADIUS, PORTAL_H, SEA_H, TIKI_H, TRAIL_H, VILLAGE_H, VOLCANO_H, heightH } from '../world/landH';
@@ -269,5 +270,6 @@ export function buildLandH(scene: THREE.Scene): LandH {
   group.add(mergeStatic(fixed));
   registerAnimation((t) => { if (group.visible) animated.forEach((f) => f(t)); });
   scene.add(group);
+  addLandDetail(group, 'H');
   return { group, update: () => {}, counts: { buildings, trees, tikis } };
 }
